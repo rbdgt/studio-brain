@@ -1,0 +1,70 @@
+schema_version: "1.0"
+
+identity:
+  manufacturer: ""
+  model: ""
+  category: []          # e.g., [synthesizer, analog, polyphonic] | [fx, reverb] | [patchbay]
+  manual_ref: ""        # Path/URI to your parsed manual in the MCP server
+
+# TIER 1: Physical Jacks & Electrical Specs
+# Every physical connector gets a unique ID for deterministic graph tracing
+ports:
+  - id: "audio_out_l"
+    label: "Main Out L / Mono"
+    dir: "out"          # in | out | bidir | passive_thru
+    signal: "audio"     # audio | midi | cv | gate | clock | usb_data
+    connector: "trs_1_4"# ts_1_4 | trs_1_4 | xlr | din_5 | trs_3_5_midi_a | trs_3_5_midi_b | ts_3_5 | usb_b | usb_c
+    level: "+4dBu"      # +4dBu | -10dBV | hi_z | eurorack_10vpp | midi_current_loop
+    notes: "Acts as mono summed output when R is unplugged"
+
+# Optional: Only populated for patchbays, routers, or mixers with default internal paths
+internal_routing:
+  - from: "ch01_top_rear"
+    to: "ch01_bottom_rear"
+    behavior: "half_normalled" # normalled | half_normalled | thru | switched
+
+# TIER 2: Sonic Architecture & Functional Capabilities
+capabilities:
+  polyphony: 6
+  multitimbral_parts: 1
+  architecture_summary: >
+    2 analog VCOs + sub-oscillator per voice -> resonant 4-pole low-pass filter ->
+    2-pole high-pass filter -> dual digital FX engine -> analog stereo VCA.
+  tags: ["warm_pads", "analog_bass", "arpeggiator", "stereo_out"]
+
+# TIER 2.5: Tactile Ergonomics & Hands-On Surface (Optional for passive gear like patchbays)
+control_surface:
+  paradigm: "knob_per_function" # knob_per_function | hybrid_knob_and_shift | encoder_and_screen | matrix
+  display: "none"               # none | small_monochrome_lcd | oled | color_screen
+  tactile_inputs:
+    keys_or_pads: "49_semi_weighted_keys" # e.g., none | 16_pads | 6_velocity_pads | 49_keys
+    aftertouch: true
+    performance_controls: ["pitch_wheel", "mod_wheel"] # e.g., ribbon | xy_pad | control_all_modifier
+  dedicated_hands_on:
+    - "Oscillator pitch/shape, filter cutoff/resonance, and amp/filter ADSR envelopes"
+  shift_or_menu_buried:
+    - "Global MIDI channel, clock sync settings, and poly-chain configuration"
+  ergonomic_notes:
+    - "Immediate front-panel access; ideal for live sound design without looking at a screen."
+
+# TIER 3: MIDI, Sync & Operational Behavior
+midi_and_sync:
+  midi_channels: "1-16" # Or fixed, e.g., "10" or "omni"
+  clock_rx: true
+  clock_tx: true
+  midi_thru_mode: "hardware_thru_jack" # hardware_thru_jack | configurable_soft_thru | none
+  program_change_rx: true
+  key_parameters:
+    - { name: "Filter Cutoff", cc: 74, range: [0, 127] }
+    - { name: "Filter Resonance", cc: 71, range: [0, 127] }
+
+# The "Studio Tech" Memory: Non-obvious rules from the manual or real-world use
+quirks_and_gotchas:
+  - "Soft-Thru must be enabled manually in Global Menu > MIDI > Thru; disabled by default."
+  - "USB connection introduces ground hum if connected to the same hub as audio interface; prefer 5-pin DIN."
+
+# Optional: Gap-Finder & Market Context (Used when evaluating studio bottlenecks or expansions)
+economics:
+  solves_problems: []   # e.g., ["midi_clock_distribution", "adat_8ch_io_expansion"]
+  price_tier: ""        # utility_under_100 | budget_100_300 | mid_300_800 | flagship_800_plus
+  market_status: "in_production" # in_production | discontinued_used_only

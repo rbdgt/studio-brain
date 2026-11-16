@@ -1,0 +1,177 @@
+# yaml-language-server: $schema=../device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "Doepfer Musikelektronik"
+  model: "Drehbank"
+  category:
+    - "midi_controller"
+  manual_ref: "manuals/doepfer_drehbank.md"
+
+ports:
+  - id: "midi_in"
+    label: "MIDI-In"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Receives only as a merge/thru source; the Drehbank does not act on incoming data."
+
+  - id: "midi_out_thru_merge"
+    label: "MIDI-Out / Thru (Merge)"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Single jack doing both jobs. Merges incoming MIDI with locally generated knob data (factory default). Which message classes are thru-ed is set in the editor Options (Event / Realtime / SysEx Thru)."
+
+  - id: "ext_input_1"
+    label: "External Input 1 (rear, leftmost)"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: "cv_0_5v"
+    notes: "Ships in CV mode: 0..+5 V on the tip, a mono TS plug is acceptable. Overrides front-panel knob 31. Never exceed +10 V or go below -5 V."
+
+  - id: "ext_input_2"
+    label: "External Input 2"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: "cv_0_5v"
+    notes: "Ships in CV mode (0..+5 V, mono TS plug acceptable). Overrides front-panel knob 15."
+
+  - id: "ext_input_3"
+    label: "External Input 3"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: "cv_0_5v"
+    notes: "Ships in CV mode (0..+5 V, mono TS plug acceptable). Overrides front-panel knob 47."
+
+  - id: "ext_input_4"
+    label: "External Input 4"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: "cv_0_5v"
+    notes: "Ships in CV mode (0..+5 V, mono TS plug acceptable). Overrides front-panel knob 63."
+
+  - id: "ext_input_5"
+    label: "External Input 5"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: "cv_0_5v"
+    notes: "Ships in foot-controller mode: the Drehbank feeds +5 V on the ring, the pot wiper returns on the tip. Requires a 3-connection pot of 5k..25k (stereo TRS plug mandatory). Overrides front-panel knob 32."
+
+  - id: "ext_input_6"
+    label: "External Input 6"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: "cv_0_5v"
+    notes: "Foot-controller mode (TRS plug, 5k..25k pot, 3 connections). Overrides front-panel knob 48."
+
+  - id: "ext_input_7"
+    label: "External Input 7"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: "cv_0_5v"
+    notes: "Foot-controller mode (TRS plug, 5k..25k pot, 3 connections). Overrides front-panel knob 16."
+
+  - id: "ext_input_8"
+    label: "External Input 8 (rear, rightmost)"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: "cv_0_5v"
+    notes: "Foot-controller mode (TRS plug, 5k..25k pot, 3 connections). Overrides front-panel knob 64."
+
+  - id: "dc_in"
+    label: "Power Input"
+    dir: "in"
+    signal: "power"
+    connector: "barrel_dc"
+    notes: "9 V DC @ 250 mA, centre positive. Barrel dimensions are not stated in the manual. No on/off switch exists — power is applied by connecting the cable."
+
+power:
+  source: "external_adapter"
+  dc_voltage_v: 9
+  dc_current_ma: 250
+  polarity: "center_positive"
+  included_psu: "230 V Euro-plug 9 V DC @ 250 mA supply"
+  mains_voltage: "230 V AC (Euro plug)"
+  notes: "Owner-confirmed 9 V DC centre positive. Doepfer specifies a 9 V DC @ 250 mA adapter; barrel polarity and dimensions are not documented in the manual. In this studio the unit runs from its original supply."
+
+capabilities:
+  multitimbral_parts: 1
+  architecture_summary: >
+    No audio path whatsoever. 64 potentiometers (0..+5 V, digitised to 256 steps) each drive a
+    freely programmable MIDI string (max 113 bytes on 2nd-series units, 55 bytes on 1st-series)
+    containing up to 16 variables X0..XF. A preset is two banks of 64 control functions; the
+    working copy sits in RAM and is loaded from EEPROM at power-up, with factory ROM presets in
+    EPROM. MIDI IN is merged with the locally generated stream into a single MIDI OUT/THRU jack.
+    Eight optional 1/4" external inputs (standard config: 4 CV + 4 foot-controller) override
+    eight front-panel knobs, feeding the same control functions.
+  tags:
+    - "midi_controller"
+    - "knob_box"
+    - "sysex"
+    - "merge_box"
+    - "cv_to_midi"
+
+control_surface:
+  paradigm: "knob_per_function"
+  display: "led_segments"
+  tactile_inputs:
+    keys_or_pads: "none"
+    aftertouch: false
+    performance_controls:
+      - "snapshot_switch"
+      - "bank_select_switches"
+  dedicated_hands_on:
+    - "64 rotary knobs in two banks of 64 control functions, switched from the panel"
+    - "Snapshot switch transmits the value of all 64 knobs of the active bank in one burst"
+    - "Three switches and three L.E.D.s report snapshot state, MIDI activity and the active bank"
+  shift_or_menu_buried:
+    - "Every knob-to-parameter mapping, MIDI channel, value range, step, threshold, sample rate and ADC calibration lives in the PC editor's Edit Control dialogue"
+    - "Event / Realtime / SysEx Thru and the 3-step merge deactivation are editor Options"
+    - "ROM preset recall requires holding a switch while applying power"
+  ergonomic_notes:
+    - "No screen: knob identity comes from 64 erasable labelling pads (light pencil only)"
+    - "Knob spacing is intentionally tight to keep a 64-knob unit usable; potentiometer tolerance drift is acknowledged by Doepfer"
+    - "L.E.D.s double as diagnostics: constant glow = MIDI buffer overload, snapshot L.E.D. flashing continuously = MIDI receive error"
+    - "Editor tools have no undo function; the only safety net is the per-bank undo for drag-and-drop"
+
+midi_and_sync:
+  midi_channels: "1-16"
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: "merged_out"
+  program_change_rx: false
+  key_parameters: []
+
+quirks_and_gotchas:
+  - "This unit is a 2nd-series Drehbank (3 switches + L.E.D.s): MIDI strings up to 113 bytes. 1st-series units are limited to 55 bytes and need software >1.1 plus an X25128 EEPROM to match."
+  - "No factory CC map exists. A custom preset is in use, so knob-to-CC and knob-to-channel assignments are entirely user-defined and no CC list is authoritative for this unit. ROM Preset 1 (Bank 1 = CC 0-15/16-31/70-85/91-95 + 64-69 + 86-90 on channel 1; Bank 2 = expression/modulation/panorama/volume across channels 1-16) is only a fallback shipped in EPROM."
+  - "Merge is enabled and feeds hardware only in this studio — nothing echoes back into MIDI IN. That matters: the merge path is the unit's main overload risk."
+  - "Dense incoming MIDI can overflow the merge buffer; Doepfer recommends an external merger for heavy streams. A constantly lit L.E.D. is the overload warning."
+  - "SysEx dumps into the Drehbank need at least 10 ms between the per-knob messages; a full preset is 128 separate SysEx messages (2 banks x 64 knobs)."
+  - "Store Preset writes the EEPROM copy in about 82 seconds with continuous L.E.D. blinking. Recalling a ROM preset does not touch the EEPROM copy; power-cycle to reload it."
+  - "ROM preset recall during power-up shows inverted L.E.D. feedback: the pressed switch's L.E.D. stays dark while the other two flash."
+  - "All eight external inputs are fitted and still in the factory split: inputs 1-4 are CV (overriding knobs 31/15/47/63), inputs 5-8 are foot-controller (overriding knobs 32/48/16/64). Inserting a jack always overrides that knob."
+  - "Foot-controller inputs need a 3-connection pot of 5k..25k; 2-connection pots cannot be used. Only the Doepfer FP5/DB is compatible — the keyboard FP5 has different jack wiring."
+  - "Sources that do not span the full 0..+5 V range lose MIDI resolution; compensate with the per-knob ADC_GND/ADC_REF settings rather than expecting full 0-127 travel."
+  - "Re-assigning which inputs are CV vs foot-controller, and retro-fitting the CV option, is a service-dealer/Doepfer job that voids the warranty if attempted by the user."
+  - "Editor tools (Copy/Init/Exchange Bank) have no undo."
+  - "The unit has no power switch: it is live as soon as the barrel is connected, so use a switched mains strip."
+
+economics:
+  solves_problems:
+    - "dense_hands_on_cc_control"
+    - "cv_to_midi_conversion"
+    - "sysex_knob_control"
+  market_status: "discontinued_used_only"
+

@@ -1,0 +1,688 @@
+{
+  "$defs": {
+    "Capabilities": {
+      "additionalProperties": true,
+      "properties": {
+        "polyphony": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Polyphony"
+        },
+        "multitimbral_parts": {
+          "default": 1,
+          "title": "Multitimbral Parts",
+          "type": "integer"
+        },
+        "architecture_summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Architecture Summary"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "title": "Capabilities",
+      "type": "object"
+    },
+    "ControlSurface": {
+      "additionalProperties": true,
+      "properties": {
+        "paradigm": {
+          "enum": [
+            "knob_per_function",
+            "hybrid_knob_and_shift",
+            "encoder_and_screen",
+            "matrix",
+            "passive"
+          ],
+          "title": "Paradigm",
+          "type": "string"
+        },
+        "display": {
+          "default": "none",
+          "enum": [
+            "none",
+            "led_segments",
+            "small_monochrome_lcd",
+            "oled",
+            "color_screen"
+          ],
+          "title": "Display",
+          "type": "string"
+        },
+        "tactile_inputs": {
+          "$ref": "#/$defs/TactileInputs"
+        },
+        "dedicated_hands_on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dedicated Hands On",
+          "type": "array"
+        },
+        "shift_or_menu_buried": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Shift Or Menu Buried",
+          "type": "array"
+        },
+        "ergonomic_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ergonomic Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "paradigm"
+      ],
+      "title": "ControlSurface",
+      "type": "object"
+    },
+    "Economics": {
+      "additionalProperties": true,
+      "properties": {
+        "solves_problems": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Solves Problems",
+          "type": "array"
+        },
+        "price_tier": {
+          "anyOf": [
+            {
+              "enum": [
+                "utility_under_100",
+                "budget_100_300",
+                "mid_300_800",
+                "flagship_800_plus"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price Tier"
+        },
+        "market_status": {
+          "default": "in_production",
+          "enum": [
+            "in_production",
+            "discontinued_used_only"
+          ],
+          "title": "Market Status",
+          "type": "string"
+        },
+        "typical_used_range_eur": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Typical Used Range Eur"
+        }
+      },
+      "title": "Economics",
+      "type": "object"
+    },
+    "Identity": {
+      "additionalProperties": true,
+      "properties": {
+        "manufacturer": {
+          "title": "Manufacturer",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "category": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Category",
+          "type": "array"
+        },
+        "manual_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manual Ref"
+        }
+      },
+      "required": [
+        "manufacturer",
+        "model"
+      ],
+      "title": "Identity",
+      "type": "object"
+    },
+    "InternalRoute": {
+      "additionalProperties": true,
+      "properties": {
+        "from": {
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        },
+        "behavior": {
+          "enum": [
+            "normalled",
+            "half_normalled",
+            "thru",
+            "switched"
+          ],
+          "title": "Behavior",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "behavior"
+      ],
+      "title": "InternalRoute",
+      "type": "object"
+    },
+    "MidiAndSync": {
+      "additionalProperties": true,
+      "properties": {
+        "midi_channels": {
+          "default": "1-16",
+          "title": "Midi Channels",
+          "type": "string"
+        },
+        "clock_rx": {
+          "default": true,
+          "title": "Clock Rx",
+          "type": "boolean"
+        },
+        "clock_tx": {
+          "default": false,
+          "title": "Clock Tx",
+          "type": "boolean"
+        },
+        "midi_thru_mode": {
+          "default": "none",
+          "enum": [
+            "hardware_thru_jack",
+            "configurable_soft_thru",
+            "switchable_out_thru",
+            "merged_out",
+            "none"
+          ],
+          "title": "Midi Thru Mode",
+          "type": "string"
+        },
+        "program_change_rx": {
+          "default": true,
+          "title": "Program Change Rx",
+          "type": "boolean"
+        },
+        "key_parameters": {
+          "items": {
+            "$ref": "#/$defs/MidiParameter"
+          },
+          "title": "Key Parameters",
+          "type": "array"
+        }
+      },
+      "title": "MidiAndSync",
+      "type": "object"
+    },
+    "MidiParameter": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "cc": {
+          "maximum": 127,
+          "minimum": 0,
+          "title": "Cc",
+          "type": "integer"
+        },
+        "range": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Range",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "cc"
+      ],
+      "title": "MidiParameter",
+      "type": "object"
+    },
+    "Port": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "description": "Unique snake_case ID, e.g., audio_out_l",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "description": "Exact text printed on hardware chassis",
+          "title": "Label",
+          "type": "string"
+        },
+        "dir": {
+          "enum": [
+            "in",
+            "out",
+            "bidir",
+            "passive_thru"
+          ],
+          "title": "Dir",
+          "type": "string"
+        },
+        "signal": {
+          "enum": [
+            "audio",
+            "midi",
+            "cv",
+            "gate",
+            "clock",
+            "usb_data",
+            "adat",
+            "spdif",
+            "network",
+            "power"
+          ],
+          "title": "Signal",
+          "type": "string"
+        },
+        "connector": {
+          "enum": [
+            "ts_1_4",
+            "trs_1_4",
+            "xlr",
+            "combo_xlr_trs",
+            "din_5",
+            "trs_3_5_midi_a",
+            "trs_3_5_midi_b",
+            "ts_3_5",
+            "trs_3_5",
+            "usb_b",
+            "usb_c",
+            "usb_a",
+            "toslink",
+            "rj45",
+            "barrel_dc",
+            "iec_c14"
+          ],
+          "title": "Connector",
+          "type": "string"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "enum": [
+                "+4dBu",
+                "-10dBV",
+                "hi_z",
+                "mic",
+                "eurorack_10vpp",
+                "midi_current_loop",
+                "digital",
+                "+6dBu",
+                "+9.5dBu",
+                "+10dBu",
+                "+15dBu",
+                "+17dBu",
+                "cv_0_5v"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "dir",
+        "signal",
+        "connector"
+      ],
+      "title": "Port",
+      "type": "object"
+    },
+    "PowerSpec": {
+      "additionalProperties": true,
+      "description": "Electrical power requirements and the supply philosophy of the unit.\n\nUse `source` to describe how the device is powered. Fill `dc_voltage_v`,\n`polarity` and `barrel_size_mm` when an external DC adapter with a barrel\nconnector is involved; use `mains_voltage` for internal-PSU devices; use\n`battery` / `usb_bus_power` for portable or bus-powered units.",
+      "properties": {
+        "source": {
+          "enum": [
+            "external_adapter",
+            "internal_psu",
+            "usb_bus",
+            "batteries",
+            "multiple"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "dc_voltage_v": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dc Voltage V"
+        },
+        "dc_current_ma": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dc Current Ma"
+        },
+        "polarity": {
+          "anyOf": [
+            {
+              "enum": [
+                "center_positive",
+                "center_negative"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Polarity"
+        },
+        "barrel_size_mm": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. \"5.5 x 2.5\"",
+          "title": "Barrel Size Mm"
+        },
+        "mains_voltage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. \"230 V AC\" or \"100-240 V AC\"",
+          "title": "Mains Voltage"
+        },
+        "included_psu": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. \"Elektron PSU-3c (12 V DC / 2 A)\"",
+          "title": "Included Psu"
+        },
+        "battery": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. \"4 x AA (alkaline / lithium / NiMH)\"",
+          "title": "Battery"
+        },
+        "usb_bus_power": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usb Bus Power"
+        },
+        "consumption_w": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. \"7 W typical\" or \"2-4 W\"",
+          "title": "Consumption W"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "PowerSpec",
+      "type": "object"
+    },
+    "TactileInputs": {
+      "additionalProperties": true,
+      "properties": {
+        "keys_or_pads": {
+          "default": "none",
+          "title": "Keys Or Pads",
+          "type": "string"
+        },
+        "aftertouch": {
+          "default": false,
+          "title": "Aftertouch",
+          "type": "boolean"
+        },
+        "performance_controls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Performance Controls",
+          "type": "array"
+        }
+      },
+      "title": "TactileInputs",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "identity": {
+      "$ref": "#/$defs/Identity"
+    },
+    "ports": {
+      "items": {
+        "$ref": "#/$defs/Port"
+      },
+      "title": "Ports",
+      "type": "array"
+    },
+    "internal_routing": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/InternalRoute"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Internal Routing"
+    },
+    "power": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PowerSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "capabilities": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Capabilities"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "control_surface": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ControlSurface"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "midi_and_sync": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MidiAndSync"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "quirks_and_gotchas": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quirks And Gotchas",
+      "type": "array"
+    },
+    "economics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Economics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "identity"
+  ],
+  "title": "DeviceDefinition",
+  "type": "object"
+}
