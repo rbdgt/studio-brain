@@ -1,6 +1,6 @@
 # Studio-Brain — Project State & Handoff
 
-_Last updated: 2026-11-17. Session scope: device profiles for Elektron Model:Cycles, Model:Samples, ZOOM L6max and Clavia Nord Modular (rack) — all validated — plus the class/instance split in the schema (`configurable_settings` with validators, `display` may be null) and environment/TODO clean-up. Octatrack is deliberately deferred._
+_Last updated: 2026-11-17. Session scope: the 3-layer architecture is live (classes -> inventory -> setups), `validation.py` and 7 MCP tools verified, all five device classes migrated to `configurable_settings` + `parts`, and the Octatrack deliberately deferred._
 
 Read this file first, then `.clinerules`. Anything marked **DONE** should not be redone; anything marked **PENDING** is tomorrow's work.
 
@@ -8,28 +8,31 @@ Read this file first, then `.clinerules`. Anything marked **DONE** should not be
 
 | Path | Role |
 | :--- | :--- |
-| `server.py` | FastMCP server `studio-brain` exposing `get_studio_overview` and `get_device_profile(device_id)` |
+| `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing 7 read-only tools: overview, inventory, device class, list/get setup, effective settings, validation |
 | `schema.py` | Pydantic `DeviceDefinition` + the option lists that drive both validation and the Streamlit dropdowns |
-| `device.schema.json` | **Generated** from `schema.py` (`python schema.py`) — never hand-edit |
+| `device.schema.json` | **Generated** from `schema.py` — never hand-edit. `inventory.schema.json` and `setup.schema.json` are generated the same way |
+| `validation.py` | Cross-layer validator (`--setup`, `--all`, `--strict`, `--allow-new-gear`, `--json`) |
+| `ARCHITECTURE.md` | The binding 3-layer contract (class -> inventory -> setups) |
+| `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP entry |
 | `app.py` | Streamlit "Hardware YAML Builder" that writes `devices/*.yaml` |
 | `manuals/raw/*.md` | Docling transcripts of the PDFs — **read-only, never edit** |
 | `manuals/<device_id>.md` | Normalized 7-section manuals (see `manuals/_template.md`) |
-| `devices/<device_id>.yaml` | Hardware profiles validated against `DeviceDefinition` |
+| `devices/<device_id>.yaml` | **Layer 1** device classes: ports, power, CC map, `configurable_settings`, `parts` |
 | `devices/_example.yaml` | Formatting reference, **not** real gear |
 | `inventory.yaml` | Layer 2: the units that exist (`owned`, availability, `active_setup`) |
 | `setups/<setup_id>.yaml` | Layer 3: one rig — participants' settings + connections |
 
-The two workflows are: **manuals/raw → manuals/\<id\>.md** (normalize), then **manuals/\<id\>.md → devices/\<id\>.yaml** (onboard).
+Data flows one way: `manuals/raw` -> normalized manual -> `devices/<id>.yaml` (class) -> `inventory.yaml` (unit) -> `setups/<id>.yaml` (rig). See `ARCHITECTURE.md`.
 
 ## 2. Golden rules (from `.clinerules`, plus decisions confirmed by the owner)
 
 1. **Never invent** CC numbers, connector types, TRS MIDI Type A/B, or signal levels. If the manual/owner doesn't state it, omit the field and say "not stated in manual" in `notes`.
 2. Manuals are normalized into **exactly 7 fixed headings**; every CC/NRPN row and implementation-matrix row must survive verbatim.
 3. Device YAMLs: line 1 is `# yaml-language-server: $schema=../device.schema.json`; conform to `schema.py`; mirror `devices/_example.yaml`.
-4. **Ask 3–5 device-specific questions** (physical quirks, connectors, global settings) before writing each YAML.
+4. **Ask 3–5 device-specific questions** (immutable physical quirks or missing manual specs) before writing each YAML — never how a menu option is currently set.
 5. Files starting with `_` are templates, never physical gear.
 6. Ignore `manuals/raw/` for studio queries — except when normalizing.
-7. **A profile describes the appliance, not the current session.** Menu options (OUT/THRU, OUT POL, INP FROM/OUT TO, ENCS, RCV NOTE/CC) are recorded as configurable capabilities plus the studio's current choice — never presented as fixed hardware properties. Where the schema needs a concrete value (`connector`, `midi_thru_mode`), take the owner's setting and name the alternative in the port `notes`.
+7. **A profile describes the appliance, not the rig.** Device files declare option sets and documented defaults only; active menu values belong to `setups/<setup_id>.yaml`. Ownership and existence belong to `inventory.yaml`. See `ARCHITECTURE.md`.
 
 ## 3. Schema state — CHANGED THIS SESSION, do not revert
 
@@ -43,7 +46,7 @@ The two workflows are: **manuals/raw → manuals/\<id\>.md** (normalize), then *
 | `SIGNAL_LEVELS` | `+6dBu`, `+9.5dBu`, `+10dBu`, `+15dBu`, `+17dBu`, `cv_0_5v` |
 | `MIDI_THRU_MODES` | `switchable_out_thru` (now `hardware_thru_jack`, `configurable_soft_thru`, `switchable_out_thru`, `merged_out`, `none`) |
 
-**Also changed 2026-11-17 (do not revert):** `ControlSurface.display` is now `Optional[Literal[...]] = None`. `null` means *the panel has a display but the manual never states its type* (first needed by the ZOOM L6max, which documents brightness/power-saving settings but no panel type). Never write `"none"` for that case — `"none"` now strictly means "no display". `device.schema.json` was regenerated and all four profiles re-validated.
+**Also changed 2026-11-17 (do not revert):** `ControlSurface.display` is now `Optional[Literal[...]] = None`. `null` means *the panel has a display but the manual never states its type* (first needed by the ZOOM L6max, which documents brightness/power-saving settings but no panel type). Never write `"none"` for that case — `"none"` now strictly means "no display". `device.schema.json` was regenerated and all five device classes re-validated.
 
 **Also changed 2026-11-17 — class vs instance (owner decision):** `devices/<device_id>.yaml` is the **class** ("what can this model do, and what are the factory defaults"); `setups/<setup_id>.yaml` holds the **per-rig configuration** ("this unit, with the values chosen for this rig") and `inventory.yaml` holds the **units** (existence + ownership). Never record an active studio menu state in a device YAML. The mechanism is the new `ConfigurableSetting` model and the `DeviceDefinition.configurable_settings` list:
 
@@ -51,7 +54,7 @@ The two workflows are: **manuals/raw → manuals/\<id\>.md** (normalize), then *
 configurable_settings:
   - id: "out_thru"                  # unique within the device
     menu_path: "CONFIG > MIDI > PORTS"
-    kind: enum | bool | int         # default enum
+    kind: enum | bool | int | channel   # default enum
     options: ["OUT", "THRU"]        # required for enum
     minimum: 1                      # required for int
     maximum: 16
@@ -82,7 +85,7 @@ Rules:
 
 **Models added 2026-11-17 for the 3 layers:** `Part` (`id`, `label`, `kind`), `PartSetting` (per-part schema incl. `kind: channel`, `off_allowed`, `auto_allowed`, per-part `defaults`), `InventoryUnit`/`Inventory` (`unit_id`, `device_id`, `owned`, `availability`, `active_setup`), `GlobalClock`, `SetupParticipant` (dotted `settings`), `SetupConnection` (`from`/`to` aliases, `signal`, `cable`, `channel_map`), `SetupConfiguration` (`setup_id`, `mode`, `require_owned`, `timebase`). `DeviceDefinition` gained `channel_model`, `parts`, `part_settings`. `python schema.py` now writes **all three** schemas: `device.schema.json`, `inventory.schema.json`, `setup.schema.json`.
 
-Consequences still open: the five existing YAMLs predate this split and contain ~14 instance-specific statements ("in this studio…", "OFF in this studio", "no pedal connected") that must move into `configurable_settings` + future instance `overrides`; `midi_and_sync.midi_thru_mode` / `program_change_rx` now overlap conceptually with `configurable_settings` and the boundary must be decided before the Octatrack; `app.py` does not emit this block yet and would drop it on save.
+Status 2026-11-17: the migration is **done** (§7.9) — no class file contains instance wording, and the capability/configuration boundary is settled (table above). What remains is tooling: `app.py` still drops `power`, a null `display` and `configurable_settings` on save (§7.1, §7.10).
 
 New model **`PowerSpec`** + optional **`DeviceDefinition.power`**, positioned after `internal_routing`:
 
@@ -127,7 +130,7 @@ Already validated: CC set-diffs against the raw tables (Octatrack 64/64 and 51/5
 
 Owner answers that shaped it: 2nd series (113-byte strings) · all 8 external jacks fitted in the factory 4 CV + 4 foot-controller split · merge enabled, feeds hardware only · custom preset in use (hence `key_parameters: []`) · 9 V DC **centre positive**.
 
-Shape: 11 ports (`midi_in`, `midi_out_thru_merge`, `ext_input_1..8`, `dc_in`), `power` block, `capabilities` (no polyphony, 1 part), `control_surface` (knob_per_function / led_segments), `midi_and_sync` (`merged_out`, no clock, no PC), 13 quirks, `economics` (`discontinued_used_only`).
+Shape: 11 ports (`midi_in`, `midi_out_thru_merge`, `ext_input_1..8`, `dc_in`), `power` block, `capabilities` (no polyphony, 1 part), `control_surface` (knob_per_function / led_segments), `midi_and_sync` (`merged_out`, no clock, no PC), **`configurable_settings`: 3** editor-side thrus (`event_thru`, `realtime_thru`, `sysex_thru`), 13 quirks, `economics` (`discontinued_used_only`).
 
 ### `devices/elektron_model_cycles.yaml` — **VALID** (2026-11-17)
 
@@ -143,9 +146,9 @@ Notable facts encoded: sample identity is a content hash (rename/move safe, dele
 
 ### `devices/zoom_l6max.yaml` — **VALID** (2026-11-17)
 
-Shape: **17 ports** — `input_1..4` (`combo_xlr_trs`), `input_5..8` (`ts_1_4`), `aux_send_1/2` (+9.5 dBu), `master_out_l/r` (+15 dBu), `monitor_out`, `sub_out`, `midi_in`/`midi_out` (**`trs_3_5_midi_a`** — manual explicitly names Type-A adapters), `usb` (`usb_c`). `power`: **multiple** — 5 V / 1 A AD-17, 4 × AA, USB bus power, 5 W max, **no barrel port** (the DC inlet is the USB/DC connector). `capabilities`: `multitimbral_parts: 0` (not a sound generator). `control_surface`: `encoder_and_screen` with **`display` omitted/null** (type never stated in the manual). `midi_and_sync`: clock **rx only**, `switchable_out_thru`, PC rx true, `key_parameters: []` (no factory CC map). 20 quirks.
+Shape: **17 ports** — `input_1..4` (`combo_xlr_trs`), `input_5..8` (`ts_1_4`), `aux_send_1/2` (+9.5 dBu), `master_out_l/r` (+15 dBu), `monitor_out`, `sub_out`, `midi_in`/`midi_out` (**`trs_3_5_midi_a`** — manual explicitly names Type-A adapters), `usb` (`usb_c`). `power`: **multiple** — 5 V / 1 A AD-17, 4 × AA, USB bus power, 5 W max, **no barrel port** (the DC inlet is the USB/DC connector). `capabilities`: `multitimbral_parts: 0` (not a sound generator). `control_surface`: `encoder_and_screen` with **`display` omitted/null** (type never stated in the manual). `midi_and_sync`: clock **rx only**, `switchable_out_thru`, PC rx true, `key_parameters: []` (no factory CC map), **`configurable_settings`: 5** (mixer control via MIDI, out mode, channel 1–16, clock source, clock sync). 20 quirks.
 
-Owner answers applied: nothing mapped to CC · `Mixer Control via MIDI` = **Off** · `MIDI Clock Source` = **Auto** · phantom **off**, inputs 5–8 **all mono**, 7/8 **analog** · `MIDI Out Mode` = **Out**.
+Owner answers recorded for later setup overrides (deliberately **not** embedded in the class, and per-channel switches are still unmodelled): nothing mapped to CC · Mixer Control via MIDI = Off · MIDI Clock Source = Auto · phantom off, inputs 5–8 mono, 7/8 analog · MIDI Out Mode = Out.
 
 Deliberate omissions (do not "fix"): no `level` on inputs 1–8 or MONITOR/SUB OUT — the manual quotes **max input** (+4/+24 dBu, connector-dependent) and **output power** (50 mW + 50 mW @ 63 Ω), not a nominal level. microSD is described in quirks, not as a port (no connector enum).
 
@@ -153,7 +156,7 @@ Deliberate omissions (do not "fix"): no `level` on inputs 1–8 or MONITOR/SUB O
 
 Scope: the **rack version only** (owner has a keyboard version too — separate device, not covered).
 
-Shape: 13 ports — `pc_in`/`pc_out` + `midi_in`/`midi_out` (`din_5`, `midi_current_loop`), `sustain_pedal` (gate) + `control_pedal` (cv) (`ts_1_4`), `out_1..4` + `input_l/r` (`ts_1_4`), `headphones` (`trs_1_4`). `power`: **internal_psu**, `mains_voltage: "230 V AC"` (**owner-confirmed supply, not a manual figure** — the manual states no voltage), and **no power port at all** — the mains lead is hardwired with a two-prong plug, so there is no IEC/barrel inlet to record. `capabilities`: polyphony 32, 4 parts (slots A–D). `control_surface`: `hybrid_knob_and_shift`, **`display` null**, no keys (rack). `midi_and_sync`: clock **rx + tx**, thru `none`, PC rx true, `key_parameters: []`. 22 quirks.
+Shape: 13 ports — `pc_in`/`pc_out` + `midi_in`/`midi_out` (`din_5`, `midi_current_loop`), `sustain_pedal` (gate) + `control_pedal` (cv) (`ts_1_4`), `out_1..4` + `input_l/r` (`ts_1_4`), `headphones` (`trs_1_4`). `power`: **internal_psu**, `mains_voltage: "230 V AC"` (**owner-confirmed supply, not a manual figure** — the manual states no voltage), and **no power port at all** — the mains lead is hardwired with a two-prong plug, so there is no IEC/barrel inlet to record. `capabilities`: polyphony 32, 4 parts (slots A–D). `control_surface`: `hybrid_knob_and_shift`, **`display` null**, no keys (rack). `midi_and_sync`: clock **rx + tx**, thru `none`, PC rx true, `key_parameters: []`, **`configurable_settings`: 9** and **4 parts** (`slot_a..slot_d`) with a per-part `channel`. 22 quirks.
 
 Owner-supplied facts that the manual does not contain: all audio/pedal jacks are **1/4" TS** (headphones 1/4" stereo TRS), **line level** with no dBu/dBV figure, mains cable **hardwired** (not IEC). No pedals and no MIDI/PC cabling connected — the profile describes the machine, not the wiring.
 
@@ -207,8 +210,8 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
 4. Zoom's MIDI chart claims program-change range 0–2 while four scenes exist. Recorded as `program_change_rx: true` with the inconsistency flagged in `devices/zoom_l6max.yaml` (quirk #3). **Confirm on hardware** by sending PC 3 and watching the scene buttons; only then record the fourth scene's number.
 5. Octatrack `program_change_rx` is set `false` because the manual only documents `PROG CH SEND`. If real-world PC-receive is confirmed, flip it and add a quirk.
 6. **RESOLVED (2026-11-17):** Nord Modular jack types/levels are no longer unverified. The manual carries only rear-panel illustration references, but the owner inspected the unit: all audio and pedal jacks are **1/4" TS**, headphones 1/4" stereo TRS, **line level** with no dBu/dBV figure printed. The mains lead is **hardwired with a two-prong plug** (no IEC inlet). Recorded in the profile; nothing left to guess.
-7. **Environment status (2026-11-17, updated).** `.venv` has been restored: Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0 and mcp 2.3.0. `app.py` should therefore run, and validation works from either interpreter. Still missing: **`fastmcp`** (so `server.py` cannot start) and **`docling`** (so `ingest_manual.py` cannot run). Install those two when the MCP server or PDF ingestion is next needed.
-8. **Retire or rewrite rule 7 in §2.** Since `.clinerules` rule 4 now says "never ask how a menu setting is currently configured", §2 rule 7's "take the owner's setting and name the alternative in the port `notes`" is obsolete and contradicts it. Decide the wording once, then delete the loser.
+7. **Environment status (2026-11-17, updated).** `.venv` has been restored: Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0 and mcp 2.3.0. `app.py` should therefore run, and validation works from either interpreter. `server.py` runs on `mcp` 2.x (`mcp.server.mcpserver.MCPServer`) — `fastmcp` is no longer needed and is not installed. Still missing: **`docling`**, so `ingest_manual.py` cannot run. Install it when PDF ingestion is next needed.
+8. **RESOLVED (2026-11-17):** §2 rule 7 was rewritten to match `.clinerules` Rule 0/4 — a device file declares options and documented defaults only, and active values belong to `setups/<setup_id>.yaml`.
 9. **Migrate the five device YAMLs to `configurable_settings` — DONE (5 of 5).** Every class now carries its option sets (with `default: null` where the manual states none) and no instance wording.
    - Cycles / Samples: 14 settings each (SYNC / PORTS / FILTER + `auto_channel`, `pch_in_channel`, `pch_out_channel`) and **7 parts** (`t1..t6` + `fx`) with per-part `in_channel` / `out_channel`; the prose `midi_channels` field was retired in favour of `channel_model` + parts.
    - Zoom L6max: 5 globals — `mixer_control_via_midi`, `midi_out_mode`, `midi_channel` (int 1-16), `midi_clock_source`, `midi_clock_sync`.
@@ -216,11 +219,9 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
    - Drehbank: 3 editor-side thrus (`event_thru`, `realtime_thru`, `sysex_thru`), `menu_path: PC editor > Options`.
 
    Still open in the classes: L6max per-channel switches (phantom, PAD -20 dB, Hi-Z, MONO, USB 1/2-3/4 source) need a per-part applicability filter (`parts:` on `PartSetting`) before they can be modelled without the `t1_in` anti-pattern; Nord `Global Sync` division and `MIDI VEL SCALE` min/max are not modelled because the manual states no ranges.
-
-   Channel assignment (per-track / per-slot) is **not** modelled yet: it is instance state with 16 values per device, and needs the instance schema to hold it sensibly.
 10. **`app.py` ignores `configurable_settings`.** Same failure mode as `power` (§7.1): the Streamlit builder rebuilds the payload field-by-field, so saving a device from the GUI silently drops the block. Add an expander (or stop round-tripping through the form) before trusting the GUI again.
 
-11. **MCP config is machine-local (2026-11-17).** `docs/mcp-cline-settings.json` is only a **template**: the applied entry lives in Cline's user-profile `cline_mcp_settings.json` (paths in the README). A fresh clone starts with **no server attached**, and a stale entry fails silently — the process exits and no tools appear. The previous machine's entry also pointed at `i:\Programming\studio-brain` and at the removed `fastmcp` import, so it could not have worked even if copied. Verify by calling `get_studio_overview`; expected `active_setup: current_studio` with five owned units. **Verified 2026-11-17:** the owner attached the config and all seven tools answered live — `get_studio_overview`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `get_device_profile` (including the not-found path) and `validate_setup` (`ok: true`, zero errors/warnings, `channel_map: (no channel settings in this setup)`).
+11. **MCP config is machine-local (2026-11-17).** `docs/mcp-cline-settings.json` is only a **template**: the applied entry lives in Cline's user-profile `cline_mcp_settings.json` (paths in the README). A fresh clone starts with **no server attached**, and a stale entry fails silently — the process exits and no tools appear. The previous machine's entry also pointed at `i:\Programming\studio-brain` and at the removed `fastmcp` import, so it could not have worked even if copied. Verify by calling `get_studio_overview`; expected `active_setup: current_studio` with five owned units. **Verified 2026-11-17:** the owner attached the config and all seven tools answered live — `get_studio_overview`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `get_device_profile` (including the not-found path) and `validate_setup` (`ok: true`, zero errors/warnings). Since `parts` landed, the same rig now reports six `CHANNEL_SHARED` **info** lines (both Elektron units default to channels 1–6) and a populated channel map — sharing is never an error.
 
 ## 8. Validation (run after every device YAML)
 
@@ -229,7 +230,7 @@ cd c:\Programming\studio-brain
 python -c "import yaml; from schema import DeviceDefinition; DeviceDefinition.model_validate(yaml.safe_load(open('devices/<device_id>.yaml', encoding='utf-8'))); print('VALID')"
 ```
 
-**Environment note (2026-11-17):** the repo lives at `c:\Programming\studio-brain`. A `.venv` is present (Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0, mcp 2.3.0), so both `python` and `.venv\Scripts\python` validate fine. `fastmcp` and `docling` are **not** installed, so `server.py` and `ingest_manual.py` cannot run until they are.
+**Environment note (2026-11-17):** the repo lives at `c:\Programming\studio-brain`. A `.venv` is present (Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0, mcp 2.3.0), so both `python` and `.venv\Scripts\python` validate fine. `docling` is **not** installed, so `ingest_manual.py` cannot run; `server.py` needs only `mcp>=2.3.0` and is verified working through Cline.
 
 Extra checks worth running (they caught real defects in this project):
 
