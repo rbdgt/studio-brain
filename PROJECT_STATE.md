@@ -10,13 +10,13 @@ Read this file first, then `.clinerules`. Anything marked **DONE** should not be
 | :--- | :--- |
 | `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing 7 read-only tools: overview, inventory, device class, list/get setup, effective settings, validation |
 | `schema.py` | Pydantic `DeviceDefinition` + the option lists that drive both validation and the Streamlit dropdowns |
-| `device.schema.json` | **Generated** from `schema.py` — never hand-edit. `inventory.schema.json` and `setup.schema.json` are generated the same way |
+| `schemas/*.schema.json` | **Generated** from `schema.py` — never hand-edit. `device`, `inventory` and `setup`; every YAML points at one on line 1 |
 | `validation.py` | Cross-layer validator (`--setup`, `--all`, `--strict`, `--allow-new-gear`, `--json`) |
 | `ARCHITECTURE.md` | The binding 3-layer contract (class -> inventory -> setups) |
 | `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP entry |
 | `app.py` | Streamlit "Hardware YAML Builder" that writes `devices/*.yaml` |
 | `builder.py` | Pure merge/render layer behind `app.py`: overlays the form on the loaded file, preserves blocks the form cannot edit (`power`, `parts`, `part_settings`, `configurable_settings`, `channel_model`) |
-| `tests/` | Stdlib `unittest` regression suite (78 tests): part filters, setting relations, builder round-trip, one test per validator finding, schema freshness |
+| `tests/` | Stdlib `unittest` regression suite (79 tests): part filters, setting relations, builder round-trip, one test per validator finding, schema freshness + links |
 | `manuals/raw/*.md` | Docling transcripts of the PDFs — **read-only, never edit** |
 | `manuals/<device_id>.md` | Normalized 7-section manuals (see `manuals/_template.md`) |
 | `devices/<device_id>.yaml` | **Layer 1** device classes: ports, power, CC map, `configurable_settings`, `parts` |
@@ -30,7 +30,7 @@ Data flows one way: `manuals/raw` -> normalized manual -> `devices/<id>.yaml` (c
 
 1. **Never invent** CC numbers, connector types, TRS MIDI Type A/B, or signal levels. If the manual/owner doesn't state it, omit the field and say "not stated in manual" in `notes`.
 2. Manuals are normalized into **exactly 7 fixed headings**; every CC/NRPN row and implementation-matrix row must survive verbatim.
-3. Device YAMLs: line 1 is `# yaml-language-server: $schema=../device.schema.json`; conform to `schema.py`; mirror `devices/_example.yaml` (rewritten 2026-11-17 as a valid template — it is schema-checked by `tests/test_device_classes.py`).
+3. Device YAMLs: line 1 is `# yaml-language-server: $schema=../schemas/device.schema.json`; conform to `schema.py`; mirror `devices/_example.yaml` (rewritten 2026-11-17 as a valid template — it is schema-checked by `tests/test_device_classes.py`).
 4. **Ask 3–5 device-specific questions** (immutable physical quirks or missing manual specs) before writing each YAML — never how a menu option is currently set.
 5. Files starting with `_` are templates, never physical gear.
 6. Ignore `manuals/raw/` for studio queries — except when normalizing.
@@ -48,7 +48,7 @@ Data flows one way: `manuals/raw` -> normalized manual -> `devices/<id>.yaml` (c
 | `SIGNAL_LEVELS` | `+6dBu`, `+9.5dBu`, `+10dBu`, `+15dBu`, `+17dBu`, `cv_0_5v` |
 | `MIDI_THRU_MODES` | `switchable_out_thru` (now `hardware_thru_jack`, `configurable_soft_thru`, `switchable_out_thru`, `merged_out`, `none`) |
 
-**Also changed 2026-11-17 (do not revert):** `ControlSurface.display` is now `Optional[Literal[...]] = None`. `null` means *the panel has a display but the manual never states its type* (first needed by the ZOOM L6max, which documents brightness/power-saving settings but no panel type). Never write `"none"` for that case — `"none"` now strictly means "no display". `device.schema.json` was regenerated and all five device classes re-validated.
+**Also changed 2026-11-17 (do not revert):** `ControlSurface.display` is now `Optional[Literal[...]] = None`. `null` means *the panel has a display but the manual never states its type* (first needed by the ZOOM L6max, which documents brightness/power-saving settings but no panel type). Never write `"none"` for that case — `"none"` now strictly means "no display". `schemas/device.schema.json` was regenerated and all five device classes re-validated.
 
 **Also changed 2026-11-17 (3) — paired ranges:** `ConfigurableSetting.less_than` points at another `kind: int` setting that this value must stay **strictly below**. It exists because the Nord Modular's `MIDI VEL SCALE` is a min/max *pair* whose order the device enforces. The schema rejects an unknown target, a non-`int` pair, ranges that admit no legal combination and documented defaults that violate the order; the validator reports a rig whose two resolved values cross as **`SETTING_RELATION_INVALID`** and stays silent while only one half is set (the other is floating).
 
@@ -88,7 +88,7 @@ Rules:
 - If a capability does not exist at all (e.g. no thru jack), do **not** add a setting for it.
 - `key_parameters` stays the **fixed** CC map only; a unit whose CCs are user-assignable (Drehbank, L6max, Nord Modular) keeps `[]` and records the assignability rule in `midi_and_sync`/quirks.
 
-**Models added 2026-11-17 for the 3 layers:** `Part` (`id`, `label`, `kind`), `PartSetting` (per-part schema incl. `kind: channel`, `off_allowed`, `auto_allowed`, per-part `defaults`), `InventoryUnit`/`Inventory` (`unit_id`, `device_id`, `owned`, `availability`, `active_setup`), `GlobalClock`, `SetupParticipant` (dotted `settings`), `SetupConnection` (`from`/`to` aliases, `signal`, `cable`, `channel_map`), `SetupConfiguration` (`setup_id`, `mode`, `require_owned`, `timebase`). `DeviceDefinition` gained `channel_model`, `parts`, `part_settings`. `python schema.py` now writes **all three** schemas: `device.schema.json`, `inventory.schema.json`, `setup.schema.json`.
+**Models added 2026-11-17 for the 3 layers:** `Part` (`id`, `label`, `kind`), `PartSetting` (per-part schema incl. `kind: channel`, `off_allowed`, `auto_allowed`, per-part `defaults`), `InventoryUnit`/`Inventory` (`unit_id`, `device_id`, `owned`, `availability`, `active_setup`), `GlobalClock`, `SetupParticipant` (dotted `settings`), `SetupConnection` (`from`/`to` aliases, `signal`, `cable`, `channel_map`), `SetupConfiguration` (`setup_id`, `mode`, `require_owned`, `timebase`). `DeviceDefinition` gained `channel_model`, `parts`, `part_settings`. `python schema.py` now writes **all three** schemas into `schemas/`: `device.schema.json`, `inventory.schema.json`, `setup.schema.json`.
 
 Status 2026-11-17: the migration is **done** (§7.9) — no class file contains instance wording, and the capability/configuration boundary is settled (table above). What remains is tooling: `app.py` still drops `power`, a null `display` and `configurable_settings` on save (§7.1, §7.10).
 
@@ -114,7 +114,7 @@ Rules of use:
 - **Power that arrives over USB-C carries no extra port** — the USB port already covers it; describe it in `power` (`source: multiple`, `usb_bus_power: true`).
 - Removable media (microSD, CompactFlash) has **no connector enum** and is therefore described in `quirks_and_gotchas`, not faked as a port.
 
-After any `schema.py` edit: `python schema.py`, then confirm the new tokens appear in `device.schema.json`.
+After any `schema.py` edit: `python schema.py`, then confirm the new tokens appear in `schemas/device.schema.json`.
 
 ## 4. DONE — manual normalization (all six)
 
@@ -254,7 +254,7 @@ Extra checks worth running (they caught real defects in this project):
 python -c "import yaml,os; d=yaml.safe_load(open('devices/<id>.yaml',encoding='utf-8')); ids=[p['id'] for p in d['ports']]; print(len(ids), len(set(ids)), os.path.exists(d['identity']['manual_ref']), list(d))"
 ```
 
-Schema change discipline: edit `schema.py` lists **and** the mirrored `Literal`s, then run `python schema.py` (writes `device.schema.json`, `inventory.schema.json` and `setup.schema.json`), then re-validate every existing device YAML (a narrowed enum or a new required field can invalidate old files).
+Schema change discipline: edit `schema.py` lists **and** the mirrored `Literal`s, then run `python schema.py` (writes `schemas/device.schema.json`, `schemas/inventory.schema.json` and `schemas/setup.schema.json`), then re-validate every existing device YAML (a narrowed enum or a new required field can invalidate old files).
 
 ### Cross-layer validation (`validation.py`, added 2026-11-17)
 
@@ -268,7 +268,7 @@ python validation.py --setup plan --allow-new-gear # propose unowned units (neve
 **Part applicability (added 2026-11-17):** a setup may only set a per-part key on a lane listed in that `part_settings[].parts` filter. `l6max_1.ch5.phantom` is an error (`SETTING_NOT_APPLICABLE`, legal lanes ch1-ch4), `l6max_1.ch9.phantom` is `PART_UNKNOWN`, and `cycles_1.fx.in_channel` no longer silently validates. Regression suite (stdlib `unittest`, no extra dependencies):
 
 ```powershell
-python -m unittest discover -s tests -v     # 78 tests: part filters (21), class hygiene + relations + Nord (18), validator findings (27), builder round-trip (10), schema freshness (2)
+python -m unittest discover -s tests -v     # 79 tests: part filters (21), class hygiene + relations + Nord + schema links (19), validator findings (27), builder round-trip (10), schema freshness (2)
 ```
 
 Read-only. **Errors** = impossible (unknown unit/port/setting, illegal value, out→out, signal mismatch, Type A↔B, `require_owned` violation, a value on a non-applicable lane, a paired range that crosses its `less_than` bound). **Warnings** = risky (multiple clock masters, inert MIDI cycle, unowned or unavailable unit). **Info** = legal and often deliberate (channel sharing, polarity-agnostic ends, declared adapter). Every report ends with the channel-map line; channel sharing is never an error. The original 15 ad-hoc fixture cases now live permanently in `tests/test_validation_rules.py` (one test per finding, plus the acquisitions and `--allow-new-gear` paths).

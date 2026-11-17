@@ -30,15 +30,15 @@ class SchemaFreshnessTests(unittest.TestCase):
             for name in SCHEMAS:
                 with self.subTest(schema=name):
                     fresh = json.loads((Path(tmp) / name).read_text(encoding="utf-8"))
-                    checked_in = json.loads((ROOT / name).read_text(encoding="utf-8"))
+                    checked_in = json.loads((ROOT / "schemas" / name).read_text(encoding="utf-8"))
                     self.assertEqual(
                         checked_in,
                         fresh,
-                        f"{name} is stale or hand-edited - run `python schema.py`",
+                        f"schemas/{name} is stale or hand-edited - run `python schema.py`",
                     )
 
     def test_the_part_filter_is_documented_in_the_device_schema(self):
-        schema = json.loads((ROOT / "device.schema.json").read_text(encoding="utf-8"))
+        schema = json.loads((ROOT / "schemas" / "device.schema.json").read_text(encoding="utf-8"))
         parts = schema["$defs"]["PartSetting"]["properties"]["parts"]
         self.assertIn("Applicability filter", parts["description"])
 

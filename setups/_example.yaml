@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../setup.schema.json
+# yaml-language-server: $schema=../schemas/setup.schema.json
 # Template for a Layer 3 setup. Copy to setups/<setup_id>.yaml and fill in.
 # Only the deltas are stored: anything omitted inherits the class default.
 schema_version: "1.0"

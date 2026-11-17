@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../device.schema.json
+# yaml-language-server: $schema=../schemas/device.schema.json
 schema_version: "1.0"
 
 identity:

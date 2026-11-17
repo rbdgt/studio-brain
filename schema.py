@@ -511,6 +511,7 @@ class SetupConfiguration(FlexModel):
 
 
 def _write_schema(model: type[BaseModel], output_path: Path) -> Path:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(
         json.dumps(model.model_json_schema(by_alias=True), indent=2),
         encoding="utf-8",
@@ -518,12 +519,15 @@ def _write_schema(model: type[BaseModel], output_path: Path) -> Path:
     return output_path
 
 
-def export_json_schema(output_path: Path = Path("device.schema.json")) -> None:
-    """Back-compat helper: writes the device-class schema only (app.py imports this)."""
+SCHEMA_DIR = Path("schemas")
+
+
+def export_json_schema(output_path: Path = SCHEMA_DIR / "device.schema.json") -> None:
+    """Back-compat helper: writes the device-class schema only."""
     _write_schema(DeviceDefinition, output_path)
 
 
-def export_schemas(directory: Path = Path(".")) -> list[Path]:
+def export_schemas(directory: Path = SCHEMA_DIR) -> list[Path]:
     """Writes all three layer schemas so editors can validate every YAML."""
     return [
         _write_schema(DeviceDefinition, directory / "device.schema.json"),

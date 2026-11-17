@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=./inventory.schema.json
+# yaml-language-server: $schema=./schemas/inventory.schema.json
 schema_version: "1.0"
 
 # Layer 2 — the gear pool (see ARCHITECTURE.md).

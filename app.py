@@ -7,7 +7,7 @@ from schema import (
     CATEGORIES, CONNECTOR_TYPES, DISPLAY_TYPES, MARKET_STATUSES,
     MIDI_THRU_MODES, PARADIGMS, PORT_DIRS, PRICE_TIERS,
     ROUTING_BEHAVIORS, SIGNAL_LEVELS, SIGNAL_TYPES,
-    export_json_schema,
+    export_schemas,
 )
 from builder import (
     UNKNOWN_DISPLAY,
@@ -68,9 +68,9 @@ with st.sidebar:
     use_econ = st.checkbox("Economics & Gap-Finder Tags", value=bool(loaded.get("economics")))
 
     st.divider()
-    if st.button("Regenerate device.schema.json"):
-        export_json_schema(ROOT / "device.schema.json")
-        st.success("Updated device.schema.json")
+    if st.button("Regenerate JSON schemas"):
+        for written in export_schemas(ROOT / "schemas"):
+            st.success(f"Updated {written.relative_to(ROOT)}")
 
 # --- MAIN TABS ---
 tab_id, tab_sonic, tab_midi, tab_quirks = st.tabs([

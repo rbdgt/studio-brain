@@ -56,10 +56,9 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | :--- | :--- |
 | `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing `get_studio_overview`, `get_device_profile`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `validate_setup` |
 | `schema.py` | Pydantic `DeviceDefinition` + the option lists that drive validation and the GUI; also the Layer 2/3 models (`Inventory`, `SetupConfiguration`) |
-| `device.schema.json` | **Generated** from `schema.py` — never hand-edit (`python schema.py`) |
-| `inventory.schema.json`, `setup.schema.json` | **Generated** the same way; editor autocomplete for Layer 2 and Layer 3 |
+| `schemas/*.schema.json` | **Generated** from `schema.py` — never hand-edit (`python schema.py`). `device`, `inventory`, `setup`; every YAML's line 1 points at one |
 | `validation.py` | Cross-layer validator (read-only): `--setup`, `--all`, `--strict`, `--allow-new-gear`, `--json` |
-| `tests/` | Stdlib `unittest` suites: class hygiene + option lists, every validator finding, schema freshness, part filters |
+| `tests/` | Stdlib `unittest` suites: class hygiene + option lists, every validator finding, builder round-trip, schema freshness + links, part filters |
 | `app.py` | Streamlit hardware-YAML builder |
 | `builder.py` | Pure merge/render layer behind `app.py` (round-trip safe; unit-tested) |
 | `ingest_manual.py` | Docling PDF → markdown pipeline (GPU by default, `--ocr` to force OCR) |
@@ -92,7 +91,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 `manuals/<device_id>.md` → `devices/<device_id>.yaml`:
 
 1. Read the normalized manual's §1–§6.
-2. Follow `devices/_example.yaml`; line 1 must be `# yaml-language-server: $schema=../device.schema.json`.
+2. Follow `devices/_example.yaml`; line 1 must be `# yaml-language-server: $schema=../schemas/device.schema.json`.
 3. **Ask 3–5 targeted questions** about physical quirks, connector specifics and global settings before writing.
 4. Validate:
 
@@ -105,7 +104,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 ```powershell
 python schema.py                          # regenerate the three JSON schemas after any model edit
 python validation.py --all --strict       # every rig: warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v   # 78 tests: part filters, setting relations, builder round-trip, validator rules, schemas
+python -m unittest discover -s tests -v   # 79 tests: parts/relations, builder round-trip, validator rules, class hygiene, schema freshness + links
 ```
 
 ## Schema highlights

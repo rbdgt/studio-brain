@@ -26,8 +26,8 @@
      7. `## 7. Complete Manual Reference`
 
 4. **Interactive Gear Onboarding (`devices/<device_id>.yaml`):**
-   - Conform strictly to `device.schema.json` and follow the formatting of `devices/_example.yaml`.
-   - Always include `# yaml-language-server: $schema=../device.schema.json` on line 1.
+   - Conform strictly to `schemas/device.schema.json` and follow the formatting of `devices/_example.yaml`.
+   - Always include `# yaml-language-server: $schema=../schemas/device.schema.json` on line 1.
    - **Class vs. Instance Separation:** `devices/<device_id>.yaml` defines the *hardware class* (fixed I/O, capabilities, and configurable parameter schemas with `options` + factory `default`), never active studio menu states. Do NOT ask the user how configurable menu settings (e.g., `output_polarity`, MIDI sync mode, or active MIDI channel) are currently set during onboarding—record their available `options` and factory `default` from `manuals/` instead.
    - Only ask 3–5 targeted questions about **immutable physical quirks or missing manual specs** (e.g., unlabelled TRS MIDI polarity, hardware revisions, or custom mods) before writing `devices/<device_id>.yaml`.
    - Omit sections that do not apply to passive/utility hardware (such as `control_surface` or `midi_and_sync` on a patchbay).

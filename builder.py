@@ -20,7 +20,7 @@ import yaml
 from schema import DeviceDefinition
 
 UNKNOWN_DISPLAY = "(not stated)"
-SCHEMA_COMMENT = "# yaml-language-server: $schema=../device.schema.json"
+SCHEMA_COMMENT = "# yaml-language-server: $schema=../schemas/device.schema.json"
 
 #: Blocks the form owns. Everything else is preserved verbatim on save.
 FORM_KEYS = (

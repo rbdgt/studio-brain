@@ -49,7 +49,7 @@ from schema import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA_COMMENT = "# yaml-language-server: $schema=../device.schema.json"
+SCHEMA_COMMENT = "# yaml-language-server: $schema=../schemas/device.schema.json"
 MANUAL_HEADINGS = [f"## {n}." for n in range(1, 8)]
 
 # (exported list name, model, field, values) - the pairs that must stay identical.
@@ -254,6 +254,28 @@ class SettingRelationSchemaTests(unittest.TestCase):
         with self.assertRaises(ValidationError) as ctx:
             DeviceDefinition.model_validate(self._document(low=low, high=high))
         self.assertIn("violate less_than", str(ctx.exception))
+
+
+class SchemaLinkTests(unittest.TestCase):
+    """Every YAML points its editor at a real file under `schemas/`."""
+
+    def test_every_schema_header_resolves(self):
+        files = (
+            sorted((ROOT / "devices").glob("*.yaml"))
+            + sorted((ROOT / "setups").glob("*.yaml"))
+            + [ROOT / "inventory.yaml"]
+        )
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                first = path.read_text(encoding="utf-8").splitlines()[0].strip()
+                marker = "# yaml-language-server: $schema="
+                self.assertTrue(first.startswith(marker), f"{path.name} has no schema header")
+                target = first[len(marker):]
+                self.assertTrue(
+                    (path.parent / target).exists(),
+                    f"{path.name}: {target} does not resolve relative to {path.parent.name}/",
+                )
 
 
 class RepositoryDataTests(unittest.TestCase):
