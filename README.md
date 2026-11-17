@@ -59,13 +59,15 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `device.schema.json` | **Generated** from `schema.py` — never hand-edit (`python schema.py`) |
 | `inventory.schema.json`, `setup.schema.json` | **Generated** the same way; editor autocomplete for Layer 2 and Layer 3 |
 | `validation.py` | Cross-layer validator (read-only): `--setup`, `--all`, `--strict`, `--allow-new-gear`, `--json` |
+| `tests/` | Stdlib `unittest` suites: class hygiene + option lists, every validator finding, schema freshness, part filters |
 | `app.py` | Streamlit hardware-YAML builder |
+| `builder.py` | Pure merge/render layer behind `app.py` (round-trip safe; unit-tested) |
 | `ingest_manual.py` | Docling PDF → markdown pipeline (GPU by default, `--ocr` to force OCR) |
 | `manuals/raw/*.md` | Raw Docling transcripts — **read-only source of truth** |
 | `manuals/<device_id>.md` | Normalized manuals in the fixed 7-section format |
 | `manuals/_template.md` | The 7-section format contract |
 | `devices/<device_id>.yaml` | Validated device **classes** (Layer 1) |
-| `devices/_example.yaml` | Formatting reference — **not** physical gear |
+| `devices/_example.yaml` | Schema-valid class template — **not** physical gear (a test keeps it valid) |
 | `inventory.yaml`, `setups/` | Layer 2 (units, ownership) and Layer 3 (rigs) — see `ARCHITECTURE.md` |
 | `ARCHITECTURE.md` | The binding 3-layer contract |
 | `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP config |
@@ -98,6 +100,14 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 .\.venv\Scripts\python -c "import yaml; from schema import DeviceDefinition; DeviceDefinition.model_validate(yaml.safe_load(open('devices/<device_id>.yaml', encoding='utf-8'))); print('VALID')"
 ```
 
+## Verification (run before trusting a change)
+
+```powershell
+python schema.py                          # regenerate the three JSON schemas after any model edit
+python validation.py --all --strict       # every rig: warnings fail, channel sharing stays info
+python -m unittest discover -s tests -v   # 78 tests: part filters, setting relations, builder round-trip, validator rules, schemas
+```
+
 ## Schema highlights
 
 - **Ports** carry `id`, `label`, `dir`, `signal`, `connector`, optional `level` and `notes` — the unique `id` is what makes graph tracing deterministic.
@@ -107,6 +117,8 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 - **`midi_thru_mode`**: `hardware_thru_jack`, `configurable_soft_thru`, `switchable_out_thru`, `merged_out`, `none` — "a menu setting masquerading as a thru jack" is a real loop hazard, so it gets its own value.
 - **`control_surface`** records the ergonomics: paradigm, display, tactile inputs, what is hands-on vs menu-buried. `display` may be `null` when the panel has a screen whose type the manual never states — `null` means "undocumented", `none` means "no display".
 - **Class vs. instance:** `devices/<device_id>.yaml` is the **class** — fixed I/O, capabilities, and `configurable_settings` (each with `kind: enum|bool|int`, `options` or `minimum`/`maximum`, and the factory `default`). The **per-rig** values for a specific unit belong in `setups/<setup_id>.yaml` under `participants[].settings`. Never write an active menu state ("currently set to…") into a device file; validators enforce that a `default` lies inside its `options`/range and that setting `id`s are unique.
+- **`parts` + `part_settings`** model lanes once (`t1`, `slot_a`, L6max `ch1`) instead of per-track keys like `t1_in`. A `parts:` list on a part setting is an **applicability filter** — empty means every declared lane, otherwise only those lanes may be set in a setup; anything else is a `SETTING_NOT_APPLICABLE` error, and factory `defaults` may not target a lane outside the filter.
+- **Paired ranges** put `less_than: <setting id>` on the lower bound (e.g. `vel_scale_min` < `vel_scale_max`). The schema rejects an unknown or non-`int` target, ranges with no legal combination, and defaults that break the order; the validator rejects a rig whose resolved values cross (`SETTING_RELATION_INVALID`), and stays silent while only half the pair is set.
 
 If a spec can't be expressed by the schema, **extend the schema** (lists *and* mirrored `Literal`s, then regenerate) rather than writing something untrue.
 

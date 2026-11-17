@@ -169,6 +169,21 @@ def as_bool(value: Any) -> Optional[bool]:
     return None
 
 
+def as_int(value: Any) -> Optional[int]:
+    """Coerce a stored scalar to int, or None when it is not an integer."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str):
+        token = value.strip()
+        if token.lstrip("-").isdigit():
+            return int(token)
+    return None
+
+
 def value_is_legal(setting: Any, value: Scalar) -> bool:
     kind = setting.kind
     if kind == "enum":
@@ -205,6 +220,8 @@ def resolved_settings(device: DeviceDefinition, participant: SetupParticipant) -
             resolved.setdefault(f"{part_id}.{part_setting.id}", value)
         if part_setting.default is not None:
             for part in device.parts:
+                if part_setting.parts and part.id not in part_setting.parts:
+                    continue
                 resolved.setdefault(f"{part.id}.{part_setting.id}", part_setting.default)
     return resolved
 
@@ -361,14 +378,23 @@ def midi_cycles(connections: list[Any]) -> list[list[str]]:
 # ---------------------------------------------------------------- channel map
 
 
-def build_channel_map(participants: list[Any], resolved_by_unit: dict[str, dict[str, Any]], report: Report) -> str:
+def build_channel_map(
+    participants: list[Any],
+    resolved_by_unit: dict[str, dict[str, Any]],
+    report: Report,
+    devices_by_unit: Optional[dict[str, DeviceDefinition]] = None,
+) -> str:
     per_unit: dict[str, list[str]] = {}
     owners: dict[str, list[str]] = {}
 
     for participant in participants:
         entries: list[str] = []
+        device = (devices_by_unit or {}).get(participant.unit_id)
+        channel_settings = {s.id for s in (device.part_settings if device else []) if s.kind == "channel"}
         for key, value in sorted(resolved_by_unit[participant.unit_id].items()):
             if "." not in key:
+                continue
+            if device is not None and key.partition(".")[2] not in channel_settings:
                 continue
             token = str(value).strip().upper()
             entries.append(f"{key}={token}")
@@ -502,6 +528,14 @@ def validate_setup(
                     unit_id=unit.unit_id,
                     setting=key,
                 )
+            elif part_scoped and setting.parts and part.id not in setting.parts:
+                report.add(
+                    "error",
+                    "SETTING_NOT_APPLICABLE",
+                    f"setting '{key}' exists on {unit.device_id}, but only for parts {', '.join(setting.parts)}",
+                    unit_id=unit.unit_id,
+                    setting=key,
+                )
             elif not value_is_legal(setting, value):
                 report.add(
                     "error",
@@ -512,6 +546,22 @@ def validate_setup(
                     + ")",
                     unit_id=unit.unit_id,
                     setting=key,
+                )
+
+        for setting in device.configurable_settings:
+            if setting.less_than is None:
+                continue
+            left = as_int(resolved_by_unit[unit.unit_id].get(setting.id))
+            right = as_int(resolved_by_unit[unit.unit_id].get(setting.less_than))
+            if left is None or right is None:
+                continue
+            if left >= right:
+                report.add(
+                    "error",
+                    "SETTING_RELATION_INVALID",
+                    f"'{setting.id}' ({left}) must stay below '{setting.less_than}' ({right}) on {unit.device_id}",
+                    unit_id=unit.unit_id,
+                    setting=setting.id,
                 )
 
         if not unit.owned:
@@ -663,7 +713,8 @@ def validate_setup(
 
     # --- channel map + report ------------------------------------------------
     participants_with_class = [p for p in setup.participants if p.unit_id in resolved_by_unit]
-    report.channel_map = build_channel_map(participants_with_class, resolved_by_unit, report)
+    devices_by_unit = {uid: dev for uid, (_, dev) in participant_devices.items()}
+    report.channel_map = build_channel_map(participants_with_class, resolved_by_unit, report, devices_by_unit)
     return report
 
 

@@ -1,0 +1,290 @@
+"""Layer-1 hygiene: every real class plus the option lists that drive validation.
+
+`schema.py` keeps a shared list **and** a mirrored `Literal` for each enum; a
+list edited without its Literal (or vice versa) silently desynchronises the
+validator from the GUI dropdowns. These tests make that impossible to miss.
+
+Run from the repository root:
+
+    python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+from typing import Literal, get_args, get_origin
+
+import yaml
+from pydantic import ValidationError
+
+from schema import (
+    AVAILABILITIES,
+    CATEGORIES,
+    CHANNEL_MODELS,
+    CONNECTOR_TYPES,
+    DISPLAY_TYPES,
+    MARKET_STATUSES,
+    MIDI_THRU_MODES,
+    PARADIGMS,
+    PART_KINDS,
+    PORT_DIRS,
+    PRICE_TIERS,
+    ROUTING_BEHAVIORS,
+    SETTING_KINDS,
+    SIGNAL_LEVELS,
+    SIGNAL_TYPES,
+    ConfigurableSetting,
+    ControlSurface,
+    DeviceDefinition,
+    Economics,
+    InternalRoute,
+    Inventory,
+    InventoryUnit,
+    MidiAndSync,
+    Part,
+    PartSetting,
+    Port,
+    SetupConfiguration,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_COMMENT = "# yaml-language-server: $schema=../device.schema.json"
+MANUAL_HEADINGS = [f"## {n}." for n in range(1, 8)]
+
+# (exported list name, model, field, values) - the pairs that must stay identical.
+MIRRORS = [
+    ("PORT_DIRS", Port, "dir", PORT_DIRS),
+    ("SIGNAL_TYPES", Port, "signal", SIGNAL_TYPES),
+    ("CONNECTOR_TYPES", Port, "connector", CONNECTOR_TYPES),
+    ("SIGNAL_LEVELS", Port, "level", SIGNAL_LEVELS),
+    ("ROUTING_BEHAVIORS", InternalRoute, "behavior", ROUTING_BEHAVIORS),
+    ("PARADIGMS", ControlSurface, "paradigm", PARADIGMS),
+    ("DISPLAY_TYPES", ControlSurface, "display", DISPLAY_TYPES),
+    ("MIDI_THRU_MODES", MidiAndSync, "midi_thru_mode", MIDI_THRU_MODES),
+    ("PRICE_TIERS", Economics, "price_tier", PRICE_TIERS),
+    ("MARKET_STATUSES", Economics, "market_status", MARKET_STATUSES),
+    ("PART_KINDS", Part, "kind", PART_KINDS),
+    ("SETTING_KINDS", PartSetting, "kind", SETTING_KINDS),
+    ("SETTING_KINDS", ConfigurableSetting, "kind", SETTING_KINDS),
+    ("AVAILABILITIES", InventoryUnit, "availability", AVAILABILITIES),
+    ("CHANNEL_MODELS", DeviceDefinition, "channel_model", CHANNEL_MODELS),
+]
+
+ALL_LISTS = {
+    "CATEGORIES": CATEGORIES,
+    "PORT_DIRS": PORT_DIRS,
+    "SIGNAL_TYPES": SIGNAL_TYPES,
+    "CONNECTOR_TYPES": CONNECTOR_TYPES,
+    "SIGNAL_LEVELS": SIGNAL_LEVELS,
+    "ROUTING_BEHAVIORS": ROUTING_BEHAVIORS,
+    "PARADIGMS": PARADIGMS,
+    "DISPLAY_TYPES": DISPLAY_TYPES,
+    "MIDI_THRU_MODES": MIDI_THRU_MODES,
+    "PRICE_TIERS": PRICE_TIERS,
+    "MARKET_STATUSES": MARKET_STATUSES,
+    "PART_KINDS": PART_KINDS,
+    "SETTING_KINDS": SETTING_KINDS,
+    "AVAILABILITIES": AVAILABILITIES,
+    "CHANNEL_MODELS": CHANNEL_MODELS,
+}
+
+
+def _literal_values(annotation) -> set:
+    """Every value of a (possibly Optional) Literal annotation."""
+    values: list = []
+    stack = [annotation]
+    while stack:
+        candidate = stack.pop()
+        if get_origin(candidate) is Literal:
+            values.extend(get_args(candidate))
+        else:
+            stack.extend(get_args(candidate))
+    return set(values)
+
+
+def device_files() -> list[Path]:
+    return sorted(
+        path for path in (ROOT / "devices").glob("*.yaml") if not path.stem.startswith("_")
+    )
+
+
+def load_raw(path: Path) -> dict:
+    with path.open(encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or {}
+
+
+class OptionListTests(unittest.TestCase):
+    def test_every_list_is_non_empty_and_free_of_duplicates(self):
+        for name, values in ALL_LISTS.items():
+            with self.subTest(list=name):
+                self.assertTrue(values, f"{name} is empty")
+                self.assertEqual(len(values), len(set(values)), f"{name} has duplicates")
+
+    def test_every_list_matches_its_mirrored_literal(self):
+        for name, model, field, values in MIRRORS:
+            with self.subTest(list=name, model=model.__name__, field=field):
+                annotation = model.model_fields[field].annotation
+                self.assertEqual(
+                    _literal_values(annotation),
+                    set(values),
+                    f"{name} and {model.__name__}.{field} disagree - edit both",
+                )
+
+
+class RealClassTests(unittest.TestCase):
+    def test_every_class_validates(self):
+        files = device_files()
+        self.assertTrue(files, "no device classes found")
+        for path in files:
+            with self.subTest(device=path.stem):
+                DeviceDefinition.model_validate(load_raw(path))
+
+    def test_line_1_is_the_schema_comment(self):
+        for path in device_files():
+            with self.subTest(device=path.stem):
+                first = path.read_text(encoding="utf-8").splitlines()[0].strip()
+                self.assertEqual(first, SCHEMA_COMMENT)
+
+    def test_port_ids_are_unique(self):
+        for path in device_files():
+            with self.subTest(device=path.stem):
+                ids = [port["id"] for port in load_raw(path).get("ports") or []]
+                self.assertEqual(len(ids), len(set(ids)), f"duplicate port ids in {path.name}")
+
+    def test_manual_ref_resolves_to_a_normalized_manual(self):
+        for path in device_files():
+            with self.subTest(device=path.stem):
+                ref = (load_raw(path).get("identity") or {}).get("manual_ref")
+                self.assertTrue(ref, f"{path.name} has no manual_ref")
+                manual = ROOT / ref
+                self.assertTrue(manual.exists(), f"{path.name} -> {ref} does not exist")
+                text = manual.read_text(encoding="utf-8")
+                missing = [heading for heading in MANUAL_HEADINGS if heading not in text]
+                self.assertFalse(missing, f"{ref} is missing sections {missing}")
+
+    def test_lane_ids_and_filters_are_internally_consistent(self):
+        for path in device_files():
+            with self.subTest(device=path.stem):
+                raw = load_raw(path)
+                parts = [part["id"] for part in raw.get("parts") or []]
+                self.assertEqual(len(parts), len(set(parts)), "duplicate part ids")
+                ids = [setting["id"] for setting in raw.get("part_settings") or []]
+                self.assertEqual(len(ids), len(set(ids)), "duplicate part_settings ids")
+                for setting in raw.get("part_settings") or []:
+                    unknown = sorted(set(setting.get("parts") or []) - set(parts))
+                    self.assertFalse(unknown, f"{setting['id']} filters undeclared lanes {unknown}")
+                    outside = sorted(set(setting.get("defaults") or {}) - set(parts))
+                    self.assertFalse(outside, f"{setting['id']} defaults target undeclared lanes {outside}")
+
+
+class NordModularClassTests(unittest.TestCase):
+    """Two owner-confirmed globals that the manual left under-specified."""
+
+    @classmethod
+    def setUpClass(cls):
+        with (ROOT / "devices" / "clavia_nord_modular.yaml").open(encoding="utf-8") as fh:
+            cls.nord = DeviceDefinition.model_validate(yaml.safe_load(fh))
+        cls.by_id = {setting.id: setting for setting in cls.nord.configurable_settings}
+
+    def test_global_sync_is_a_bounded_owner_range(self):
+        setting = self.by_id["global_sync"]
+        self.assertEqual(setting.menu_path, "SYSTEM > SYNTH > GLOBAL SYNC")
+        self.assertEqual(setting.kind, "int")
+        self.assertEqual((setting.minimum, setting.maximum), (1, 32))
+        self.assertEqual(setting.unit, "quarter notes")
+        self.assertEqual(setting.source, "owner")
+        self.assertIsNone(setting.default, "no documented factory default may be invented")
+
+    def test_velocity_scale_is_an_ordered_pair(self):
+        low, high = self.by_id["vel_scale_min"], self.by_id["vel_scale_max"]
+        for setting in (low, high):
+            self.assertEqual(setting.menu_path, "SYSTEM > SYNTH > MIDI VEL SCALE")
+            self.assertEqual(setting.kind, "int")
+            self.assertEqual((setting.minimum, setting.maximum), (0, 127))
+            self.assertEqual(setting.source, "owner")
+            self.assertIsNone(setting.default)
+        self.assertEqual(low.less_than, "vel_scale_max")
+        self.assertIsNone(high.less_than)
+
+
+class SettingRelationSchemaTests(unittest.TestCase):
+    """`less_than` is a class-level declaration, so the schema must police it."""
+
+    @staticmethod
+    def _document(low_extra=None, high_extra=None, low=None, high=None):
+        return {
+            "identity": {"manufacturer": "test", "model": "paired"},
+            "configurable_settings": [
+                low or {"id": "low", "kind": "int", "minimum": 0, "maximum": 127, **(low_extra or {})},
+                high or {"id": "high", "kind": "int", "minimum": 0, "maximum": 127, **(high_extra or {})},
+            ],
+        }
+
+    def test_a_legal_pair_validates(self):
+        device = DeviceDefinition.model_validate(self._document(low_extra={"less_than": "high"}))
+        self.assertEqual(device.configurable_settings[0].less_than, "high")
+
+    def test_unknown_target_is_rejected(self):
+        with self.assertRaises(ValidationError) as ctx:
+            DeviceDefinition.model_validate(self._document(low_extra={"less_than": "nope"}))
+        self.assertIn("references unknown setting", str(ctx.exception))
+
+    def test_self_reference_is_rejected(self):
+        with self.assertRaises(ValidationError) as ctx:
+            DeviceDefinition.model_validate(self._document(low_extra={"less_than": "low"}))
+        self.assertIn("must reference another setting", str(ctx.exception))
+
+    def test_non_int_pair_is_rejected(self):
+        other = {"id": "high", "kind": "bool"}
+        with self.assertRaises(ValidationError) as ctx:
+            DeviceDefinition.model_validate(self._document(low_extra={"less_than": "high"}, high=other))
+        self.assertIn("needs two kind=int", str(ctx.exception))
+
+    def test_impossible_ranges_are_rejected(self):
+        low = {"id": "low", "kind": "int", "minimum": 100, "maximum": 127, "less_than": "high"}
+        high = {"id": "high", "kind": "int", "minimum": 0, "maximum": 50}
+        with self.assertRaises(ValidationError) as ctx:
+            DeviceDefinition.model_validate(self._document(low=low, high=high))
+        self.assertIn("no value can stay below", str(ctx.exception))
+
+    def test_documented_defaults_must_obey_the_relation(self):
+        low = {"id": "low", "kind": "int", "minimum": 0, "maximum": 127, "less_than": "high", "default": "90"}
+        high = {"id": "high", "kind": "int", "minimum": 0, "maximum": 127, "default": "20"}
+        with self.assertRaises(ValidationError) as ctx:
+            DeviceDefinition.model_validate(self._document(low=low, high=high))
+        self.assertIn("violate less_than", str(ctx.exception))
+
+
+class RepositoryDataTests(unittest.TestCase):
+    def test_inventory_validates_and_points_at_a_real_setup(self):
+        inventory = Inventory.model_validate(load_raw(ROOT / "inventory.yaml"))
+        self.assertTrue(inventory.units, "inventory has no units")
+        if inventory.active_setup:
+            self.assertTrue((ROOT / "setups" / f"{inventory.active_setup}.yaml").exists())
+        for unit in inventory.units:
+            with self.subTest(unit=unit.unit_id):
+                self.assertTrue((ROOT / "devices" / f"{unit.device_id}.yaml").exists())
+
+    def test_every_setup_validates(self):
+        files = sorted(p for p in (ROOT / "setups").glob("*.yaml") if not p.stem.startswith("_"))
+        self.assertTrue(files, "no setups found")
+        for path in files:
+            with self.subTest(setup=path.stem):
+                SetupConfiguration.model_validate(load_raw(path))
+
+    def test_example_template_is_valid_and_keeps_its_purpose(self):
+        path = ROOT / "devices" / "_example.yaml"
+        first = path.read_text(encoding="utf-8").splitlines()[0].strip()
+        self.assertEqual(first, SCHEMA_COMMENT)
+        example = DeviceDefinition.model_validate(load_raw(path))
+        self.assertTrue(example.configurable_settings, "template must show configurable_settings")
+        self.assertTrue(example.parts, "template must show parts")
+        self.assertTrue(
+            [setting for setting in example.part_settings if setting.parts],
+            "template must show a parts: applicability filter",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

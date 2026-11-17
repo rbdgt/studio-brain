@@ -143,6 +143,19 @@
           "description": "Increment for kind=int, if the device steps",
           "title": "Step"
         },
+        "less_than": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Id of another kind=int setting on the same device that this value must stay strictly below (paired ranges, e.g. velocity min < velocity max).",
+          "title": "Less Than"
+        },
         "unit": {
           "anyOf": [
             {
@@ -531,6 +544,14 @@
           "description": "e.g. \"in_channel\", \"out_channel\", \"output\"",
           "title": "Id",
           "type": "string"
+        },
+        "parts": {
+          "description": "Applicability filter: the Part ids this setting exists on. Empty = every declared part.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Parts",
+          "type": "array"
         },
         "kind": {
           "default": "enum",

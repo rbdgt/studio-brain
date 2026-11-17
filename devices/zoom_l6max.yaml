@@ -205,6 +205,57 @@ midi_and_sync:
   program_change_rx: true
   key_parameters: []
 
+# Audio lanes, not MIDI parts: the mixer's channels carry no MIDI channel of
+# their own (one global MIDI Channel addresses the whole unit), so
+# channel_model is deliberately left unset while these lanes carry the
+# per-channel switches.
+parts:
+  - { id: "ch1", label: "INPUT 1", kind: "mixer_channel" }
+  - { id: "ch2", label: "INPUT 2", kind: "mixer_channel" }
+  - { id: "ch3", label: "INPUT 3", kind: "mixer_channel" }
+  - { id: "ch4", label: "INPUT 4", kind: "mixer_channel" }
+  - { id: "ch5", label: "INPUT 5 (stereo 5/6, L)", kind: "mixer_channel" }
+  - { id: "ch6", label: "INPUT 6 (stereo 5/6, R)", kind: "mixer_channel" }
+  - { id: "ch7", label: "INPUT 7 (stereo 7/8, L/MONO)", kind: "mixer_channel" }
+  - { id: "ch8", label: "INPUT 8 (stereo 7/8, R)", kind: "mixer_channel" }
+
+part_settings:
+  - id: "phantom"
+    kind: "bool"
+    parts: ["ch1", "ch2", "ch3", "ch4"]
+    source: "manual"
+    notes: "+48 V phantom power is available on INPUT 1-4 only, channel total <= 20 mA. Factory default not stated."
+
+  - id: "pad_minus_20"
+    kind: "bool"
+    parts: ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8"]
+    source: "manual"
+    notes: "PAD -20 dB attenuates the channel input: max input is +4 dBu at PAD 0 dB and +24 dBu at PAD -20 dB. Factory default not stated."
+
+  - id: "hi_z"
+    kind: "bool"
+    parts: ["ch1", "ch2", "ch3", "ch4"]
+    source: "manual"
+    notes: "Hi-Z raises the TRS input impedance from >= 18 kOhm to >= 1 MOhm for instruments. Phantom, Hi-Z and the combo jack exist on INPUT 1-4 only. Factory default not stated."
+
+  - id: "mono"
+    kind: "bool"
+    parts: ["ch5", "ch6"]
+    source: "manual"
+    notes: "The MONO button acts on the INPUT 5/6 pair as a whole: it turns the stereo channel into two independent mono inputs, so both lanes always carry the same state. Factory default not stated."
+
+  - id: "usb_1_2_source"
+    kind: "bool"
+    parts: ["ch7"]
+    source: "manual"
+    notes: "Channel 7 can instead take USB 1/2 from a host. Modelled separately from usb_3_4_source because the manual ties one USB pair to one lane. Factory default not stated."
+
+  - id: "usb_3_4_source"
+    kind: "bool"
+    parts: ["ch8"]
+    source: "manual"
+    notes: "Channel 8 can instead take USB 3/4 from a host; selecting USB 3/4 DISABLES the INPUT 8 jacks. Factory default not stated."
+
 configurable_settings:
   - id: "mixer_control_via_midi"
     menu_path: "MENU > MIXER > Mixer Control via MIDI"
@@ -267,6 +318,7 @@ quirks_and_gotchas:
   - "Battery runtime depends on the battery-type setting matching the installed cells; if it is wrong the runtime meter lies. Alkaline ~1.5 h, NiMH 1900 mAh ~2.5 h, lithium ~5 h for 14-track recording with phantom off."
   - "With AI Noise Reduction selected, EFX RTN is not adjustable and TAP starts the environmental-noise analysis instead of setting delay tempo."
   - "BOUNCE combines 8 recorded tracks into a bounce track and EMPTIES tracks 1-8; the pre-bounce state can be restored from the Confirm/UNDO screen, but only until the next destructive operation."
+  - "The per-channel switches (phantom, PAD -20 dB, Hi-Z, MONO, USB input source) live in part_settings on the mixer-channel lanes ch1-ch8, because they differ per channel and cannot be expressed as device-wide options. The mixer has one global MIDI Channel and no per-channel MIDI address, so channel_model stays unset."
 
 economics:
   solves_problems:

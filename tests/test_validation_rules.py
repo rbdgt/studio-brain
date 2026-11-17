@@ -1,0 +1,391 @@
+"""One test per validator finding: every error, warning and info class.
+
+`validation.py` was originally exercised with 15 ad-hoc fixture cases that were
+thrown away after the session. This file keeps them: synthetic classes are
+written into a throwaway repo root, so nothing here touches studio data.
+
+Run from the repository root:
+
+    python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+from validation import validate_setup
+
+SEVERITY_BUCKETS = {"error": "errors", "warning": "warnings", "info": "info"}
+
+
+class Fixture:
+    """A throwaway repository root: devices/, setups/ and inventory.yaml."""
+
+    def __init__(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "devices").mkdir()
+        (self.root / "setups").mkdir()
+
+    def close(self):
+        self._tmp.cleanup()
+
+    def device(self, device_id, document):
+        self._write(self.root / "devices" / f"{device_id}.yaml", document)
+
+    def device_text(self, device_id, text):
+        (self.root / "devices" / f"{device_id}.yaml").write_text(text, encoding="utf-8")
+
+    def inventory(self, units, active_setup="case"):
+        self._write(
+            self.root / "inventory.yaml",
+            {"schema_version": "1.0", "active_setup": active_setup, "units": units},
+        )
+
+    def setup(
+        self,
+        participants,
+        connections=None,
+        require_owned=False,
+        timebase=None,
+        setup_id="case",
+        name="case",
+    ):
+        document = {
+            "schema_version": "1.0",
+            "setup_id": setup_id,
+            "name": name,
+            "require_owned": require_owned,
+            "participants": participants,
+        }
+        if connections is not None:
+            document["connections"] = connections
+        if timebase is not None:
+            document["timebase"] = timebase
+        self._write(self.root / "setups" / f"{setup_id}.yaml", document)
+
+    def validate(self, setup_id="case", **kwargs):
+        return validate_setup(setup_id, root=self.root, **kwargs)
+
+    _write = staticmethod(
+        lambda path, document: path.write_text(
+            yaml.safe_dump(document, sort_keys=False), encoding="utf-8"
+        )
+    )
+
+
+def port(port_id, direction, signal, connector, level=None, notes=None):
+    entry = {"id": port_id, "label": port_id.upper(), "dir": direction, "signal": signal, "connector": connector}
+    if level:
+        entry["level"] = level
+    if notes:
+        entry["notes"] = notes
+    return entry
+
+
+def device(model="Test Box", ports=(), **extra):
+    document = {"identity": {"manufacturer": "test", "model": model}, "ports": list(ports)}
+    document.update(extra)
+    return document
+
+
+def unit(unit_id, device_id, owned=True):
+    return {"unit_id": unit_id, "device_id": device_id, "owned": owned}
+
+
+def codes(report, severity="error"):
+    return [finding.code for finding in getattr(report, SEVERITY_BUCKETS[severity])]
+
+
+class FixtureCase(unittest.TestCase):
+    def setUp(self):
+        self.fx = Fixture()
+        self.addCleanup(self.fx.close)
+
+
+class ConnectionTests(FixtureCase):
+    def _pair(self, out_port, in_port, signal, cable=None):
+        self.fx.device("source_box", device("Source", [out_port]))
+        self.fx.device("target_box", device("Target", [in_port]))
+        self.fx.inventory([unit("src_1", "source_box"), unit("dst_1", "target_box")])
+        connection = {"id": "c1", "from": f"src_1.{out_port['id']}", "to": f"dst_1.{in_port['id']}", "signal": signal}
+        if cable:
+            connection["cable"] = cable
+        self.fx.setup([{"unit_id": "src_1"}, {"unit_id": "dst_1"}], connections=[connection])
+        return self.fx.validate()
+
+    def test_signal_mismatch_is_an_error(self):
+        report = self._pair(
+            port("main_out", "out", "audio", "trs_1_4", "+4dBu"),
+            port("midi_in", "in", "midi", "din_5"),
+            "audio",
+        )
+        self.assertIn("SIGNAL_MISMATCH", codes(report, "error"))
+        self.assertFalse(report.ok)
+
+    def test_out_to_out_is_an_error(self):
+        report = self._pair(
+            port("out_a", "out", "audio", "trs_1_4"),
+            port("out_b", "out", "audio", "trs_1_4"),
+            "audio",
+        )
+        self.assertIn("DIRECTION_INVALID", codes(report, "error"))
+
+    def test_trs_polarity_mismatch_is_an_error(self):
+        report = self._pair(
+            port("midi_out", "out", "midi", "trs_3_5_midi_a"),
+            port("midi_in", "in", "midi", "trs_3_5_midi_b"),
+            "midi",
+        )
+        self.assertIn("MIDI_POLARITY_MISMATCH", codes(report, "error"))
+
+    def test_agnostic_polarity_and_declared_adapter_are_info(self):
+        report = self._pair(
+            port("midi_out", "out", "midi", "din_5"),
+            port("midi_in", "in", "midi", "trs_3_5_midi_a"),
+            "midi",
+            cable="3.5 mm TRS (Type A) -> 5-pin DIN adapter",
+        )
+        self.assertIn("MIDI_POLARITY_AGNOSTIC", codes(report, "info"))
+        self.assertIn("ADAPTER_DECLARED", codes(report, "info"))
+        self.assertNotIn("ADAPTER_REQUIRED", codes(report, "warning"))
+
+    def test_din_without_a_declared_adapter_warns(self):
+        report = self._pair(
+            port("midi_out", "out", "midi", "din_5"),
+            port("midi_in", "in", "midi", "trs_3_5_midi_a"),
+            "midi",
+        )
+        self.assertIn("ADAPTER_REQUIRED", codes(report, "warning"))
+        self.assertTrue(report.ok, "a missing adapter is a warning, not an error")
+
+    def test_usb_b_to_usb_c_is_an_error(self):
+        report = self._pair(
+            port("usb", "bidir", "usb_data", "usb_b"),
+            port("usb", "bidir", "usb_data", "usb_c"),
+            "usb_data",
+        )
+        self.assertIn("USB_CONNECTOR_MISMATCH", codes(report, "error"))
+
+    def test_balanced_unbalanced_pair_is_info(self):
+        report = self._pair(
+            port("out", "out", "audio", "ts_1_4"),
+            port("in", "in", "audio", "trs_1_4"),
+            "audio",
+        )
+        self.assertIn("BALANCE_MISMATCH", codes(report, "info"))
+        self.assertEqual(codes(report, "error"), [])
+
+
+class ClockTests(FixtureCase):
+    def test_two_clock_masters_warn(self):
+        self.fx.device("clock_box", device(midi_and_sync={"clock_tx": True}))
+        self.fx.inventory([unit("a_1", "clock_box"), unit("b_1", "clock_box")])
+        self.fx.setup([{"unit_id": "a_1"}, {"unit_id": "b_1"}])
+        report = self.fx.validate()
+        self.assertIn("MULTIPLE_CLOCK_MASTERS", codes(report, "warning"))
+        self.assertTrue(report.ok)
+
+    def test_declared_master_must_actually_transmit(self):
+        self.fx.device("clock_box", device("Clock", midi_and_sync={"clock_tx": True}))
+        self.fx.device("follower_box", device("Follower", midi_and_sync={"clock_tx": False}))
+        self.fx.inventory([unit("a_1", "clock_box"), unit("b_1", "follower_box")])
+        self.fx.setup(
+            [{"unit_id": "a_1"}, {"unit_id": "b_1"}],
+            timebase={"master": "b_1", "bpm": 120},
+        )
+        report = self.fx.validate()
+        self.assertIn("TIMEBASE_MASTER_NOT_TRANSMITTING", codes(report, "warning"))
+
+    def test_receivers_without_a_master_warn(self):
+        self.fx.device("follower_box", device("Follower", midi_and_sync={"clock_rx": True, "clock_tx": False}))
+        self.fx.inventory([unit("a_1", "follower_box")])
+        self.fx.setup([{"unit_id": "a_1"}])
+        report = self.fx.validate()
+        self.assertIn("CLOCK_SOURCE_UNDECLARED", codes(report, "warning"))
+
+    def _loop(self, thru_mode):
+        midi_ports = [
+            port("midi_in", "in", "midi", "din_5"),
+            port("midi_out", "out", "midi", "din_5"),
+        ]
+        self.fx.device(
+            "loop_box",
+            device("Loop", midi_ports, midi_and_sync={"midi_thru_mode": thru_mode, "clock_tx": False}),
+        )
+        self.fx.inventory([unit("a_1", "loop_box"), unit("b_1", "loop_box")])
+        self.fx.setup(
+            [{"unit_id": "a_1"}, {"unit_id": "b_1"}],
+            connections=[
+                {"id": "c1", "from": "a_1.midi_out", "to": "b_1.midi_in", "signal": "midi"},
+                {"id": "c2", "from": "b_1.midi_out", "to": "a_1.midi_in", "signal": "midi"},
+            ],
+        )
+        return self.fx.validate()
+
+    def test_loop_with_an_active_thru_is_an_error(self):
+        report = self._loop("hardware_thru_jack")
+        self.assertIn("MIDI_FEEDBACK_LOOP", codes(report, "error"))
+        self.assertFalse(report.ok)
+
+    def test_loop_without_a_thru_is_inert_but_warned(self):
+        report = self._loop("none")
+        self.assertIn("MIDI_CYCLE_INERT", codes(report, "warning"))
+        self.assertNotIn("MIDI_FEEDBACK_LOOP", codes(report, "error"))
+        self.assertTrue(report.ok)
+
+
+class ReferenceAndOwnershipTests(FixtureCase):
+    def test_participant_missing_from_inventory(self):
+        self.fx.device("box", device())
+        self.fx.inventory([unit("a_1", "box")])
+        self.fx.setup([{"unit_id": "ghost_1"}])
+        report = self.fx.validate()
+        self.assertIn("UNIT_NOT_IN_POOL", codes(report, "error"))
+
+    def test_missing_device_class(self):
+        self.fx.inventory([unit("a_1", "ghost_class")])
+        self.fx.setup([{"unit_id": "a_1"}])
+        report = self.fx.validate()
+        self.assertIn("DEVICE_CLASS_MISSING", codes(report, "error"))
+
+    def test_invalid_device_class_is_reported_once(self):
+        self.fx.device_text(
+            "broken_box",
+            "\n".join(
+                [
+                    "identity:",
+                    "  manufacturer: test",
+                    "  model: Broken",
+                    "ports:",
+                    "  - id: p1",
+                    "    label: P1",
+                    "    dir: out",
+                    "    signal: audio",
+                    "    connector: not_a_connector",
+                ]
+            ),
+        )
+        self.fx.inventory([unit("a_1", "broken_box")])
+        self.fx.setup([{"unit_id": "a_1"}])
+        report = self.fx.validate()
+        self.assertEqual(codes(report, "error").count("DEVICE_CLASS_INVALID"), 1)
+
+    def test_allow_new_gear_proposes_an_inventory_entry(self):
+        self.fx.device("box", device())
+        self.fx.inventory([])
+        self.fx.setup([{"unit_id": "new_1", "device_id": "box"}])
+        report = self.fx.validate(allow_new_gear=True)
+        self.assertIn("UNIT_PROPOSED", codes(report, "warning"))
+        self.assertEqual(report.suggested_inventory_entries[0]["device_id"], "box")
+        self.assertFalse(report.suggested_inventory_entries[0]["owned"])
+
+    def test_require_owned_blocks_an_unowned_unit(self):
+        self.fx.device("box", device())
+        self.fx.inventory([unit("a_1", "box", owned=False)])
+        self.fx.setup([{"unit_id": "a_1"}], require_owned=True)
+        report = self.fx.validate()
+        self.assertIn("NOT_OWNED", codes(report, "error"))
+        self.assertFalse(report.ok)
+
+    def test_planning_rig_lists_a_priced_acquisition(self):
+        self.fx.device("box", device("Wanted", economics={"price_tier": "budget_100_300"}))
+        self.fx.inventory([unit("a_1", "box", owned=False)])
+        self.fx.setup([{"unit_id": "a_1"}], require_owned=False)
+        report = self.fx.validate()
+        self.assertIn("UNIT_UNOWNED", codes(report, "warning"))
+        self.assertTrue(report.ok, "an acquisition candidate never blocks a planning rig")
+        self.assertIn("EUR 100-300", report.acquisitions[0]["price_estimate"])
+
+    def test_missing_inventory_is_an_error(self):
+        self.fx.device("box", device())
+        self.fx.setup([{"unit_id": "a_1"}])
+        report = self.fx.validate()
+        self.assertIn("INVENTORY_MISSING", codes(report, "error"))
+
+    def test_missing_setup_is_an_error(self):
+        self.fx.device("box", device())
+        self.fx.inventory([unit("a_1", "box")])
+        report = self.fx.validate("does_not_exist")
+        self.assertIn("SETUP_MISSING", codes(report, "error"))
+
+
+class SettingTests(FixtureCase):
+    def _rig(self, settings):
+        document = device(
+            "Settings box",
+            configurable_settings=[{"id": "mode", "kind": "enum", "options": ["A", "B"], "default": "A"}],
+        )
+        self.fx.device("box", document)
+        self.fx.inventory([unit("a_1", "box")])
+        self.fx.setup([{"unit_id": "a_1", "settings": settings}])
+        return self.fx.validate()
+
+    def test_unknown_setting_is_an_error(self):
+        report = self._rig({"nope": "A"})
+        self.assertIn("SETTING_UNKNOWN", codes(report, "error"))
+
+    def test_illegal_value_is_an_error(self):
+        report = self._rig({"mode": "C"})
+        self.assertIn("SETTING_VALUE_INVALID", codes(report, "error"))
+        self.assertIn("options", report.errors[0].message)
+
+    def test_channel_sharing_is_info_and_the_rig_passes(self):
+        self.fx.device(
+            "share_box",
+            device(
+                "Sharer",
+                parts=[{"id": "t1", "label": "Track 1", "kind": "midi_part"}],
+                part_settings=[{"id": "in_channel", "kind": "channel", "defaults": {"t1": "5"}}],
+            ),
+        )
+        self.fx.inventory([unit("a_1", "share_box"), unit("b_1", "share_box")])
+        self.fx.setup([{"unit_id": "a_1"}, {"unit_id": "b_1"}])
+        report = self.fx.validate()
+        self.assertTrue(report.ok)
+        self.assertIn("CHANNEL_SHARED", codes(report, "info"))
+        self.assertIn("shared ch 5", report.channel_map)
+
+
+class RelationTests(FixtureCase):
+    """A paired range (`less_than`) is a rig-level fact, so the validator owns it."""
+
+    def _rig(self, settings):
+        self.fx.device(
+            "paired_box",
+            device(
+                "Paired",
+                configurable_settings=[
+                    {"id": "low", "kind": "int", "minimum": 0, "maximum": 127, "less_than": "high"},
+                    {"id": "high", "kind": "int", "minimum": 0, "maximum": 127},
+                ],
+            ),
+        )
+        self.fx.inventory([unit("a_1", "paired_box")])
+        self.fx.setup([{"unit_id": "a_1", "settings": settings}])
+        return self.fx.validate()
+
+    def test_an_ordered_pair_passes(self):
+        report = self._rig({"low": 40, "high": 100})
+        self.assertEqual(codes(report, "error"), [])
+
+    def test_equal_values_are_rejected(self):
+        report = self._rig({"low": 100, "high": 100})
+        self.assertEqual(codes(report, "error"), ["SETTING_RELATION_INVALID"])
+        self.assertIn("must stay below", report.errors[0].message)
+
+    def test_inverted_values_are_rejected(self):
+        report = self._rig({"low": 120, "high": 20})
+        self.assertIn("SETTING_RELATION_INVALID", codes(report, "error"))
+
+    def test_half_a_pair_is_not_judged(self):
+        report = self._rig({"low": 120})
+        self.assertEqual(codes(report, "error"), [], "the other half is floating, not wrong")
+
+
+if __name__ == "__main__":
+    unittest.main()

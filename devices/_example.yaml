@@ -1,70 +1,215 @@
+# yaml-language-server: $schema=../device.schema.json
+# ---------------------------------------------------------------------------
+# TEMPLATE ONLY - never real gear. Files starting with "_" are formatting
+# references for onboarding (see .clinerules Rule 4/5 and ARCHITECTURE.md §3).
+#
+# What this file demonstrates:
+#   * a complete class: ports, power, capabilities, control surface, MIDI,
+#     parts/part_settings, configurable_settings, quirks, economics
+#   * the class/instance split: option sets and DOCUMENTED factory defaults
+#     live here; active menu values live in setups/<setup_id>.yaml
+#   * `parts:` as an applicability filter on part_settings (empty = all parts)
+# Every value below is a documented spec of a fictional device; a real class
+# must cite manuals/<device_id>.md for each of them.
+# ---------------------------------------------------------------------------
 schema_version: "1.0"
 
 identity:
-  manufacturer: ""
-  model: ""
-  category: []          # e.g., [synthesizer, analog, polyphonic] | [fx, reverb] | [patchbay]
-  manual_ref: ""        # Path/URI to your parsed manual in the MCP server
+  manufacturer: "ACME"
+  model: "PolyFour (template)"
+  category: ["synthesizer", "digital", "polyphonic"]
+  manual_ref: "manuals/<device_id>.md"   # must resolve once the class is real
 
-# TIER 1: Physical Jacks & Electrical Specs
-# Every physical connector gets a unique ID for deterministic graph tracing
+# TIER 1 - physical connectors. One entry per chassis jack, unique snake_case id.
 ports:
   - id: "audio_out_l"
-    label: "Main Out L / Mono"
-    dir: "out"          # in | out | bidir | passive_thru
-    signal: "audio"     # audio | midi | cv | gate | clock | usb_data
-    connector: "trs_1_4"# ts_1_4 | trs_1_4 | xlr | din_5 | trs_3_5_midi_a | trs_3_5_midi_b | ts_3_5 | usb_b | usb_c
-    level: "+4dBu"      # +4dBu | -10dBV | hi_z | eurorack_10vpp | midi_current_loop
-    notes: "Acts as mono summed output when R is unplugged"
+    label: "MAIN OUT L/MONO"
+    dir: "out"                    # in | out | bidir | passive_thru
+    signal: "audio"               # audio | midi | cv | gate | clock | usb_data | adat | spdif | network | power
+    connector: "trs_1_4"
+    level: "+4dBu"               # omit when the manual states no nominal level
+    notes: "Mono sum when R is unplugged."
 
-# Optional: Only populated for patchbays, routers, or mixers with default internal paths
+  - id: "audio_out_r"
+    label: "MAIN OUT R"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+4dBu"
+
+  - id: "audio_in_l"
+    label: "AUDIO IN L"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: "-10dBV"
+
+  - id: "audio_in_r"
+    label: "AUDIO IN R"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: "-10dBV"
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+
+  - id: "midi_thru"
+    label: "MIDI THRU"
+    dir: "passive_thru"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Hardware thru: passes the MIDI IN signal unchanged."
+
+  - id: "usb"
+    label: "USB"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "USB-MIDI class compliant; no audio streaming."
+
+  - id: "dc_in"
+    label: "DC 9V"
+    dir: "in"
+    signal: "power"
+    connector: "barrel_dc"
+    notes: "Centre-negative. See the power block."
+
+# Optional: default internal paths (patchbays, routers, devices with normalled jacks).
 internal_routing:
-  - from: "ch01_top_rear"
-    to: "ch01_bottom_rear"
-    behavior: "half_normalled" # normalled | half_normalled | thru | switched
+  - from: "midi_in"
+    to: "midi_thru"
+    behavior: "thru"              # normalled | half_normalled | thru | switched
 
-# TIER 2: Sonic Architecture & Functional Capabilities
+power:
+  source: "external_adapter"      # external_adapter | internal_psu | usb_bus | batteries | multiple
+  dc_voltage_v: 9
+  dc_current_ma: 500
+  polarity: "center_negative"
+  barrel_size_mm: "5.5 x 2.1"
+  included_psu: "ACME PSU-9 (9 V DC / 500 mA)"
+  consumption_w: "4 W typical"
+  notes: "No USB bus power; batteries are not supported."
+
 capabilities:
-  polyphony: 6
-  multitimbral_parts: 1
+  polyphony: 8
+  multitimbral_parts: 4
   architecture_summary: >
-    2 analog VCOs + sub-oscillator per voice -> resonant 4-pole low-pass filter ->
-    2-pole high-pass filter -> dual digital FX engine -> analog stereo VCA.
-  tags: ["warm_pads", "analog_bass", "arpeggiator", "stereo_out"]
+    Two oscillators -> resonant low-pass -> amplifier per voice, four
+    independently addressed parts sharing one effects section.
+  tags: ["warm_pads", "analog_bass", "multitimbral", "stereo_out"]
 
-# TIER 2.5: Tactile Ergonomics & Hands-On Surface (Optional for passive gear like patchbays)
+# Omit `display` (leave it null) when the panel has a display whose type the
+# manual never states - never write "none" as a stand-in for "unknown".
 control_surface:
-  paradigm: "knob_per_function" # knob_per_function | hybrid_knob_and_shift | encoder_and_screen | matrix
-  display: "none"               # none | small_monochrome_lcd | oled | color_screen
+  paradigm: "hybrid_knob_and_shift"   # knob_per_function | hybrid_knob_and_shift | encoder_and_screen | matrix | passive
+  display: "small_monochrome_lcd"     # none | led_segments | small_monochrome_lcd | oled | color_screen
   tactile_inputs:
-    keys_or_pads: "49_semi_weighted_keys" # e.g., none | 16_pads | 6_velocity_pads | 49_keys
+    keys_or_pads: "37_keys"
     aftertouch: true
-    performance_controls: ["pitch_wheel", "mod_wheel"] # e.g., ribbon | xy_pad | control_all_modifier
+    performance_controls: ["pitch_wheel", "mod_wheel"]
   dedicated_hands_on:
-    - "Oscillator pitch/shape, filter cutoff/resonance, and amp/filter ADSR envelopes"
+    - "Filter cutoff/resonance and both envelopes"
   shift_or_menu_buried:
-    - "Global MIDI channel, clock sync settings, and poly-chain configuration"
+    - "MIDI channel per part, clock source, output polarity"
   ergonomic_notes:
-    - "Immediate front-panel access; ideal for live sound design without looking at a screen."
+    - "Live-friendly: part levels are on the front panel."
 
-# TIER 3: MIDI, Sync & Operational Behavior
+# Capabilities describe the model. Option sets + documented defaults belong
+# here; the rig decides which option is active.
 midi_and_sync:
-  midi_channels: "1-16" # Or fixed, e.g., "10" or "omni"
+  midi_channels: "1-16"
   clock_rx: true
   clock_tx: true
-  midi_thru_mode: "hardware_thru_jack" # hardware_thru_jack | configurable_soft_thru | none
+  midi_thru_mode: "hardware_thru_jack"   # hardware_thru_jack | configurable_soft_thru | switchable_out_thru | merged_out | none
   program_change_rx: true
   key_parameters:
     - { name: "Filter Cutoff", cc: 74, range: [0, 127] }
     - { name: "Filter Resonance", cc: 71, range: [0, 127] }
 
-# The "Studio Tech" Memory: Non-obvious rules from the manual or real-world use
-quirks_and_gotchas:
-  - "Soft-Thru must be enabled manually in Global Menu > MIDI > Thru; disabled by default."
-  - "USB connection introduces ground hum if connected to the same hub as audio interface; prefer 5-pin DIN."
+# How the device addresses MIDI, then the lanes themselves. Tracks, slots,
+# timbres and mixer channels are the same abstraction with different kinds.
+channel_model: "per_part"
 
-# Optional: Gap-Finder & Market Context (Used when evaluating studio bottlenecks or expansions)
+parts:
+  - { id: "t1", label: "Part 1", kind: "midi_part" }
+  - { id: "t2", label: "Part 2", kind: "midi_part" }
+  - { id: "t3", label: "Part 3", kind: "midi_part" }
+  - { id: "t4", label: "Part 4", kind: "midi_part" }
+  - { id: "fx", label: "Effects section", kind: "fx_part" }
+
+part_settings:
+  - id: "in_channel"
+    kind: "channel"
+    parts: ["t1", "t2", "t3", "t4"]   # applicability filter: the FX lane has no channel
+    off_allowed: true                 # OFF is a legal value (Elektron-style literal)
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Per-part receive channel. Only lanes in `parts` may be set in a setup."
+    defaults: { t1: "1", t2: "2", t3: "3", t4: "4" }   # documented per-part defaults
+
+  - id: "out_channel"
+    kind: "channel"
+    off_allowed: true
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "Per-part send channel for knob data. Empty `parts` = every declared part; no factory default stated."
+
+  - id: "voice_mode"
+    kind: "enum"
+    parts: ["t1", "t2", "t3", "t4"]
+    options: ["POLY", "MONO"]
+    default: "POLY"                   # documented factory default
+    source: "manual"
+    notes: "Per-part voice allocation."
+
+configurable_settings:
+  - id: "out_pol"
+    menu_path: "CONFIG > MIDI > OUT POLARITY"
+    kind: "enum"
+    options: ["STD", "INV"]
+    default: "STD"
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "TRS MIDI polarity on the OUT/THRU jack."
+
+  - id: "soft_thru"
+    menu_path: "CONFIG > MIDI > SOFT THRU"
+    kind: "bool"
+    default: "off"
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "Merges incoming MIDI into OUT. Off by default - enabling it in a chain is how loops start."
+
+  - id: "clk_source"
+    menu_path: "CONFIG > SYNC > CLOCK SOURCE"
+    kind: "enum"
+    options: ["INT", "MIDI", "USB"]
+    default: "INT"
+    affects: ["clock_reception"]
+    source: "manual"
+    notes: "Selects the clock the device follows when its internal clock is off."
+
+quirks_and_gotchas:
+  - "TEMPLATE: replace every value above with a fact from manuals/<device_id>.md, and delete what the manual does not state."
+  - "A setup records active values only - never copy a class default into a setup, or a corrected default goes stale in every rig."
+  - "Per-part switches belong in part_settings with a `parts:` filter; never invent t1_in / t2_in style keys."
+
 economics:
-  solves_problems: []   # e.g., ["midi_clock_distribution", "adat_8ch_io_expansion"]
-  price_tier: ""        # utility_under_100 | budget_100_300 | mid_300_800 | flagship_800_plus
-  market_status: "in_production" # in_production | discontinued_used_only
+  solves_problems: ["multitimbral_polyphony", "midi_clock_distribution"]
+  price_tier: "mid_300_800"          # utility_under_100 | budget_100_300 | mid_300_800 | flagship_800_plus
+  market_status: "in_production"     # in_production | discontinued_used_only
+  typical_used_range_eur: [250, 400] # estimate only, never a performance claim

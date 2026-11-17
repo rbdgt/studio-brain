@@ -34,7 +34,7 @@ Data flows one way. A setup never redefines a port; a class never knows a unit e
 `devices/<device_id>.yaml` describes the **model**, derived strictly from `manuals/<device_id>.md`.
 
 - **Fixed facts:** typed ports with unique ids, direction, signal, connector, level, power, physical quirks, MIDI CC/NRPN table, implementation matrix facts, economics.
-- **`configurable_settings`:** every switchable hardware/menu option (output polarity, TRS MIDI `STD`/`INV`, clock source, soft-thru, filters, phantom…) as a *schema*: `id`, `menu_path`, `kind` (`enum`/`bool`/`int`/`channel`), `options` or `minimum`/`maximum`, factory `default`, `affects`, `source`.
+- **`configurable_settings`:** every switchable hardware/menu option (output polarity, TRS MIDI `STD`/`INV`, clock source, soft-thru, filters, phantom…) as a *schema*: `id`, `menu_path`, `kind` (`enum`/`bool`/`int`/`channel`), `options` or `minimum`/`maximum`, factory `default`, `affects`, `source`. A **paired range** (e.g. velocity min/max) puts `less_than: <other id>` on the lower bound: the schema rejects an unknown or non-`int` target, ranges that admit no legal combination, and defaults that violate the order; the validator reports a rig whose resolved values cross as `SETTING_RELATION_INVALID`.
 - **Never** an active menu state. Never ask the owner how a setting is currently configured while onboarding a class; record its options and documented default instead. `default` stays `null` when the manual does not state one — never invent it.
 - **`channel_model`** — how the device addresses MIDI: `per_part`, `auto_plus_per_part`, `single_part`, `key_split`.
 - **`parts[]`** — the independently addressable lanes (`id`, `label`, `kind`). Tracks, slots, timbres and mixer channels are the same abstraction with different kinds: `midi_part`, `audio_track`, `midi_track`, `fx_part`, `mixer_channel`.
@@ -142,6 +142,7 @@ There is deliberately no unit-level configuration layer. If a value must persist
 A Cycles **track**, a Nord **slot**, an Octatrack **track** and a synth's **part/timbre** are one concept: an independently addressable lane. It is modelled once, in the class, as `parts[]` + `part_settings[]`, never as per-device settings like `t1_in`, `t2_in`, `t3_in`…
 
 - `channel_model` states how MIDI is addressed: one channel per part, per-part plus an AUTO channel, a single channel, or key splits.
+- `part_settings[].parts` is an **applicability filter**, never a declaration of parts: omitted or empty means the setting exists on *every* declared part; a non-empty list restricts it to those `Part.id`s (phantom on `ch1`-`ch4` only, MONO on `ch5`/`ch6`). A setup value for a part outside the filter is an error (`SETTING_NOT_APPLICABLE`), and factory `defaults` may not target a part outside the filter. Lanes with no MIDI channel of their own (mixer channels) may declare `parts` while `channel_model` stays unset.
 - Setup keys are dotted: `t2.in_channel`, `t2.out_channel`, `t2.output`.
 - `kind` prevents category errors: an Octatrack **audio track** is not a **MIDI track**, and L6max **mixer channels** have audio routing but no MIDI channel at all.
 - Per-part **output assignment** exists only where the hardware has it (e.g. Octatrack main/cue). Where routing happens inside a patch (Nord buses) or everything sums to one output (Cycles), the class has no such setting.
@@ -158,11 +159,11 @@ channel map: cycles_1 t1=1 t2=3 t3=OFF | cycles_2 t2=3 | shared ch 3: cycles_1.t
 
 | Severity | Meaning | Examples |
 | :--- | :--- | :--- |
-| **error** | impossible or silently broken; blocks the setup | unknown `unit_id`; `device_id` without a class file; undeclared setting key; value outside `options`/range; dangling `<unit>.<port>`; `out`→`out`; audio↔MIDI; TRS Type A↔B on one cable; `require_owned: true` with an unowned unit |
+| **error** | impossible or silently broken; blocks the setup | unknown `unit_id`; `device_id` without a class file; undeclared setting key; a value on a lane outside its `parts:` filter; a paired range crossing its `less_than` bound; value outside `options`/range; dangling `<unit>.<port>`; `out`→`out`; audio↔MIDI; TRS Type A↔B on one cable; `require_owned: true` with an unowned unit |
 | **warning** | legal but almost certainly unintended *here* | two clock masters; MIDI cycle with a thru enabled; unowned unit in a planning rig |
 | **info** | legal, documented, often deliberate | all channel sharing; a part set to `OFF`; an output feeding several inputs through a real thru |
 
-Checks in order: (1) references — participant → unit → class, and endpoint → port; (2) settings — key exists on the class, value legal for its `kind`, precedence resolved; (3) connections — direction and signal compatibility, connector/adapter reality, TRS-MIDI polarity; (4) clock/timebase — one master, no unclocked slave, no feedback loop; (5) ownership — `require_owned`, plus acquisitions priced from `economics` (estimate, never invented).
+Checks in order: (1) references — participant → unit → class, and endpoint → port; (2) settings — key exists on the class, value legal for its `kind`, lane applicable when the key is per part, precedence resolved; (3) connections — direction and signal compatibility, connector/adapter reality, TRS-MIDI polarity; (4) clock/timebase — one master, no unclocked slave, no feedback loop; (5) ownership — `require_owned`, plus acquisitions priced from `economics` (estimate, never invented).
 
 `--strict` may promote **warnings** for CI. It must never promote channel sharing.
 

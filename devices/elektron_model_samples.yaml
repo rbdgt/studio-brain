@@ -183,10 +183,11 @@ parts:
 part_settings:
   - id: "in_channel"
     kind: "channel"
+    parts: ["t1", "t2", "t3", "t4", "t5", "t6"]
     off_allowed: true
     affects: ["midi_in"]
     source: "manual"
-    notes: "Per-track receive channel for parameter data; OFF means no parameter data is received on that track. Defaults 1-6 are documented through the note map (notes 0-5 trigger tracks 1-6)."
+    notes: "Per-track receive channel for parameter data; OFF means no parameter data is received on that track. Defaults 1-6 are documented through the note map (notes 0-5 trigger tracks 1-6). The FX track has no receive channel, hence the parts filter."
     defaults: { t1: "1", t2: "2", t3: "3", t4: "4", t5: "5", t6: "6" }
 
   - id: "out_channel"

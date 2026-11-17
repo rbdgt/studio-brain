@@ -1,6 +1,6 @@
 # Studio-Brain — Project State & Handoff
 
-_Last updated: 2026-11-17. Session scope: the 3-layer architecture is live (classes -> inventory -> setups), `validation.py` and 7 MCP tools verified, all five device classes migrated to `configurable_settings` + `parts`, and the Octatrack deliberately deferred._
+_Last updated: 2026-11-17. Session scope: the 3-layer architecture is live (classes -> inventory -> setups), `validation.py` and 7 MCP tools verified, all five device classes migrated to `configurable_settings` + `parts`, and the Octatrack deliberately deferred. Later the same day: the `parts:` applicability filter landed, the L6max per-channel switches are modelled on `mixer_channel` lanes, `builder.py` fixed the `app.py` round-trip, the Nord Modular's `Global Sync` + velocity pair are modelled with a new `less_than` constraint, and `tests/` grew to 78 tests._
 
 Read this file first, then `.clinerules`. Anything marked **DONE** should not be redone; anything marked **PENDING** is tomorrow's work.
 
@@ -15,10 +15,12 @@ Read this file first, then `.clinerules`. Anything marked **DONE** should not be
 | `ARCHITECTURE.md` | The binding 3-layer contract (class -> inventory -> setups) |
 | `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP entry |
 | `app.py` | Streamlit "Hardware YAML Builder" that writes `devices/*.yaml` |
+| `builder.py` | Pure merge/render layer behind `app.py`: overlays the form on the loaded file, preserves blocks the form cannot edit (`power`, `parts`, `part_settings`, `configurable_settings`, `channel_model`) |
+| `tests/` | Stdlib `unittest` regression suite (78 tests): part filters, setting relations, builder round-trip, one test per validator finding, schema freshness |
 | `manuals/raw/*.md` | Docling transcripts of the PDFs — **read-only, never edit** |
 | `manuals/<device_id>.md` | Normalized 7-section manuals (see `manuals/_template.md`) |
 | `devices/<device_id>.yaml` | **Layer 1** device classes: ports, power, CC map, `configurable_settings`, `parts` |
-| `devices/_example.yaml` | Formatting reference, **not** real gear |
+| `devices/_example.yaml` | Schema-valid class template (a test enforces it), **not** real gear |
 | `inventory.yaml` | Layer 2: the units that exist (`owned`, availability, `active_setup`) |
 | `setups/<setup_id>.yaml` | Layer 3: one rig — participants' settings + connections |
 
@@ -28,7 +30,7 @@ Data flows one way: `manuals/raw` -> normalized manual -> `devices/<id>.yaml` (c
 
 1. **Never invent** CC numbers, connector types, TRS MIDI Type A/B, or signal levels. If the manual/owner doesn't state it, omit the field and say "not stated in manual" in `notes`.
 2. Manuals are normalized into **exactly 7 fixed headings**; every CC/NRPN row and implementation-matrix row must survive verbatim.
-3. Device YAMLs: line 1 is `# yaml-language-server: $schema=../device.schema.json`; conform to `schema.py`; mirror `devices/_example.yaml`.
+3. Device YAMLs: line 1 is `# yaml-language-server: $schema=../device.schema.json`; conform to `schema.py`; mirror `devices/_example.yaml` (rewritten 2026-11-17 as a valid template — it is schema-checked by `tests/test_device_classes.py`).
 4. **Ask 3–5 device-specific questions** (immutable physical quirks or missing manual specs) before writing each YAML — never how a menu option is currently set.
 5. Files starting with `_` are templates, never physical gear.
 6. Ignore `manuals/raw/` for studio queries — except when normalizing.
@@ -48,6 +50,8 @@ Data flows one way: `manuals/raw` -> normalized manual -> `devices/<id>.yaml` (c
 
 **Also changed 2026-11-17 (do not revert):** `ControlSurface.display` is now `Optional[Literal[...]] = None`. `null` means *the panel has a display but the manual never states its type* (first needed by the ZOOM L6max, which documents brightness/power-saving settings but no panel type). Never write `"none"` for that case — `"none"` now strictly means "no display". `device.schema.json` was regenerated and all five device classes re-validated.
 
+**Also changed 2026-11-17 (3) — paired ranges:** `ConfigurableSetting.less_than` points at another `kind: int` setting that this value must stay **strictly below**. It exists because the Nord Modular's `MIDI VEL SCALE` is a min/max *pair* whose order the device enforces. The schema rejects an unknown target, a non-`int` pair, ranges that admit no legal combination and documented defaults that violate the order; the validator reports a rig whose two resolved values cross as **`SETTING_RELATION_INVALID`** and stays silent while only one half is set (the other is floating).
+
 **Also changed 2026-11-17 — class vs instance (owner decision):** `devices/<device_id>.yaml` is the **class** ("what can this model do, and what are the factory defaults"); `setups/<setup_id>.yaml` holds the **per-rig configuration** ("this unit, with the values chosen for this rig") and `inventory.yaml` holds the **units** (existence + ownership). Never record an active studio menu state in a device YAML. The mechanism is the new `ConfigurableSetting` model and the `DeviceDefinition.configurable_settings` list:
 
 ```yaml
@@ -60,6 +64,7 @@ configurable_settings:
     maximum: 16
     step: 1
     unit: "channel"
+    less_than: "other_id"           # optional: kind=int pairs, this value < that setting
     default: "OUT"                  # must be inside options / range
     affects: ["midi_out_thru"]      # what it changes in a setup
     source: manual | owner | unverified
@@ -146,9 +151,9 @@ Notable facts encoded: sample identity is a content hash (rename/move safe, dele
 
 ### `devices/zoom_l6max.yaml` — **VALID** (2026-11-17)
 
-Shape: **17 ports** — `input_1..4` (`combo_xlr_trs`), `input_5..8` (`ts_1_4`), `aux_send_1/2` (+9.5 dBu), `master_out_l/r` (+15 dBu), `monitor_out`, `sub_out`, `midi_in`/`midi_out` (**`trs_3_5_midi_a`** — manual explicitly names Type-A adapters), `usb` (`usb_c`). `power`: **multiple** — 5 V / 1 A AD-17, 4 × AA, USB bus power, 5 W max, **no barrel port** (the DC inlet is the USB/DC connector). `capabilities`: `multitimbral_parts: 0` (not a sound generator). `control_surface`: `encoder_and_screen` with **`display` omitted/null** (type never stated in the manual). `midi_and_sync`: clock **rx only**, `switchable_out_thru`, PC rx true, `key_parameters: []` (no factory CC map), **`configurable_settings`: 5** (mixer control via MIDI, out mode, channel 1–16, clock source, clock sync). 20 quirks.
+Shape: **17 ports** — `input_1..4` (`combo_xlr_trs`), `input_5..8` (`ts_1_4`), `aux_send_1/2` (+9.5 dBu), `master_out_l/r` (+15 dBu), `monitor_out`, `sub_out`, `midi_in`/`midi_out` (**`trs_3_5_midi_a`** — manual explicitly names Type-A adapters), `usb` (`usb_c`). `power`: **multiple** — 5 V / 1 A AD-17, 4 × AA, USB bus power, 5 W max, **no barrel port** (the DC inlet is the USB/DC connector). `capabilities`: `multitimbral_parts: 0` (not a sound generator). `control_surface`: `encoder_and_screen` with **`display` omitted/null** (type never stated in the manual). `midi_and_sync`: clock **rx only**, `switchable_out_thru`, PC rx true, `key_parameters: []` (no factory CC map), **`configurable_settings`: 5** (mixer control via MIDI, out mode, channel 1–16, clock source, clock sync), plus **8 `mixer_channel` parts** (`ch1..ch8`) and **6 lane switches** (`phantom`, `pad_minus_20`, `hi_z`, `mono`, `usb_1_2_source`, `usb_3_4_source`) in `part_settings`, each carrying a `parts:` applicability filter and **no factory default**. 21 quirks.
 
-Owner answers recorded for later setup overrides (deliberately **not** embedded in the class, and per-channel switches are still unmodelled): nothing mapped to CC · Mixer Control via MIDI = Off · MIDI Clock Source = Auto · phantom off, inputs 5–8 mono, 7/8 analog · MIDI Out Mode = Out.
+Owner answers recorded for later setup overrides (deliberately **not** embedded in the class; the per-channel switches are now modelled as lane settings, so a rig records them as e.g. `ch1.phantom: "on"`, `ch5.mono: "on"`): nothing mapped to CC · Mixer Control via MIDI = Off · MIDI Clock Source = Auto · phantom off, inputs 5–8 mono, 7/8 analog · MIDI Out Mode = Out.
 
 Deliberate omissions (do not "fix"): no `level` on inputs 1–8 or MONITOR/SUB OUT — the manual quotes **max input** (+4/+24 dBu, connector-dependent) and **output power** (50 mW + 50 mW @ 63 Ω), not a nominal level. microSD is described in quirks, not as a port (no connector enum).
 
@@ -156,7 +161,7 @@ Deliberate omissions (do not "fix"): no `level` on inputs 1–8 or MONITOR/SUB O
 
 Scope: the **rack version only** (owner has a keyboard version too — separate device, not covered).
 
-Shape: 13 ports — `pc_in`/`pc_out` + `midi_in`/`midi_out` (`din_5`, `midi_current_loop`), `sustain_pedal` (gate) + `control_pedal` (cv) (`ts_1_4`), `out_1..4` + `input_l/r` (`ts_1_4`), `headphones` (`trs_1_4`). `power`: **internal_psu**, `mains_voltage: "230 V AC"` (**owner-confirmed supply, not a manual figure** — the manual states no voltage), and **no power port at all** — the mains lead is hardwired with a two-prong plug, so there is no IEC/barrel inlet to record. `capabilities`: polyphony 32, 4 parts (slots A–D). `control_surface`: `hybrid_knob_and_shift`, **`display` null**, no keys (rack). `midi_and_sync`: clock **rx + tx**, thru `none`, PC rx true, `key_parameters: []`, **`configurable_settings`: 9** and **4 parts** (`slot_a..slot_d`) with a per-part `channel`. 22 quirks.
+Shape: 13 ports — `pc_in`/`pc_out` + `midi_in`/`midi_out` (`din_5`, `midi_current_loop`), `sustain_pedal` (gate) + `control_pedal` (cv) (`ts_1_4`), `out_1..4` + `input_l/r` (`ts_1_4`), `headphones` (`trs_1_4`). `power`: **internal_psu**, `mains_voltage: "230 V AC"` (**owner-confirmed supply, not a manual figure** — the manual states no voltage), and **no power port at all** — the mains lead is hardwired with a two-prong plug, so there is no IEC/barrel inlet to record. `capabilities`: polyphony 32, 4 parts (slots A–D). `control_surface`: `hybrid_knob_and_shift`, **`display` null**, no keys (rack). `midi_and_sync`: clock **rx + tx**, thru `none`, PC rx true, `key_parameters: []`, **`configurable_settings`: 12** (adds `global_sync` 1-32 quarter notes and the owner-confirmed `vel_scale_min`/`vel_scale_max` pair, 0-127, `less_than` ordered) and **4 parts** (`slot_a..slot_d`) with a per-part `channel`. 22 quirks.
 
 Owner-supplied facts that the manual does not contain: all audio/pedal jacks are **1/4" TS** (headphones 1/4" stereo TRS), **line level** with no dBu/dBV figure, mains cable **hardwired** (not IEC). No pedals and no MIDI/PC cabling connected — the profile describes the machine, not the wiring.
 
@@ -195,6 +200,12 @@ Consequences worth remembering:
 - `display` is `null` again (the manual never states the panel type) — the second device to use the relaxation added for the L6max.
 - `capabilities.polyphony` is **32** (requested per patch, limited by Sound engine load), not a fixed voice count.
 
+**RESOLVED 2026-11-17 (owner checked the unit) — both globals are now modelled, and they are NOT per-patch:**
+
+- `global_sync` is `kind: int`, **1–32 quarter notes**, `menu_path: SYSTEM > SYNTH > GLOBAL SYNC`, `source: "owner"`, no default. It divides the 24 ppqn MIDI clock and emits pulses at the **Sync output of the MIDI Global module** (4 quarter notes = one pulse per 96 clock pulses), which is what resets sequencer modules and keeps patches in different slots aligned.
+- `vel_scale_min` / `vel_scale_max` are `kind: int` **0–127**, both on `SYSTEM > SYNTH > MIDI VEL SCALE`, `source: "owner"`. The owner confirmed the device's own rule — the low value can never reach the high one (low ≤ high − 1) — so it is declared as `less_than: "vel_scale_max"` on the low setting instead of being left implicit; the validator enforces it per rig (§3).
+- Different reason, same outcome: **per-patch** settings (velocity range, keyboard range, bend range 0–24, portamento, octave shift, patch Sync routing) stay out of scope *by contract* (ARCHITECTURE §11 — a setup is a rig, not content).
+
 ### 6d. `elektron_octatrack_mk2.yaml`
 Ports: `midi_in`/`midi_out`/`midi_thru` (`din_5`, `midi_current_loop`) · `input_ab` + `input_cd` (`trs_1_4`, `+17dBu`) · `main_out_l/r` (`trs_1_4`, `+17dBu`) · `cue_out_l/r` (`trs_1_4`) · `headphones` (`trs_1_4`, `+17dBu`) · `usb` (`usb_b`, `digital`) · `dc_in` (`barrel_dc`, 5.5 × 2.5 mm, 12 V/2 A, centre positive).
 `power`: external_adapter, 12 V, 2000 mA, center_positive, PSU-3c, "7 W typical".
@@ -203,7 +214,9 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
 
 ## 7. Known issues / TODOs
 
-1. **`app.py` cannot round-trip `power`.** It rebuilds the payload from its own form fields, so opening a device in the Streamlit builder and saving would silently drop the `power` block (and any extra field). Until a "Power" expander is added, treat the YAML files as the source of truth and edit them directly. **TODO.** The same now applies to an undocumented `display`: `app.py:133` falls back to `"none"` when the YAML has `null`, so opening `zoom_l6max.yaml` in the builder and saving would turn "undocumented" into "no display".
+1. **FIXED 2026-11-17 — `app.py` now round-trips a device class.** Old failure mode: it rebuilt `payload` key by key from its widgets and `model_dump`ed that, so `power`, `parts`, `part_settings`, `configurable_settings`, `channel_model`, `schema_version` and extras were dropped on save; `multitimbral_parts` had `min_value=1`, which crashes on the L6max's documented `0`; and a null `display` was rewritten as `"none"`.
+   The fix lives in **`builder.py`** (`build_device_document` + `render_device_yaml`, no Streamlit import): the form now *overlays* the loaded document, `None` means "not stated" (the key is removed rather than inherited), an empty list never adds noise, `midi_channels` is not invented, `multitimbral_parts` accepts 0, `display` has an explicit "(not stated)" option, and the preserved blocks are named and shown read-only in the UI. `tests/test_builder.py` proves the identity round-trip over every YAML in `devices/` plus display/section-removal behaviour.
+   Remaining limitation: the form still cannot *edit* those blocks — it preserves and displays them. Editing them stays a YAML job.
 2. **RESOLVED (2026-11-17):** the `studio_state.yaml` / `studio-state.yaml` mismatch is gone. The empty `studio-state.yaml` was deleted; state now lives in `inventory.yaml` (`active_setup` + `owned`) and `setups/<setup_id>.yaml`, and `server.py` / `.clinerules` were updated to match (Rule 0/1/6).
 3. **RESOLVED (2026-11-17):** `.gitignore` already lists `/pdfs_to_process`, so the source PDFs are not tracked. Nothing left to decide.
 
@@ -218,8 +231,10 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
    - Nord Modular: 9 globals plus `parts` slot_a..slot_d with a per-part `channel` (OFF represents the panel's `--`).
    - Drehbank: 3 editor-side thrus (`event_thru`, `realtime_thru`, `sysex_thru`), `menu_path: PC editor > Options`.
 
-   Still open in the classes: L6max per-channel switches (phantom, PAD -20 dB, Hi-Z, MONO, USB 1/2-3/4 source) need a per-part applicability filter (`parts:` on `PartSetting`) before they can be modelled without the `t1_in` anti-pattern; Nord `Global Sync` division and `MIDI VEL SCALE` min/max are not modelled because the manual states no ranges.
-10. **`app.py` ignores `configurable_settings`.** Same failure mode as `power` (§7.1): the Streamlit builder rebuilds the payload field-by-field, so saving a device from the GUI silently drops the block. Add an expander (or stop round-tripping through the form) before trusting the GUI again.
+   **Closed 2026-11-17 (2): the applicability filter landed.** `PartSetting.parts` restricts a setting to declared lanes (empty = every part), the schema rejects filter ids that are not declared parts and `defaults` that point outside the filter, the validator raises **`SETTING_NOT_APPLICABLE`** for a value on a non-applicable lane, and the channel map now lists only `kind: channel` settings so boolean lane switches never masquerade as MIDI channels. Consequently the L6max models `ch1..ch8` as `mixer_channel` parts with `phantom`/`hi_z` (ch1-4), `pad_minus_20` (ch1-8), `mono` (ch5/6) and one USB source per USB lane (ch7 = USB 1/2, ch8 = USB 3/4); `channel_model` stays unset because the mixer has one global MIDI channel and no per-channel address. Cycles/Samples `in_channel` is filtered to `t1..t6`, so the `fx` lane can no longer be given a receive channel.
+
+   Still open in the classes: Nord `Global Sync` division and `MIDI VEL SCALE` min/max are not modelled because the manual states no ranges.
+10. **RESOLVED 2026-11-17:** `app.py` no longer drops `configurable_settings` / `parts` / `part_settings` — see §7 item 1 (the `builder.py` merge layer plus `tests/test_builder.py`).
 
 11. **MCP config is machine-local (2026-11-17).** `docs/mcp-cline-settings.json` is only a **template**: the applied entry lives in Cline's user-profile `cline_mcp_settings.json` (paths in the README). A fresh clone starts with **no server attached**, and a stale entry fails silently — the process exits and no tools appear. The previous machine's entry also pointed at `i:\Programming\studio-brain` and at the removed `fastmcp` import, so it could not have worked even if copied. Verify by calling `get_studio_overview`; expected `active_setup: current_studio` with five owned units. **Verified 2026-11-17:** the owner attached the config and all seven tools answered live — `get_studio_overview`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `get_device_profile` (including the not-found path) and `validate_setup` (`ok: true`, zero errors/warnings). Since `parts` landed, the same rig now reports six `CHANNEL_SHARED` **info** lines (both Elektron units default to channels 1–6) and a populated channel map — sharing is never an error.
 
@@ -250,11 +265,19 @@ python validation.py --setup portable --json       # machine-readable (MCP-ready
 python validation.py --setup plan --allow-new-gear # propose unowned units (never writes)
 ```
 
-Read-only. **Errors** = impossible (unknown unit/port/setting, illegal value, out→out, signal mismatch, Type A↔B, `require_owned` violation). **Warnings** = risky (multiple clock masters, inert MIDI cycle, unowned or unavailable unit). **Info** = legal and often deliberate (channel sharing, polarity-agnostic ends, declared adapter). Every report ends with the channel-map line; channel sharing is never an error. Exercised with 15 fixture cases while being built (all passing), covering each error class plus the acquisitions and `--allow-new-gear` paths.
+**Part applicability (added 2026-11-17):** a setup may only set a per-part key on a lane listed in that `part_settings[].parts` filter. `l6max_1.ch5.phantom` is an error (`SETTING_NOT_APPLICABLE`, legal lanes ch1-ch4), `l6max_1.ch9.phantom` is `PART_UNKNOWN`, and `cycles_1.fx.in_channel` no longer silently validates. Regression suite (stdlib `unittest`, no extra dependencies):
+
+```powershell
+python -m unittest discover -s tests -v     # 78 tests: part filters (21), class hygiene + relations + Nord (18), validator findings (27), builder round-trip (10), schema freshness (2)
+```
+
+Read-only. **Errors** = impossible (unknown unit/port/setting, illegal value, out→out, signal mismatch, Type A↔B, `require_owned` violation, a value on a non-applicable lane, a paired range that crosses its `less_than` bound). **Warnings** = risky (multiple clock masters, inert MIDI cycle, unowned or unavailable unit). **Info** = legal and often deliberate (channel sharing, polarity-agnostic ends, declared adapter). Every report ends with the channel-map line; channel sharing is never an error. The original 15 ad-hoc fixture cases now live permanently in `tests/test_validation_rules.py` (one test per finding, plus the acquisitions and `--allow-new-gear` paths).
 
 ## 9. How to continue tomorrow (ready-made prompt)
 
-> Read `PROJECT_STATE.md`, `ARCHITECTURE.md` and `.clinerules`. The three layers, validator and MCP tools are live (verified through the client). Next: (1) add `parts`/`part_settings` to Cycles/Samples from their channel tables so `t2.in_channel` validates, (2) add an optional `parts:` applicability filter to `PartSetting` and model the L6max's per-channel switches, (3) update `devices/_example.yaml` with `configurable_settings`, `parts` and a `kind: channel` example, (4) fix `app.py` so it stops dropping `power`, a null `display` and `configurable_settings` on save, (5) only then ask for an explicit go-ahead on `elektron_octatrack_mk2` (§6d).
+> Read `PROJECT_STATE.md`, `ARCHITECTURE.md` and `.clinerules`. The three layers, validator and MCP tools are live (verified through the client). Done: `parts`/`part_settings` on Cycles/Samples, the `parts:` applicability filter, the L6max per-channel switches, a schema-valid `devices/_example.yaml`, `builder.py` (the `app.py` round-trip, with tests), the Nord `global_sync` (1-32 quarter notes) + `vel_scale_min`/`vel_scale_max` pair with the `less_than` constraint, and a **78-test regression base**.
+
+**Owner holds two items (2026-11-17) — do NOT do these until explicitly asked:** capturing `setups/current_studio.yaml` (the room is not physically set up yet, and every role/cable must come from the owner) and starting `elektron_octatrack_mk2` (§6d still needs five owner answers). Immediately actionable without the room: (1) decide whether the builder gets *editable* expanders for `power`/`configurable_settings`/`parts`/`part_settings` — today it preserves and displays them, but editing them is still a YAML job; (2) any behaviour change gets a test first.
 
 Also open: `setups/current_studio.yaml` is a membership-only skeleton — roles, settings and wiring still need to be captured from the room. §2 rule 7 is superseded by `.clinerules` Rule 0/4 and should be deleted on the next §3 edit.
 

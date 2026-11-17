@@ -7,7 +7,14 @@ from schema import (
     CATEGORIES, CONNECTOR_TYPES, DISPLAY_TYPES, MARKET_STATUSES,
     MIDI_THRU_MODES, PARADIGMS, PORT_DIRS, PRICE_TIERS,
     ROUTING_BEHAVIORS, SIGNAL_LEVELS, SIGNAL_TYPES,
-    DeviceDefinition, export_json_schema,
+    export_json_schema,
+)
+from builder import (
+    UNKNOWN_DISPLAY,
+    build_device_document,
+    display_value,
+    preserved_blocks,
+    render_device_yaml,
 )
 
 ROOT = Path(__file__).parent
@@ -47,10 +54,17 @@ with st.sidebar:
 
     st.header("2. Active Sections")
     st.caption("Disable sections that don't apply (e.g. MIDI on a passive patchbay).")
+    editing = bool(loaded)
     use_routing = st.checkbox("Internal Routing (Patchbays/Routers)", value=bool(loaded.get("internal_routing")))
-    use_caps = st.checkbox("Sonic Capabilities", value=bool(loaded.get("capabilities", True)))
-    use_surface = st.checkbox("Control Surface & Ergonomics", value=bool(loaded.get("control_surface", True)))
-    use_midi = st.checkbox("MIDI & Sync", value=bool(loaded.get("midi_and_sync", True)))
+    use_caps = st.checkbox(
+        "Sonic Capabilities", value=bool(loaded.get("capabilities")) if editing else True
+    )
+    use_surface = st.checkbox(
+        "Control Surface & Ergonomics", value=bool(loaded.get("control_surface")) if editing else True
+    )
+    use_midi = st.checkbox(
+        "MIDI & Sync", value=bool(loaded.get("midi_and_sync")) if editing else True
+    )
     use_econ = st.checkbox("Economics & Gap-Finder Tags", value=bool(loaded.get("economics")))
 
     st.divider()
@@ -115,7 +129,12 @@ with tab_sonic:
         c1, c2 = st.columns(2)
         poly_val = cap_data.get("polyphony")
         polyphony = c1.number_input("Polyphony (0 = N/A or monophonic)", min_value=0, value=int(poly_val or 0))
-        multitimbral = c2.number_input("Multitimbral Parts", min_value=1, value=int(cap_data.get("multitimbral_parts", 1)))
+        multitimbral = c2.number_input(
+            "Multitimbral Parts",
+            min_value=0,
+            value=int(cap_data.get("multitimbral_parts", 1)),
+            help="0 = the unit is not a sound generator (e.g. a mixer).",
+        )
         arch_summary = st.text_area("Architecture Summary", value=cap_data.get("architecture_summary", ""), height=90)
         tags_str = st.text_input("Sonic Tags (comma-separated)", value=", ".join(cap_data.get("tags", [])))
 
@@ -128,9 +147,12 @@ with tab_sonic:
             "Paradigm", PARADIGMS,
             index=PARADIGMS.index(surf["paradigm"]) if surf.get("paradigm") in PARADIGMS else 0
         )
+        display_options = [UNKNOWN_DISPLAY, *DISPLAY_TYPES]
         display = c2.selectbox(
-            "Display", DISPLAY_TYPES,
-            index=DISPLAY_TYPES.index(surf["display"]) if surf.get("display") in DISPLAY_TYPES else 0
+            "Display",
+            display_options,
+            index=display_options.index(surf["display"]) if surf.get("display") in DISPLAY_TYPES else 0,
+            help="Keep '(not stated)' when the panel has a display whose type the manual never documents.",
         )
         keys_or_pads = c3.text_input("Keys / Pads", value=tactile.get("keys_or_pads", "none"))
         aftertouch = c4.checkbox("Aftertouch", value=bool(tactile.get("aftertouch", False)))
@@ -162,7 +184,9 @@ with tab_midi:
         st.subheader("MIDI & Clock Sync")
         midi = loaded.get("midi_and_sync") or {}
         c1, c2, c3, c4, c5 = st.columns(5)
-        midi_channels = c1.text_input("MIDI Channels", value=str(midi.get("midi_channels", "1-16")))
+        midi_channels = c1.text_input(
+            "MIDI Channels", value=str(midi.get("midi_channels", "")), placeholder="1-16"
+        )
         thru_mode = c2.selectbox(
             "MIDI Thru Mode", MIDI_THRU_MODES,
             index=MIDI_THRU_MODES.index(midi["midi_thru_mode"]) if midi.get("midi_thru_mode") in MIDI_THRU_MODES else 3
@@ -250,36 +274,35 @@ clean_ports = [
     if row.get("id") and row.get("label")
 ]
 
-payload: dict = {
-    "schema_version": "1.0",
-    "identity": {
-        "manufacturer": manufacturer.strip(),
-        "model": model.strip(),
-        "category": category,
-        **({"manual_ref": manual_ref} if manual_ref else {}),
-    },
-    "ports": clean_ports,
+identity_block = {
+    "manufacturer": manufacturer.strip(),
+    "model": model.strip(),
+    "category": category,
+    "manual_ref": manual_ref or None,
 }
 
+routing_block = None
 if use_routing:
-    payload["internal_routing"] = [
+    routing_block = [
         {"from": r["from"], "to": r["to"], "behavior": r["behavior"]}
         for r in edited_routes
         if r.get("from") and r.get("to")
     ]
 
+capabilities_block = None
 if use_caps:
-    payload["capabilities"] = {
-        **({"polyphony": int(polyphony)} if polyphony > 0 else {}),
+    capabilities_block = {
+        "polyphony": int(polyphony) or None,
         "multitimbral_parts": int(multitimbral),
-        **({"architecture_summary": arch_summary.strip()} if arch_summary.strip() else {}),
+        "architecture_summary": arch_summary.strip() or None,
         "tags": csv_to_list(tags_str),
     }
 
+control_surface_block = None
 if use_surface:
-    payload["control_surface"] = {
+    control_surface_block = {
         "paradigm": paradigm,
-        "display": display,
+        "display": display_value(display),
         "tactile_inputs": {
             "keys_or_pads": keys_or_pads.strip() or "none",
             "aftertouch": aftertouch,
@@ -290,9 +313,10 @@ if use_surface:
         "ergonomic_notes": lines_to_list(ergo_notes),
     }
 
+midi_block = None
 if use_midi:
-    payload["midi_and_sync"] = {
-        "midi_channels": midi_channels.strip() or "1-16",
+    midi_block = {
+        "midi_channels": midi_channels.strip() or None,
         "clock_rx": clock_rx,
         "clock_tx": clock_tx,
         "midi_thru_mode": thru_mode,
@@ -304,20 +328,37 @@ if use_midi:
         ],
     }
 
-quirks_list = lines_to_list(quirks_text)
-if quirks_list:
-    payload["quirks_and_gotchas"] = quirks_list
-
+economics_block = None
 if use_econ:
-    econ_block: dict = {
+    economics_block = {
         "solves_problems": csv_to_list(solves),
         "market_status": market_status,
+        "price_tier": price_tier or None,
+        "typical_used_range_eur": [int(used_min), int(used_max)] if used_max > 0 else None,
     }
-    if price_tier:
-        econ_block["price_tier"] = price_tier
-    if used_max > 0:
-        econ_block["typical_used_range_eur"] = [int(used_min), int(used_max)]
-    payload["economics"] = econ_block
+
+document = build_device_document(
+    loaded,
+    identity=identity_block,
+    ports=clean_ports,
+    internal_routing=routing_block,
+    capabilities=capabilities_block,
+    control_surface=control_surface_block,
+    midi_and_sync=midi_block,
+    quirks_and_gotchas=lines_to_list(quirks_text),
+    economics=economics_block,
+)
+
+kept = preserved_blocks(document)
+if kept:
+    st.info(
+        "Kept verbatim - this form cannot edit: "
+        + ", ".join(f"`{key}`" for key in kept)
+        + ". They are written back unchanged."
+    )
+    for key, value in kept.items():
+        with st.expander(f"{key} (read-only, preserved)"):
+            st.code(yaml.safe_dump({key: value}, sort_keys=False, allow_unicode=True), language="yaml")
 
 default_filename = selected_file or (
     f"{slugify(manufacturer)}_{slugify(model)}.yaml" if manufacturer and model else "new_device.yaml"
@@ -325,11 +366,7 @@ default_filename = selected_file or (
 target_filename = st.text_input("Output filename inside `devices/`", value=default_filename)
 
 try:
-    validated = DeviceDefinition.model_validate(payload)
-    yaml_output = (
-        "# yaml-language-server: $schema=../device.schema.json\n"
-        + yaml.safe_dump(validated.model_dump(by_alias=True, exclude_none=True), sort_keys=False)
-    )
+    yaml_output = render_device_yaml(document)
     st.code(yaml_output, language="yaml")
 
     if st.button("Save Validated YAML to Disk", type="primary"):

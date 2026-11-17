@@ -205,6 +205,16 @@ configurable_settings:
     source: "manual"
     notes: "EXT follows any incoming MIDI clock and the tempo setting has no effect. The synth transmits clock regardless. Factory default not stated."
 
+  - id: "global_sync"
+    menu_path: "SYSTEM > SYNTH > GLOBAL SYNC"
+    kind: "int"
+    minimum: 1
+    maximum: 32
+    unit: "quarter notes"
+    affects: ["clock_sync_pulse"]
+    source: "owner"
+    notes: "Range 1-32 quarter notes, checked on the device by the owner (2026-11-17), who also confirmed the menu path. Divides the 24 ppqn MIDI clock and emits one pulse per division at the Sync output of the MIDI Global module - 4 quarter notes = one pulse per 96 clock pulses. This is what resets sequencer modules, so it keeps patches in different slots aligned and is described as essential for syncing to an external sequencer; when following an external clock it also tracks MIDI Song Position Pointer. Factory default not stated."
+
   - id: "local"
     menu_path: "SYSTEM > SYNTH > LOCAL"
     kind: "bool"
@@ -253,6 +263,27 @@ configurable_settings:
     affects: ["pitch"]
     source: "manual"
     notes: "Affects master oscillators only; a slave oscillator without a connection keeps its tuning. Factory default not stated (0 is the implied neutral value, not a documented default)."
+
+  - id: "vel_scale_min"
+    menu_path: "SYSTEM > SYNTH > MIDI VEL SCALE"
+    kind: "int"
+    minimum: 0
+    maximum: 127
+    unit: "velocity"
+    less_than: "vel_scale_max"
+    affects: ["note_reception"]
+    source: "owner"
+    notes: "Lower bound of the incoming-velocity rescale. Owner-confirmed range 0-127 (2026-11-17), and the device will not let it reach vel_scale_max: it must stay at least 1 below. Factory default not stated."
+
+  - id: "vel_scale_max"
+    menu_path: "SYSTEM > SYNTH > MIDI VEL SCALE"
+    kind: "int"
+    minimum: 0
+    maximum: 127
+    unit: "velocity"
+    affects: ["note_reception"]
+    source: "owner"
+    notes: "Upper bound of the incoming-velocity rescale - e.g. a master keyboard that tops out at 112 gets 112 here. Owner-confirmed range 0-127 (2026-11-17), and it must stay at least 1 above vel_scale_min. Factory default not stated."
 
   - id: "memory_protect"
     menu_path: "SYSTEM > SYNTH > MEMORY PROTECT"

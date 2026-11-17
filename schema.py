@@ -206,6 +206,10 @@ class PartSetting(FlexModel):
     """A setting schema instantiated once per part (see ARCHITECTURE.md §7)."""
 
     id: str = Field(..., description='e.g. "in_channel", "out_channel", "output"')
+    parts: list[str] = Field(
+        default_factory=list,
+        description="Applicability filter: the Part ids this setting exists on. Empty = every declared part.",
+    )
     kind: Literal["enum", "bool", "int", "channel"] = "enum"
     options: Optional[list[str]] = None
     minimum: Optional[int] = None
@@ -253,6 +257,10 @@ class PartSetting(FlexModel):
                 ok = isinstance(value, int) and not isinstance(value, bool)
             if not ok:
                 raise ValueError(f"{self.id}: defaults[{part_id!r}] = {value!r} is not legal for kind={self.kind}")
+        if self.parts:
+            outside = sorted(set(self.defaults) - set(self.parts))
+            if outside:
+                raise ValueError(f"{self.id}: defaults reference parts outside its parts filter: {outside}")
         return self
 
 
@@ -268,6 +276,10 @@ class ConfigurableSetting(FlexModel):
     minimum: Optional[int] = Field(default=None, description="Lowest allowed value for kind=int")
     maximum: Optional[int] = Field(default=None, description="Highest allowed value for kind=int")
     step: Optional[int] = Field(default=None, description="Increment for kind=int, if the device steps")
+    less_than: Optional[str] = Field(
+        default=None,
+        description="Id of another kind=int setting on the same device that this value must stay strictly below (paired ranges, e.g. velocity min < velocity max).",
+    )
     unit: Optional[str] = Field(default=None, description='e.g., "channel", "cents", "quarter notes"')
     default: Optional[str] = Field(default=None, description="Factory default from the manual")
     affects: list[str] = Field(default_factory=list, description="What this setting changes in a setup")
@@ -290,6 +302,10 @@ class ConfigurableSetting(FlexModel):
             auto_allowed=self.auto_allowed,
             default=self.default,
         )
+        if self.less_than is not None and self.kind != "int":
+            raise ValueError(f"{self.id}: less_than is only meaningful for kind=int")
+        if self.less_than == self.id:
+            raise ValueError(f"{self.id}: less_than must reference another setting")
         return self
 
 
@@ -358,6 +374,31 @@ class DeviceDefinition(FlexModel):
         unknown_parts = sorted({k for s in self.part_settings for k in s.defaults} - set(part_ids))
         if unknown_parts:
             raise ValueError(f"part_settings.defaults reference unknown part ids: {unknown_parts}")
+
+        unknown_filter_parts = sorted({pid for s in self.part_settings for pid in s.parts} - set(part_ids))
+        if unknown_filter_parts:
+            raise ValueError(f"part_settings.parts reference unknown part ids: {unknown_filter_parts}")
+
+        by_id = {s.id: s for s in self.configurable_settings}
+        for setting in self.configurable_settings:
+            if setting.less_than is None:
+                continue
+            target = by_id.get(setting.less_than)
+            if target is None:
+                raise ValueError(f"{setting.id}: less_than references unknown setting {setting.less_than!r}")
+            if setting.kind != "int" or target.kind != "int":
+                raise ValueError(f"{setting.id}: less_than needs two kind=int settings")
+            if setting.minimum is None or target.maximum is None or setting.minimum >= target.maximum:
+                raise ValueError(
+                    f"{setting.id}: no value can stay below {target.id} "
+                    f"(need {setting.id}.minimum < {target.id}.maximum)"
+                )
+            if setting.default is not None and target.default is not None:
+                if int(setting.default) >= int(target.default):
+                    raise ValueError(
+                        f"{setting.id}: documented defaults {setting.default!r} / "
+                        f"{setting.less_than}={target.default!r} violate less_than"
+                    )
 
         if self.channel_model is not None and not self.parts:
             raise ValueError("channel_model is set but no parts are declared")
