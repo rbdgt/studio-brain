@@ -1,6 +1,6 @@
 # Studio-Brain — Project State & Handoff
 
-_Last updated: 2026-11-16. Session scope: manual normalization (all 6 devices) + schema extension + Drehbank device profile._
+_Last updated: 2026-11-17. Session scope: device profiles for Elektron Model:Cycles, Model:Samples, ZOOM L6max and Clavia Nord Modular (rack) — all validated — plus the class/instance split in the schema (`configurable_settings` with validators, `display` may be null) and environment/TODO clean-up. Octatrack is deliberately deferred._
 
 Read this file first, then `.clinerules`. Anything marked **DONE** should not be redone; anything marked **PENDING** is tomorrow's work.
 
@@ -28,6 +28,7 @@ The two workflows are: **manuals/raw → manuals/\<id\>.md** (normalize), then *
 4. **Ask 3–5 device-specific questions** (physical quirks, connectors, global settings) before writing each YAML.
 5. Files starting with `_` are templates, never physical gear.
 6. Ignore `manuals/raw/` for studio queries — except when normalizing.
+7. **A profile describes the appliance, not the current session.** Menu options (OUT/THRU, OUT POL, INP FROM/OUT TO, ENCS, RCV NOTE/CC) are recorded as configurable capabilities plus the studio's current choice — never presented as fixed hardware properties. Where the schema needs a concrete value (`connector`, `midi_thru_mode`), take the owner's setting and name the alternative in the port `notes`.
 
 ## 3. Schema state — CHANGED THIS SESSION, do not revert
 
@@ -40,6 +41,30 @@ The two workflows are: **manuals/raw → manuals/\<id\>.md** (normalize), then *
 | `CONNECTOR_TYPES` | `barrel_dc`, `iec_c14` |
 | `SIGNAL_LEVELS` | `+6dBu`, `+9.5dBu`, `+10dBu`, `+15dBu`, `+17dBu`, `cv_0_5v` |
 | `MIDI_THRU_MODES` | `switchable_out_thru` (now `hardware_thru_jack`, `configurable_soft_thru`, `switchable_out_thru`, `merged_out`, `none`) |
+
+**Also changed 2026-11-17 (do not revert):** `ControlSurface.display` is now `Optional[Literal[...]] = None`. `null` means *the panel has a display but the manual never states its type* (first needed by the ZOOM L6max, which documents brightness/power-saving settings but no panel type). Never write `"none"` for that case — `"none"` now strictly means "no display". `device.schema.json` was regenerated and all four profiles re-validated.
+
+**Also changed 2026-11-17 — class vs instance (owner decision):** `devices/<device_id>.yaml` is the **class** ("what can this model do, and what are the factory defaults"); `studio_state.yaml` will hold the **instances** ("this unit, with the values chosen for a setup"). Never record an active studio menu state in a device YAML. The mechanism is the new `ConfigurableSetting` model and the `DeviceDefinition.configurable_settings` list:
+
+```yaml
+configurable_settings:
+  - id: "out_thru"                  # unique within the device
+    menu_path: "CONFIG > MIDI > PORTS"
+    kind: enum | bool | int         # default enum
+    options: ["OUT", "THRU"]        # required for enum
+    minimum: 1                      # required for int
+    maximum: 16
+    step: 1
+    unit: "channel"
+    default: "OUT"                  # must be inside options / range
+    affects: ["midi_out_thru"]      # what it changes in a setup
+    source: manual | owner | unverified
+    notes: "..."
+```
+
+Enforced by validators (all verified with positive + negative cases): `enum` needs `options` and `default ∈ options`; `int` needs `minimum`/`maximum` and `default` inside that range; `bool` default is `on`/`off`; and **ids must be unique** within one device. `source` keeps rule 2 honest — "owner" and "unverified" are visibly different from "manual".
+
+Consequences still open: the five existing YAMLs predate this split and contain ~14 instance-specific statements ("in this studio…", "OFF in this studio", "no pedal connected") that must move into `configurable_settings` + future instance `overrides`; `midi_and_sync.midi_thru_mode` / `program_change_rx` now overlap conceptually with `configurable_settings` and the boundary must be decided before the Octatrack; `app.py` does not emit this block yet and would drop it on save.
 
 New model **`PowerSpec`** + optional **`DeviceDefinition.power`**, positioned after `internal_routing`:
 
@@ -63,7 +88,7 @@ Rules of use:
 - **Power that arrives over USB-C carries no extra port** — the USB port already covers it; describe it in `power` (`source: multiple`, `usb_bus_power: true`).
 - Removable media (microSD, CompactFlash) has **no connector enum** and is therefore described in `quirks_and_gotchas`, not faked as a port.
 
-After any `schema.py` edit: `& '.venv\Scripts\python.exe' schema.py` (or the app's "Regenerate device.schema.json" button), then confirm the new tokens appear in `device.schema.json`.
+After any `schema.py` edit: `python schema.py`, then confirm the new tokens appear in `device.schema.json`.
 
 ## 4. DONE — manual normalization (all six)
 
@@ -86,27 +111,68 @@ Owner answers that shaped it: 2nd series (113-byte strings) · all 8 external ja
 
 Shape: 11 ports (`midi_in`, `midi_out_thru_merge`, `ext_input_1..8`, `dc_in`), `power` block, `capabilities` (no polyphony, 1 part), `control_surface` (knob_per_function / led_segments), `midi_and_sync` (`merged_out`, no clock, no PC), 13 quirks, `economics` (`discontinued_used_only`).
 
-## 6. PENDING — five device profiles, with the questions to ask
+### `devices/elektron_model_cycles.yaml` — **VALID** (2026-11-17)
+
+Shape: 7 ports (`usb`, `midi_in`, `midi_out_thru`, `main_out_l/r`, `headphones`, `dc_in`), `power` (external_adapter, 5 V / 1 A, 3.5 × 1.35 mm centre positive, PSU-4/b), `capabilities` (polyphony 6, 6 parts), `control_surface` (encoder_and_screen / small_monochrome_lcd), `midi_and_sync` (`switchable_out_thru`, clock rx+tx, PC rx, all 30 CCs), 18 quirks.
+
+Notable facts encoded: no internal MIDI merger; the OUT/THRU jack is a mode; MIDI IN is polarity-agnostic while OUT POL is a setting; `Depth` is the only CC with an LSB (109 / 110); per-machine macro mappings for Kick/Snare/Metal/Perc/Tone exist only as graphics and are therefore not recorded.
+
+### `devices/elektron_model_samples.yaml` — **VALID** (2026-11-17)
+
+Same port/power/`midi_and_sync` shape as the Cycles (PSU-4 rather than PSU-4/b), `capabilities` polyphony 6 / 6 parts, `control_surface` adds `control_all` and the WAVE/LOOP/REVERSE buttons, 21 quirks.
+
+Notable facts encoded: sample identity is a content hash (rename/move safe, delete is global); 1 GB +Drive, 64 MB project RAM cap, 576 sample slots; power-off **must** use MAIN VOLUME or unsaved edits are lost; SDS/Extended SDS receive with handshake, playback stopping during transfer; when several tracks share a channel the lowest-numbered track wins.
+
+### `devices/zoom_l6max.yaml` — **VALID** (2026-11-17)
+
+Shape: **17 ports** — `input_1..4` (`combo_xlr_trs`), `input_5..8` (`ts_1_4`), `aux_send_1/2` (+9.5 dBu), `master_out_l/r` (+15 dBu), `monitor_out`, `sub_out`, `midi_in`/`midi_out` (**`trs_3_5_midi_a`** — manual explicitly names Type-A adapters), `usb` (`usb_c`). `power`: **multiple** — 5 V / 1 A AD-17, 4 × AA, USB bus power, 5 W max, **no barrel port** (the DC inlet is the USB/DC connector). `capabilities`: `multitimbral_parts: 0` (not a sound generator). `control_surface`: `encoder_and_screen` with **`display` omitted/null** (type never stated in the manual). `midi_and_sync`: clock **rx only**, `switchable_out_thru`, PC rx true, `key_parameters: []` (no factory CC map). 20 quirks.
+
+Owner answers applied: nothing mapped to CC · `Mixer Control via MIDI` = **Off** · `MIDI Clock Source` = **Auto** · phantom **off**, inputs 5–8 **all mono**, 7/8 **analog** · `MIDI Out Mode` = **Out**.
+
+Deliberate omissions (do not "fix"): no `level` on inputs 1–8 or MONITOR/SUB OUT — the manual quotes **max input** (+4/+24 dBu, connector-dependent) and **output power** (50 mW + 50 mW @ 63 Ω), not a nominal level. microSD is described in quirks, not as a port (no connector enum).
+
+### `devices/clavia_nord_modular.yaml` — **VALID** (2026-11-17)
+
+Scope: the **rack version only** (owner has a keyboard version too — separate device, not covered).
+
+Shape: 13 ports — `pc_in`/`pc_out` + `midi_in`/`midi_out` (`din_5`, `midi_current_loop`), `sustain_pedal` (gate) + `control_pedal` (cv) (`ts_1_4`), `out_1..4` + `input_l/r` (`ts_1_4`), `headphones` (`trs_1_4`). `power`: **internal_psu**, `mains_voltage: "230 V AC"` (**owner-confirmed supply, not a manual figure** — the manual states no voltage), and **no power port at all** — the mains lead is hardwired with a two-prong plug, so there is no IEC/barrel inlet to record. `capabilities`: polyphony 32, 4 parts (slots A–D). `control_surface`: `hybrid_knob_and_shift`, **`display` null**, no keys (rack). `midi_and_sync`: clock **rx + tx**, thru `none`, PC rx true, `key_parameters: []`. 22 quirks.
+
+Owner-supplied facts that the manual does not contain: all audio/pedal jacks are **1/4" TS** (headphones 1/4" stereo TRS), **line level** with no dBu/dBV figure, mains cable **hardwired** (not IEC). No pedals and no MIDI/PC cabling connected — the profile describes the machine, not the wiring.
+
+Deliberate omissions: no `level` on any audio port (the manual gives no dBu figure), no `iec_c14` port (no inlet exists), and no keyboard/OCT SHIFT in the control surface (rack unit).
+
+## 6. PENDING — Octatrack only, and it is DEFERRED
+
+**Owner decision 2026-11-17:** the Octatrack profile is on hold. The Octatrack is the most complex unit in the studio, and the owner wants the **profile approach and schema revisited first**, so that a large YAML does not have to be rewritten after the model changes. Do not start §6d without an explicit go-ahead.
 
 Analysis below is already done — do **not** redo it. Ask the owner the listed questions, then write and validate.
 
-### 6a. `elektron_model_cycles.yaml` / `elektron_model_samples.yaml`
-Ports: `usb` (bidir/usb_data/`usb_b`, `digital`) · `midi_in` (`trs_3_5`; note: auto-detects Type A **and** B) · `midi_out_thru` (`trs_3_5`, `midi_current_loop`; note: OUT POL STD=Type A / INV=Type B, and OUT/THRU is a mode) · `main_out_l/r` (`trs_1_4`, `+10dBu`) · `headphones` (`trs_1_4`, `+6dBu`) · `dc_in` (`barrel_dc`, 3.5 × 1.35 mm, centre positive).
-`power`: external_adapter, 5 V, 1000 mA, center_positive, barrel "3.5 x 1.35", included PSU-4/b, "2-4 W".
-`capabilities`: polyphony 6, multitimbral_parts 6. `midi_and_sync`: channels 1-16, clock rx+tx, `switchable_out_thru`, PC rx true, `key_parameters` = **all 30 (Cycles) / 29 (Samples)** CCs.
-Questions: **(1)** `OUT POL` = STD or INV, and which adapter cable? **(2)** `OUT/THRU` wired as OUT or THRU? **(3)** `INP FROM`/`OUT TO` = MID/USB or `M+U`? **(4)** `RCV NOTE`/`RCV CC`/`ENCS` (INT or I+E) settings you rely on? **(5)** Driven from the AUTO channel or per-track channels?
+### 6a. DONE — `elektron_model_cycles.yaml` + `elektron_model_samples.yaml` (2026-11-17)
 
-### 6b. `zoom_l6max.yaml`
-Ports: `input_1..4` (`combo_xlr_trs`, `mic`; note +48 V phantom / Hi-Z / max XLR +4 dBu, TRS +24 dBu) · `input_5..8` (`ts_1_4`; max +4 dBu at PAD 0 dB, +24 dBu at −20 dB) · `aux_send_1/2` (`trs_1_4`, `+9.5dBu`) · `master_out_l/r` (`trs_1_4`, `+15dBu`) · `monitor_out` + `sub_out` (`trs_1_4`, **level omitted** — spec is 50 mW + 50 mW @ 63 Ω) · `midi_in`/`midi_out` (**`trs_3_5_midi_a`**, stated explicitly) · `usb` (`usb_c`, `digital`).
-`power`: multiple, 5 V, 1000 mA, AD-17, battery 4 × AA, usb_bus_power true, "5 W maximum" — **no barrel port**.
-`midi_and_sync`: clock rx only, `switchable_out_thru`, PC rx true (chart says 0–2 → SCENE A–D; flagged inconsistent), `key_parameters: []` (all CCs user-assigned).
-Questions: **(1)** Which CC numbers have you mapped? **(2)** `Mixer Control via MIDI` on or off? **(3)** `MIDI Clock Source` = Auto / MIDI IN / USB MIDI? **(4)** Phantom power in use, and are inputs 5–8 stereo pairs or split mono? **(5)** `MIDI Out Mode` = Out or Thru as wired?
+Both validate against `DeviceDefinition` (7 ports each, 0 duplicate IDs, `manual_ref` resolves). CC coverage was checked by set-diff against each manual's §4: Cycles **30/30**, Samples **29/29**, zero missing, zero extra; the `Depth` row keeps `cc: 109` + `lsb_cc: 110`.
 
-### 6c. `clavia_nord_modular.yaml`
-Ports: `midi_in`/`midi_out` (`din_5`, `midi_current_loop`) · `pc_in`/`pc_out` (`din_5`, editor link; both must be connected) · `out_1..4` (**connector + level unknown → ask**) · `input_l/r` (same) · `headphones` (same) · `sustain_pedal` (`gate`) · `control_pedal` (`cv`).
-`power`: internal_psu, mains voltage **not stated in manual**, plus an `iec_c14` port if the owner agrees.
-`capabilities`: polyphony up to 32 per patch (load dependent), multitimbral_parts 4 (slots A–D). `midi_and_sync`: clock rx + tx, `none` thru, PC rx true, `key_parameters: []` (any parameter assignable to CC 0–120).
-Questions: **(1)** Keyboard version or rack version? **(2)** Jack size/type and nominal level for OUT 1–4 and INPUT L/R (absent from the transcribed manual)? **(3)** Which pedals are connected? **(4)** Editor via PC IN/OUT only, or also MIDI IN/OUT? **(5)** Global Sync / master tune values you rely on?
+Owner answers that shaped both files: `OUT POL` = **STD / Type A** · `OUT/THRU` = **OUT** · `INP FROM`/`OUT TO` = **MID/USB** (never `M+U`) · `RCV NOTE`/`RCV CC` enabled with `ENCS` = **INT** · channels assigned **per track** rather than via the AUTO channel.
+
+Owner's framing (important, see §2 rule 7): these are **implementation settings, not properties of the appliance**. The profiles therefore describe the full menu surface in `quirks_and_gotchas` and only materialize what the schema forces into an enum (`connector`, `midi_thru_mode`).
+
+### 6b. DONE — `zoom_l6max.yaml` (2026-11-17)
+
+Built from §6b's prepared port list. Owner answers: no CC mappings (so `key_parameters: []`), `Mixer Control via MIDI` = Off, `MIDI Clock Source` = Auto, phantom off / 5–8 split mono / 7–8 analog, `MIDI Out Mode` = Out.
+
+Two schema-driven decisions worth remembering:
+- `ControlSurface.display` was made **optional** (see §3) because the manual documents brightness settings but never the panel type.
+- `capabilities.multitimbral_parts` is **0**, not 1 — a mixer/recorder has no internal sound-generating parts; the summary states this explicitly.
+
+Open question carried forward: the chart's **PC 0–2 → SCENE A–D** versus four physical scenes (§7.4). Encoded as a quirk, not guessed.
+
+### 6c. DONE — `clavia_nord_modular.yaml` (2026-11-17)
+
+Built from §6c's prepared port list. Owner answers: **rack version** (keyboard version exists but is a separate device), all audio and pedal jacks are **1/4" TS** (headphones 1/4" stereo), **line level** with no dBu/dBV figure, mains lead **hardwired with a two-prong plug** at **230 V AC** (owner-confirmed; the manual states no voltage — so no `iec_c14` port), **no pedals connected**, **no PC/MIDI cabling yet** — the profile describes the appliance.
+
+Consequences worth remembering:
+- The two schema constraints that nearly forced a change (`connector` is required; `level` is optional) were resolved by owner inspection, so **no schema escape hatch was needed**.
+- `display` is `null` again (the manual never states the panel type) — the second device to use the relaxation added for the L6max.
+- `capabilities.polyphony` is **32** (requested per patch, limited by Sound engine load), not a fixed voice count.
 
 ### 6d. `elektron_octatrack_mk2.yaml`
 Ports: `midi_in`/`midi_out`/`midi_thru` (`din_5`, `midi_current_loop`) · `input_ab` + `input_cd` (`trs_1_4`, `+17dBu`) · `main_out_l/r` (`trs_1_4`, `+17dBu`) · `cue_out_l/r` (`trs_1_4`) · `headphones` (`trs_1_4`, `+17dBu`) · `usb` (`usb_b`, `digital`) · `dc_in` (`barrel_dc`, 5.5 × 2.5 mm, 12 V/2 A, centre positive).
@@ -116,34 +182,41 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
 
 ## 7. Known issues / TODOs
 
-1. **`app.py` cannot round-trip `power`.** It rebuilds the payload from its own form fields, so opening a device in the Streamlit builder and saving would silently drop the `power` block (and any extra field). Until a "Power" expander is added, treat the YAML files as the source of truth and edit them directly. **TODO.**
+1. **`app.py` cannot round-trip `power`.** It rebuilds the payload from its own form fields, so opening a device in the Streamlit builder and saving would silently drop the `power` block (and any extra field). Until a "Power" expander is added, treat the YAML files as the source of truth and edit them directly. **TODO.** The same now applies to an undocumented `display`: `app.py:133` falls back to `"none"` when the YAML has `null`, so opening `zoom_l6max.yaml` in the builder and saving would turn "undocumented" into "no display".
 2. **Filename mismatch:** `server.py` and `.clinerules` read/write `studio_state.yaml`, but the repo contains `studio-state.yaml` (hyphen, 0 bytes). Rename the file (or fix the constant) or the state sync in rule 6 will never persist. **TODO.**
-3. **`pdfs_to_process/` (≈18 MB of PDFs) is not git-ignored** — only `/.venv` and `/manuals_to_process` are. Decide whether the source PDFs belong in git before pushing. **TODO (owner decision).**
-4. Zoom's MIDI chart claims program-change range 0–2 while four scenes exist; recorded as "PC rx true" with the inconsistency flagged in the YAML quirks. Revisit if the unit is ever driven by PC.
+3. **RESOLVED (2026-11-17):** `.gitignore` already lists `/pdfs_to_process`, so the source PDFs are not tracked. Nothing left to decide.
+
+4. Zoom's MIDI chart claims program-change range 0–2 while four scenes exist. Recorded as `program_change_rx: true` with the inconsistency flagged in `devices/zoom_l6max.yaml` (quirk #3). **Confirm on hardware** by sending PC 3 and watching the scene buttons; only then record the fourth scene's number.
 5. Octatrack `program_change_rx` is set `false` because the manual only documents `PROG CH SEND`. If real-world PC-receive is confirmed, flip it and add a quirk.
-6. Nord Modular jack types/levels are unverified (manual text carries only rear-panel image references). Do not guess them.
+6. **RESOLVED (2026-11-17):** Nord Modular jack types/levels are no longer unverified. The manual carries only rear-panel illustration references, but the owner inspected the unit: all audio and pedal jacks are **1/4" TS**, headphones 1/4" stereo TRS, **line level** with no dBu/dBV figure printed. The mains lead is **hardwired with a two-prong plug** (no IEC inlet). Recorded in the profile; nothing left to guess.
+7. **Environment status (2026-11-17, updated).** `.venv` has been restored: Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0 and mcp 2.3.0. `app.py` should therefore run, and validation works from either interpreter. Still missing: **`fastmcp`** (so `server.py` cannot start) and **`docling`** (so `ingest_manual.py` cannot run). Install those two when the MCP server or PDF ingestion is next needed.
+8. **Retire or rewrite rule 7 in §2.** Since `.clinerules` rule 4 now says "never ask how a menu setting is currently configured", §2 rule 7's "take the owner's setting and name the alternative in the port `notes`" is obsolete and contradicts it. Decide the wording once, then delete the loser.
+9. **Migrate the five device YAMLs to `configurable_settings`.** They still carry ~14 instance-specific statements ("in this studio…", "OFF in this studio", "no pedal connected", "This studio runs STD/Type A"). Each becomes a `configurable_settings` entry (options + factory default + `source`) and the chosen value moves to the future `studio_state.yaml` `overrides`. Do this before writing the Octatrack.
+10. **`app.py` ignores `configurable_settings`.** Same failure mode as `power` (§7.1): the Streamlit builder rebuilds the payload field-by-field, so saving a device from the GUI silently drops the block. Add an expander (or stop round-tripping through the form) before trusting the GUI again.
 
 ## 8. Validation (run after every device YAML)
 
 ```powershell
-cd i:\Programming\studio-brain
-& '.venv\Scripts\python' -c "import yaml; from schema import DeviceDefinition; DeviceDefinition.model_validate(yaml.safe_load(open('devices/<device_id>.yaml', encoding='utf-8'))); print('VALID')"
+cd c:\Programming\studio-brain
+python -c "import yaml; from schema import DeviceDefinition; DeviceDefinition.model_validate(yaml.safe_load(open('devices/<device_id>.yaml', encoding='utf-8'))); print('VALID')"
 ```
+
+**Environment note (2026-11-17):** the repo lives at `c:\Programming\studio-brain`. A `.venv` is present (Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0, mcp 2.3.0), so both `python` and `.venv\Scripts\python` validate fine. `fastmcp` and `docling` are **not** installed, so `server.py` and `ingest_manual.py` cannot run until they are.
 
 Extra checks worth running (they caught real defects in this project):
 
 ```powershell
 # unique port ids, manual_ref resolves, section order
-& '.venv\Scripts\python' -c "import yaml,os; d=yaml.safe_load(open('devices/<id>.yaml',encoding='utf-8')); ids=[p['id'] for p in d['ports']]; print(len(ids), len(set(ids)), os.path.exists(d['identity']['manual_ref']), list(d))"
+python -c "import yaml,os; d=yaml.safe_load(open('devices/<id>.yaml',encoding='utf-8')); ids=[p['id'] for p in d['ports']]; print(len(ids), len(set(ids)), os.path.exists(d['identity']['manual_ref']), list(d))"
 ```
 
 Schema change discipline: edit `schema.py` lists **and** the mirrored `Literal`s, then regenerate `device.schema.json`, then re-validate every existing device YAML (a narrowed enum can invalidate old files).
 
 ## 9. How to continue tomorrow (ready-made prompt)
 
-> Read `PROJECT_STATE.md` and `.clinerules`. Continue step 2: onboard the next device (`elektron_model_cycles` then `elektron_model_samples`) from its normalized manual in `manuals/`, following the conventions in `PROJECT_STATE.md` §3 and the analysis in §6a. Ask me the five listed questions first, then write `devices/<device_id>.yaml` and validate it with the command in §8.
+> Read `PROJECT_STATE.md` and `.clinerules`. **Do not start another device profile yet.** The class/instance split is now in the schema (`configurable_settings` + validators, §3) but not yet applied. Work the queue in §7 in this order: (1) decide the boundary between `midi_and_sync` capability flags and `configurable_settings` (#8 is related — retire §2 rule 7), (2) fix the `studio_state.yaml` filename (#2) and sketch the instance schema — `instances[].overrides` validating against the class, plus `connections` for cables, (3) migrate the five existing YAMLs (#9), (4) update `devices/_example.yaml` so rule 4's "follow the example" actually shows `configurable_settings`, then (5) ask for an explicit go-ahead on `elektron_octatrack_mk2` (§6d).
 
-Swap `<device_id>` for `zoom_l6max`, `clavia_nord_modular` or `elektron_octatrack_mk2` (and the matching section 6b/6c/6d) to work on those instead.
+Also open: `app.py` drops `power`, an undocumented `display`, and the whole `configurable_settings` block on save (§7.1, §7.10).
 
 
 

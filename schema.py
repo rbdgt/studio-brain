@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from typing import Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # Shared option lists (used by both Pydantic validation and Streamlit dropdowns)
 CATEGORIES = [
@@ -28,7 +28,6 @@ DISPLAY_TYPES = ["none", "led_segments", "small_monochrome_lcd", "oled", "color_
 MIDI_THRU_MODES = ["hardware_thru_jack", "configurable_soft_thru", "switchable_out_thru", "merged_out", "none"]
 PRICE_TIERS = ["utility_under_100", "budget_100_300", "mid_300_800", "flagship_800_plus"]
 MARKET_STATUSES = ["in_production", "discontinued_used_only"]
-
 
 class FlexModel(BaseModel):
     model_config = ConfigDict(extra="allow", populate_by_name=True)
@@ -80,7 +79,10 @@ class TactileInputs(FlexModel):
 
 class ControlSurface(FlexModel):
     paradigm: Literal["knob_per_function", "hybrid_knob_and_shift", "encoder_and_screen", "matrix", "passive"]
-    display: Literal["none", "led_segments", "small_monochrome_lcd", "oled", "color_screen"] = "none"
+    display: Optional[Literal["none", "led_segments", "small_monochrome_lcd", "oled", "color_screen"]] = Field(
+        default=None,
+        description='Omit (null) when the panel has a display whose type is not stated in the manual - do not write "none".',
+    )
     tactile_inputs: TactileInputs = Field(default_factory=TactileInputs)
     dedicated_hands_on: list[str] = Field(default_factory=list)
     shift_or_menu_buried: list[str] = Field(default_factory=list)
@@ -92,7 +94,6 @@ class MidiParameter(FlexModel):
     cc: int = Field(..., ge=0, le=127)
     range: list[int] = Field(default_factory=lambda: [0, 127])
 
-
 class MidiAndSync(FlexModel):
     midi_channels: str = "1-16"
     clock_rx: bool = True
@@ -102,6 +103,53 @@ class MidiAndSync(FlexModel):
     ] = "none"
     program_change_rx: bool = True
     key_parameters: list[MidiParameter] = Field(default_factory=list)
+
+class ConfigurableSetting(FlexModel):
+    """A hardware/menu option on the device class whose active value belongs in studio_state.yaml."""
+
+    id: str = Field(..., description="Unique snake_case key, e.g., output_polarity")
+    menu_path: Optional[str] = Field(default=None, description='e.g., "CONFIG > AUDIO > POLARITY"')
+    kind: Literal["enum", "bool", "int"] = "enum"
+    options: Optional[list[str]] = Field(default=None, description='Discrete states for kind=enum, e.g., ["STD", "INV"]')
+    minimum: Optional[int] = Field(default=None, description="Lowest allowed value for kind=int")
+    maximum: Optional[int] = Field(default=None, description="Highest allowed value for kind=int")
+    step: Optional[int] = Field(default=None, description="Increment for kind=int, if the device steps")
+    unit: Optional[str] = Field(default=None, description='e.g., "channel", "cents", "quarter notes"')
+    default: Optional[str] = Field(default=None, description="Factory default from the manual")
+    affects: list[str] = Field(default_factory=list, description="What this setting changes in a setup")
+    source: Literal["manual", "owner", "unverified"] = Field(
+        default="manual",
+        description='Where the options/default came from - "manual" keeps guesses out of the class file.',
+    )
+    notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_shape(self) -> "ConfigurableSetting":
+        if self.kind == "enum":
+            if not self.options:
+                raise ValueError(f"{self.id}: kind=enum needs a non-empty 'options' list")
+            if self.default is not None and self.default not in self.options:
+                raise ValueError(f"{self.id}: default {self.default!r} is not in options {self.options}")
+        elif self.kind == "bool":
+            if self.options and set(self.options) - {"on", "off"}:
+                raise ValueError(f"{self.id}: kind=bool options must be 'on'/'off' only")
+            if self.default is not None and self.default not in ("on", "off"):
+                raise ValueError(f"{self.id}: kind=bool default must be 'on' or 'off'")
+        elif self.kind == "int":
+            if self.minimum is None or self.maximum is None:
+                raise ValueError(f"{self.id}: kind=int needs 'minimum' and 'maximum'")
+            if self.minimum > self.maximum:
+                raise ValueError(f"{self.id}: minimum {self.minimum} exceeds maximum {self.maximum}")
+            if self.step is not None and self.step <= 0:
+                raise ValueError(f"{self.id}: step must be a positive integer")
+            if self.default is not None:
+                try:
+                    value = int(self.default)
+                except ValueError as exc:
+                    raise ValueError(f"{self.id}: kind=int default must be an integer string") from exc
+                if not (self.minimum <= value <= self.maximum):
+                    raise ValueError(f"{self.id}: default {value} outside {self.minimum}..{self.maximum}")
+        return self
 
 
 class Economics(FlexModel):
@@ -142,8 +190,17 @@ class DeviceDefinition(FlexModel):
     capabilities: Optional[Capabilities] = None
     control_surface: Optional[ControlSurface] = None
     midi_and_sync: Optional[MidiAndSync] = None
+    configurable_settings: list[ConfigurableSetting] = Field(default_factory=list)
     quirks_and_gotchas: list[str] = Field(default_factory=list)
     economics: Optional[Economics] = None
+
+    @model_validator(mode="after")
+    def _unique_setting_ids(self) -> "DeviceDefinition":
+        ids = [s.id for s in self.configurable_settings]
+        dupes = sorted({i for i in ids if ids.count(i) > 1})
+        if dupes:
+            raise ValueError(f"duplicate configurable_settings ids: {dupes}")
+        return self
 
 
 def export_json_schema(output_path: Path = Path("device.schema.json")) -> None:

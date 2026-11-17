@@ -1,0 +1,213 @@
+# yaml-language-server: $schema=../device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "Clavia DMI"
+  model: "Nord Modular (rack version)"
+  category:
+    - "synthesizer"
+    - "digital"
+    - "hybrid"
+  manual_ref: "manuals/clavia_nord_modular.md"
+
+ports:
+  - id: "pc_in"
+    label: "PC IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Dedicated link from the computer running the Nord Modular Editor. Must be paired with PC OUT - a one-cable path through a merger is the documented cause of editor/synth communication failures."
+
+  - id: "pc_out"
+    label: "PC OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Second half of the Editor link. Carries patch and editor data only; controller snapshots and clock go out on MIDI OUT, not here."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "For a sequencer, master keyboard or controller. Receives notes, CC 0-121 and 123, program change, bank change via CC 32, clock and Start/Stop/Continue."
+
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Sends patch/controller data and also carries the MIDI clock. Controller data is transmitted whenever an assigned parameter is edited, either in the Editor or with the ROTARY DIAL."
+
+  - id: "sustain_pedal"
+    label: "SUSTAIN PEDAL / ON-OFF PEDAL"
+    dir: "in"
+    signal: "gate"
+    connector: "ts_1_4"
+    notes: "Footswitch input with adjustable polarity (Normal / Inverted). PATCH SETTINGS chooses Sustain pedal or On/Off switch; as a switch it must be assigned to a module parameter. 1/4\" jack confirmed on the owner's unit - the manual only says \"jack\". No pedal is connected at present."
+
+  - id: "control_pedal"
+    label: "CONTROL PEDAL"
+    dir: "in"
+    signal: "cv"
+    connector: "ts_1_4"
+    notes: "Continuous control pedal input, assignable to morph groups or module parameters. 1/4\" jack confirmed on the owner's unit - the manual only says \"jack\". No pedal is connected at present."
+
+  - id: "out_1"
+    label: "OUT 1"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Virtual mix bus 1. In mono use, connecting only OUT 1 also routes OUT 2 to this jack. Line level per the manual, but no dBu/dBV figure is stated anywhere; 1/4\" TS confirmed on the owner's unit."
+
+  - id: "out_2"
+    label: "OUT 2"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Virtual mix bus 2. Also appears at HEADPHONES. Line level per the manual, no dBu/dBV figure stated; 1/4\" TS confirmed on the owner's unit."
+
+  - id: "out_3"
+    label: "OUT 3"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Virtual mix bus 3. Line level per the manual, no dBu/dBV figure stated; 1/4\" TS confirmed on the owner's unit."
+
+  - id: "out_4"
+    label: "OUT 4"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Virtual mix bus 4. Line level per the manual, no dBu/dBV figure stated; 1/4\" TS confirmed on the owner's unit."
+
+  - id: "input_l"
+    label: "INPUT L"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Line-level input so external sources can be patched and processed inside the Nord. The Audio In module may be used at most twice, once per voice area. Line level per the manual, no dBu/dBV figure stated; 1/4\" TS confirmed on the owner's unit."
+
+  - id: "input_r"
+    label: "INPUT R"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Right half of the line-level input pair, patchable with the Audio In module. No dBu/dBV figure stated in the manual; 1/4\" TS confirmed on the owner's unit."
+
+  - id: "headphones"
+    label: "HEADPHONES"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    notes: "Carries the signals assigned to mix buses 1 and 2. 1/4\" stereo jack confirmed by the owner; MASTER VOLUME sets the level of the four OUT ports and this jack together. No headphone power/impedance figure is stated in the manual, so no level is recorded."
+
+power:
+  source: "internal_psu"
+  mains_voltage: "230 V AC"
+  notes: "Mains-powered with a hardwired mains cable ending in a two-prong plug - there is no IEC or barrel inlet, so no power connector port is recorded. The manual states neither the mains voltage nor the plug standard: 230 V AC is the owner-confirmed supply this unit runs on (a fixed-voltage build with a captive lead), not a manual specification. The only power control is the rear POWER ON/OFF switch. Do not infer 115 V vs 230 V from the plug type."
+  
+
+capabilities:
+  polyphony: 32
+  multitimbral_parts: 4
+  architecture_summary: >
+    Virtual-modular synthesizer: the patch is drawn in the Editor on a computer and all
+    sound processing happens in the hardware's DSP Sound engine - no audio passes
+    through the computer. Four slots (A-D) each hold one patch, so up to four patches
+    play at once. Within a patch, modules sit either in the POLY VOICE AREA (duplicated
+    per voice: oscillators, filters, envelopes) or the COMMON VOICE AREA (acts on the
+    summed signal: effects, mixers, Audio In/Out), and only two audio signals may cross
+    that boundary, one way. Ten module groups: IN/OUT, Oscillator, LFO, Envelope,
+    Filter, Mixer, Audio Modifier, Control Modifier, Logic, Sequencer. A patch may
+    theoretically hold 254 modules (127 per area) but the Sound engine Load runs out
+    first; adding a module briefly mutes the outputs. Signal types are colour-coded
+    (red audio, yellow logic, control otherwise) and control values run -64...+64
+    units, with modulation limited to +/-64 around the set value except filter
+    frequencies, which accept +/-128. Polyphony is requested per patch (1-32 as load
+    allows) and the actual count is displayed next to the request. Four virtual mix
+    buses feed OUT 1-4. Four morph groups can drive up to 25 parameters in total and
+    may be assigned to a knob, a pedal, an external controller, or MIDI note values and
+    keyboard velocity. Eighteen assignable panel knobs (3 on the Micro Modular) drive
+    patch parameters and, if desired, transmit MIDI CC. Editor patch storage: 9 banks
+    x 99 locations.
+  tags:
+    - "virtual_modular"
+    - "dsp_synthesis"
+    - "multitimbral"
+    - "editor_based_patching"
+    - "morph_groups"
+    - "assignable_knobs"
+
+control_surface:
+  paradigm: "hybrid_knob_and_shift"
+  tactile_inputs:
+    keys_or_pads: "none"
+    aftertouch: false
+    performance_controls:
+      - "assignable_knobs"
+      - "panel_split"
+      - "morph_groups"
+  dedicated_hands_on:
+    - "18 assignable KNOBs, each with an LED that lights when the knob is assigned to a parameter"
+    - "PANEL SPLIT divides the 18 knobs into four groups, one per slot"
+    - "ASSIGN stores a knob assignment: put a parameter in focus in the Editor, press EDIT, then hold ASSIGN and turn the knob"
+    - "SLOT A-D buttons select the patch to play/edit; SHIFT + SLOT deactivates or reactivates slots in a multitimbral setup"
+    - "SHIFT + ROTARY DIAL sets the number of requested voices for the active slot"
+    - "ROTARY DIAL and NAVIGATOR buttons walk parameters in EDIT mode and pick bank/location when storing"
+    - "STORE, SYSTEM, EDIT and PATCH/LOAD front-panel buttons"
+    - "MASTER VOLUME controls the four OUT ports and HEADPHONES together"
+  shift_or_menu_buried:
+    - "The patch itself cannot be built on the instrument: patching, cable drawing and module placement exist only in the Editor"
+    - "SYSTEM opens the Synth and Patch settings menus; changes made in the Editor's Synth Settings dialog are NOT saved with patch data until Save Synth Settings is used on the synth"
+    - "Morph ranges are set with Ctrl/Alt-drag in the Editor, not from the panel"
+    - "Bank/location storage needs STORE plus NAVIGATOR plus ROTARY DIAL, with a second STORE to confirm"
+    - "MIDI channel, clock source, Global Sync, pedal polarity, Local and PROGRAM CHANGE settings all live in System/Synth settings"
+  ergonomic_notes:
+    - "This profile describes the RACK version: no keyboard and no OCT SHIFT buttons; a MIDI ACTIVE LED flashes on incoming MIDI instead. A keyboard version of the Nord Modular exists as a separate instrument and is not covered here."
+    - "The display shows the active patch name plus its polyphony in parentheses; other active patches' voice counts are shown without parentheses. The manual never states the display type or resolution, so none is recorded."
+    - "The Micro Modular variant has only 3 knobs, 2 outputs, 99 locations, no slots, no pedal inputs and no ROTARY DIAL editing - do not apply this profile to a Micro."
+
+midi_and_sync:
+  midi_channels: "1-16, assigned per slot (A-D) and used for both reception and transmission; '--' disables MIDI for that slot"
+  clock_rx: true
+  clock_tx: true
+  midi_thru_mode: "none"
+  program_change_rx: true
+  key_parameters: []
+
+quirks_and_gotchas:
+  - "The instrument cannot patch itself. Patching, module placement and cable drawing exist only in the Nord Modular Editor on a computer - so a dead PC, a missing editor or a broken PC IN/PC OUT link means no patch editing at all, only playing what is already stored."
+  - "PC IN and PC OUT must BOTH be connected. A single cable routed through a merger is the manual's own example of why the Editor and synth stop communicating."
+  - "There is no fixed CC map: any assignable parameter can take a controller in the range 0-120, with up to 119 controllers per patch. No CC number may be assumed for any function on this device."
+  - "Because editing an assigned parameter transmits controller data (from the Editor or the ROTARY DIAL), turning a mapped knob can flood a shared MIDI line - a real hazard when the Modular shares a merge with clock and note data."
+  - "CC 32 is reserved for Bank Change and CC 64 for the Sustain Pedal; neither is selectable in the Editor's controller list. The receive range is 0-121 plus 123, so CC 121 and 123 are recognised but not user-assignable."
+  - "No NRPN parameters exist anywhere in the manual - parameter control is CC only, and SysEx is neither transmitted nor received."
+  - "Programs are 1-99 (PC 0-98) in banks 1-9 (bank change 0-8 via CC 32); the front panel numbers locations 1-99 while MIDI counts from 0, so a patch at location 1 is PC 0."
+  - "Settings made in the Editor's Synth Settings dialog are NOT saved with patch data. They only persist after Save Synth Settings on the synth (the Micro Modular stores them automatically). A reboot silently reverts them otherwise."
+  - "LOCAL off makes the keyboard and pedals transmit only, producing no local sound. Combined with a sequencer that echoes or soft-thrus, LOCAL on doubles every note - the manual warns about exactly this."
+  - "Two slots (or two Modulars) on the same MIDI channel respond to the same notes and the same CCs. That is correct for layering and a fault otherwise - the per-slot channel is the only separation mechanism."
+  - "External MIDI clock keeps running while the master sequencer is stopped, so the MIDI Global Clock output keeps pulsing. Use the Active output (Start/Stop/Continue) when a patch must actually stop."
+  - "Only TWO audio signals may cross from the Poly Voice Area to the Common Voice Area, and only in one direction. A patch that needs more must be restructured, not rewired."
+  - "Module usage limits are hard: Audio In at most twice (once per area), Poly Area In once and only in the Common Voice Area, Keyboard voice / Keyboard Patch / MIDI Global once each."
+  - "The 254-module figure is theoretical - Sound engine Load is what actually runs out, and the toolbar Load figure (Poly Voice Area) is not the one that usually fails first: PVA + CVA ('Sigma Load') is."
+  - "Adding or removing a module briefly mutes the outputs while the patch is recalculated; that is normal behaviour, not a fault."
+  - "Modulation is limited to +/-64 units around a parameter's set value, except filter frequency inputs which accept +/-128. Modulation amounts from several inputs are summed, so two moderate sources can saturate a destination."
+  - "In mono use, connecting only OUT 1 also routes OUT 2 to that jack. Don't 'fix' a missing right channel by adding a cable - the routing is intentional."
+  - "Morph ranges always start at the parameter's current value and stay fixed to it afterwards; there are four morph groups with 25 parameters in total, and morph can be driven by MIDI note values or keyboard velocity - unique to morph assignments."
+  - "Bank uploads write one file per patch plus a .pchList into a folder. Several bank files in the SAME folder cause duplicate patch names to be renamed and later downloads to misbehave; folders with more than 99 patches have the overflow silently ignored."
+  - "Portamento with a Time value is only available for 1-voice (monophonic) patches; polyphonic portamento needs the dedicated Portamento modules. Bend range is 0-24 semitones and is added to the Keyboard modules' Note outputs and to KBT."
+  - "MEMORY PROTECT blocks all stores to internal memory, and STORE writes into the currently selected bank/location - overwriting a patch is a two-button action with no undo."
+  - "The manual documents only 'jack' for the audio and pedal connectors and gives no dBu/dBV figure for OUT 1-4, INPUT L/R or HEADPHONES. The 1/4\" TS (and stereo headphone) types recorded here come from the owner inspecting the unit, not from the manual."
+
+economics:
+  solves_problems:
+    - "virtual_modular_synthesis"
+    - "multitimbral_dsp_synthesizer"
+    - "editor_based_patch_design"
+    - "assignable_knob_control_of_software_like_patches"
+  market_status: "discontinued_used_only"

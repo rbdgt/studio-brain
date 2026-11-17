@@ -43,6 +43,157 @@
       "title": "Capabilities",
       "type": "object"
     },
+    "ConfigurableSetting": {
+      "additionalProperties": true,
+      "description": "A hardware/menu option on the device class whose active value belongs in studio_state.yaml.",
+      "properties": {
+        "id": {
+          "description": "Unique snake_case key, e.g., output_polarity",
+          "title": "Id",
+          "type": "string"
+        },
+        "menu_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g., \"CONFIG > AUDIO > POLARITY\"",
+          "title": "Menu Path"
+        },
+        "kind": {
+          "default": "enum",
+          "enum": [
+            "enum",
+            "bool",
+            "int"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Discrete states for kind=enum, e.g., [\"STD\", \"INV\"]",
+          "title": "Options"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lowest allowed value for kind=int",
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Highest allowed value for kind=int",
+          "title": "Maximum"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Increment for kind=int, if the device steps",
+          "title": "Step"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g., \"channel\", \"cents\", \"quarter notes\"",
+          "title": "Unit"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Factory default from the manual",
+          "title": "Default"
+        },
+        "affects": {
+          "description": "What this setting changes in a setup",
+          "items": {
+            "type": "string"
+          },
+          "title": "Affects",
+          "type": "array"
+        },
+        "source": {
+          "default": "manual",
+          "description": "Where the options/default came from - \"manual\" keeps guesses out of the class file.",
+          "enum": [
+            "manual",
+            "owner",
+            "unverified"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ConfigurableSetting",
+      "type": "object"
+    },
     "ControlSurface": {
       "additionalProperties": true,
       "properties": {
@@ -58,16 +209,24 @@
           "type": "string"
         },
         "display": {
-          "default": "none",
-          "enum": [
-            "none",
-            "led_segments",
-            "small_monochrome_lcd",
-            "oled",
-            "color_screen"
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "led_segments",
+                "small_monochrome_lcd",
+                "oled",
+                "color_screen"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
           ],
-          "title": "Display",
-          "type": "string"
+          "default": null,
+          "description": "Omit (null) when the panel has a display whose type is not stated in the manual - do not write \"none\".",
+          "title": "Display"
         },
         "tactile_inputs": {
           "$ref": "#/$defs/TactileInputs"
@@ -660,6 +819,13 @@
         }
       ],
       "default": null
+    },
+    "configurable_settings": {
+      "items": {
+        "$ref": "#/$defs/ConfigurableSetting"
+      },
+      "title": "Configurable Settings",
+      "type": "array"
     },
     "quirks_and_gotchas": {
       "items": {

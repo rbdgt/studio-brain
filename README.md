@@ -72,7 +72,8 @@ Ingest new PDFs into raw markdown:
 - **Signal levels** include `+6dBu`, `+9.5dBu`, `+10dBu`, `+15dBu`, `+17dBu`, `cv_0_5v` alongside the usual `+4dBu` / `-10dBV` / `hi_z` / `mic` / `eurorack_10vpp` / `midi_current_loop` / `digital`.
 - **TRS MIDI type is explicit**: `trs_3_5_midi_a` vs `trs_3_5_midi_b`, plus plain `trs_3_5` for switchable/auto-detecting jacks (noted in the port).
 - **`midi_thru_mode`**: `hardware_thru_jack`, `configurable_soft_thru`, `switchable_out_thru`, `merged_out`, `none` — "a menu setting masquerading as a thru jack" is a real loop hazard, so it gets its own value.
-- **`control_surface`** records the ergonomics: paradigm, display, tactile inputs, what is hands-on vs menu-buried.
+- **`control_surface`** records the ergonomics: paradigm, display, tactile inputs, what is hands-on vs menu-buried. `display` may be `null` when the panel has a screen whose type the manual never states — `null` means "undocumented", `none` means "no display".
+- **Class vs. instance:** `devices/<device_id>.yaml` is the **class** — fixed I/O, capabilities, and `configurable_settings` (each with `kind: enum|bool|int`, `options` or `minimum`/`maximum`, and the factory `default`). The **instance** values for a specific unit belong in `studio_state.yaml` as `overrides`. Never write an active menu state ("currently set to…") into a device file; validators enforce that a `default` lies inside its `options`/range and that setting `id`s are unique.
 
 If a spec can't be expressed by the schema, **extend the schema** (lists *and* mirrored `Literal`s, then regenerate) rather than writing something untrue.
 
@@ -87,5 +88,5 @@ If a spec can't be expressed by the schema, **extend the schema** (lists *and* m
 ## Status
 
 - **Normalized manuals: 6** — Doepfer Drehbank, Elektron Model:Cycles, Elektron Model:Samples, ZOOM L6max, Clavia Nord Modular, Elektron Octatrack MKII.
-- **Device profiles: 1** — `devices/doepfer_drehbank.yaml`.
-- **Next:** the remaining five profiles, with the questions and analysis already prepared in `PROJECT_STATE.md` §6.
+- **Device profiles: 5** — `devices/doepfer_drehbank.yaml`, `devices/elektron_model_cycles.yaml`, `devices/elektron_model_samples.yaml`, `devices/zoom_l6max.yaml`, `devices/clavia_nord_modular.yaml` (rack version).
+- **Next:** none by default. The **Elektron Octatrack MKII** profile is deferred by owner decision — the profile approach and schema get reviewed first, so §6d stays untouched until then. Analysis for it is already prepared in `PROJECT_STATE.md` §6d.

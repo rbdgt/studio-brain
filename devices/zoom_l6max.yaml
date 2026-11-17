@@ -1,0 +1,236 @@
+# yaml-language-server: $schema=../device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "ZOOM CORPORATION"
+  model: "L6max"
+  category:
+    - "mixer"
+    - "interface"
+  manual_ref: "manuals/zoom_l6max.md"
+
+ports:
+  - id: "input_1"
+    label: "INPUT 1 (XLR/TRS combo)"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    notes: "Mono channel, XLR pin 2 HOT / TRS tip HOT. Max input +4 dBu on XLR, +24 dBu on TRS. Impedance >= 3.8 kOhm (XLR) or >= 18 kOhm (TRS); Hi-Z raises the TRS input to >= 1 MOhm. +48 V phantom available (channel total <= 20 mA) - currently OFF in this studio. PAD -20 dB switch attenuates line sources. The manual quotes maximum inputs, not a nominal operating level."
+
+  - id: "input_2"
+    label: "INPUT 2 (XLR/TRS combo)"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available (OFF in this studio), PAD -20 dB."
+
+  - id: "input_3"
+    label: "INPUT 3 (XLR/TRS combo)"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available (OFF in this studio), PAD -20 dB."
+
+  - id: "input_4"
+    label: "INPUT 4 (XLR/TRS combo)"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available (OFF in this studio), PAD -20 dB."
+
+  - id: "input_5"
+    label: "INPUT 5 (L of stereo pair 5/6)"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Line-level stereo channel, TS plugs intended. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB; impedance >= 30 kOhm. The MONO button turns INPUT 5/6 into two independent mono inputs - in this studio 5/6 run as split mono."
+
+  - id: "input_6"
+    label: "INPUT 6 (R of stereo pair 5/6)"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Line-level stereo channel, TS plugs intended. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. Split to mono on the MONO button in this studio."
+
+  - id: "input_7"
+    label: "INPUT 7 (L(MONO) of stereo pair 7/8)"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Line-level stereo channel, TS plugs. Connect a mono source to the L (MONO) jack. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. This channel can instead take USB 1/2 from a host - in this studio it stays on the analog jack."
+
+  - id: "input_8"
+    label: "INPUT 8 (R of stereo pair 7/8)"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Line-level stereo channel, TS plugs. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. Lighting USB 3/4 as this channel's source DISABLES the INPUT 8 jacks - in this studio it stays on the analog jack."
+
+  - id: "aux_send_1"
+    label: "AUX SEND 1"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+9.5dBu"
+    notes: "Impedance-balanced output for an external effect, max output +9.5 dBu, output impedance 147 Ohm. Fed by the per-channel AUX1 send level."
+
+  - id: "aux_send_2"
+    label: "AUX SEND 2"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+9.5dBu"
+    notes: "Impedance-balanced output for a second external effect, max output +9.5 dBu, output impedance 147 Ohm. Fed by the per-channel AUX2 send level."
+
+  - id: "master_out_l"
+    label: "MASTER L"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+15dBu"
+    notes: "Balanced main output, max output +15 dBu, output impedance 147 Ohm. Passes the MASTER compressor; master level meters span -48 dB to 0 dB."
+
+  - id: "master_out_r"
+    label: "MASTER R"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+15dBu"
+    notes: "Balanced main output, max output +15 dBu, output impedance 147 Ohm. Same bus as MASTER L."
+
+  - id: "monitor_out"
+    label: "MONITOR"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    notes: "Headphone/monitor output with its own MONITOR knob. Manual states 50 mW + 50 mW into 63 Ohm at 14.7 Ohm output impedance - a power figure, so no dBu level is recorded here."
+
+  - id: "sub_out"
+    label: "SUB OUT"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    notes: "Separate SUB-MIX output with SUB-OUT switch and knob. Manual states 50 mW + 50 mW into 63 Ohm at 14.7 Ohm output impedance - a power figure, so no dBu level is recorded here."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "trs_3_5_midi_a"
+    level: "midi_current_loop"
+    notes: "3.5 mm TRS. The manual explicitly specifies Type-A DIN-TRS adapter cables, so this is Type A, not Type B. Governed by Mixer Control via MIDI (currently OFF), MIDI Channel (CH 1-16) and MIDI Out Mode. With MIDI Clock Source = Auto (current setting) this jack takes priority over USB MIDI for clock."
+
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "trs_3_5_midi_a"
+    level: "midi_current_loop"
+    notes: "3.5 mm TRS Type A. MIDI Out Mode selects Out (transmit what the L6max or a connected computer generates) or Thru (pass what arrives at MIDI IN straight out). In this studio: Out. The unit never transmits MIDI clock."
+
+  - id: "usb"
+    label: "USB Type-C"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_c"
+    level: "digital"
+    notes: "Four roles: ZOOM L6 Editor / app control, file transfer (computer only), 14-in / 4-out audio interface at 48 kHz (32-bit float / 24-bit, USB 2.0), and MIDI control. Exposes three USB MIDI ports - the main port (which also drives the DIN jacks as a USB MIDI interface), MIDIIN2/MIDIOUT2 for mixer control, and MIDIIN3/MIDIOUT3 which are reserved for the editor. Also accepts USB bus power."
+
+power:
+  source: "multiple"
+  dc_voltage_v: 5
+  dc_current_ma: 1000
+  battery: "4 x AA (alkaline / lithium / NiMH)"
+  usb_bus_power: true
+  consumption_w: "5 W maximum"
+  notes: "Three power paths: ZOOM AD-17 adapter (DC 5 V / 1 A), 4 x AA cells, or USB bus power. The manual does not state whether the AD-17 is included. There is no barrel jack: the DC inlet is the USB/DC connector for the AD-17, so no barrel_dc port is recorded. Set the battery type in the menu or the runtime meter is wrong (alkaline ~1.5 h, NiMH 1900 mAh ~2.5 h, lithium ~5 h for 14-track recording with phantom off)."
+
+capabilities:
+  multitimbral_parts: 0
+  architecture_summary: >
+    Fourteen-track digital mixer / recorder and USB audio interface with four sound
+    pads - not a sound generator, so it has no internal voices or parts. Eight input
+    channels (1-4 mono XLR/TRS combo with phantom, Hi-Z and PAD -20 dB; 5-8 stereo
+    line, with 5/6 splittable to mono and 7/8 able to source USB 1/2 or USB 3/4) each
+    run a channel strip: 3-band EQ (HI / MID freq / MID level / LO) -> PAN -> LEVEL ->
+    SUB-MIX send, plus AUX1, AUX2 and EFX sends. Buses: MASTER (with compressor),
+    SUB-MIX, AUX SEND 1/2, SEND EFX (six internal types including Delay, Echo and AI
+    Noise Reduction). Outputs: MASTER L/R, MONITOR, SUB OUT. Dual A/D converter
+    circuits run in parallel so input gain never has to be set. The 14-track recorder
+    writes 32-bit float WAV at 48 kHz to microSD; BOUNCE folds 8 tracks into one. USB-C
+    serves editor control, file transfer, a 14-in / 4-out 48 kHz interface and MIDI.
+    Four scenes (A-D) store complete setups; MIDI can recall them by program change.
+    All CC numbers are user-assigned - the unit has no factory CC map.
+  tags:
+    - "multitrack_mixer"
+    - "multitrack_recorder"
+    - "usb_audio_interface"
+    - "standalone_recording"
+    - "battery_powered"
+    - "midi_controllable"
+
+control_surface:
+  paradigm: "encoder_and_screen"
+  tactile_inputs:
+    keys_or_pads: "4_sound_pads"
+    aftertouch: false
+    performance_controls:
+      - "sound_pads"
+      - "scene_recall"
+      - "tap_tempo"
+  dedicated_hands_on:
+    - "Per-channel encoders, armed by the LEVEL / PAN / SUB-MIX / AUX1 / AUX2 / EFX buttons"
+    - "Per-channel buttons for mute, MONO (5/6), PAD -20 dB, phantom power and Hi-Z"
+    - "MASTER knob, MASTER compressor (COMP) and -48 dB...0 dB level meters"
+    - "MONITOR knob and SUB-OUT switch plus SUB-OUT knob"
+    - "SOUND PAD 1-4 trigger assigned audio files, with a shared SOUND PAD level knob"
+    - "SEL / EFX RTN cycle and level the internal effect; TAP sets delay tempo"
+    - "Scene buttons A-D save and recall complete setups"
+  shift_or_menu_buried:
+    - "All MIDI behaviour is in the Menu Screen: Mixer Control via MIDI, MIDI Out Mode, MIDI Channel, clock sync/source"
+    - "MIDI CC# Mapping can only be edited in ZOOM L6 Editor over USB, not on the unit"
+    - "Sound-pad MIDI notes, play modes and levels live in the menu or the editor app"
+    - "microSD format / card test, date and time, battery type, Auto Power Off, display brightness and display power saving are menu items"
+    - "Firmware version check and update are menu items"
+  ergonomic_notes:
+    - "Input gain is deliberately not adjustable: the dual A/D design picks the converter, so there is no gain knob to set. Level management is PAD -20 dB, Hi-Z and the channel level itself."
+    - "The manual documents display brightness and display power saving but never states the panel type or resolution, so no display type is recorded."
+    - "Meters run -48 dB to 0 dB; the compressor sits on MASTER only."
+
+midi_and_sync:
+  midi_channels: "1-16 (a single global MIDI Channel is used for both sending and receiving)"
+  clock_rx: true
+  clock_tx: false
+  midi_thru_mode: "switchable_out_thru"
+  program_change_rx: true
+  key_parameters: []
+
+quirks_and_gotchas:
+  - "There is NO factory CC map. Every control number is assigned per parameter in MIDI CC# Mapping (editor only), so no CC number may be assumed for any L6max function. A CC number found in another studio's notes is meaningless here."
+  - "Only the accepted CC ranges are fixed: CC 1-31, 33-95 and 102-119 are transmitted and received; CC 0, 32, 96-101 and 120-127 are ignored entirely. A mapped parameter assigned to an out-of-range number simply never responds."
+  - "The implementation chart lists program change 0-2 for SCENE A-D, but four scenes exist and the manual calls PC a way to recall scenes. The fourth scene's PC number is unverified - do not guess it. Flagged as an open question in PROJECT_STATE."
+  - "The L6max NEVER transmits MIDI clock or transport (chart: Clock and Command are transmit-x, receive-o). It is a clock follower for sound pads only, so it cannot serve as the studio's clock master."
+  - "MIDI Clock Source = Auto gives the DIN MIDI IN priority over USB MIDI. With both cables connected, a USB host and a DIN master can hold different tempos while CC traffic still arrives on both paths."
+  - "MIDI Out Mode = Thru turns the mixer into a pass-through node in a chain - if anything downstream feeds back, Thru closes the loop. In this studio it is set to Out. Note that Out also transmits MIDI generated by a connected computer, not only L6max-generated data."
+  - "Mixer Control via MIDI gates the DIN jacks ONLY. With it Off (this studio), devices on MIDI IN cannot change mixer parameters, but mixer control over USB (MIDIIN2/MIDIOUT2) still works because the manual limits that setting to the MIDI IN/OUT jacks."
+  - "The unit exposes three USB MIDI ports and MIDIIN3/MIDIOUT3 exist solely for ZOOM L6 Editor. A DAW launched first can grab them and block the editor - launch the editor first or exclude those ports in the DAW."
+  - "Changing MIDI Clock Sync (or the clock source) while sound pads are playing can break pad sync. Stop pad playback before changing sync settings."
+  - "There are no NRPN parameters anywhere in the manual, and no SysEx implementation (SysEx is x/x in the chart). Patch changes must go through program change or CC."
+  - "+48 V phantom is available on INPUT 1-4 only, with a channel total of 20 mA, and is OFF in this studio. Enabling it into a ribbon mic, an unbalanced TS source or a dynamic mic wired oddly is the classic way to damage gear."
+  - "The PAD -20 dB switch is what makes the line inputs usable: max input is +4 dBu at PAD 0 dB and +24 dBu at PAD -20 dB. Hi-Z raises the TRS impedance from >= 18 kOhm to >= 1 MOhm for instruments."
+  - "Input gain is not adjustable on this unit by design - the dual A/D circuit switches converters instead. Looking for a gain knob wastes time; use PAD, Hi-Z and the channel level."
+  - "Channels 7/8 can source USB 1/2 or USB 3/4 from a host, and selecting USB 3/4 DISABLES the INPUT 8 jacks. A silent channel 8 usually means a USB source is still lit."
+  - "The MONO button turns INPUT 5/6 into two independent mono inputs, and mono sources for 7/8 must go into the L (MONO) jack. Channels 5-8 are TS line inputs, not balanced TRS."
+  - "Every path runs at 48 kHz - there is no 44.1 kHz mode anywhere (recorder, interface or internal processing). A 44.1 kHz project must be sample-rate converted, and mismatched rates in the same aggregate setup are a real fault source."
+  - "Recording media is microSD/microSDHC/microSDXC, Class 10 or faster, formatted IN the L6max and checked with the built-in card test before a session. The card is not a port in this schema (no connector enum), so it is recorded here."
+  - "Battery runtime depends on the battery-type setting matching the installed cells; if it is wrong the runtime meter lies. Alkaline ~1.5 h, NiMH 1900 mAh ~2.5 h, lithium ~5 h for 14-track recording with phantom off."
+  - "With AI Noise Reduction selected, EFX RTN is not adjustable and TAP starts the environmental-noise analysis instead of setting delay tempo."
+  - "BOUNCE combines 8 recorded tracks into a bounce track and EMPTIES tracks 1-8; the pre-bounce state can be restored from the Confirm/UNDO screen, but only until the next destructive operation."
+
+economics:
+  solves_problems:
+    - "standalone_multitrack_recording"
+    - "usb_audio_interface_14x4"
+    - "midi_controlled_mixing"
+    - "battery_powered_location_recording"
+  market_status: "in_production"

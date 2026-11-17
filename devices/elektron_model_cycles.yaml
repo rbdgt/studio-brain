@@ -1,0 +1,197 @@
+# yaml-language-server: $schema=../device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "Elektron Music Machines MAV AB"
+  model: "Model:Cycles"
+  category:
+    - "groovebox"
+    - "drum_machine"
+    - "synthesizer"
+    - "digital"
+    - "sequencer"
+  manual_ref: "manuals/elektron_model_cycles.md"
+
+ports:
+  - id: "usb"
+    label: "USB (Micro B)"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "Hi-speed USB 2.0, class compliant (no driver): carries audio and MIDI simultaneously. USB MODE selects A+M (sound card + MIDI interface) or MID (MIDI interface only)."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "trs_3_5"
+    level: "midi_current_loop"
+    notes: "3.5 mm TRS jack. Accepts BOTH TRS MIDI polarities (Type A and Type B) in hardware - it never needs configuring. A 3.5 mm TRS to female 5-pin DIN cable is supplied with the unit. Receiving is gated by INP FROM (OFF / MID / USB / M+U) and by the FILTER menu (RCV NOTE, RCV CC)."
+
+  - id: "midi_out_thru"
+    label: "MIDI OUT / THRU"
+    dir: "out"
+    signal: "midi"
+    connector: "trs_3_5"
+    level: "midi_current_loop"
+    notes: "One 3.5 mm TRS jack whose job is a MENU SETTING, not a fixed hardware thru: OUT/THRU selects OUT or THRU, and OUT POL selects STD (Type A) or INV (Type B). In this studio: OUT/THRU = OUT and OUT POL = STD, matching the supplied Type A cable. Sending is gated by OUT TO (OFF / MID / USB / M+U)."
+
+  - id: "main_out_l"
+    label: "MAIN OUT L"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+10dBu"
+    notes: "Impedance-balanced 1/4\" output, +10 dBu, 33 ohm output impedance unbalanced. A mono TS plug gives an unbalanced connection. Whether the track/FX contributes is set per-source in the AUDIO menu (TRK OUT, DEL OUT, REV OUT, INT OUT)."
+
+  - id: "main_out_r"
+    label: "MAIN OUT R"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+10dBu"
+    notes: "Impedance-balanced 1/4\" output, +10 dBu, 33 ohm output impedance unbalanced. Fed by the same internal main bus as MAIN OUT L."
+
+  - id: "headphones"
+    label: "HEADPHONES"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+6dBu"
+    notes: "1/4\" stereo headphone jack, +6 dBu, 1 ohm output impedance. Volume ceiling is limited independently of MAIN OUT by HP MAX."
+
+  - id: "dc_in"
+    label: "DC IN"
+    dir: "in"
+    signal: "power"
+    connector: "barrel_dc"
+    notes: "5 V DC, 1 A, centre positive, 3.5 x 1.35 mm barrel. Recommended PSU: Elektron PSU-4/b (5 V DC, 1.2 A). No dedicated power switch: the unit is switched on/off by press-and-hold on MAIN VOLUME."
+
+power:
+  source: "external_adapter"
+  dc_voltage_v: 5
+  dc_current_ma: 1000
+  polarity: "center_positive"
+  barrel_size_mm: "3.5 x 1.35"
+  included_psu: "Elektron PSU-4/b (5 V DC, 1.2 A)"
+  consumption_w: "2-4 W depending on LED/LCD brightness"
+  notes: "Manual electrical spec is 5 V DC @ 1 A; the recommended PSU-4/b is rated 1.2 A. The 3.5 x 1.35 mm centre-positive barrel is smaller than the common 5.5 x 2.1/2.5 mm type and is not interchangeable with Elektron's 12 V units (Octatrack/Analog series)."
+
+capabilities:
+  polyphony: 6
+  multitimbral_parts: 6
+  architecture_summary: >
+    Six-track FM groovebox built on the Digitone's FM engine, re-arranged into six
+    purpose-built machines: Kick, Snare, Metal, Perc, Tone and Chord. Each of the six
+    tracks is one 4-operator FM voice with four macro controls (COLOR, SHAPE, SWEEP,
+    CONTOUR) that sweep several under-the-hood parameters at once, followed by an amp
+    envelope (DECAY, with GATE switching note-off / LEN behaviour) and per-track
+    PITCH / VOLUME + DIST / PAN / PUNCH. Per-track delay and reverb sends feed global
+    delay and reverb returns into the mixer. Any machine can be loaded on any track and
+    machines can be parameter locked per step. Storage: +Drive (96 projects) ->
+    project (96 patterns + general settings) -> pattern (six presets plus up to 64
+    preset locks). No internal MIDI merger; USB is class compliant and carries audio
+    and MIDI.
+  tags:
+    - "fm_synthesis"
+    - "drum_machine"
+    - "groovebox"
+    - "parameter_locks"
+    - "usb_audio_interface"
+    - "battery_free_portable"
+
+control_surface:
+  paradigm: "encoder_and_screen"
+  display: "small_monochrome_lcd"
+  tactile_inputs:
+    keys_or_pads: "6_velocity_pads_and_16_trig_keys"
+    aftertouch: false
+    performance_controls:
+      - "velocity_pads"
+      - "parameter_locks"
+      - "fill_mode"
+      - "tap_tempo"
+  dedicated_hands_on:
+    - "Six TRACK PARAMETER encoders acting on the active track (FUNC + turn = larger increments)"
+    - "Six velocity-sensitive pads T1-T6 select and trigger the track presets"
+    - "16 TRIG keys work as trigs, parameter locks and a 16-note chromatic keyboard in CHROMATIC mode"
+    - "Dedicated REVERB SIZE and DELAY TIME controls (FUNC + turn = reverb tone / delay feedback)"
+    - "LEVEL/DATA encoder sets the active track's volume and, as secondary function, its pan"
+    - "FILL mode (hold PAGE, or TRACK + PAGE to latch) for performance fills"
+  shift_or_menu_buried:
+    - "All MIDI routing lives under SETTINGS > CONFIG > MIDI: SYNC, IN CHAN, OUT CHAN, PORTS, FILTER"
+    - "Per-track receive/send channels, FX channels and the AUTO channel are menu values, not panel controls"
+    - "Audio topology is menu-only: HP MAX, INT OUT, TRK OUT, DEL OUT, REV OUT, USB GAIN"
+    - "USB MODE, LCD/LED brightness and CONTRAST are in SETTINGS > CONFIG > DEVICE"
+    - "LFO reset/fade/start phase (LFO SETUP) cannot be parameter locked"
+  ergonomic_notes:
+    - "128 x 64 pixel LCD; parameter names appear as four-character abbreviations"
+    - "Relative encoders spin endlessly, so a knob's physical position never reflects its value"
+    - "Machines can be swapped per step, so a track is not permanently tied to one drum role"
+
+midi_and_sync:
+  midi_channels: "1-16, assigned per track (T1-T6 IN / T1-T6 OUT), per FX (FX IN / FX OUT) and for AUTO / program change"
+  clock_rx: true
+  clock_tx: true
+  midi_thru_mode: "switchable_out_thru"
+  program_change_rx: true
+  key_parameters:
+    - { name: "Note", cc: 3, range: [0, 127] }
+    - { name: "Mute", cc: 94, range: [0, 127] }
+    - { name: "Track level", cc: 95, range: [0, 127] }
+    - { name: "Pan", cc: 10, range: [0, 127] }
+    - { name: "Pitch", cc: 65, range: [0, 127] }
+    - { name: "Decay Time", cc: 80, range: [0, 127] }
+    - { name: "Color", cc: 16, range: [0, 127] }
+    - { name: "Shape", cc: 17, range: [0, 127] }
+    - { name: "Sweep", cc: 18, range: [0, 127] }
+    - { name: "Contour", cc: 19, range: [0, 127] }
+    - { name: "Delay Send", cc: 12, range: [0, 127] }
+    - { name: "Reverb Send", cc: 13, range: [0, 127] }
+    - { name: "Volume + Dist", cc: 7, range: [0, 127] }
+    - { name: "Swing", cc: 15, range: [0, 127] }
+    - { name: "Chance", cc: 14, range: [0, 127] }
+    - { name: "Machine Selection", cc: 70, range: [0, 127] }
+    - { name: "Punch", cc: 66, range: [0, 127] }
+    - { name: "Gate", cc: 67, range: [0, 127] }
+    - { name: "LFO Speed", cc: 102, range: [0, 127] }
+    - { name: "LFO Multiplier", cc: 103, range: [0, 127] }
+    - { name: "LFO Fade In/Out", cc: 104, range: [0, 127] }
+    - { name: "LFO Destination", cc: 105, range: [0, 127] }
+    - { name: "LFO Waveform", cc: 106, range: [0, 127] }
+    - { name: "LFO Start Phase", cc: 107, range: [0, 127] }
+    - { name: "LFO Reset", cc: 108, range: [0, 127] }
+    - { name: "LFO Depth", cc: 109, lsb_cc: 110, range: [0, 127] }
+    - { name: "Delay Time", cc: 85, range: [0, 127] }
+    - { name: "Delay Feedback", cc: 86, range: [0, 127] }
+    - { name: "Reverb Size", cc: 87, range: [0, 127] }
+    - { name: "Reverb Tone", cc: 88, range: [0, 127] }
+
+quirks_and_gotchas:
+  - "OUT/THRU is a menu setting, not a passive hardware thru. In this studio it is set to OUT; switching a unit in a MIDI chain to OUT silently turns a thru path into a second transmitter, which is the classic hidden feedback loop."
+  - "OUT POL must match the TRS-to-DIN cable in use (STD = Type A, INV = Type B). The studio runs STD/Type A with the supplied cable. MIDI IN accepts either polarity, so a cable mismatch can look like a working one-way link while the return path fails."
+  - "INP FROM and OUT TO both offer M+U (DIN + USB). With USB and DIN landing on the same host/interface every message arrives twice (double notes, doubled CC ramps, doubled clock). This studio uses MID/USB rather than M+U. OUT TO = M+U also slows USB transfer down to maximum MIDI DIN speed."
+  - "CLK IN and CLK OUT are independent. Enabling both directions with another device creates a two-master clock situation; only one side should transmit clock."
+  - "PCH IN and PCH OUT both enabled between two Elektron units produces a program-change ping-pong on every pattern change."
+  - "The FILTER menu gates everything: RCV NOTE enables external playing, RCV CC enables CC/NRPN control, and ENCS selects INT (knobs act locally and send nothing) or I+E (knobs also transmit). This studio runs ENCS = INT, so no knob data leaves the unit unless I+E is selected."
+  - "No NRPN parameter table is published anywhere in the manual. NRPN appears only in the RCV CC description (\"CC/NRPN data\"); no NRPN numbers may be assumed."
+  - "Note maps are not chromatic across the board: notes 0-5 (C0-F0) trigger the presets of tracks 1-6 regardless of the active track, while notes 12-60 (C1-C5) play the active track's preset chromatically. The AUTO channel always addresses the currently active track."
+  - "Program change 0-95 selects patterns 1-96 (A01-F16); the receive channel is the PCH IN setting, which must also be enabled in the SYNC menu."
+  - "LFO Depth is the only parameter with a published LSB: CC 109 is the MSB and CC 110 the LSB. Every other row is MSB only and the manual overrides no value ranges, so 0-127 applies."
+  - "OS upgrade from the STARTUP menu (hold FUNC at power-on, TRIG 4) cannot use USB MIDI transfer - the MIDI IN DIN/TRS port must be used. USB MIDI file transfer works only via the normal UPGRADE menu."
+  - "There is no power switch: press-and-hold MAIN VOLUME powers the unit on, and press-and-hold until the countdown finishes powers it off. Releasing mid-countdown aborts the power-off."
+  - "The 3.5 x 1.35 mm centre-positive 5 V barrel is specific to the Model series and is not interchangeable with Elektron's 12 V PSU-3c (Octatrack / Analog series). Manual spec is 1 A; the recommended PSU-4/b is 1.2 A."
+  - "FACTORY RESET in the STARTUP menu overwrites and re-initialises the active RAM project AND +Drive project slot 1. Save the working project to a slot higher than 1 before using it; PATTERN + TRACK + TRIG 3 reformats the entire +Drive."
+  - "USB MODE = MID disables the audio interface. With USB MODE = A+M and INT OUT = AUT, internal audio is muted on MAIN OUT/HEADPHONES whenever audio is streaming over USB, so a USB-connected unit can appear silent on its analog outputs unless INT OUT is set to ON."
+  - "A mono TS plug in MAIN OUT turns the impedance-balanced output into an unbalanced one (33 ohm output impedance). The jacks are not transformer balanced."
+  - "LFO SETUP parameters (RST, FDE, SPH) cannot be parameter locked, and the ENV LFO waveform is one-shot per trig and ignores the RST setting."
+  - "Per-machine COLOR/SHAPE/SWEEP/CONTOUR behaviour for Kick, Snare, Metal, Perc and Tone is printed only as graphics in the manual. Only the Chord machine's macro mapping survives as text, so the other machines' macro targets are not recorded here."
+
+economics:
+  solves_problems:
+    - "fm_drum_synthesis"
+    - "compact_pattern_sequencing"
+    - "class_compliant_usb_midi_and_audio"
+    - "parameter_locked_performance_control"
+  market_status: "in_production"
