@@ -131,13 +131,13 @@ Shape: 11 ports (`midi_in`, `midi_out_thru_merge`, `ext_input_1..8`, `dc_in`), `
 
 ### `devices/elektron_model_cycles.yaml` — **VALID** (2026-11-17)
 
-Shape: 7 ports (`usb`, `midi_in`, `midi_out_thru`, `main_out_l/r`, `headphones`, `dc_in`), `power` (external_adapter, 5 V / 1 A, 3.5 × 1.35 mm centre positive, PSU-4/b), `capabilities` (polyphony 6, 6 parts), `control_surface` (encoder_and_screen / small_monochrome_lcd), `midi_and_sync` (`switchable_out_thru`, clock rx+tx, PC rx, all 30 CCs), **`configurable_settings`: 11** (SYNC ×4, PORTS ×4, FILTER ×3 — options from the manual, `default` left null because the manual states no factory defaults), 18 quirks.
+Shape: 7 ports (`usb`, `midi_in`, `midi_out_thru`, `main_out_l/r`, `headphones`, `dc_in`), `power` (external_adapter, 5 V / 1 A, 3.5 × 1.35 mm centre positive, PSU-4/b), `capabilities` (polyphony 6, 6 parts), `control_surface` (encoder_and_screen / small_monochrome_lcd), `midi_and_sync` (`switchable_out_thru`, clock rx+tx, PC rx, all 30 CCs), **`configurable_settings`: 14** (SYNC x4, PORTS x4, FILTER x3, plus `auto_channel`, `pch_in_channel`, `pch_out_channel`), **7 parts** (`t1..t6` + `fx`) with per-part `in_channel` / `out_channel` (track defaults 1-6), `channel_model: auto_plus_per_part`, 18 quirks.
 
 Notable facts encoded: no internal MIDI merger; the OUT/THRU jack is a mode; MIDI IN is polarity-agnostic while OUT POL is a setting; `Depth` is the only CC with an LSB (109 / 110); per-machine macro mappings for Kick/Snare/Metal/Perc/Tone exist only as graphics and are therefore not recorded.
 
 ### `devices/elektron_model_samples.yaml` — **VALID** (2026-11-17)
 
-Same port/power/`midi_and_sync` shape as the Cycles (PSU-4 rather than PSU-4/b), `capabilities` polyphony 6 / 6 parts, `control_surface` adds `control_all` and the WAVE/LOOP/REVERSE buttons, **`configurable_settings`: the same 11** (menu labels `RCV NOTE ON` / `RCV CC ON`), 21 quirks.
+Same port/power/`midi_and_sync` shape as the Cycles (PSU-4 rather than PSU-4/b), `capabilities` polyphony 6 / 6 parts, `control_surface` adds `control_all` and the WAVE/LOOP/REVERSE buttons, **`configurable_settings`: the same 14**, the same **7 parts** and `channel_model` (menu labels `RCV NOTE ON` / `RCV CC ON`), 21 quirks.
 
 Notable facts encoded: sample identity is a content hash (rename/move safe, delete is global); 1 GB +Drive, 64 MB project RAM cap, 576 sample slots; power-off **must** use MAIN VOLUME or unsaved edits are lost; SDS/Extended SDS receive with handshake, playback stopping during transfer; when several tracks share a channel the lowest-numbered track wins.
 
@@ -210,12 +210,12 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
 7. **Environment status (2026-11-17, updated).** `.venv` has been restored: Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0 and mcp 2.3.0. `app.py` should therefore run, and validation works from either interpreter. Still missing: **`fastmcp`** (so `server.py` cannot start) and **`docling`** (so `ingest_manual.py` cannot run). Install those two when the MCP server or PDF ingestion is next needed.
 8. **Retire or rewrite rule 7 in §2.** Since `.clinerules` rule 4 now says "never ask how a menu setting is currently configured", §2 rule 7's "take the owner's setting and name the alternative in the port `notes`" is obsolete and contradicts it. Decide the wording once, then delete the loser.
 9. **Migrate the five device YAMLs to `configurable_settings` — DONE (5 of 5).** Every class now carries its option sets (with `default: null` where the manual states none) and no instance wording.
-   - Cycles / Samples: 11 settings each (SYNC / PORTS / FILTER).
+   - Cycles / Samples: 14 settings each (SYNC / PORTS / FILTER + `auto_channel`, `pch_in_channel`, `pch_out_channel`) and **7 parts** (`t1..t6` + `fx`) with per-part `in_channel` / `out_channel`; the prose `midi_channels` field was retired in favour of `channel_model` + parts.
    - Zoom L6max: 5 globals — `mixer_control_via_midi`, `midi_out_mode`, `midi_channel` (int 1-16), `midi_clock_source`, `midi_clock_sync`.
    - Nord Modular: 9 globals plus `parts` slot_a..slot_d with a per-part `channel` (OFF represents the panel's `--`).
    - Drehbank: 3 editor-side thrus (`event_thru`, `realtime_thru`, `sysex_thru`), `menu_path: PC editor > Options`.
 
-   Still open in the classes: Cycles/Samples need `parts` + `part_settings` from their channel tables (T1-6 IN/OUT, FX, AUTO, PCH) so `t2.in_channel` validates; L6max per-channel switches (phantom, PAD -20 dB, Hi-Z, MONO, USB 1/2-3/4 source) need a per-part applicability filter (`parts:` on `PartSetting`) before they can be modelled without the `t1_in` anti-pattern; Nord `Global Sync` division and `MIDI VEL SCALE` min/max are not modelled because the manual states no ranges.
+   Still open in the classes: L6max per-channel switches (phantom, PAD -20 dB, Hi-Z, MONO, USB 1/2-3/4 source) need a per-part applicability filter (`parts:` on `PartSetting`) before they can be modelled without the `t1_in` anti-pattern; Nord `Global Sync` division and `MIDI VEL SCALE` min/max are not modelled because the manual states no ranges.
 
    Channel assignment (per-track / per-slot) is **not** modelled yet: it is instance state with 16 values per device, and needs the instance schema to hold it sensibly.
 10. **`app.py` ignores `configurable_settings`.** Same failure mode as `power` (§7.1): the Streamlit builder rebuilds the payload field-by-field, so saving a device from the GUI silently drops the block. Add an expander (or stop round-tripping through the form) before trusting the GUI again.

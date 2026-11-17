@@ -134,7 +134,6 @@ control_surface:
     - "[BACK] reverts a parameter change within roughly three seconds, and parameter-lock edits revert while the trig key is held"
 
 midi_and_sync:
-  midi_channels: "1-16, assigned per track (T1-T6 IN / T1-T6 OUT), per FX (FX IN / FX OUT) and for AUTO / program change"
   clock_rx: true
   clock_tx: true
   midi_thru_mode: "switchable_out_thru"
@@ -169,6 +168,33 @@ midi_and_sync:
     - { name: "Delay Feedback", cc: 86, range: [0, 127] }
     - { name: "Reverb Size", cc: 87, range: [0, 127] }
     - { name: "Reverb Tone", cc: 88, range: [0, 127] }
+
+channel_model: "auto_plus_per_part"
+
+parts:
+  - { id: "t1", label: "Track 1", kind: "midi_part" }
+  - { id: "t2", label: "Track 2", kind: "midi_part" }
+  - { id: "t3", label: "Track 3", kind: "midi_part" }
+  - { id: "t4", label: "Track 4", kind: "midi_part" }
+  - { id: "t5", label: "Track 5", kind: "midi_part" }
+  - { id: "t6", label: "Track 6", kind: "midi_part" }
+  - { id: "fx", label: "Delay / Reverb", kind: "fx_part" }
+
+part_settings:
+  - id: "in_channel"
+    kind: "channel"
+    off_allowed: true
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Per-track receive channel for parameter data; OFF means no parameter data is received on that track. Defaults 1-6 are documented through the note map (notes 0-5 trigger tracks 1-6)."
+    defaults: { t1: "1", t2: "2", t3: "3", t4: "4", t5: "5", t6: "6" }
+
+  - id: "out_channel"
+    kind: "channel"
+    off_allowed: true
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "Per-track send channel for knob data; OFF sends nothing, and the track must also have MOUT enabled. Factory default not stated."
 
 configurable_settings:
   - id: "clk_in"
@@ -252,6 +278,34 @@ configurable_settings:
     affects: ["cc_transmission"]
     source: "manual"
     notes: "INT = knobs affect only the unit and send nothing; I+E = knobs also send MIDI. Factory default not stated."
+
+  - id: "auto_channel"
+    menu_path: "SETTINGS > MIDI > IN CHAN > AUTO IN"
+    kind: "int"
+    minimum: 1
+    maximum: 16
+    unit: "channel"
+    affects: ["note_reception"]
+    source: "manual"
+    notes: "Channel that addresses whichever track is currently active. Factory default not stated."
+
+  - id: "pch_in_channel"
+    menu_path: "SETTINGS > MIDI > IN CHAN > PCH IN"
+    kind: "channel"
+    auto_allowed: true
+    affects: ["program_change_reception"]
+    source: "manual"
+    notes: "Channel that listens for program change; AUTO follows the AUTO channel. Reception must also be enabled in SYNC (pch_in). Factory default not stated."
+
+  - id: "pch_out_channel"
+    menu_path: "SETTINGS > MIDI > OUT CHAN > PCH OUT"
+    kind: "int"
+    minimum: 1
+    maximum: 16
+    unit: "channel"
+    affects: ["program_change_transmission"]
+    source: "manual"
+    notes: "Channel used to send program change on pattern change. Factory default not stated."
 
 quirks_and_gotchas:
   - "OUT/THRU is a saved menu state, not a passive hardware thru. After a session where the jack served as a thru, leaving it in OUT while still wired into a chain creates a second transmitter - the silent feedback source."
