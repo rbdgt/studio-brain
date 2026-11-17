@@ -209,10 +209,13 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
 6. **RESOLVED (2026-11-17):** Nord Modular jack types/levels are no longer unverified. The manual carries only rear-panel illustration references, but the owner inspected the unit: all audio and pedal jacks are **1/4" TS**, headphones 1/4" stereo TRS, **line level** with no dBu/dBV figure printed. The mains lead is **hardwired with a two-prong plug** (no IEC inlet). Recorded in the profile; nothing left to guess.
 7. **Environment status (2026-11-17, updated).** `.venv` has been restored: Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0 and mcp 2.3.0. `app.py` should therefore run, and validation works from either interpreter. Still missing: **`fastmcp`** (so `server.py` cannot start) and **`docling`** (so `ingest_manual.py` cannot run). Install those two when the MCP server or PDF ingestion is next needed.
 8. **Retire or rewrite rule 7 in §2.** Since `.clinerules` rule 4 now says "never ask how a menu setting is currently configured", §2 rule 7's "take the owner's setting and name the alternative in the port `notes`" is obsolete and contradicts it. Decide the wording once, then delete the loser.
-9. **Migrate the five device YAMLs to `configurable_settings` — PARTIAL (2 of 5).** Done: `elektron_model_cycles` and `elektron_model_samples` (11 settings each; SYNC/PORTS/FILTER), with all "in this studio…" wording stripped from class files. Remaining:
-   - `zoom_l6max` — `phantom` (×4 channels or 1 setting?), `hi_z`, `pad_minus20`, `mono_5_6`, `usb_source_7/8`, `mixer_control_via_midi`, `midi_out_mode`, `midi_clock_source`, `midi_clock_sync`, `midi_channel`; current quirks say "OFF in this studio", "In this studio: Out", "this studio".
-   - `clavia_nord_modular` — `clk_source` INT/EXT, `local`, `program_change` Off/Send/Receive/Send and Receive, `keyboard_mode`, `pedal_polarity`, `pedal_mode`, `master_tune` (int ±100), `memory_protect`, `knob_mode`; port notes say "No pedal is connected at present".
-   - `doepfer_drehbank` — Event/Realtime/SysEx Thru + merge-step option (editor-side, so `source: manual` with the editor as `menu_path`); quirk says "Merge is enabled and feeds hardware only in this studio".
+9. **Migrate the five device YAMLs to `configurable_settings` — DONE (5 of 5).** Every class now carries its option sets (with `default: null` where the manual states none) and no instance wording.
+   - Cycles / Samples: 11 settings each (SYNC / PORTS / FILTER).
+   - Zoom L6max: 5 globals — `mixer_control_via_midi`, `midi_out_mode`, `midi_channel` (int 1-16), `midi_clock_source`, `midi_clock_sync`.
+   - Nord Modular: 9 globals plus `parts` slot_a..slot_d with a per-part `channel` (OFF represents the panel's `--`).
+   - Drehbank: 3 editor-side thrus (`event_thru`, `realtime_thru`, `sysex_thru`), `menu_path: PC editor > Options`.
+
+   Still open in the classes: Cycles/Samples need `parts` + `part_settings` from their channel tables (T1-6 IN/OUT, FX, AUTO, PCH) so `t2.in_channel` validates; L6max per-channel switches (phantom, PAD -20 dB, Hi-Z, MONO, USB 1/2-3/4 source) need a per-part applicability filter (`parts:` on `PartSetting`) before they can be modelled without the `t1_in` anti-pattern; Nord `Global Sync` division and `MIDI VEL SCALE` min/max are not modelled because the manual states no ranges.
 
    Channel assignment (per-track / per-slot) is **not** modelled yet: it is instance state with 16 values per device, and needs the instance schema to hold it sensibly.
 10. **`app.py` ignores `configurable_settings`.** Same failure mode as `power` (§7.1): the Streamlit builder rebuilds the payload field-by-field, so saving a device from the GUI silently drops the block. Add an expander (or stop round-tripping through the form) before trusting the GUI again.
@@ -250,9 +253,9 @@ Read-only. **Errors** = impossible (unknown unit/port/setting, illegal value, ou
 
 ## 9. How to continue tomorrow (ready-made prompt)
 
-> Read `PROJECT_STATE.md`, `ARCHITECTURE.md` and `.clinerules`. The three layers are live: classes in `devices/`, units in `inventory.yaml`, rigs in `setups/`, checks in `validation.py`, MCP tools in `server.py`. Next, in order: (1) finish the class migration — strip the remaining instance wording and add `configurable_settings` to `zoom_l6max`, `clavia_nord_modular`, `doepfer_drehbank` (§7.9), (2) add `parts`/`part_settings` to Cycles/Samples from their channel tables (T1-6 IN/OUT, FX, AUTO, PCH) so `t2.in_channel` becomes valid, (3) update `devices/_example.yaml` to show `configurable_settings`, `parts` and a `kind: channel` example, (4) fix `app.py` so it stops dropping `power`, a null `display` and `configurable_settings` on save, (5) only then ask for an explicit go-ahead on `elektron_octatrack_mk2` (§6d).
+> Read `PROJECT_STATE.md`, `ARCHITECTURE.md` and `.clinerules`. The three layers, validator and MCP tools are live (verified through the client). Next: (1) add `parts`/`part_settings` to Cycles/Samples from their channel tables so `t2.in_channel` validates, (2) add an optional `parts:` applicability filter to `PartSetting` and model the L6max's per-channel switches, (3) update `devices/_example.yaml` with `configurable_settings`, `parts` and a `kind: channel` example, (4) fix `app.py` so it stops dropping `power`, a null `display` and `configurable_settings` on save, (5) only then ask for an explicit go-ahead on `elektron_octatrack_mk2` (§6d).
 
-Also open: §2 rule 7 is superseded by `.clinerules` Rule 0/4 — delete it on the next §3 edit. `setups/current_studio.yaml` is a membership-only skeleton: roles, settings and wiring still need to be captured from the room.
+Also open: `setups/current_studio.yaml` is a membership-only skeleton — roles, settings and wiring still need to be captured from the room. §2 rule 7 is superseded by `.clinerules` Rule 0/4 and should be deleted on the next §3 edit.
 
 
 

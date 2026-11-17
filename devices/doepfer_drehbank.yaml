@@ -103,7 +103,7 @@ power:
   polarity: "center_positive"
   included_psu: "230 V Euro-plug 9 V DC @ 250 mA supply"
   mains_voltage: "230 V AC (Euro plug)"
-  notes: "Owner-confirmed 9 V DC centre positive. Doepfer specifies a 9 V DC @ 250 mA adapter; barrel polarity and dimensions are not documented in the manual. In this studio the unit runs from its original supply."
+  notes: "Owner-confirmed 9 V DC centre positive. Doepfer specifies a 9 V DC @ 250 mA adapter; barrel polarity and dimensions are not documented in the manual."
 
 capabilities:
   multitimbral_parts: 1
@@ -153,10 +153,32 @@ midi_and_sync:
   program_change_rx: false
   key_parameters: []
 
+configurable_settings:
+  - id: "event_thru"
+    menu_path: "PC editor > Options"
+    kind: "bool"
+    affects: ["midi_out_thru_merge"]
+    source: "manual"
+    notes: "Selects which message classes the merge jack passes. Configured in the PC editor, not on the unit. Factory default not stated."
+
+  - id: "realtime_thru"
+    menu_path: "PC editor > Options"
+    kind: "bool"
+    affects: ["midi_out_thru_merge"]
+    source: "manual"
+    notes: "Passes realtime messages (clock, transport) through the merge. Configured in the PC editor. Factory default not stated."
+
+  - id: "sysex_thru"
+    menu_path: "PC editor > Options"
+    kind: "bool"
+    affects: ["midi_out_thru_merge"]
+    source: "manual"
+    notes: "Passes SysEx through the merge. Configured in the PC editor. Factory default not stated."
+
 quirks_and_gotchas:
   - "This unit is a 2nd-series Drehbank (3 switches + L.E.D.s): MIDI strings up to 113 bytes. 1st-series units are limited to 55 bytes and need software >1.1 plus an X25128 EEPROM to match."
   - "No factory CC map exists. A custom preset is in use, so knob-to-CC and knob-to-channel assignments are entirely user-defined and no CC list is authoritative for this unit. ROM Preset 1 (Bank 1 = CC 0-15/16-31/70-85/91-95 + 64-69 + 86-90 on channel 1; Bank 2 = expression/modulation/panorama/volume across channels 1-16) is only a fallback shipped in EPROM."
-  - "Merge is enabled and feeds hardware only in this studio — nothing echoes back into MIDI IN. That matters: the merge path is the unit's main overload risk."
+  - "The merge path is the unit's loop hazard: with merge active (the factory default), anything that echoes back into MIDI IN is retransmitted together with the knob data."
   - "Dense incoming MIDI can overflow the merge buffer; Doepfer recommends an external merger for heavy streams. A constantly lit L.E.D. is the overload warning."
   - "SysEx dumps into the Drehbank need at least 10 ms between the per-knob messages; a full preset is 128 separate SysEx messages (2 banks x 64 knobs)."
   - "Store Preset writes the EEPROM copy in about 82 seconds with continuous L.E.D. blinking. Recalling a ROM preset does not touch the EEPROM copy; power-cycle to reload it."

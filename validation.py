@@ -294,12 +294,17 @@ def _affect_setting_ids(device: DeviceDefinition, affect: str, fallback: tuple[s
 
 def clock_transmits(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
     ids = _affect_setting_ids(device, AFFECT_CLOCK_TX, CLOCK_TX_FALLBACK)
-    return any(as_bool(resolved.get(sid)) is True for sid in ids)
+    if ids:
+        return any(as_bool(resolved.get(sid)) is True for sid in ids)
+    # No switch governs clock transmission: the capability itself is the state (e.g. Nord Modular).
+    return bool(device.midi_and_sync and device.midi_and_sync.clock_tx)
 
 
 def clock_receives(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
     ids = _affect_setting_ids(device, AFFECT_CLOCK_RX, CLOCK_RX_FALLBACK)
-    return any(as_bool(resolved.get(sid)) is True for sid in ids)
+    if ids:
+        return any(as_bool(resolved.get(sid)) is True for sid in ids)
+    return bool(device.midi_and_sync and device.midi_and_sync.clock_rx)
 
 
 def thru_active(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:

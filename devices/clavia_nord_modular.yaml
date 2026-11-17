@@ -48,14 +48,14 @@ ports:
     dir: "in"
     signal: "gate"
     connector: "ts_1_4"
-    notes: "Footswitch input with adjustable polarity (Normal / Inverted). PATCH SETTINGS chooses Sustain pedal or On/Off switch; as a switch it must be assigned to a module parameter. 1/4\" jack confirmed on the owner's unit - the manual only says \"jack\". No pedal is connected at present."
+    notes: "Footswitch input with adjustable polarity (Normal / Inverted). PATCH SETTINGS chooses Sustain pedal or On/Off switch; as a switch it must be assigned to a module parameter. 1/4\" jack confirmed on the owner's unit - the manual only says \"jack\"."
 
   - id: "control_pedal"
     label: "CONTROL PEDAL"
     dir: "in"
     signal: "cv"
     connector: "ts_1_4"
-    notes: "Continuous control pedal input, assignable to morph groups or module parameters. 1/4\" jack confirmed on the owner's unit - the manual only says \"jack\". No pedal is connected at present."
+    notes: "Continuous control pedal input, assignable to morph groups or module parameters. 1/4\" jack confirmed on the owner's unit - the manual only says \"jack\"."
 
   - id: "out_1"
     label: "OUT 1"
@@ -179,6 +179,95 @@ midi_and_sync:
   midi_thru_mode: "none"
   program_change_rx: true
   key_parameters: []
+
+channel_model: "per_part"
+
+parts:
+  - { id: "slot_a", label: "Slot A", kind: "midi_part" }
+  - { id: "slot_b", label: "Slot B", kind: "midi_part" }
+  - { id: "slot_c", label: "Slot C", kind: "midi_part" }
+  - { id: "slot_d", label: "Slot D", kind: "midi_part" }
+
+part_settings:
+  - id: "channel"
+    kind: "channel"
+    off_allowed: true
+    affects: ["midi_in", "midi_out"]
+    source: "manual"
+    notes: "Per-slot MIDI channel used for both reception and transmission. The panel shows a disabled slot channel as '--', stored here as OFF. Factory default not stated."
+
+configurable_settings:
+  - id: "clk_source"
+    menu_path: "SYSTEM > SYNTH > MIDI CLOCK"
+    kind: "enum"
+    options: ["INT", "EXT"]
+    affects: ["clock_reception"]
+    source: "manual"
+    notes: "EXT follows any incoming MIDI clock and the tempo setting has no effect. The synth transmits clock regardless. Factory default not stated."
+
+  - id: "local"
+    menu_path: "SYSTEM > SYNTH > LOCAL"
+    kind: "bool"
+    affects: ["note_reception", "note_transmission"]
+    source: "manual"
+    notes: "Off = keyboard and pedals transmit only and do not play the synth (for an echoing sequencer). Factory default not stated."
+
+  - id: "program_change"
+    menu_path: "SYSTEM > SYNTH > PROGRAM CHANGE"
+    kind: "enum"
+    options: ["Off", "Send", "Receive", "Send and Receive"]
+    affects: ["program_change_reception", "program_change_transmission"]
+    source: "manual"
+    notes: "Covers program change and bank change (MIDI controller 32). Factory default not stated."
+
+  - id: "keyboard_mode"
+    menu_path: "SYSTEM > SYNTH > KEYBOARD MODE"
+    kind: "enum"
+    options: ["Active Slot", "Selected Slots"]
+    affects: ["note_reception"]
+    source: "manual"
+    notes: "Active Slot = only the active slot's patch; Selected Slots = all selected slots, i.e. layering. Factory default not stated."
+
+  - id: "pedal_polarity"
+    menu_path: "SYSTEM > SYNTH > PEDAL POLARITY"
+    kind: "enum"
+    options: ["Normal", "Inverted"]
+    affects: ["sustain_pedal"]
+    source: "manual"
+    notes: "Sustain-pedal polarity; not applicable to the Micro Modular. Factory default not stated."
+
+  - id: "pedal_mode"
+    menu_path: "PATCH/LOAD > PATCH SETTINGS > PEDAL MODE"
+    kind: "enum"
+    options: ["Sustain pedal", "On/Off switch"]
+    affects: ["sustain_pedal"]
+    source: "manual"
+    notes: "As an On/Off switch the pedal must be assigned to a module parameter. Factory default not stated."
+
+  - id: "master_tune"
+    menu_path: "SYSTEM > SYNTH > MASTER TUNE"
+    kind: "int"
+    minimum: -100
+    maximum: 100
+    unit: "cents"
+    affects: ["pitch"]
+    source: "manual"
+    notes: "Affects master oscillators only; a slave oscillator without a connection keeps its tuning. Factory default not stated (0 is the implied neutral value, not a documented default)."
+
+  - id: "memory_protect"
+    menu_path: "SYSTEM > SYNTH > MEMORY PROTECT"
+    kind: "bool"
+    affects: ["patch_storage"]
+    source: "manual"
+    notes: "On = no stores to internal memory. Factory default not stated."
+
+  - id: "knob_mode"
+    menu_path: "SYSTEM > SYNTH > KNOB MODE"
+    kind: "enum"
+    options: ["Immediate", "Hook"]
+    affects: ["knob_behavior"]
+    source: "manual"
+    notes: "Immediate vs Hook pickup behaviour for the panel knobs. Factory default not stated."
 
 quirks_and_gotchas:
   - "The instrument cannot patch itself. Patching, module placement and cable drawing exist only in the Nord Modular Editor on a computer - so a dead PC, a missing editor or a broken PC IN/PC OUT link means no patch editing at all, only playing what is already stored."

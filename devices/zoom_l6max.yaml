@@ -15,56 +15,56 @@ ports:
     dir: "in"
     signal: "audio"
     connector: "combo_xlr_trs"
-    notes: "Mono channel, XLR pin 2 HOT / TRS tip HOT. Max input +4 dBu on XLR, +24 dBu on TRS. Impedance >= 3.8 kOhm (XLR) or >= 18 kOhm (TRS); Hi-Z raises the TRS input to >= 1 MOhm. +48 V phantom available (channel total <= 20 mA) - currently OFF in this studio. PAD -20 dB switch attenuates line sources. The manual quotes maximum inputs, not a nominal operating level."
+    notes: "Mono channel, XLR pin 2 HOT / TRS tip HOT. Max input +4 dBu on XLR, +24 dBu on TRS. Impedance >= 3.8 kOhm (XLR) or >= 18 kOhm (TRS); Hi-Z raises the TRS input to >= 1 MOhm. +48 V phantom available (channel total <= 20 mA). PAD -20 dB switch attenuates line sources. The manual quotes maximum inputs, not a nominal operating level."
 
   - id: "input_2"
     label: "INPUT 2 (XLR/TRS combo)"
     dir: "in"
     signal: "audio"
     connector: "combo_xlr_trs"
-    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available (OFF in this studio), PAD -20 dB."
+    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB."
 
   - id: "input_3"
     label: "INPUT 3 (XLR/TRS combo)"
     dir: "in"
     signal: "audio"
     connector: "combo_xlr_trs"
-    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available (OFF in this studio), PAD -20 dB."
+    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB."
 
   - id: "input_4"
     label: "INPUT 4 (XLR/TRS combo)"
     dir: "in"
     signal: "audio"
     connector: "combo_xlr_trs"
-    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available (OFF in this studio), PAD -20 dB."
+    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB."
 
   - id: "input_5"
     label: "INPUT 5 (L of stereo pair 5/6)"
     dir: "in"
     signal: "audio"
     connector: "ts_1_4"
-    notes: "Line-level stereo channel, TS plugs intended. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB; impedance >= 30 kOhm. The MONO button turns INPUT 5/6 into two independent mono inputs - in this studio 5/6 run as split mono."
+    notes: "Line-level stereo channel, TS plugs intended. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB; impedance >= 30 kOhm. The MONO button turns INPUT 5/6 into two independent mono inputs."
 
   - id: "input_6"
     label: "INPUT 6 (R of stereo pair 5/6)"
     dir: "in"
     signal: "audio"
     connector: "ts_1_4"
-    notes: "Line-level stereo channel, TS plugs intended. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. Split to mono on the MONO button in this studio."
+    notes: "Line-level stereo channel, TS plugs intended. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. Split to mono on the MONO button."
 
   - id: "input_7"
     label: "INPUT 7 (L(MONO) of stereo pair 7/8)"
     dir: "in"
     signal: "audio"
     connector: "ts_1_4"
-    notes: "Line-level stereo channel, TS plugs. Connect a mono source to the L (MONO) jack. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. This channel can instead take USB 1/2 from a host - in this studio it stays on the analog jack."
+    notes: "Line-level stereo channel, TS plugs. Connect a mono source to the L (MONO) jack. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. This channel can instead take USB 1/2 from a host."
 
   - id: "input_8"
     label: "INPUT 8 (R of stereo pair 7/8)"
     dir: "in"
     signal: "audio"
     connector: "ts_1_4"
-    notes: "Line-level stereo channel, TS plugs. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. Lighting USB 3/4 as this channel's source DISABLES the INPUT 8 jacks - in this studio it stays on the analog jack."
+    notes: "Line-level stereo channel, TS plugs. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. Lighting USB 3/4 as this channel's source DISABLES the INPUT 8 jacks."
 
   - id: "aux_send_1"
     label: "AUX SEND 1"
@@ -126,7 +126,7 @@ ports:
     signal: "midi"
     connector: "trs_3_5_midi_a"
     level: "midi_current_loop"
-    notes: "3.5 mm TRS Type A. MIDI Out Mode selects Out (transmit what the L6max or a connected computer generates) or Thru (pass what arrives at MIDI IN straight out). In this studio: Out. The unit never transmits MIDI clock."
+    notes: "3.5 mm TRS Type A. MIDI Out Mode selects Out (transmit what the L6max or a connected computer generates) or Thru (pass what arrives at MIDI IN straight out). The unit never transmits MIDI clock."
 
   - id: "usb"
     label: "USB Type-C"
@@ -205,18 +205,59 @@ midi_and_sync:
   program_change_rx: true
   key_parameters: []
 
+configurable_settings:
+  - id: "mixer_control_via_midi"
+    menu_path: "MENU > MIXER > Mixer Control via MIDI"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Off = devices on MIDI IN cannot change mixer parameters. The manual scopes this to the MIDI IN/OUT jacks only; USB mixer control (MIDIIN2/MIDIOUT2) is unaffected. Factory default not stated."
+
+  - id: "midi_out_mode"
+    menu_path: "MENU > MIDI > MIDI Out Mode"
+    kind: "enum"
+    options: ["Out", "Thru"]
+    affects: ["midi_out"]
+    source: "manual"
+    notes: "Out transmits L6max- or computer-generated MIDI; Thru passes what arrives at MIDI IN. Factory default not stated."
+
+  - id: "midi_channel"
+    menu_path: "MENU > MIDI > MIDI Channel"
+    kind: "int"
+    minimum: 1
+    maximum: 16
+    unit: "channel"
+    affects: ["midi_in", "midi_out"]
+    source: "manual"
+    notes: "One global channel used for both sending and receiving. Factory default not stated."
+
+  - id: "midi_clock_source"
+    menu_path: "MENU > MIDI > MIDI Clock Source"
+    kind: "enum"
+    options: ["Auto", "MIDI IN", "USB MIDI"]
+    affects: ["clock_reception"]
+    source: "manual"
+    notes: "Auto gives MIDI IN priority over USB MIDI. Factory default not stated."
+
+  - id: "midi_clock_sync"
+    menu_path: "MENU > MIDI > MIDI Clock Sync"
+    kind: "bool"
+    affects: ["sound_pads"]
+    source: "manual"
+    notes: "Quantizes sound-pad recording/playback to incoming MIDI clock; changing it while pads play can break sync. Factory default not stated."
+
 quirks_and_gotchas:
   - "There is NO factory CC map. Every control number is assigned per parameter in MIDI CC# Mapping (editor only), so no CC number may be assumed for any L6max function. A CC number found in another studio's notes is meaningless here."
   - "Only the accepted CC ranges are fixed: CC 1-31, 33-95 and 102-119 are transmitted and received; CC 0, 32, 96-101 and 120-127 are ignored entirely. A mapped parameter assigned to an out-of-range number simply never responds."
   - "The implementation chart lists program change 0-2 for SCENE A-D, but four scenes exist and the manual calls PC a way to recall scenes. The fourth scene's PC number is unverified - do not guess it. Flagged as an open question in PROJECT_STATE."
-  - "The L6max NEVER transmits MIDI clock or transport (chart: Clock and Command are transmit-x, receive-o). It is a clock follower for sound pads only, so it cannot serve as the studio's clock master."
+  - "The L6max NEVER transmits MIDI clock or transport (chart: Clock and Command are transmit-x, receive-o). It is a clock follower for sound pads only, so it cannot serve as a rig's clock master."
   - "MIDI Clock Source = Auto gives the DIN MIDI IN priority over USB MIDI. With both cables connected, a USB host and a DIN master can hold different tempos while CC traffic still arrives on both paths."
-  - "MIDI Out Mode = Thru turns the mixer into a pass-through node in a chain - if anything downstream feeds back, Thru closes the loop. In this studio it is set to Out. Note that Out also transmits MIDI generated by a connected computer, not only L6max-generated data."
-  - "Mixer Control via MIDI gates the DIN jacks ONLY. With it Off (this studio), devices on MIDI IN cannot change mixer parameters, but mixer control over USB (MIDIIN2/MIDIOUT2) still works because the manual limits that setting to the MIDI IN/OUT jacks."
+  - "MIDI Out Mode = Thru turns the mixer into a pass-through node in a chain - if anything downstream feeds back, Thru closes the loop. Note that Out also transmits MIDI generated by a connected computer, not only L6max-generated data."
+  - "Mixer Control via MIDI gates the DIN jacks ONLY. With it Off, devices on MIDI IN cannot change mixer parameters, but mixer control over USB (MIDIIN2/MIDIOUT2) still works because the manual limits that setting to the MIDI IN/OUT jacks."
   - "The unit exposes three USB MIDI ports and MIDIIN3/MIDIOUT3 exist solely for ZOOM L6 Editor. A DAW launched first can grab them and block the editor - launch the editor first or exclude those ports in the DAW."
   - "Changing MIDI Clock Sync (or the clock source) while sound pads are playing can break pad sync. Stop pad playback before changing sync settings."
   - "There are no NRPN parameters anywhere in the manual, and no SysEx implementation (SysEx is x/x in the chart). Patch changes must go through program change or CC."
-  - "+48 V phantom is available on INPUT 1-4 only, with a channel total of 20 mA, and is OFF in this studio. Enabling it into a ribbon mic, an unbalanced TS source or a dynamic mic wired oddly is the classic way to damage gear."
+  - "+48 V phantom is available on INPUT 1-4 only, with a channel total of 20 mA. Enabling it into a ribbon mic, an unbalanced TS source or a dynamic mic wired oddly is the classic way to damage gear."
   - "The PAD -20 dB switch is what makes the line inputs usable: max input is +4 dBu at PAD 0 dB and +24 dBu at PAD -20 dB. Hi-Z raises the TRS impedance from >= 18 kOhm to >= 1 MOhm for instruments."
   - "Input gain is not adjustable on this unit by design - the dual A/D circuit switches converters instead. Looking for a gain knob wastes time; use PAD, Hi-Z and the channel level."
   - "Channels 7/8 can source USB 1/2 or USB 3/4 from a host, and selecting USB 3/4 DISABLES the INPUT 8 jacks. A silent channel 8 usually means a USB source is still lit."
