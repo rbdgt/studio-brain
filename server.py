@@ -1,28 +1,166 @@
-from pathlib import Path
-import yaml
-from fastmcp import FastMCP
+"""MCP server for Studio-Brain.
 
-mcp = FastMCP("studio-brain")
-ROOT = Path(__file__).parent
+Three layers (see ARCHITECTURE.md):
+    devices/<device_id>.yaml  -> Layer 1, the device class
+    inventory.yaml            -> Layer 2, the units that exist (owned or planned)
+    setups/<setup_id>.yaml    -> Layer 3, one rig: per-unit settings + connections
+
+Every tool is read-only. Validation never writes inventory.yaml or setups/.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import yaml
+from mcp.server.mcpserver import MCPServer
+
+from schema import DeviceDefinition, Inventory, SetupConfiguration
+from validation import resolved_settings, validate_setup as _validate_setup
+
+ROOT = Path(__file__).resolve().parent
+mcp = MCPServer("studio-brain")
+
+
+def _read(path: Path) -> Any:
+    with path.open(encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or {}
+
+
+def _device_ids() -> list[str]:
+    return sorted(p.stem for p in (ROOT / "devices").glob("*.yaml") if not p.stem.startswith("_"))
+
+
+def _setup_ids() -> list[str]:
+    return sorted(p.stem for p in (ROOT / "setups").glob("*.yaml") if not p.stem.startswith("_"))
+
+
+def _inventory() -> Inventory | None:
+    path = ROOT / "inventory.yaml"
+    if not path.exists():
+        return None
+    return Inventory.model_validate(_read(path))
+
+
+def _setup_path(setup_id: str) -> Path:
+    direct = ROOT / "setups" / f"{setup_id}.yaml"
+    if direct.exists():
+        return direct
+    candidate = Path(setup_id)
+    return candidate if candidate.is_absolute() else ROOT / candidate
+
 
 @mcp.tool()
 def get_studio_overview() -> dict:
-    """Returns current studio_state.yaml plus lists of all documented device profiles and manuals."""
-    state_file = ROOT / "studio_state.yaml"
-    state = yaml.safe_load(state_file.read_text()) if state_file.exists() and state_file.stat().st_size > 0 else {}
+    """Layer 2 + 3 summary: inventory, active setup, device classes, setups and manuals."""
+    inventory = _inventory()
     return {
-        "studio_state": state,
-        "device_profiles": sorted(p.stem for p in (ROOT / "devices").glob("*.yaml") if not p.stem.startswith("_")),
-        "manuals": sorted(p.name for p in (ROOT / "manuals").glob("*")),
+        "active_setup": inventory.active_setup if inventory else None,
+        "units": [u.model_dump(exclude_none=True) for u in inventory.units] if inventory else [],
+        "device_classes": _device_ids(),
+        "setups": _setup_ids(),
+        "manuals": sorted(p.name for p in (ROOT / "manuals").glob("*.md")),
+        "layers": "devices/ = class, inventory.yaml = units, setups/ = rig",
     }
+
 
 @mcp.tool()
 def get_device_profile(device_id: str) -> dict:
-    """Loads the hardware definition YAML for a specific device ID."""
+    """Layer 1: the device class (ports, power, settings options, MIDI map)."""
     path = ROOT / "devices" / f"{device_id}.yaml"
     if not path.exists():
-        return {"error": f"Device '{device_id}' not found."}
-    return yaml.safe_load(path.read_text())
+        return {"error": f"Device class '{device_id}' not found.", "available": _device_ids()}
+    return _read(path)
+
+
+@mcp.tool()
+def get_inventory() -> dict:
+    """Layer 2: the gear pool (units, ownership, availability, active_setup)."""
+    inventory = _inventory()
+    if inventory is None:
+        return {"error": "inventory.yaml not found"}
+    return inventory.model_dump(exclude_none=True)
+
+
+@mcp.tool()
+def list_setups() -> dict:
+    """Layer 3: ids and names of every setup, plus which one is active."""
+    inventory = _inventory()
+    entries = []
+    for setup_id in _setup_ids():
+        try:
+            setup = SetupConfiguration.model_validate(_read(ROOT / "setups" / f"{setup_id}.yaml"))
+            entries.append(
+                {
+                    "setup_id": setup.setup_id,
+                    "name": setup.name,
+                    "mode": setup.mode,
+                    "require_owned": setup.require_owned,
+                    "participants": [p.unit_id for p in setup.participants],
+                }
+            )
+        except Exception as exc:  # noqa: BLE001 - report, never crash the tool
+            entries.append({"setup_id": setup_id, "error": str(exc).splitlines()[0]})
+    return {"active_setup": inventory.active_setup if inventory else None, "setups": entries}
+
+
+@mcp.tool()
+def get_setup(setup_id: str) -> dict:
+    """Layer 3: one setup, as written (participant settings + connections)."""
+    path = _setup_path(setup_id)
+    if not path.exists():
+        return {"error": f"Setup '{setup_id}' not found.", "available": _setup_ids()}
+    return _read(path)
+
+
+@mcp.tool()
+def get_effective_settings(setup_id: str, unit_id: str) -> dict:
+    """Resolve one participant's settings: setup values over class defaults."""
+    inventory = _inventory()
+    if inventory is None:
+        return {"error": "inventory.yaml not found"}
+    setup_path = _setup_path(setup_id)
+    if not setup_path.exists():
+        return {"error": f"Setup '{setup_id}' not found."}
+    setup = SetupConfiguration.model_validate(_read(setup_path))
+    participant = next((p for p in setup.participants if p.unit_id == unit_id), None)
+    if participant is None:
+        return {"error": f"'{unit_id}' is not a participant of '{setup_id}'."}
+    unit = next((u for u in inventory.units if u.unit_id == unit_id), None)
+    if unit is None:
+        return {"error": f"'{unit_id}' is not in inventory.yaml."}
+    device_path = ROOT / "devices" / f"{unit.device_id}.yaml"
+    if not device_path.exists():
+        return {"error": f"Device class '{unit.device_id}' not found."}
+    device = DeviceDefinition.model_validate(_read(device_path))
+    resolved = resolved_settings(device, participant)
+    declared = {s.id for s in device.configurable_settings}
+    declared |= {f"{p.id}.{s.id}" for p in device.parts for s in device.part_settings}
+    return {
+        "unit_id": unit_id,
+        "device_id": unit.device_id,
+        "setup_values": participant.settings,
+        "effective": resolved,
+        "from_class_default": sorted(k for k in resolved if k not in participant.settings),
+        "floating_undeclared": sorted(k for k in resolved if k not in declared),
+    }
+
+
+@mcp.tool()
+def validate_setup(setup_id: str, strict: bool = False, allow_new_gear: bool = False) -> dict:
+    """Cross-layer validation (read-only): errors, warnings, info, channel map, acquisitions.
+
+    Channel sharing is reported as info only - it is layering, never an error.
+    """
+    report = _validate_setup(setup_id, root=ROOT, allow_new_gear=allow_new_gear)
+    payload = report.to_dict()
+    payload["strict"] = strict
+    if strict and report.warnings:
+        payload["ok"] = False
+        payload["strict_failure"] = True
+    return payload
+
 
 if __name__ == "__main__":
     mcp.run()

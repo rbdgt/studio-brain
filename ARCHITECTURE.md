@@ -1,0 +1,205 @@
+# Studio-Brain Architecture
+
+_Status: binding contract, written 2026-11-17. Every future session follows this file. If a fact does not fit a layer below, the model is wrong — not the fact._
+
+## 1. Why three layers
+
+Studio-Brain answers two questions from **one** dataset:
+
+- a human on a canvas: "put this machine here, wire it to that one, save the rig";
+- an agent: "build me a rig that reaches this goal" — possibly using gear that is **not owned**.
+
+Both need the same facts, separated by **scope**: what a *model* can do, which *machines* exist, and how one *rig* is configured and wired. Collapsing them is what produced statements like "OUT/THRU = OUT" inside a device definition.
+
+**The scope test:** every fact has exactly one scope — class / unit / setup / connection — and a provenance — manual / owner / derived / unverified. If a fact seems to need two scopes ("this Cycles outputs STD *in this rig*"), it is **setup-level**, not a property of the device.
+
+## 2. The three layers
+
+| Layer | File | Answers | Holds | Never holds |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Class** | `devices/<device_id>.yaml` | What can this model do? | ports, signal types, levels, power, CC/NRPN map, `configurable_settings`, `parts`, `economics` | any current value, any wiring |
+| **2. Inventory** | `inventory.yaml` | Which machines exist? | `units[]` (`unit_id` → `device_id`, `owned`, label, firmware, availability), `active_setup` | settings, wiring, roles |
+| **3. Setup** | `setups/<setup_id>.yaml` | How does *this rig* work? | participants + per-participant `settings`, `connections`, `timebase`, `require_owned`, `mode` | device specs, patch/project content |
+
+```
+manuals/*.md  ──►  devices/<id>.yaml  ──►  inventory.yaml  ──►  setups/<id>.yaml
+   source of        class: capabilities      units: existence      rig: configuration
+   truth            + option sets            + ownership           + wiring
+```
+
+Data flows one way. A setup never redefines a port; a class never knows a unit exists.
+
+## 3. Layer 1 — Device classes
+
+`devices/<device_id>.yaml` describes the **model**, derived strictly from `manuals/<device_id>.md`.
+
+- **Fixed facts:** typed ports with unique ids, direction, signal, connector, level, power, physical quirks, MIDI CC/NRPN table, implementation matrix facts, economics.
+- **`configurable_settings`:** every switchable hardware/menu option (output polarity, TRS MIDI `STD`/`INV`, clock source, soft-thru, filters, phantom…) as a *schema*: `id`, `menu_path`, `kind` (`enum`/`bool`/`int`/`channel`), `options` or `minimum`/`maximum`, factory `default`, `affects`, `source`.
+- **Never** an active menu state. Never ask the owner how a setting is currently configured while onboarding a class; record its options and documented default instead. `default` stays `null` when the manual does not state one — never invent it.
+- **`channel_model`** — how the device addresses MIDI: `per_part`, `auto_plus_per_part`, `single_part`, `key_split`.
+- **`parts[]`** — the independently addressable lanes (`id`, `label`, `kind`). Tracks, slots, timbres and mixer channels are the same abstraction with different kinds: `midi_part`, `audio_track`, `midi_track`, `fx_part`, `mixer_channel`.
+- **`part_settings[]`** — the setting schema *instantiated per part* (`in_channel`, `out_channel`, and `output` **only** where the hardware really has per-part output routing, e.g. Octatrack main/cue). Do not invent a generic "output" for devices that sum everything to one bus.
+- **`economics`** — used for acquisition estimates, never for performance claims.
+
+```yaml
+# devices/elektron_model_cycles.yaml (class, excerpt)
+configurable_settings:
+  - { id: "out_pol", kind: "enum", options: ["STD", "INV"], affects: ["midi_out_thru"] }
+  - { id: "encs",    kind: "enum", options: ["INT", "I+E"],   affects: ["cc_transmission"] }
+channel_model: "auto_plus_per_part"
+parts:
+  - { id: "t1", label: "Track 1", kind: "midi_part" }
+  - { id: "fx", label: "Delay / Reverb", kind: "fx_part" }
+part_settings:
+  - { id: "in_channel",  kind: "channel", off_allowed: true }
+  - { id: "out_channel", kind: "channel", off_allowed: true }
+```
+
+## 4. Layer 2 — Inventory (the gear pool)
+
+`inventory.yaml` lists the **units that exist for this studio**. It is a catalog of machines, not of configurations.
+
+```yaml
+# inventory.yaml
+schema_version: "1.0"
+active_setup: "current_studio"        # which setup the hardware currently carries
+units:
+  - unit_id: "cycles_1"
+    device_id: "elektron_model_cycles"
+    owned: true
+    label: "Cycles A"
+    firmware: "1.13"
+    availability: "present"           # present | loaned | broken | other_location
+  - unit_id: "octatrack_mk2_1"
+    device_id: "elektron_octatrack_mk2"
+    owned: false                      # acquisition candidate
+```
+
+Rules:
+
+- **`owned` is the acquisition axis.** `true` = physically yours; `false` = planned/wishlist. Both are fully usable in setups — an unowned unit validates, wires and appears in the acquisitions list.
+- **Multiple units of one class are normal** (`cycles_1`, `cycles_2`) and may hold *different* settings in the same setup. Unit ids are opaque, stable and human-readable; they must never be reused for different hardware.
+- **`active_setup` is the only "current state".** Because units carry no configuration, "what is my gear set to right now?" is answered by the active setup's participant settings. One pointer, one source of truth.
+- **Curated pool.** Only units listed here may participate in a setup. A participant referencing an unknown `unit_id` is an **error**, even when a matching device class exists — classes are definitions, not machines. Validation is **read-only** and never creates units.
+- **No wiring, no roles, no settings** here. Those live in the setup.
+- **Unlimited pool = unlimited units over a bounded catalog.** A setup can only contain gear whose *class* exists, so the practical limit is `devices/`, not `inventory.yaml`.
+- Later, `--allow-new-gear` may let the validator *propose* units (`suggested_inventory_entries`) for the human to accept. Even then it must not write the inventory itself, and the flag lives on the invocation — never inside a setup file.
+
+## 5. Layer 3 — Setups
+
+`setups/<setup_id>.yaml` is one concrete rig: who is in it, how each participant is configured **for this rig**, and how they are cabled.
+
+```yaml
+# setups/current_studio.yaml
+schema_version: "1.0"
+setup_id: "current_studio"
+name: "Desk rig"
+mode: "dawless"                       # dawless | hybrid | daw_centric
+require_owned: true
+timebase:
+  master: "cycles_1"                  # or null = external / free
+  bpm: 120
+participants:
+  - unit_id: "cycles_1"
+    role: "drums"
+    settings:                          # dotted keys; only what this rig needs
+      out_pol: "STD"
+      t2.in_channel: 3
+  - unit_id: "cycles_2"
+    role: "bass"
+    settings:
+      out_pol: "INV"
+      t2.in_channel: 3                 # same channel as cycles_1: allowed, reported as info
+connections:
+  - id: "c1"
+    from: "cycles_1.midi_out_thru"
+    to: "l6max_1.midi_in"
+    signal: "midi"
+    cable: "3.5 mm TRS (Type A) -> 5-pin DIN adapter"
+```
+
+Rules:
+
+- **Configuration belongs here, per participant.** Two units of the same class can differ; the same unit can differ between setups.
+- **Only deltas are stored.** Never copy a class default into a setup — a corrected default would otherwise go stale in every rig.
+- **No patches, projects, samples or plugin state.** A setup describes the rig, not its content. Loading a project is an operational step, not part of this model.
+- **`connections` are port-to-port and cable-aware.** Endpoints are `<unit_id>.<port_id>`; the cable/adapter records TRS-MIDI polarity, DIN adapters and TS/TRS, because a port pair alone cannot express whether the link physically works.
+- **`require_owned`** separates executable rigs (`true`) from planning rigs (`false`, produces an acquisitions list).
+`mode` records whether a computer is part of the signal path (`dawless` / `hybrid` / `daw_centric`). Leave it out when that has not been established: the field is nullable and `null` means "not stated", never "no computer".
+
+## 6. Resolution precedence
+
+For any setting on a participant, the first match wins:
+
+1. `setups/<setup_id>.yaml` → `participants[unit_id].settings.<key>`
+2. `devices/<device_id>.yaml` → `configurable_settings[id].default`
+3. **Floating / unset** — relevant to the rig but not constrained by it; the validator reports it rather than guessing.
+
+There is deliberately no unit-level configuration layer. If a value must persist across rigs, it belongs in the class default (the hardware's own default) or in each setup.
+
+## 7. Parts, channels and multitimbrality
+
+A Cycles **track**, a Nord **slot**, an Octatrack **track** and a synth's **part/timbre** are one concept: an independently addressable lane. It is modelled once, in the class, as `parts[]` + `part_settings[]`, never as per-device settings like `t1_in`, `t2_in`, `t3_in`…
+
+- `channel_model` states how MIDI is addressed: one channel per part, per-part plus an AUTO channel, a single channel, or key splits.
+- Setup keys are dotted: `t2.in_channel`, `t2.out_channel`, `t2.output`.
+- `kind` prevents category errors: an Octatrack **audio track** is not a **MIDI track**, and L6max **mixer channels** have audio routing but no MIDI channel at all.
+- Per-part **output assignment** exists only where the hardware has it (e.g. Octatrack main/cue). Where routing happens inside a patch (Nord buses) or everything sums to one output (Cycles), the class has no such setting.
+
+**Channel sharing is never an error.** Multiple parts or units may share a MIDI channel — that is how layering works. The Nord Modular documents it as *the* way to layer slots from an external keyboard; Elektron documents a priority rule ("lowest-numbered track wins" on parameter conflicts) rather than a prohibition. Sharing is always reported at **info** severity, and every validation report ends with a channel map:
+
+```
+channel map: cycles_1 t1=1 t2=3 t3=OFF | cycles_2 t2=3 | shared ch 3: cycles_1.t2, cycles_2.t2 (layering)
+```
+
+## 8. Validation model
+
+`validate_setup(setup_id)` (CLI and MCP) is **read-only** and returns `errors`, `warnings`, `info`, `channel_map`, `acquisitions`, and — only with `--allow-new-gear` — `suggested_inventory_entries`.
+
+| Severity | Meaning | Examples |
+| :--- | :--- | :--- |
+| **error** | impossible or silently broken; blocks the setup | unknown `unit_id`; `device_id` without a class file; undeclared setting key; value outside `options`/range; dangling `<unit>.<port>`; `out`→`out`; audio↔MIDI; TRS Type A↔B on one cable; `require_owned: true` with an unowned unit |
+| **warning** | legal but almost certainly unintended *here* | two clock masters; MIDI cycle with a thru enabled; unowned unit in a planning rig |
+| **info** | legal, documented, often deliberate | all channel sharing; a part set to `OFF`; an output feeding several inputs through a real thru |
+
+Checks in order: (1) references — participant → unit → class, and endpoint → port; (2) settings — key exists on the class, value legal for its `kind`, precedence resolved; (3) connections — direction and signal compatibility, connector/adapter reality, TRS-MIDI polarity; (4) clock/timebase — one master, no unclocked slave, no feedback loop; (5) ownership — `require_owned`, plus acquisitions priced from `economics` (estimate, never invented).
+
+`--strict` may promote **warnings** for CI. It must never promote channel sharing.
+
+## 9. Conventions
+
+- **snake_case** for every id: `device_id`, `unit_id`, `setup_id`, `port_id`, `connection.id`, setting ids.
+- **Unit ids** read as `<device-short>_<n>`: `cycles_1`, `l6max_1`, `nord_modular_rack_1`.
+- **Files:** `devices/<device_id>.yaml`, `setups/<setup_id>.yaml`, `inventory.yaml`. Templates start with `_` and are never real gear.
+- **Line 1 of every YAML:** `# yaml-language-server: $schema=...` pointing at the matching generated JSON schema.
+- **Generated schemas** (`device.schema.json`, `inventory.schema.json`, `setup.schema.json`) come from `schema.py`; never hand-edit them.
+- **One fact, one place.** Duplicated facts drift; derived facts (channel map, acquisitions, provisional rigs) are computed, never stored.
+
+## 10. Workflows
+
+**A. Onboard a device class** — `manuals/raw/*.md` → normalized manual → `devices/<device_id>.yaml`.
+Read §1–§6, write the class from documented facts, model every menu switch in `configurable_settings` with options and documented defaults, add `parts` where the hardware has lanes, validate. Ask only about **immutable physical facts** the manual omits (jack types, revisions, captive leads). Never ask how an option is currently set.
+
+**B. Add a unit to the inventory** — one entry: `unit_id`, `device_id`, `owned`, optional label/firmware/availability. No settings. This is the only way a machine becomes usable.
+
+**C. Propose a setup (human or agent)** — choose participants from the pool, set only the deltas the rig needs, cable them, declare the timebase. An agent proposal may include unowned units; it must say so through the acquisitions list, never by inventing specs or ownership.
+
+**D. Apply a setup** — a human changes hardware menus and cables. The runbook resolves each participant's effective settings (precedence §6) and groups the work: patching & adapters, gain staging, menu/clock config, computer routing. Once confirmed, `active_setup` in the inventory points at it. Because nothing else stores state, this pointer *is* the sync.
+
+**E. Acquire / retire** — flip `owned` when gear arrives or leaves; adjust `availability` for loans and faults. Setups that reference the unit keep working; `require_owned` rigs start/stop passing.
+
+## 11. Deliberately out of scope
+
+Documented here so nobody re-adds them by accident:
+
+- **Content:** patches, patterns, projects, samples, plugin state. A setup is a rig, not a session.
+- **Room geometry, cable lengths, outlet counts** — useful later, but not modelled yet.
+- **Exact pricing:** only `economics` estimates (used-range or tier band), clearly labelled.
+- **Revision history / diffing of setups** — desirable, not designed.
+- **Auto-generated gear:** no invented classes, no invented units, no invented defaults or specs.
+
+## 12. Enforcement
+
+- `.clinerules` Rule 0 points here and forbids mixing layers; Rule 1 requires inspecting inventory, setups and classes before answering routing questions; Rule 4 forbids asking for current menu states during onboarding; Rule 6 requires runbooks to resolve per-participant settings and sync via `active_setup`.
+- `PROJECT_STATE.md` is the session handoff (what is done, what is next, open issues). This file is the contract.
+- If a new requirement cannot be expressed without breaking a rule above, change **this file first**, then the schema, then the data — in that order.

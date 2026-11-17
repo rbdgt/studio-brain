@@ -35,7 +35,7 @@ ports:
     signal: "midi"
     connector: "trs_3_5"
     level: "midi_current_loop"
-    notes: "One 3.5 mm TRS jack whose job is a MENU SETTING, not a fixed hardware thru: OUT/THRU selects OUT or THRU (THRU duplicates what arrives at MIDI IN for chaining), and OUT POL selects STD (Type A) or INV (Type B). In this studio: OUT/THRU = OUT and OUT POL = STD, matching the supplied Type A cable. Sending is gated by OUT TO (OFF / MID / USB / M+U)."
+    notes: "One 3.5 mm TRS jack whose job is a MENU SETTING, not a fixed hardware thru: OUT/THRU selects OUT or THRU (THRU duplicates what arrives at MIDI IN for chaining), and OUT POL selects STD (Type A) or INV (Type B). Both are declared as configurable settings - the active choice belongs in studio_state.yaml. Sending is gated by OUT TO (OFF / MID / USB / M+U)."
 
   - id: "main_out_l"
     label: "MAIN OUT L"
@@ -170,13 +170,96 @@ midi_and_sync:
     - { name: "Reverb Size", cc: 87, range: [0, 127] }
     - { name: "Reverb Tone", cc: 88, range: [0, 127] }
 
+configurable_settings:
+  - id: "clk_in"
+    menu_path: "SETTINGS > MIDI > SYNC > CLK IN"
+    kind: "bool"
+    affects: ["clock_reception", "transport_reception"]
+    source: "manual"
+    notes: "ON = responds to external MIDI clock and transport. The manual states the option but not the factory default."
+
+  - id: "clk_out"
+    menu_path: "SETTINGS > MIDI > SYNC > CLK OUT"
+    kind: "bool"
+    affects: ["clock_transmission", "transport_transmission"]
+    source: "manual"
+    notes: "ON = transmits MIDI clock and transport. Factory default not stated in the manual."
+
+  - id: "pch_in"
+    menu_path: "SETTINGS > MIDI > SYNC > PCH IN"
+    kind: "bool"
+    affects: ["program_change_reception"]
+    source: "manual"
+    notes: "ON = responds to incoming program change for pattern selection; the listening channel is set separately. Factory default not stated."
+
+  - id: "pch_out"
+    menu_path: "SETTINGS > MIDI > SYNC > PCH OUT"
+    kind: "bool"
+    affects: ["program_change_transmission"]
+    source: "manual"
+    notes: "ON = sends program change on pattern change. Factory default not stated."
+
+  - id: "inp_from"
+    menu_path: "SETTINGS > MIDI > PORTS > INP FROM"
+    kind: "enum"
+    options: ["OFF", "MID", "USB", "M+U"]
+    affects: ["midi_in", "usb"]
+    source: "manual"
+    notes: "Receive source. Set to USB together with OUT TO = USB for the fastest (Elektron Transfer) sample uploads; M+U listens to DIN and USB at once and double-delivers anything sent to both. Factory default not stated."
+
+  - id: "out_to"
+    menu_path: "SETTINGS > MIDI > PORTS > OUT TO"
+    kind: "enum"
+    options: ["OFF", "MID", "USB", "M+U"]
+    affects: ["midi_out_thru", "usb"]
+    source: "manual"
+    notes: "Send destination. M+U slows USB transfer down to the maximum MIDI DIN speed, which makes large SDS/SysEx transfers crawl. Factory default not stated."
+
+  - id: "out_pol"
+    menu_path: "SETTINGS > MIDI > PORTS > OUT POL"
+    kind: "enum"
+    options: ["STD", "INV"]
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "STD = Type A, INV = Type B. Only the OUT side is affected - the IN port accepts either polarity. Factory default not stated."
+
+  - id: "out_thru"
+    menu_path: "SETTINGS > MIDI > PORTS > OUT/THRU"
+    kind: "enum"
+    options: ["OUT", "THRU"]
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "Whether the shared jack behaves as OUT or THRU (THRU duplicates what arrives at MIDI IN). Factory default not stated."
+
+  - id: "rcv_note"
+    menu_path: "SETTINGS > MIDI > FILTER > RCV NOTE ON"
+    kind: "bool"
+    affects: ["note_reception"]
+    source: "manual"
+    notes: "Enables playing the unit from an external keyboard/controller. Factory default not stated."
+
+  - id: "rcv_cc"
+    menu_path: "SETTINGS > MIDI > FILTER > RCV CC ON"
+    kind: "bool"
+    affects: ["cc_reception"]
+    source: "manual"
+    notes: "Enables external parameter control via CC (and NRPN in principle, but no NRPN numbers are published). Factory default not stated."
+
+  - id: "encs"
+    menu_path: "SETTINGS > MIDI > FILTER > ENCS"
+    kind: "enum"
+    options: ["INT", "I+E"]
+    affects: ["cc_transmission"]
+    source: "manual"
+    notes: "INT = knobs affect only the unit and send nothing; I+E = knobs also send MIDI. Factory default not stated."
+
 quirks_and_gotchas:
-  - "OUT/THRU is a saved menu state, not a passive hardware thru. In this studio it is set to OUT; after a session where the jack served as a thru, leaving it in OUT while still wired into a chain creates a second transmitter - the silent feedback source."
-  - "OUT POL must match the TRS-to-DIN cable in use (STD = Type A, INV = Type B). The studio runs STD/Type A with the supplied cable. MIDI IN accepts either polarity, so a cable mismatch can look like a working one-way link while the return path fails."
-  - "INP FROM and OUT TO both offer M+U (DIN + USB). With USB and DIN landing on the same host every message arrives twice (double notes, doubled CC ramps, doubled clock), and M+U forces USB down to DIN speed, which makes large SDS/SysEx transfers crawl. This studio uses MID/USB rather than M+U."
+  - "OUT/THRU is a saved menu state, not a passive hardware thru. After a session where the jack served as a thru, leaving it in OUT while still wired into a chain creates a second transmitter - the silent feedback source."
+  - "OUT POL must match the TRS-to-DIN cable in use (STD = Type A, INV = Type B). MIDI IN accepts either polarity, so a cable mismatch can look like a working one-way link while the return path fails."
+  - "INP FROM and OUT TO both offer M+U (DIN + USB). With USB and DIN landing on the same host every message arrives twice (double notes, doubled CC ramps, doubled clock), and M+U forces USB down to DIN speed, which makes large SDS/SysEx transfers crawl."
   - "CLK IN and CLK OUT are independent. Enabling both directions with another device creates a two-master clock situation; only one side should transmit clock."
   - "PCH IN and PCH OUT both enabled between two units ping-pongs program changes on every pattern change."
-  - "The FILTER menu gates everything: RCV NOTE ON enables external playing, RCV CC ON enables CC/NRPN control, and ENCS selects INT (knobs affect only the unit and send nothing) or I+E (knobs also transmit). This studio runs ENCS = INT, so no knob data leaves the unit unless I+E is selected."
+  - "The FILTER menu gates everything: RCV NOTE ON enables external playing, RCV CC ON enables CC/NRPN control, and ENCS selects INT (knobs affect only the unit and send nothing) or I+E (knobs also transmit). With ENCS = INT no knob data leaves the unit at all, so remote control of parameters requires I+E explicitly."
   - "No NRPN parameter table is published anywhere in the manual. NRPN appears only in the RCV CC ON description (\"CC/NRPN data\"); no NRPN numbers may be assumed."
   - "Note maps are not chromatic across the board: notes 0-5 (C0-F0) trigger tracks 1-6 regardless of the active track, while notes 12-60 (C1-C5) play the active track's sample chromatically. The AUTO channel always addresses the currently active track."
   - "Program change 0-95 selects patterns 1-96 (A01-F16); the receive channel is the PCH IN setting, which must also be enabled in the SYNC menu."

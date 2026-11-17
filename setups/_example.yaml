@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../setup.schema.json
+# Template for a Layer 3 setup. Copy to setups/<setup_id>.yaml and fill in.
+# Only the deltas are stored: anything omitted inherits the class default.
+schema_version: "1.0"
+setup_id: "example_setup"
+name: "Example rig"
+mode: "dawless"            # dawless | hybrid | daw_centric
+require_owned: true        # false = planning rig; unowned units produce an acquisitions list
+
+timebase:                  # optional; omit when no clock is declared
+  master: "cycles_1"       # a participant unit_id, or "external"
+  bpm: 120
+  transport: "start_stop"
+
+participants:
+  - unit_id: "cycles_1"
+    role: "drums"
+    settings:              # dotted keys; part settings use "<part>.<setting>"
+      out_pol: "STD"       # enum from the class configurable_settings
+      clk_out: "on"        # bool
+      t2.in_channel: 3     # per-part channel (only if the class declares parts)
+  - unit_id: "l6max_1"
+    role: "mixer"
+    settings: {}           # empty = everything at class default / floating
+
+connections:
+  - id: "c1"
+    signal: "midi"         # audio | midi | cv | gate | clock | usb_data | adat | spdif | network | power
+    from: "cycles_1.midi_out_thru"
+    to: "l6max_1.midi_in"
+    cable: "3.5 mm TRS (Type A) -> 5-pin DIN adapter"
+    channel_map: { "1": 1 }   # optional: source channel -> destination channel
+    notes: "Declare adapters here so polarity checks can pass."
+
+  - id: "c2"
+    signal: "audio"
+    from: "cycles_1.main_out_l"
+    to: "l6max_1.input_5"
+    gain_staging: "Keep the mixer PAD at 0 dB; trim on the Cycles."
+
+notes: "Example only - not a real setup."

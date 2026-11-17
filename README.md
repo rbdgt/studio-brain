@@ -8,12 +8,16 @@ The point is deterministic signal tracing. Every jack is a typed port with a uni
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\pip install fastmcp pyyaml pydantic streamlit docling
+.\.venv\Scripts\pip install mcp pyyaml pydantic streamlit
+# PDF ingestion only:
+.\.venv\Scripts\pip install docling
+# (or: uv sync - uv.lock is committed)
 
-.\.venv\Scripts\python server.py        # MCP server: get_studio_overview, get_device_profile
 .\.venv\Scripts\python app.py           # optional: Streamlit GUI for building devices/*.yaml
 streamlit run app.py                    #   (or launch it this way)
 ```
+
+The MCP server is **not** run manually: the client starts it over stdio. See [Connect the MCP server (Cline)](#connect-the-mcp-server-cline).
 
 Ingest new PDFs into raw markdown:
 
@@ -21,22 +25,51 @@ Ingest new PDFs into raw markdown:
 .\.venv\Scripts\python ingest_manual.py path\to\manual.pdf [--ocr]
 ```
 
+## Connect the MCP server (Cline)
+
+The server speaks **stdio**: the MCP client launches it, so it is not a service and has no port. It exists only while Cline has it attached, which is why "is it running?" cannot be answered from a terminal.
+
+1. Create the environment and install dependencies — the server needs **`mcp>=2.3.0`** (the old `fastmcp` import no longer exists):
+
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\pip install mcp pyyaml pydantic streamlit
+   # or: uv sync
+   ```
+
+2. In Cline: **MCP Servers** → **Configure** → **Configure MCP Servers**. This opens the machine-local settings JSON.
+3. Paste the `studio-brain` entry from [`docs/mcp-cline-settings.json`](docs/mcp-cline-settings.json) under `mcpServers`, adjusting the two absolute paths for that machine.
+4. Save, reload the MCP panel, then call `get_studio_overview`. Expect `active_setup: current_studio` and five owned units.
+
+Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `validate_setup`.
+
+**The setting is machine-local.** Only the template is committed; the applied entry lives in the Cline user profile, so a fresh clone starts with no server attached. A stale entry fails silently — the process exits and no tools appear — so check the interpreter path first.
+
+| Cline surface | Settings file |
+| :--- | :--- |
+| VS Code extension | `%APPDATA%\Code\User\globalStorage\saoudrizwan.claude-dev\settings\cline_mcp_settings.json` |
+| Cline CLI | `~/.cline/data/settings/cline_mcp_settings.json` (override with `CLINE_MCP_SETTINGS_PATH`) |
+
 ## Layout
 
 | Path | Role |
 | :--- | :--- |
-| `server.py` | FastMCP server exposing `get_studio_overview` and `get_device_profile(device_id)` |
-| `schema.py` | Pydantic `DeviceDefinition` + the option lists that drive validation and the GUI |
+| `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing `get_studio_overview`, `get_device_profile`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `validate_setup` |
+| `schema.py` | Pydantic `DeviceDefinition` + the option lists that drive validation and the GUI; also the Layer 2/3 models (`Inventory`, `SetupConfiguration`) |
 | `device.schema.json` | **Generated** from `schema.py` — never hand-edit (`python schema.py`) |
+| `inventory.schema.json`, `setup.schema.json` | **Generated** the same way; editor autocomplete for Layer 2 and Layer 3 |
+| `validation.py` | Cross-layer validator (read-only): `--setup`, `--all`, `--strict`, `--allow-new-gear`, `--json` |
 | `app.py` | Streamlit hardware-YAML builder |
 | `ingest_manual.py` | Docling PDF → markdown pipeline (GPU by default, `--ocr` to force OCR) |
 | `manuals/raw/*.md` | Raw Docling transcripts — **read-only source of truth** |
 | `manuals/<device_id>.md` | Normalized manuals in the fixed 7-section format |
 | `manuals/_template.md` | The 7-section format contract |
-| `devices/<device_id>.yaml` | Validated hardware profiles |
+| `devices/<device_id>.yaml` | Validated device **classes** (Layer 1) |
 | `devices/_example.yaml` | Formatting reference — **not** physical gear |
+| `inventory.yaml`, `setups/` | Layer 2 (units, ownership) and Layer 3 (rigs) — see `ARCHITECTURE.md` |
+| `ARCHITECTURE.md` | The binding 3-layer contract |
+| `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP config |
 | `PROJECT_STATE.md` | Session handoff: what's done, what's next, open questions |
-| `studio-state.yaml` | Current physical wiring of the studio |
 
 ## Workflow 1 — normalize a manual
 
@@ -73,7 +106,7 @@ Ingest new PDFs into raw markdown:
 - **TRS MIDI type is explicit**: `trs_3_5_midi_a` vs `trs_3_5_midi_b`, plus plain `trs_3_5` for switchable/auto-detecting jacks (noted in the port).
 - **`midi_thru_mode`**: `hardware_thru_jack`, `configurable_soft_thru`, `switchable_out_thru`, `merged_out`, `none` — "a menu setting masquerading as a thru jack" is a real loop hazard, so it gets its own value.
 - **`control_surface`** records the ergonomics: paradigm, display, tactile inputs, what is hands-on vs menu-buried. `display` may be `null` when the panel has a screen whose type the manual never states — `null` means "undocumented", `none` means "no display".
-- **Class vs. instance:** `devices/<device_id>.yaml` is the **class** — fixed I/O, capabilities, and `configurable_settings` (each with `kind: enum|bool|int`, `options` or `minimum`/`maximum`, and the factory `default`). The **instance** values for a specific unit belong in `studio_state.yaml` as `overrides`. Never write an active menu state ("currently set to…") into a device file; validators enforce that a `default` lies inside its `options`/range and that setting `id`s are unique.
+- **Class vs. instance:** `devices/<device_id>.yaml` is the **class** — fixed I/O, capabilities, and `configurable_settings` (each with `kind: enum|bool|int`, `options` or `minimum`/`maximum`, and the factory `default`). The **per-rig** values for a specific unit belong in `setups/<setup_id>.yaml` under `participants[].settings`. Never write an active menu state ("currently set to…") into a device file; validators enforce that a `default` lies inside its `options`/range and that setting `id`s are unique.
 
 If a spec can't be expressed by the schema, **extend the schema** (lists *and* mirrored `Literal`s, then regenerate) rather than writing something untrue.
 

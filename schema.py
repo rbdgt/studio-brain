@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # Shared option lists (used by both Pydantic validation and Streamlit dropdowns)
@@ -104,13 +104,167 @@ class MidiAndSync(FlexModel):
     program_change_rx: bool = True
     key_parameters: list[MidiParameter] = Field(default_factory=list)
 
+Scalar = Union[str, int, float, bool]
+
+PART_KINDS = ["midi_part", "audio_track", "midi_track", "fx_part", "mixer_channel"]
+SETTING_KINDS = ["enum", "bool", "int", "channel"]
+AVAILABILITIES = ["present", "loaned", "broken", "other_location"]
+CHANNEL_MODELS = ["per_part", "auto_plus_per_part", "single_part", "key_split"]
+
+
+def channel_bounds(minimum: Optional[int], maximum: Optional[int]) -> tuple[int, int]:
+    lo = 1 if minimum is None else minimum
+    hi = 16 if maximum is None else maximum
+    if lo > hi:
+        raise ValueError(f"channel minimum {lo} exceeds maximum {hi}")
+    return lo, hi
+
+
+def channel_value_ok(
+    value: Scalar,
+    *,
+    minimum: Optional[int] = None,
+    maximum: Optional[int] = None,
+    off_allowed: bool = False,
+    auto_allowed: bool = False,
+) -> bool:
+    """True when `value` is a legal channel for a kind=channel setting."""
+    lo, hi = channel_bounds(minimum, maximum)
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return lo <= value <= hi
+    if isinstance(value, str):
+        token = value.strip().upper()
+        if off_allowed and token == "OFF":
+            return True
+        if auto_allowed and token == "AUTO":
+            return True
+        if token.isdigit():
+            return lo <= int(token) <= hi
+    return False
+
+
+def check_setting_shape(
+    *,
+    sid: str,
+    kind: str,
+    options: Optional[list[str]],
+    minimum: Optional[int],
+    maximum: Optional[int],
+    step: Optional[int],
+    off_allowed: bool,
+    auto_allowed: bool,
+    default: Optional[Scalar],
+) -> None:
+    """Shared validation for device-global settings and per-part setting schemas."""
+    if kind == "enum":
+        if not options:
+            raise ValueError(f"{sid}: kind=enum needs a non-empty 'options' list")
+        if default is not None and default not in options:
+            raise ValueError(f"{sid}: default {default!r} is not in options {options}")
+    elif kind == "bool":
+        if options and set(options) - {"on", "off"}:
+            raise ValueError(f"{sid}: kind=bool options must be 'on'/'off' only")
+        if default is not None and default not in ("on", "off", True, False):
+            raise ValueError(f"{sid}: kind=bool default must be 'on'/'off' or a boolean")
+    elif kind == "int":
+        if minimum is None or maximum is None:
+            raise ValueError(f"{sid}: kind=int needs 'minimum' and 'maximum'")
+        if minimum > maximum:
+            raise ValueError(f"{sid}: minimum {minimum} exceeds maximum {maximum}")
+        if step is not None and step <= 0:
+            raise ValueError(f"{sid}: step must be a positive integer")
+        if default is not None:
+            try:
+                value = int(default)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{sid}: kind=int default must be an integer") from exc
+            if not (minimum <= value <= maximum):
+                raise ValueError(f"{sid}: default {value} outside {minimum}..{maximum}")
+    elif kind == "channel":
+        lo, hi = channel_bounds(minimum, maximum)
+        if default is not None and not channel_value_ok(
+            default, minimum=lo, maximum=hi, off_allowed=off_allowed, auto_allowed=auto_allowed
+        ):
+            raise ValueError(
+                f"{sid}: default {default!r} is not a legal channel "
+                f"(1..{hi}{', OFF' if off_allowed else ''}{', AUTO' if auto_allowed else ''})"
+            )
+
+
+class Part(FlexModel):
+    """An independently addressable lane: track, slot, timbre or mixer channel."""
+
+    id: str = Field(..., description='Short id used in setup keys, e.g. "t2"')
+    label: Optional[str] = Field(default=None, description='Chassis/manual label, e.g. "Track 2"')
+    kind: Literal["midi_part", "audio_track", "midi_track", "fx_part", "mixer_channel"] = "midi_part"
+    notes: Optional[str] = None
+
+
+class PartSetting(FlexModel):
+    """A setting schema instantiated once per part (see ARCHITECTURE.md §7)."""
+
+    id: str = Field(..., description='e.g. "in_channel", "out_channel", "output"')
+    kind: Literal["enum", "bool", "int", "channel"] = "enum"
+    options: Optional[list[str]] = None
+    minimum: Optional[int] = None
+    maximum: Optional[int] = None
+    step: Optional[int] = None
+    off_allowed: bool = Field(default=False, description="Allow the literal OFF (Elektron-style)")
+    auto_allowed: bool = Field(default=False, description="Allow the literal AUTO (follow active part)")
+    unit: Optional[str] = None
+    default: Optional[Scalar] = Field(default=None, description="Default when it does not vary per part")
+    defaults: dict[str, Scalar] = Field(
+        default_factory=dict, description="Per-part factory defaults, keyed by Part.id"
+    )
+    affects: list[str] = Field(default_factory=list)
+    source: Literal["manual", "owner", "unverified"] = "manual"
+    notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_shape(self) -> "PartSetting":
+        check_setting_shape(
+            sid=self.id,
+            kind=self.kind,
+            options=self.options,
+            minimum=self.minimum,
+            maximum=self.maximum,
+            step=self.step,
+            off_allowed=self.off_allowed,
+            auto_allowed=self.auto_allowed,
+            default=self.default,
+        )
+        lo, hi = channel_bounds(self.minimum, self.maximum) if self.kind == "channel" else (None, None)
+        for part_id, value in self.defaults.items():
+            if self.kind == "channel":
+                ok = channel_value_ok(
+                    value,
+                    minimum=lo,
+                    maximum=hi,
+                    off_allowed=self.off_allowed,
+                    auto_allowed=self.auto_allowed,
+                )
+            elif self.kind == "enum":
+                ok = value in (self.options or [])
+            elif self.kind == "bool":
+                ok = value in ("on", "off", True, False)
+            else:
+                ok = isinstance(value, int) and not isinstance(value, bool)
+            if not ok:
+                raise ValueError(f"{self.id}: defaults[{part_id!r}] = {value!r} is not legal for kind={self.kind}")
+        return self
+
+
 class ConfigurableSetting(FlexModel):
-    """A hardware/menu option on the device class whose active value belongs in studio_state.yaml."""
+    """A hardware/menu option on the device class; the active value belongs in a setup."""
 
     id: str = Field(..., description="Unique snake_case key, e.g., output_polarity")
     menu_path: Optional[str] = Field(default=None, description='e.g., "CONFIG > AUDIO > POLARITY"')
-    kind: Literal["enum", "bool", "int"] = "enum"
+    kind: Literal["enum", "bool", "int", "channel"] = "enum"
     options: Optional[list[str]] = Field(default=None, description='Discrete states for kind=enum, e.g., ["STD", "INV"]')
+    off_allowed: bool = Field(default=False, description="Allow the literal OFF (kind=channel)")
+    auto_allowed: bool = Field(default=False, description="Allow the literal AUTO (kind=channel)")
     minimum: Optional[int] = Field(default=None, description="Lowest allowed value for kind=int")
     maximum: Optional[int] = Field(default=None, description="Highest allowed value for kind=int")
     step: Optional[int] = Field(default=None, description="Increment for kind=int, if the device steps")
@@ -125,30 +279,17 @@ class ConfigurableSetting(FlexModel):
 
     @model_validator(mode="after")
     def _validate_shape(self) -> "ConfigurableSetting":
-        if self.kind == "enum":
-            if not self.options:
-                raise ValueError(f"{self.id}: kind=enum needs a non-empty 'options' list")
-            if self.default is not None and self.default not in self.options:
-                raise ValueError(f"{self.id}: default {self.default!r} is not in options {self.options}")
-        elif self.kind == "bool":
-            if self.options and set(self.options) - {"on", "off"}:
-                raise ValueError(f"{self.id}: kind=bool options must be 'on'/'off' only")
-            if self.default is not None and self.default not in ("on", "off"):
-                raise ValueError(f"{self.id}: kind=bool default must be 'on' or 'off'")
-        elif self.kind == "int":
-            if self.minimum is None or self.maximum is None:
-                raise ValueError(f"{self.id}: kind=int needs 'minimum' and 'maximum'")
-            if self.minimum > self.maximum:
-                raise ValueError(f"{self.id}: minimum {self.minimum} exceeds maximum {self.maximum}")
-            if self.step is not None and self.step <= 0:
-                raise ValueError(f"{self.id}: step must be a positive integer")
-            if self.default is not None:
-                try:
-                    value = int(self.default)
-                except ValueError as exc:
-                    raise ValueError(f"{self.id}: kind=int default must be an integer string") from exc
-                if not (self.minimum <= value <= self.maximum):
-                    raise ValueError(f"{self.id}: default {value} outside {self.minimum}..{self.maximum}")
+        check_setting_shape(
+            sid=self.id,
+            kind=self.kind,
+            options=self.options,
+            minimum=self.minimum,
+            maximum=self.maximum,
+            step=self.step,
+            off_allowed=self.off_allowed,
+            auto_allowed=self.auto_allowed,
+            default=self.default,
+        )
         return self
 
 
@@ -190,6 +331,9 @@ class DeviceDefinition(FlexModel):
     capabilities: Optional[Capabilities] = None
     control_surface: Optional[ControlSurface] = None
     midi_and_sync: Optional[MidiAndSync] = None
+    channel_model: Optional[Literal["per_part", "auto_plus_per_part", "single_part", "key_split"]] = None
+    parts: list[Part] = Field(default_factory=list)
+    part_settings: list[PartSetting] = Field(default_factory=list)
     configurable_settings: list[ConfigurableSetting] = Field(default_factory=list)
     quirks_and_gotchas: list[str] = Field(default_factory=list)
     economics: Optional[Economics] = None
@@ -200,16 +344,153 @@ class DeviceDefinition(FlexModel):
         dupes = sorted({i for i in ids if ids.count(i) > 1})
         if dupes:
             raise ValueError(f"duplicate configurable_settings ids: {dupes}")
+
+        part_ids = [p.id for p in self.parts]
+        part_dupes = sorted({i for i in part_ids if part_ids.count(i) > 1})
+        if part_dupes:
+            raise ValueError(f"duplicate part ids: {part_dupes}")
+
+        setting_ids = [s.id for s in self.part_settings]
+        setting_dupes = sorted({i for i in setting_ids if setting_ids.count(i) > 1})
+        if setting_dupes:
+            raise ValueError(f"duplicate part_settings ids: {setting_dupes}")
+
+        unknown_parts = sorted({k for s in self.part_settings for k in s.defaults} - set(part_ids))
+        if unknown_parts:
+            raise ValueError(f"part_settings.defaults reference unknown part ids: {unknown_parts}")
+
+        if self.channel_model is not None and not self.parts:
+            raise ValueError("channel_model is set but no parts are declared")
         return self
 
 
-def export_json_schema(output_path: Path = Path("device.schema.json")) -> None:
+class InventoryUnit(FlexModel):
+    """A machine that exists for this studio (owned or planned). Holds no configuration."""
+
+    unit_id: str = Field(..., description='Unique, stable, human-readable: e.g. "cycles_1"')
+    device_id: str = Field(..., description="References devices/<device_id>.yaml")
+    owned: bool = Field(default=False, description="False = acquisition candidate; still usable in setups")
+    label: Optional[str] = None
+    firmware: Optional[str] = None
+    availability: Optional[Literal["present", "loaned", "broken", "other_location"]] = None
+    notes: Optional[str] = None
+
+
+class Inventory(FlexModel):
+    """Layer 2: the gear pool. Units exist here; setups decide how they are configured."""
+
+    schema_version: str = "1.0"
+    active_setup: Optional[str] = Field(
+        default=None, description="setup_id the hardware currently carries (the only 'current state')"
+    )
+    units: list[InventoryUnit] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _unique_units(self) -> "Inventory":
+        ids = [u.unit_id for u in self.units]
+        dupes = sorted({i for i in ids if ids.count(i) > 1})
+        if dupes:
+            raise ValueError(f"duplicate unit_ids: {dupes}")
+        return self
+
+
+class GlobalClock(FlexModel):
+    master: Optional[str] = Field(default=None, description='unit_id, or "external" for a free-running master')
+    bpm: Optional[float] = Field(default=None, gt=0)
+    transport: Literal["start_stop", "continuous", "none"] = "start_stop"
+    notes: Optional[str] = None
+
+
+class SetupParticipant(FlexModel):
+    """One unit inside a setup, with only the settings this rig constrains."""
+
+    unit_id: str
+    role: Optional[str] = Field(default=None, description='e.g. "drums", "clock_master", "monitor"')
+    settings: dict[str, Scalar] = Field(
+        default_factory=dict, description='Dotted keys (out_pol, t2.in_channel) resolved before class defaults'
+    )
+    notes: Optional[str] = None
+
+
+class SetupConnection(FlexModel):
+    id: str
+    signal: Literal["audio", "midi", "cv", "gate", "clock", "usb_data", "adat", "spdif", "network", "power"]
+    from_endpoint: str = Field(..., alias="from", description='"<unit_id>.<port_id>"')
+    to_endpoint: str = Field(..., alias="to", description='"<unit_id>.<port_id>"')
+    cable: Optional[str] = Field(default=None, description='e.g. "3.5 mm TRS Type A -> 5-pin DIN adapter"')
+    gain_staging: Optional[str] = None
+    channel_map: Optional[dict[str, int]] = Field(default=None, description="Source channel -> destination channel")
+    notes: Optional[str] = None
+
+
+class SetupConfiguration(FlexModel):
+    """Layer 3: one concrete rig. Configuration lives on the participants, per setup."""
+
+    schema_version: str = "1.0"
+    setup_id: str
+    name: str
+    require_owned: bool = Field(default=False, description="True = every participant must be owned")
+    mode: Optional[Literal["dawless", "hybrid", "daw_centric"]] = Field(
+        default=None, description="null when the rig's relationship to a computer is not stated"
+    )
+    timebase: Optional[GlobalClock] = None
+    participants: list[SetupParticipant] = Field(default_factory=list)
+    connections: list[SetupConnection] = Field(default_factory=list)
+    notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _integrity(self) -> "SetupConfiguration":
+        if not self.participants:
+            raise ValueError(f"{self.setup_id}: a setup needs at least one participant")
+
+        unit_ids = [p.unit_id for p in self.participants]
+        dupes = sorted({i for i in unit_ids if unit_ids.count(i) > 1})
+        if dupes:
+            raise ValueError(f"{self.setup_id}: duplicate participants: {dupes}")
+
+        conn_ids = [c.id for c in self.connections]
+        conn_dupes = sorted({i for i in conn_ids if conn_ids.count(i) > 1})
+        if conn_dupes:
+            raise ValueError(f"{self.setup_id}: duplicate connection ids: {conn_dupes}")
+
+        known = set(unit_ids)
+        for conn in self.connections:
+            for side, endpoint in (("from", conn.from_endpoint), ("to", conn.to_endpoint)):
+                unit, _, port = endpoint.partition(".")
+                if not unit or not port or "." in port:
+                    raise ValueError(f"{self.setup_id}: connection {conn.id} {side} endpoint {endpoint!r} must be '<unit_id>.<port_id>'")
+                if unit not in known:
+                    raise ValueError(f"{self.setup_id}: connection {conn.id} {side} references unit {unit!r}, which is not a participant")
+
+        if self.timebase and self.timebase.master:
+            master = self.timebase.master
+            if master != "external" and master not in known:
+                raise ValueError(f"{self.setup_id}: timebase.master {master!r} is not a participant (or 'external')")
+        return self
+
+
+def _write_schema(model: type[BaseModel], output_path: Path) -> Path:
     output_path.write_text(
-        json.dumps(DeviceDefinition.model_json_schema(), indent=2),
+        json.dumps(model.model_json_schema(by_alias=True), indent=2),
         encoding="utf-8",
     )
+    return output_path
+
+
+def export_json_schema(output_path: Path = Path("device.schema.json")) -> None:
+    """Back-compat helper: writes the device-class schema only (app.py imports this)."""
+    _write_schema(DeviceDefinition, output_path)
+
+
+def export_schemas(directory: Path = Path(".")) -> list[Path]:
+    """Writes all three layer schemas so editors can validate every YAML."""
+    return [
+        _write_schema(DeviceDefinition, directory / "device.schema.json"),
+        _write_schema(Inventory, directory / "inventory.schema.json"),
+        _write_schema(SetupConfiguration, directory / "setup.schema.json"),
+    ]
 
 
 if __name__ == "__main__":
-    export_json_schema()
-    print("Generated device.schema.json")
+    for written in export_schemas():
+        print(f"Generated {written}")

@@ -1,0 +1,300 @@
+{
+  "$defs": {
+    "GlobalClock": {
+      "additionalProperties": true,
+      "properties": {
+        "master": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "unit_id, or \"external\" for a free-running master",
+          "title": "Master"
+        },
+        "bpm": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bpm"
+        },
+        "transport": {
+          "default": "start_stop",
+          "enum": [
+            "start_stop",
+            "continuous",
+            "none"
+          ],
+          "title": "Transport",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "title": "GlobalClock",
+      "type": "object"
+    },
+    "SetupConnection": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "signal": {
+          "enum": [
+            "audio",
+            "midi",
+            "cv",
+            "gate",
+            "clock",
+            "usb_data",
+            "adat",
+            "spdif",
+            "network",
+            "power"
+          ],
+          "title": "Signal",
+          "type": "string"
+        },
+        "from": {
+          "description": "\"<unit_id>.<port_id>\"",
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "description": "\"<unit_id>.<port_id>\"",
+          "title": "To",
+          "type": "string"
+        },
+        "cable": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. \"3.5 mm TRS Type A -> 5-pin DIN adapter\"",
+          "title": "Cable"
+        },
+        "gain_staging": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gain Staging"
+        },
+        "channel_map": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Source channel -> destination channel",
+          "title": "Channel Map"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "id",
+        "signal",
+        "from",
+        "to"
+      ],
+      "title": "SetupConnection",
+      "type": "object"
+    },
+    "SetupParticipant": {
+      "additionalProperties": true,
+      "description": "One unit inside a setup, with only the settings this rig constrains.",
+      "properties": {
+        "unit_id": {
+          "title": "Unit Id",
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. \"drums\", \"clock_master\", \"monitor\"",
+          "title": "Role"
+        },
+        "settings": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "description": "Dotted keys (out_pol, t2.in_channel) resolved before class defaults",
+          "title": "Settings",
+          "type": "object"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "unit_id"
+      ],
+      "title": "SetupParticipant",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "description": "Layer 3: one concrete rig. Configuration lives on the participants, per setup.",
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "setup_id": {
+      "title": "Setup Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "require_owned": {
+      "default": false,
+      "description": "True = every participant must be owned",
+      "title": "Require Owned",
+      "type": "boolean"
+    },
+    "mode": {
+      "anyOf": [
+        {
+          "enum": [
+            "dawless",
+            "hybrid",
+            "daw_centric"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "null when the rig's relationship to a computer is not stated",
+      "title": "Mode"
+    },
+    "timebase": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GlobalClock"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "participants": {
+      "items": {
+        "$ref": "#/$defs/SetupParticipant"
+      },
+      "title": "Participants",
+      "type": "array"
+    },
+    "connections": {
+      "items": {
+        "$ref": "#/$defs/SetupConnection"
+      },
+      "title": "Connections",
+      "type": "array"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "setup_id",
+    "name"
+  ],
+  "title": "SetupConfiguration",
+  "type": "object"
+}

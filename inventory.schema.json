@@ -1,0 +1,117 @@
+{
+  "$defs": {
+    "InventoryUnit": {
+      "additionalProperties": true,
+      "description": "A machine that exists for this studio (owned or planned). Holds no configuration.",
+      "properties": {
+        "unit_id": {
+          "description": "Unique, stable, human-readable: e.g. \"cycles_1\"",
+          "title": "Unit Id",
+          "type": "string"
+        },
+        "device_id": {
+          "description": "References devices/<device_id>.yaml",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "owned": {
+          "default": false,
+          "description": "False = acquisition candidate; still usable in setups",
+          "title": "Owned",
+          "type": "boolean"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "firmware": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Firmware"
+        },
+        "availability": {
+          "anyOf": [
+            {
+              "enum": [
+                "present",
+                "loaned",
+                "broken",
+                "other_location"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Availability"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "unit_id",
+        "device_id"
+      ],
+      "title": "InventoryUnit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "description": "Layer 2: the gear pool. Units exist here; setups decide how they are configured.",
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "active_setup": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "setup_id the hardware currently carries (the only 'current state')",
+      "title": "Active Setup"
+    },
+    "units": {
+      "items": {
+        "$ref": "#/$defs/InventoryUnit"
+      },
+      "title": "Units",
+      "type": "array"
+    }
+  },
+  "title": "Inventory",
+  "type": "object"
+}

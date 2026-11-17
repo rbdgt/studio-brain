@@ -1,0 +1,748 @@
+"""Cross-layer validation for Studio-Brain (see ARCHITECTURE.md §8).
+
+Read-only: this module never writes `inventory.yaml`, `setups/` or `devices/`.
+It answers one question: "would this setup work, and what does it need?"
+
+Usage:
+    python validation.py --setup current_studio
+    python validation.py --all --strict
+    python validation.py --setup portable --allow-new-gear --json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Optional
+
+import yaml
+from pydantic import ValidationError
+
+from schema import (
+    DeviceDefinition,
+    Inventory,
+    InventoryUnit,
+    Scalar,
+    SetupConfiguration,
+    SetupParticipant,
+    channel_value_ok,
+)
+
+ROOT = Path(__file__).resolve().parent
+
+AFFECT_CLOCK_TX = "clock_transmission"
+AFFECT_CLOCK_RX = "clock_reception"
+AFFECT_MIDI_OUT = "midi_out_thru"
+
+CLOCK_TX_FALLBACK = ("clk_out",)
+CLOCK_RX_FALLBACK = ("clk_in",)
+
+PRICE_BANDS = {
+    "utility_under_100": "under EUR 100",
+    "budget_100_300": "EUR 100-300",
+    "mid_300_800": "EUR 300-800",
+    "flagship_800_plus": "EUR 800+",
+}
+
+
+@dataclass
+class Finding:
+    """One report line. severity: error | warning | info."""
+
+    severity: str
+    code: str
+    message: str
+    unit_id: Optional[str] = None
+    connection_id: Optional[str] = None
+    setting: Optional[str] = None
+
+
+@dataclass
+class Report:
+    setup_id: str = ""
+    errors: list[Finding] = field(default_factory=list)
+    warnings: list[Finding] = field(default_factory=list)
+    info: list[Finding] = field(default_factory=list)
+    channel_map: str = ""
+    acquisitions: list[dict] = field(default_factory=list)
+    suggested_inventory_entries: list[dict] = field(default_factory=list)
+
+    def add(self, severity: str, code: str, message: str, **kw: Any) -> None:
+        bucket = {"error": self.errors, "warning": self.warnings, "info": self.info}[severity]
+        bucket.append(Finding(severity=severity, code=code, message=message, **kw))
+
+    @property
+    def ok(self) -> bool:
+        return not self.errors
+
+    def to_dict(self) -> dict:
+        return {
+            "setup_id": self.setup_id,
+            "ok": self.ok,
+            "errors": [asdict(f) for f in self.errors],
+            "warnings": [asdict(f) for f in self.warnings],
+            "info": [asdict(f) for f in self.info],
+            "channel_map": self.channel_map,
+            "acquisitions": self.acquisitions,
+            "suggested_inventory_entries": self.suggested_inventory_entries,
+        }
+
+
+# --------------------------------------------------------------------------- io
+
+
+def _read_yaml(path: Path) -> Any:
+    with path.open(encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or {}
+
+
+def load_device_classes(root: Path = ROOT) -> tuple[dict[str, DeviceDefinition], list[Finding]]:
+    devices: dict[str, DeviceDefinition] = {}
+    problems: list[Finding] = []
+    for path in sorted((root / "devices").glob("*.yaml")):
+        if path.stem.startswith("_"):
+            continue
+        try:
+            devices[path.stem] = DeviceDefinition.model_validate(_read_yaml(path))
+        except ValidationError as exc:
+            problems.append(
+                Finding("error", "DEVICE_CLASS_INVALID", f"{path.name}: {exc.error_count()} validation error(s)")
+            )
+    return devices, problems
+
+
+def load_inventory(root: Path = ROOT) -> tuple[Optional[Inventory], Optional[Finding]]:
+    path = root / "inventory.yaml"
+    if not path.exists():
+        return None, Finding("error", "INVENTORY_MISSING", f"{path.name} not found")
+    try:
+        return Inventory.model_validate(_read_yaml(path)), None
+    except ValidationError as exc:
+        return None, Finding("error", "INVENTORY_INVALID", f"{path.name}: {exc.error_count()} validation error(s)")
+
+
+def load_setup(ref: str, root: Path = ROOT) -> tuple[Optional[SetupConfiguration], Optional[Finding]]:
+    candidate = Path(ref)
+    if candidate.suffix in (".yaml", ".yml") or candidate.exists():
+        path = candidate if candidate.is_absolute() else root / candidate
+    else:
+        path = root / "setups" / f"{ref}.yaml"
+    if not path.exists():
+        return None, Finding("error", "SETUP_MISSING", f"setup '{ref}' not found at {path}")
+    try:
+        return SetupConfiguration.model_validate(_read_yaml(path)), None
+    except ValidationError as exc:
+        return None, Finding("error", "SETUP_INVALID", f"{path.name}: {exc.error_count()} validation error(s)")
+
+
+# ----------------------------------------------------------------- resolution
+
+
+def declared_setting(device: DeviceDefinition, key: str) -> tuple[Any, Any, bool]:
+    """Resolve 'out_pol' (device-wide) or 't2.in_channel' (per part).
+
+    Returns (part, setting, is_part_scoped); part is None for device-wide keys.
+    """
+    if "." in key:
+        part_id, _, setting_id = key.partition(".")
+        part = next((p for p in device.parts if p.id == part_id), None)
+        setting = next((s for s in device.part_settings if s.id == setting_id), None)
+        return part, setting, True
+    setting = next((s for s in device.configurable_settings if s.id == key), None)
+    return None, setting, False
+
+
+def as_bool(value: Any) -> Optional[bool]:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return bool(value)
+    if isinstance(value, str):
+        token = value.strip().lower()
+        if token in ("on", "true", "yes", "1"):
+            return True
+        if token in ("off", "false", "no", "0"):
+            return False
+    return None
+
+
+def value_is_legal(setting: Any, value: Scalar) -> bool:
+    kind = setting.kind
+    if kind == "enum":
+        return value in (setting.options or [])
+    if kind == "bool":
+        return as_bool(value) is not None
+    if kind == "int":
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            return False
+        lo = setting.minimum if setting.minimum is not None else 0
+        hi = setting.maximum if setting.maximum is not None else 127
+        return lo <= number <= hi
+    if kind == "channel":
+        return channel_value_ok(
+            value,
+            minimum=setting.minimum,
+            maximum=setting.maximum,
+            off_allowed=getattr(setting, "off_allowed", False),
+            auto_allowed=getattr(setting, "auto_allowed", False),
+        )
+    return False
+
+
+def resolved_settings(device: DeviceDefinition, participant: SetupParticipant) -> dict[str, Any]:
+    """Participant settings win; anything omitted falls back to the class default."""
+    resolved: dict[str, Any] = dict(participant.settings)
+    for setting in device.configurable_settings:
+        if setting.id not in resolved and setting.default is not None:
+            resolved[setting.id] = setting.default
+    for part_setting in device.part_settings:
+        for part_id, value in (part_setting.defaults or {}).items():
+            resolved.setdefault(f"{part_id}.{part_setting.id}", value)
+        if part_setting.default is not None:
+            for part in device.parts:
+                resolved.setdefault(f"{part.id}.{part_setting.id}", part_setting.default)
+    return resolved
+
+
+# ------------------------------------------------------------- port semantics
+
+
+def port_signal_ok(connection_signal: str, from_port: Any, to_port: Any) -> bool:
+    if from_port.signal == connection_signal and to_port.signal == connection_signal:
+        return True
+    # MIDI clock travels over a MIDI cable; allow it explicitly rather than forcing a fake 'clock' port.
+    if connection_signal == "clock" and {from_port.signal, to_port.signal} == {"midi"}:
+        return True
+    return False
+
+
+def direction_ok(from_port: Any, to_port: Any) -> bool:
+    from_ok = from_port.dir in ("out", "bidir", "passive_thru")
+    to_ok = to_port.dir in ("in", "bidir", "passive_thru")
+    return from_ok and to_ok
+
+
+def effective_polarity(device: DeviceDefinition, port: Any, resolved: dict[str, Any]) -> Optional[str]:
+    """'A' / 'B' / None (unknown or polarity-agnostic)."""
+    if port.connector == "trs_3_5_midi_a":
+        return "A"
+    if port.connector == "trs_3_5_midi_b":
+        return "B"
+    if port.connector != "trs_3_5":
+        return None
+    # A switchable polarity only exists on the transmitting side; an input's wiring is fixed.
+    if port.dir not in ("out", "bidir", "passive_thru"):
+        return None
+    for setting in device.configurable_settings:
+        if AFFECT_MIDI_OUT not in (setting.affects or []):
+            continue
+        if not (setting.options and {"STD", "INV"} <= set(setting.options)):
+            continue
+        value = resolved.get(setting.id)
+        if isinstance(value, str):
+            token = value.strip().upper()
+            if token == "STD":
+                return "A"
+            if token == "INV":
+                return "B"
+    return None
+
+
+def connector_issue(from_conn: str, to_conn: str, cable: Optional[str]) -> Optional[tuple[str, str, str]]:
+    """Return (severity, code, message) for a connector pair, or None when they match."""
+    if from_conn == to_conn:
+        return None
+    pair = {from_conn, to_conn}
+    cable_text = (cable or "").lower()
+    if pair == {"trs_3_5_midi_a", "trs_3_5_midi_b"}:
+        return None  # reported precisely by the polarity check
+    if pair <= {"trs_3_5", "trs_3_5_midi_a", "trs_3_5_midi_b"}:
+        return None  # same 3.5 mm jack; only the documented polarity differs
+    if pair & {"din_5"}:
+        if "adap" in cable_text or "din" in cable_text:
+            return ("info", "ADAPTER_DECLARED", "TRS-to-DIN adapter declared on the connection")
+        return ("warning", "ADAPTER_REQUIRED", "MIDI DIN and 3.5 mm TRS need an adapter cable")
+    if pair == {"usb_b", "usb_c"}:
+        return ("error", "USB_CONNECTOR_MISMATCH", "USB-B and USB-C cannot be joined without a hub/adapter and a role change")
+    if pair <= {"ts_1_4", "trs_1_4"}:
+        return ("info", "BALANCE_MISMATCH", "balanced/unbalanced 1/4\" pair - correct cabling, level may differ")
+    if "xlr" in pair:
+        return ("warning", "XLR_ADAPTER_REQUIRED", "XLR and jack need an adapter cable")
+    return ("warning", "CONNECTOR_ADAPTER_REQUIRED", f"{from_conn} and {to_conn} differ; check the adapter")
+
+
+def endpoint_parts(endpoint: str) -> tuple[str, str]:
+    unit_id, _, port_id = endpoint.partition(".")
+    return unit_id, port_id
+
+
+# ------------------------------------------------------------------- clock/sync
+
+
+def _affect_setting_ids(device: DeviceDefinition, affect: str, fallback: tuple[str, ...]) -> list[str]:
+    ids = [s.id for s in device.configurable_settings if affect in (s.affects or [])]
+    if ids:
+        return ids
+    known = {s.id for s in device.configurable_settings}
+    return [sid for sid in fallback if sid in known]
+
+
+def clock_transmits(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
+    ids = _affect_setting_ids(device, AFFECT_CLOCK_TX, CLOCK_TX_FALLBACK)
+    return any(as_bool(resolved.get(sid)) is True for sid in ids)
+
+
+def clock_receives(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
+    ids = _affect_setting_ids(device, AFFECT_CLOCK_RX, CLOCK_RX_FALLBACK)
+    return any(as_bool(resolved.get(sid)) is True for sid in ids)
+
+
+def thru_active(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
+    """Can data arriving at this unit leave again down a MIDI cable?"""
+    mode = device.midi_and_sync.midi_thru_mode if device.midi_and_sync else "none"
+    if mode in ("hardware_thru_jack", "merged_out"):
+        return True
+    for setting in device.configurable_settings:
+        if AFFECT_MIDI_OUT not in (setting.affects or []) and "thru" not in setting.id:
+            continue
+        value = resolved.get(setting.id)
+        if isinstance(value, str) and value.strip().upper() == "THRU":
+            return True
+        if "thru" in setting.id and as_bool(value) is True:
+            return True
+    return False
+
+
+def midi_cycles(connections: list[Any]) -> list[list[str]]:
+    """Unit-level cycles over MIDI/clock cables (a subset of the physical graph)."""
+    adjacency: dict[str, set[str]] = {}
+    for connection in connections:
+        if connection.signal not in ("midi", "clock"):
+            continue
+        src, _ = endpoint_parts(connection.from_endpoint)
+        dst, _ = endpoint_parts(connection.to_endpoint)
+        adjacency.setdefault(src, set()).add(dst)
+        adjacency.setdefault(dst, set())
+
+    cycles: list[list[str]] = []
+    colour: dict[str, int] = {node: 0 for node in adjacency}
+    stack: list[str] = []
+
+    def visit(node: str) -> None:
+        colour[node] = 1
+        stack.append(node)
+        for nxt in adjacency.get(node, ()):  # deterministic enough for reporting
+            if colour.get(nxt, 0) == 0:
+                visit(nxt)
+            elif colour.get(nxt) == 1:
+                start = stack.index(nxt)
+                cycle = stack[start:] + [nxt]
+                if cycle not in cycles:
+                    cycles.append(cycle)
+        stack.pop()
+        colour[node] = 2
+
+    for node in sorted(adjacency):
+        if colour[node] == 0:
+            visit(node)
+    return cycles
+
+
+# ---------------------------------------------------------------- channel map
+
+
+def build_channel_map(participants: list[Any], resolved_by_unit: dict[str, dict[str, Any]], report: Report) -> str:
+    per_unit: dict[str, list[str]] = {}
+    owners: dict[str, list[str]] = {}
+
+    for participant in participants:
+        entries: list[str] = []
+        for key, value in sorted(resolved_by_unit[participant.unit_id].items()):
+            if "." not in key:
+                continue
+            token = str(value).strip().upper()
+            entries.append(f"{key}={token}")
+            if token.isdigit():
+                owners.setdefault(token, []).append(f"{participant.unit_id}.{key.split('.')[0]}")
+        if entries:
+            per_unit[participant.unit_id] = entries
+
+    shared = {channel: who for channel, who in owners.items() if len(who) > 1}
+    for channel, who in sorted(shared.items()):
+        report.add(
+            "info",
+            "CHANNEL_SHARED",
+            f"channel {channel} is shared by {', '.join(who)} - layering, allowed",
+        )
+
+    if not per_unit and not shared:
+        return "channel map: (no channel settings in this setup)"
+
+    chunks = [f"{unit} " + " ".join(entries) for unit, entries in per_unit.items()]
+    line = "channel map: " + " | ".join(chunks)
+    if shared:
+        detail = ", ".join(f"ch {channel}: {', '.join(who)}" for channel, who in sorted(shared.items()))
+        line += f" | shared {detail} (layering)"
+    return line
+
+
+# ---------------------------------------------------------------- acquisitions
+
+
+def acquisition_entry(unit: InventoryUnit, device: DeviceDefinition) -> dict:
+    estimate = "unknown"
+    economics = device.economics
+    if economics is not None:
+        if economics.typical_used_range_eur:
+            low, high = economics.typical_used_range_eur
+            estimate = f"EUR {low}-{high} (used, estimate)"
+        elif economics.price_tier:
+            band = PRICE_BANDS.get(economics.price_tier, economics.price_tier)
+            estimate = f"{band} (tier estimate)"
+    return {
+        "unit_id": unit.unit_id,
+        "device_id": unit.device_id,
+        "model": device.identity.model,
+        "price_estimate": estimate,
+    }
+
+
+# ------------------------------------------------------------------ orchestration
+
+
+def validate_setup(
+    ref: str,
+    *,
+    root: Path = ROOT,
+    require_owned: Optional[bool] = None,
+    allow_new_gear: bool = False,
+) -> Report:
+    """Validate one setup against the inventory and device classes. Read-only."""
+    report = Report()
+    setup, problem = load_setup(ref, root)
+    if problem is not None or setup is None:
+        report.errors.append(problem or Finding("error", "SETUP_INVALID", "unreadable setup"))
+        return report
+    report.setup_id = setup.setup_id
+
+    devices, device_problems = load_device_classes(root)
+    report.errors.extend(device_problems)
+
+    inventory, inv_problem = load_inventory(root)
+    if inv_problem is not None or inventory is None:
+        report.errors.append(inv_problem or Finding("error", "INVENTORY_INVALID", "unreadable inventory"))
+        return report
+
+    units = {u.unit_id: u for u in inventory.units}
+    owned_required = setup.require_owned if require_owned is None else require_owned
+
+    resolved_by_unit: dict[str, dict[str, Any]] = {}
+    participant_devices: dict[str, tuple[InventoryUnit, DeviceDefinition]] = {}
+
+    # --- participants: references, settings, ownership -----------------------
+    for participant in setup.participants:
+        unit = units.get(participant.unit_id)
+        if unit is None:
+            hinted = (participant.model_extra or {}).get("device_id")
+            if allow_new_gear and hinted:
+                report.suggested_inventory_entries.append(
+                    {"unit_id": participant.unit_id, "device_id": hinted, "owned": False}
+                )
+                report.add(
+                    "warning",
+                    "UNIT_PROPOSED",
+                    f"unit '{participant.unit_id}' is not in inventory.yaml; proposed as {hinted} (owned: false)",
+                    unit_id=participant.unit_id,
+                )
+            else:
+                message = f"participant '{participant.unit_id}' is not in inventory.yaml"
+                if hinted:
+                    message += " (class hint present; re-run with --allow-new-gear to propose it)"
+                report.add("error", "UNIT_NOT_IN_POOL", message, unit_id=participant.unit_id)
+            continue
+
+        device = devices.get(unit.device_id)
+        if device is None:
+            report.add(
+                "error",
+                "DEVICE_CLASS_MISSING",
+                f"unit '{unit.unit_id}' references device_id '{unit.device_id}', but devices/{unit.device_id}.yaml is missing or invalid",
+                unit_id=unit.unit_id,
+            )
+            continue
+
+        participant_devices[unit.unit_id] = (unit, device)
+        resolved_by_unit[unit.unit_id] = resolved_settings(device, participant)
+
+        for key, value in participant.settings.items():
+            part, setting, part_scoped = declared_setting(device, key)
+            if part_scoped and part is None:
+                report.add(
+                    "error",
+                    "PART_UNKNOWN",
+                    f"setting '{key}' references part '{key.split('.')[0]}', which {unit.device_id} does not declare",
+                    unit_id=unit.unit_id,
+                    setting=key,
+                )
+            elif setting is None:
+                report.add(
+                    "error",
+                    "SETTING_UNKNOWN",
+                    f"setting '{key}' is not declared by {unit.device_id}",
+                    unit_id=unit.unit_id,
+                    setting=key,
+                )
+            elif not value_is_legal(setting, value):
+                report.add(
+                    "error",
+                    "SETTING_VALUE_INVALID",
+                    f"setting '{key}' = {value!r} is not legal (kind={setting.kind}"
+                    + (f", options={setting.options}" if setting.options else "")
+                    + (f", range={setting.minimum}..{setting.maximum}" if setting.kind in ("int", "channel") else "")
+                    + ")",
+                    unit_id=unit.unit_id,
+                    setting=key,
+                )
+
+        if not unit.owned:
+            if owned_required:
+                report.add(
+                    "error",
+                    "NOT_OWNED",
+                    f"unit '{unit.unit_id}' ({device.identity.model}) is not owned, and this setup requires owned gear",
+                    unit_id=unit.unit_id,
+                )
+            else:
+                report.acquisitions.append(acquisition_entry(unit, device))
+                report.add(
+                    "warning",
+                    "UNIT_UNOWNED",
+                    f"unit '{unit.unit_id}' is not owned - this setup is provisional",
+                    unit_id=unit.unit_id,
+                )
+
+        if unit.availability not in (None, "present"):
+            report.add(
+                "warning",
+                "UNIT_UNAVAILABLE",
+                f"unit '{unit.unit_id}' is marked availability={unit.availability}",
+                unit_id=unit.unit_id,
+            )
+
+    # --- connections ---------------------------------------------------------
+    for connection in setup.connections:
+        ends: list[tuple[str, DeviceDefinition, Any]] = []
+        resolved_connection = True
+        for side, endpoint in (("from", connection.from_endpoint), ("to", connection.to_endpoint)):
+            unit_id, port_id = endpoint_parts(endpoint)
+            if unit_id not in participant_devices:
+                if unit_id not in resolved_by_unit:
+                    report.add(
+                        "error",
+                        "ENDPOINT_UNKNOWN_UNIT",
+                        f"connection {connection.id} {side} uses unit '{unit_id}', which is not a usable participant",
+                        connection_id=connection.id,
+                    )
+                resolved_connection = False
+                continue
+            _, device = participant_devices[unit_id]
+            port = next((p for p in device.ports if p.id == port_id), None)
+            if port is None:
+                report.add(
+                    "error",
+                    "ENDPOINT_UNKNOWN_PORT",
+                    f"connection {connection.id} {side} uses port '{port_id}', which {unit_id} does not have",
+                    connection_id=connection.id,
+                    unit_id=unit_id,
+                )
+                resolved_connection = False
+                continue
+            ends.append((unit_id, device, port))
+        if not resolved_connection or len(ends) != 2:
+            continue
+
+        (unit_a, device_a, port_a), (unit_b, device_b, port_b) = ends
+
+        if not port_signal_ok(connection.signal, port_a, port_b):
+            report.add(
+                "error",
+                "SIGNAL_MISMATCH",
+                f"connection {connection.id} declares '{connection.signal}' but joins {port_a.signal} -> {port_b.signal}",
+                connection_id=connection.id,
+            )
+
+        if not direction_ok(port_a, port_b):
+            report.add(
+                "error",
+                "DIRECTION_INVALID",
+                f"connection {connection.id}: {unit_a}.{port_a.id} is '{port_a.dir}' and {unit_b}.{port_b.id} is '{port_b.dir}'",
+                connection_id=connection.id,
+            )
+
+        issue = connector_issue(port_a.connector, port_b.connector, connection.cable)
+        if issue is not None:
+            severity, code, message = issue
+            report.add(severity, code, f"connection {connection.id}: {message}", connection_id=connection.id)
+
+        if port_a.signal == "midi" and port_b.signal == "midi":
+            polarity_a = effective_polarity(device_a, port_a, resolved_by_unit[unit_a])
+            polarity_b = effective_polarity(device_b, port_b, resolved_by_unit[unit_b])
+            if polarity_a and polarity_b and polarity_a != polarity_b:
+                report.add(
+                    "error",
+                    "MIDI_POLARITY_MISMATCH",
+                    f"connection {connection.id}: {unit_a}.{port_a.id} transmits Type {polarity_a} but {unit_b}.{port_b.id} expects Type {polarity_b}",
+                    connection_id=connection.id,
+                )
+            elif polarity_a is None or polarity_b is None:
+                report.add(
+                    "info",
+                    "MIDI_POLARITY_AGNOSTIC",
+                    f"connection {connection.id}: at least one end is polarity-agnostic or unset - no polarity requirement enforced",
+                    connection_id=connection.id,
+                )
+
+    # --- clock / timebase ----------------------------------------------------
+    transmitters = [
+        uid for uid, (_, dev) in participant_devices.items() if clock_transmits(dev, resolved_by_unit[uid])
+    ]
+    receivers = [
+        uid for uid, (_, dev) in participant_devices.items() if clock_receives(dev, resolved_by_unit[uid])
+    ]
+    declared_master = setup.timebase.master if setup.timebase else None
+
+    if len(transmitters) > 1:
+        report.add(
+            "warning",
+            "MULTIPLE_CLOCK_MASTERS",
+            f"{len(transmitters)} units transmit clock ({', '.join(sorted(transmitters))}) - enable exactly one",
+        )
+    elif declared_master and declared_master != "external" and declared_master not in transmitters:
+        report.add(
+            "warning",
+            "TIMEBASE_MASTER_NOT_TRANSMITTING",
+            f"timebase.master '{declared_master}' does not transmit clock in this setup",
+        )
+    if receivers and not transmitters and not declared_master:
+        report.add(
+            "warning",
+            "CLOCK_SOURCE_UNDECLARED",
+            f"{len(receivers)} unit(s) receive clock but no master is declared: {', '.join(sorted(receivers))}",
+        )
+
+    # --- MIDI loops ----------------------------------------------------------
+    for cycle in midi_cycles(setup.connections):
+        path = " -> ".join(cycle)
+        active = [
+            uid
+            for uid in cycle[:-1]
+            if uid in participant_devices and thru_active(participant_devices[uid][1], resolved_by_unit[uid])
+        ]
+        if active:
+            report.add(
+                "error",
+                "MIDI_FEEDBACK_LOOP",
+                f"MIDI cycle {path} with thru active on {', '.join(active)} - data would loop",
+            )
+        else:
+            report.add(
+                "warning",
+                "MIDI_CYCLE_INERT",
+                f"MIDI cycle {path} exists but no thru is enabled on it - inert, but re-check after menu changes",
+            )
+
+    # --- channel map + report ------------------------------------------------
+    participants_with_class = [p for p in setup.participants if p.unit_id in resolved_by_unit]
+    report.channel_map = build_channel_map(participants_with_class, resolved_by_unit, report)
+    return report
+
+
+# --------------------------------------------------------------------------- cli
+
+
+def _print_report(report: Report, as_json: bool, strict: bool = False) -> None:
+    if as_json:
+        print(json.dumps(report.to_dict(), indent=2))
+        return
+    print(f"setup: {report.setup_id}")
+    for finding in report.errors:
+        print(f"ERROR   {finding.code:<26} {finding.message}")
+    for finding in report.warnings:
+        print(f"WARNING {finding.code:<26} {finding.message}")
+    for finding in report.info:
+        print(f"INFO    {finding.code:<26} {finding.message}")
+    if report.acquisitions:
+        print("required acquisitions:")
+        for item in report.acquisitions:
+            print(f"  - {item['unit_id']} ({item['model']}): {item['price_estimate']}")
+    if report.suggested_inventory_entries:
+        print("suggested inventory entries (not written):")
+        for item in report.suggested_inventory_entries:
+            print(f"  - {item['unit_id']} -> {item['device_id']} (owned: false)")
+    print(report.channel_map)
+    strict_failure = strict and bool(report.warnings)
+    if report.ok and not strict_failure:
+        print("result: OK")
+    elif report.ok:
+        print("result: FAILED (strict: warnings treated as failure)")
+    else:
+        print("result: FAILED")
+    if report.warnings or report.info:
+        print(f"({len(report.warnings)} warning(s), {len(report.info)} info) - warnings never block a normal run")
+
+
+def _exit_code(report: Report, strict: bool) -> int:
+    if report.errors:
+        return 1
+    if strict and report.warnings:
+        return 1
+    return 0
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate Studio-Brain setups against inventory + device classes (read-only)."
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--setup", help="setup_id or path to a setups/*.yaml")
+    group.add_argument("--all", action="store_true", help="validate every setups/*.yaml")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="treat warnings as failures (CI only; channel sharing stays info)",
+    )
+    parser.add_argument(
+        "--allow-new-gear",
+        action="store_true",
+        help="propose inventory entries for unknown units that carry a device_id hint",
+    )
+    parser.add_argument("--json", action="store_true", help="machine-readable report")
+    parser.add_argument("--root", default=str(ROOT), help="repository root")
+    args = parser.parse_args(argv)
+
+    root = Path(args.root)
+    if args.all:
+        refs = sorted(p.stem for p in (root / "setups").glob("*.yaml") if not p.stem.startswith("_"))
+        if not refs:
+            print("no setups found")
+            return 0
+    else:
+        refs = [args.setup]
+
+    worst = 0
+    for ref in refs:
+        report = validate_setup(ref, root=root, allow_new_gear=args.allow_new_gear)
+        _print_report(report, args.json, args.strict)
+        worst = max(worst, _exit_code(report, args.strict))
+        if not args.json and len(refs) > 1:
+            print()
+    return worst
+
+
+if __name__ == "__main__":
+    sys.exit(main())

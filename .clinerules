@@ -1,8 +1,15 @@
 # Studio Architect Operating Rules
 
+0. **Three-Layer Contract — read `ARCHITECTURE.md` first.**
+   - `devices/<device_id>.yaml` = **class**: what the model can do (ports, levels, power, CC map, `configurable_settings`, `parts`).
+   - `inventory.yaml` = **units**: which machines exist (`unit_id` -> `device_id`, `owned`, availability, `active_setup`). Units carry **no configuration**.
+   - `setups/<setup_id>.yaml` = **one rig**: `participants` with per-unit `settings` (dotted keys), `connections`, `timebase`, `require_owned`.
+   - Never move a fact across layers: a current menu value belongs to a setup, a spec belongs to a class, existence/ownership belongs to the inventory.
+   - `validation.py` is the arbiter. **Channel sharing is info, never an error** — layering is legal.
+
 1. **Always Inspect First:**
-   - Before answering any routing, MIDI, or setup question, call `get_studio_overview` and read `studio_state.yaml` plus relevant files in `devices/` and `manuals/`.
-   - Treat files starting with `_` (such as `devices/_example.yaml`) as formatting references only, never as physical gear in the studio.
+   - Before answering any routing, MIDI, or setup question, read `inventory.yaml`, the relevant `setups/<setup_id>.yaml`, and the device classes in `devices/` (plus `manuals/` when a class lacks a detail). Prefer the MCP tools (`get_studio_overview`, `get_effective_settings`, `validate_setup`) when available.
+   - Treat files starting with `_` (such as `devices/_example.yaml`, `setups/_example.yaml`) as formatting references only, never as physical gear in the studio.
    - Ignore `manuals/raw/` during normal studio queries; only read `manuals/raw/` when normalizing a newly extracted manual.
 
 2. **Never Guess Specs:**
@@ -24,15 +31,17 @@
    - **Class vs. Instance Separation:** `devices/<device_id>.yaml` defines the *hardware class* (fixed I/O, capabilities, and configurable parameter schemas with `options` + factory `default`), never active studio menu states. Do NOT ask the user how configurable menu settings (e.g., `output_polarity`, MIDI sync mode, or active MIDI channel) are currently set during onboarding—record their available `options` and factory `default` from `manuals/` instead.
    - Only ask 3–5 targeted questions about **immutable physical quirks or missing manual specs** (e.g., unlabelled TRS MIDI polarity, hardware revisions, or custom mods) before writing `devices/<device_id>.yaml`.
    - Omit sections that do not apply to passive/utility hardware (such as `control_surface` or `midi_and_sync` on a patchbay).
-   - **Floating / Menu-Configurable Settings:** Record any switchable hardware or global menu behavior (such as `output_polarity`, TRS MIDI polarity `STD`/`INV`, clock sync modes, or soft-thru modes) in `configurable_settings` with `options` and factory `default` from `manuals/`. Never ask the user how these are currently configured during device onboarding; active values belong as instance `overrides` in `studio_state.yaml`.
+   - **Floating / Menu-Configurable Settings:** Record every switchable hardware or global menu behavior (output polarity, TRS MIDI polarity `STD`/`INV`, clock source, filters, soft-thru) in `configurable_settings` with `options` (or `kind`/`minimum`/`maximum`) and the **documented** factory `default`. If the manual states no default, leave `default: null` and say so in `notes` — never invent one.
+   - **Parts / multitimbral lanes:** model independently addressable lanes once as `parts[]` (`id`, `label`, `kind`) plus `part_settings[]` (e.g. `in_channel`, `out_channel`, and `output` only where the hardware really has per-part routing). Do not create per-track settings such as `t1_in`, `t2_in`. Set `channel_model` when the device has such lanes.
+   - **Never put an active value in a class file.** Current settings belong to `setups/<setup_id>.yaml` → `participants[].settings` (dotted keys like `t2.in_channel`); ownership and existence belong to `inventory.yaml`.
 
 5. **Loop, Sync & Level Safety:**
    - Whenever proposing a setup or patch, explicitly verify there are no MIDI feedback loops, double-clocking conflicts, sample-rate mismatches, or unhandled level/TRS-MIDI Type A/B mismatches.
 
 6. **Human-Executed Setup Runbooks & State Sync:**
    - Assume the human physically patches cables and changes hardware menus. Output an ordered, step-by-step checklist grouped into: (1) Physical Patching & Adapters, (2) Gain Staging, (3) Hardware Menu & Sync Config, and (4) DAW/Computer Routing (if used).
-   - **Instance Overrides in `studio_state.yaml`:** Represent physical units in `studio_state.yaml` as instances referencing a `device_id` class (allowing multiple units of the same model via unique instance IDs). Store active menu configurations (such as `output_polarity`, assigned MIDI channels, or clock roles) only as instance `overrides` in `studio_state.yaml`; any omitted setting remains in its factory `default` / floating state until required by a setup.
-   - End every setup runbook by asking the user to confirm once patched so you can update `studio_state.yaml` to match reality.
+   - **Resolution & ownership:** compute each participant's effective settings as `setups/<setup_id>.yaml` → `participants[].settings.<key>` → class `configurable_settings[].default` → floating, and say which values are inherited versus set for this rig. Check `inventory.yaml`: `owned: false` under `require_owned: true` blocks the rig; under `require_owned: false` it becomes a **Required Acquisitions** entry (priced from `economics`, never invented).
+   - End every setup runbook by asking the user to confirm once patched. On confirmation, update `setups/<setup_id>.yaml` (settings and connections) and point `inventory.yaml` → `active_setup` at it; change `owned`/`availability` only when the physical inventory changes. Nothing else stores current state.
 
 7. **Hardware Gap-Finder (3-Option Proposals):**
-   - If a requested studio setup cannot be achieved with existing gear (or computer capabilities when not in `prefer_dawless` mode), diagnose the exact missing functional primitive and propose **3 hardware solutions** (1. Minimal Budget Fix, 2. Studio Sweet Spot, 3. Future-Proof Upgrade) with estimated EUR pricing and any required cable/adapter BOM.
+   - If a requested studio setup cannot be achieved with existing gear (or with the computer when the setup's `mode` is not `dawless`), diagnose the exact missing functional primitive and propose **3 hardware solutions** (1. Minimal Budget Fix, 2. Studio Sweet Spot, 3. Future-Proof Upgrade) with estimated EUR pricing and any required cable/adapter BOM.

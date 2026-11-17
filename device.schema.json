@@ -45,7 +45,7 @@
     },
     "ConfigurableSetting": {
       "additionalProperties": true,
-      "description": "A hardware/menu option on the device class whose active value belongs in studio_state.yaml.",
+      "description": "A hardware/menu option on the device class; the active value belongs in a setup.",
       "properties": {
         "id": {
           "description": "Unique snake_case key, e.g., output_polarity",
@@ -70,7 +70,8 @@
           "enum": [
             "enum",
             "bool",
-            "int"
+            "int",
+            "channel"
           ],
           "title": "Kind",
           "type": "string"
@@ -90,6 +91,18 @@
           "default": null,
           "description": "Discrete states for kind=enum, e.g., [\"STD\", \"INV\"]",
           "title": "Options"
+        },
+        "off_allowed": {
+          "default": false,
+          "description": "Allow the literal OFF (kind=channel)",
+          "title": "Off Allowed",
+          "type": "boolean"
+        },
+        "auto_allowed": {
+          "default": false,
+          "description": "Allow the literal AUTO (kind=channel)",
+          "title": "Auto Allowed",
+          "type": "boolean"
         },
         "minimum": {
           "anyOf": [
@@ -457,6 +470,233 @@
       "title": "MidiParameter",
       "type": "object"
     },
+    "Part": {
+      "additionalProperties": true,
+      "description": "An independently addressable lane: track, slot, timbre or mixer channel.",
+      "properties": {
+        "id": {
+          "description": "Short id used in setup keys, e.g. \"t2\"",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Chassis/manual label, e.g. \"Track 2\"",
+          "title": "Label"
+        },
+        "kind": {
+          "default": "midi_part",
+          "enum": [
+            "midi_part",
+            "audio_track",
+            "midi_track",
+            "fx_part",
+            "mixer_channel"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Part",
+      "type": "object"
+    },
+    "PartSetting": {
+      "additionalProperties": true,
+      "description": "A setting schema instantiated once per part (see ARCHITECTURE.md \u00a77).",
+      "properties": {
+        "id": {
+          "description": "e.g. \"in_channel\", \"out_channel\", \"output\"",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "default": "enum",
+          "enum": [
+            "enum",
+            "bool",
+            "int",
+            "channel"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Options"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "off_allowed": {
+          "default": false,
+          "description": "Allow the literal OFF (Elektron-style)",
+          "title": "Off Allowed",
+          "type": "boolean"
+        },
+        "auto_allowed": {
+          "default": false,
+          "description": "Allow the literal AUTO (follow active part)",
+          "title": "Auto Allowed",
+          "type": "boolean"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Default when it does not vary per part",
+          "title": "Default"
+        },
+        "defaults": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "description": "Per-part factory defaults, keyed by Part.id",
+          "title": "Defaults",
+          "type": "object"
+        },
+        "affects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affects",
+          "type": "array"
+        },
+        "source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "owner",
+            "unverified"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "PartSetting",
+      "type": "object"
+    },
     "Port": {
       "additionalProperties": true,
       "properties": {
@@ -819,6 +1059,38 @@
         }
       ],
       "default": null
+    },
+    "channel_model": {
+      "anyOf": [
+        {
+          "enum": [
+            "per_part",
+            "auto_plus_per_part",
+            "single_part",
+            "key_split"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Channel Model"
+    },
+    "parts": {
+      "items": {
+        "$ref": "#/$defs/Part"
+      },
+      "title": "Parts",
+      "type": "array"
+    },
+    "part_settings": {
+      "items": {
+        "$ref": "#/$defs/PartSetting"
+      },
+      "title": "Part Settings",
+      "type": "array"
     },
     "configurable_settings": {
       "items": {

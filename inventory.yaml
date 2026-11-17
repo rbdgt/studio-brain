@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=./inventory.schema.json
+schema_version: "1.0"
+
+# Layer 2 — the gear pool (see ARCHITECTURE.md).
+# Units exist here; how they are configured belongs to setups/<setup_id>.yaml.
+active_setup: "current_studio"
+
+units:
+  - unit_id: "cycles_1"
+    device_id: "elektron_model_cycles"
+    owned: true
+    label: "Model:Cycles"
+
+  - unit_id: "samples_1"
+    device_id: "elektron_model_samples"
+    owned: true
+    label: "Model:Samples"
+
+  - unit_id: "l6max_1"
+    device_id: "zoom_l6max"
+    owned: true
+    label: "ZOOM L6max"
+
+  - unit_id: "nord_modular_rack_1"
+    device_id: "clavia_nord_modular"
+    owned: true
+    label: "Nord Modular (rack)"
+
+  - unit_id: "drehbank_1"
+    device_id: "doepfer_drehbank"
+    owned: true
+    label: "Drehbank"

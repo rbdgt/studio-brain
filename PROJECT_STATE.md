@@ -16,7 +16,8 @@ Read this file first, then `.clinerules`. Anything marked **DONE** should not be
 | `manuals/<device_id>.md` | Normalized 7-section manuals (see `manuals/_template.md`) |
 | `devices/<device_id>.yaml` | Hardware profiles validated against `DeviceDefinition` |
 | `devices/_example.yaml` | Formatting reference, **not** real gear |
-| `studio-state.yaml` | Intentionally empty placeholder (see issue 3 in §7) |
+| `inventory.yaml` | Layer 2: the units that exist (`owned`, availability, `active_setup`) |
+| `setups/<setup_id>.yaml` | Layer 3: one rig — participants' settings + connections |
 
 The two workflows are: **manuals/raw → manuals/\<id\>.md** (normalize), then **manuals/\<id\>.md → devices/\<id\>.yaml** (onboard).
 
@@ -44,7 +45,7 @@ The two workflows are: **manuals/raw → manuals/\<id\>.md** (normalize), then *
 
 **Also changed 2026-11-17 (do not revert):** `ControlSurface.display` is now `Optional[Literal[...]] = None`. `null` means *the panel has a display but the manual never states its type* (first needed by the ZOOM L6max, which documents brightness/power-saving settings but no panel type). Never write `"none"` for that case — `"none"` now strictly means "no display". `device.schema.json` was regenerated and all four profiles re-validated.
 
-**Also changed 2026-11-17 — class vs instance (owner decision):** `devices/<device_id>.yaml` is the **class** ("what can this model do, and what are the factory defaults"); `studio_state.yaml` will hold the **instances** ("this unit, with the values chosen for a setup"). Never record an active studio menu state in a device YAML. The mechanism is the new `ConfigurableSetting` model and the `DeviceDefinition.configurable_settings` list:
+**Also changed 2026-11-17 — class vs instance (owner decision):** `devices/<device_id>.yaml` is the **class** ("what can this model do, and what are the factory defaults"); `setups/<setup_id>.yaml` holds the **per-rig configuration** ("this unit, with the values chosen for this rig") and `inventory.yaml` holds the **units** (existence + ownership). Never record an active studio menu state in a device YAML. The mechanism is the new `ConfigurableSetting` model and the `DeviceDefinition.configurable_settings` list:
 
 ```yaml
 configurable_settings:
@@ -63,6 +64,23 @@ configurable_settings:
 ```
 
 Enforced by validators (all verified with positive + negative cases): `enum` needs `options` and `default ∈ options`; `int` needs `minimum`/`maximum` and `default` inside that range; `bool` default is `on`/`off`; and **ids must be unique** within one device. `source` keeps rule 2 honest — "owner" and "unverified" are visibly different from "manual".
+
+**Boundary contract — capability vs. configuration (decided 2026-11-17, do not blur):**
+
+| Layer | Question it answers | Cycles example |
+| :--- | :--- | :--- |
+| `midi_and_sync` | What does the unit implement **at all**? | `clock_rx: true`, `clock_tx: true`, `midi_thru_mode: switchable_out_thru`, `program_change_rx: true` |
+| `configurable_settings` | Which **switches** exist inside that envelope? | `out_thru` OUT/THRU · `out_pol` STD/INV · `inp_from` OFF/MID/USB/M+U |
+| instance `overrides` | What is **this unit** set to? | `out_thru: OUT` |
+
+Rules:
+- A `midi_and_sync` flag is a **capability**, never a state. `program_change_rx: true` means "implements program-change reception", **not** "PC reception is switched on".
+- Every menu that changes routing, clock, channel or send behaviour gets a `configurable_settings` entry carrying its **options**. `default` stays `null` when the manual does not state it — never invent a factory default (the Elektron manuals state the option sets but not the defaults).
+- `source` describes where the **option set** came from; put "factory default not stated in the manual" in `notes`.
+- If a capability does not exist at all (e.g. no thru jack), do **not** add a setting for it.
+- `key_parameters` stays the **fixed** CC map only; a unit whose CCs are user-assignable (Drehbank, L6max, Nord Modular) keeps `[]` and records the assignability rule in `midi_and_sync`/quirks.
+
+**Models added 2026-11-17 for the 3 layers:** `Part` (`id`, `label`, `kind`), `PartSetting` (per-part schema incl. `kind: channel`, `off_allowed`, `auto_allowed`, per-part `defaults`), `InventoryUnit`/`Inventory` (`unit_id`, `device_id`, `owned`, `availability`, `active_setup`), `GlobalClock`, `SetupParticipant` (dotted `settings`), `SetupConnection` (`from`/`to` aliases, `signal`, `cable`, `channel_map`), `SetupConfiguration` (`setup_id`, `mode`, `require_owned`, `timebase`). `DeviceDefinition` gained `channel_model`, `parts`, `part_settings`. `python schema.py` now writes **all three** schemas: `device.schema.json`, `inventory.schema.json`, `setup.schema.json`.
 
 Consequences still open: the five existing YAMLs predate this split and contain ~14 instance-specific statements ("in this studio…", "OFF in this studio", "no pedal connected") that must move into `configurable_settings` + future instance `overrides`; `midi_and_sync.midi_thru_mode` / `program_change_rx` now overlap conceptually with `configurable_settings` and the boundary must be decided before the Octatrack; `app.py` does not emit this block yet and would drop it on save.
 
@@ -113,13 +131,13 @@ Shape: 11 ports (`midi_in`, `midi_out_thru_merge`, `ext_input_1..8`, `dc_in`), `
 
 ### `devices/elektron_model_cycles.yaml` — **VALID** (2026-11-17)
 
-Shape: 7 ports (`usb`, `midi_in`, `midi_out_thru`, `main_out_l/r`, `headphones`, `dc_in`), `power` (external_adapter, 5 V / 1 A, 3.5 × 1.35 mm centre positive, PSU-4/b), `capabilities` (polyphony 6, 6 parts), `control_surface` (encoder_and_screen / small_monochrome_lcd), `midi_and_sync` (`switchable_out_thru`, clock rx+tx, PC rx, all 30 CCs), 18 quirks.
+Shape: 7 ports (`usb`, `midi_in`, `midi_out_thru`, `main_out_l/r`, `headphones`, `dc_in`), `power` (external_adapter, 5 V / 1 A, 3.5 × 1.35 mm centre positive, PSU-4/b), `capabilities` (polyphony 6, 6 parts), `control_surface` (encoder_and_screen / small_monochrome_lcd), `midi_and_sync` (`switchable_out_thru`, clock rx+tx, PC rx, all 30 CCs), **`configurable_settings`: 11** (SYNC ×4, PORTS ×4, FILTER ×3 — options from the manual, `default` left null because the manual states no factory defaults), 18 quirks.
 
 Notable facts encoded: no internal MIDI merger; the OUT/THRU jack is a mode; MIDI IN is polarity-agnostic while OUT POL is a setting; `Depth` is the only CC with an LSB (109 / 110); per-machine macro mappings for Kick/Snare/Metal/Perc/Tone exist only as graphics and are therefore not recorded.
 
 ### `devices/elektron_model_samples.yaml` — **VALID** (2026-11-17)
 
-Same port/power/`midi_and_sync` shape as the Cycles (PSU-4 rather than PSU-4/b), `capabilities` polyphony 6 / 6 parts, `control_surface` adds `control_all` and the WAVE/LOOP/REVERSE buttons, 21 quirks.
+Same port/power/`midi_and_sync` shape as the Cycles (PSU-4 rather than PSU-4/b), `capabilities` polyphony 6 / 6 parts, `control_surface` adds `control_all` and the WAVE/LOOP/REVERSE buttons, **`configurable_settings`: the same 11** (menu labels `RCV NOTE ON` / `RCV CC ON`), 21 quirks.
 
 Notable facts encoded: sample identity is a content hash (rename/move safe, delete is global); 1 GB +Drive, 64 MB project RAM cap, 576 sample slots; power-off **must** use MAIN VOLUME or unsaved edits are lost; SDS/Extended SDS receive with handshake, playback stopping during transfer; when several tracks share a channel the lowest-numbered track wins.
 
@@ -153,7 +171,7 @@ Both validate against `DeviceDefinition` (7 ports each, 0 duplicate IDs, `manual
 
 Owner answers that shaped both files: `OUT POL` = **STD / Type A** · `OUT/THRU` = **OUT** · `INP FROM`/`OUT TO` = **MID/USB** (never `M+U`) · `RCV NOTE`/`RCV CC` enabled with `ENCS` = **INT** · channels assigned **per track** rather than via the AUTO channel.
 
-Owner's framing (important, see §2 rule 7): these are **implementation settings, not properties of the appliance**. The profiles therefore describe the full menu surface in `quirks_and_gotchas` and only materialize what the schema forces into an enum (`connector`, `midi_thru_mode`).
+**Update 2026-11-17:** those answers are **instance values**, not class content — the class files now declare the option sets only (`configurable_settings`, §3 boundary contract), and the choices above must be written as `overrides` once the instance schema exists. Do not re-embed them in `devices/*.yaml`.
 
 ### 6b. DONE — `zoom_l6max.yaml` (2026-11-17)
 
@@ -183,7 +201,7 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
 ## 7. Known issues / TODOs
 
 1. **`app.py` cannot round-trip `power`.** It rebuilds the payload from its own form fields, so opening a device in the Streamlit builder and saving would silently drop the `power` block (and any extra field). Until a "Power" expander is added, treat the YAML files as the source of truth and edit them directly. **TODO.** The same now applies to an undocumented `display`: `app.py:133` falls back to `"none"` when the YAML has `null`, so opening `zoom_l6max.yaml` in the builder and saving would turn "undocumented" into "no display".
-2. **Filename mismatch:** `server.py` and `.clinerules` read/write `studio_state.yaml`, but the repo contains `studio-state.yaml` (hyphen, 0 bytes). Rename the file (or fix the constant) or the state sync in rule 6 will never persist. **TODO.**
+2. **RESOLVED (2026-11-17):** the `studio_state.yaml` / `studio-state.yaml` mismatch is gone. The empty `studio-state.yaml` was deleted; state now lives in `inventory.yaml` (`active_setup` + `owned`) and `setups/<setup_id>.yaml`, and `server.py` / `.clinerules` were updated to match (Rule 0/1/6).
 3. **RESOLVED (2026-11-17):** `.gitignore` already lists `/pdfs_to_process`, so the source PDFs are not tracked. Nothing left to decide.
 
 4. Zoom's MIDI chart claims program-change range 0–2 while four scenes exist. Recorded as `program_change_rx: true` with the inconsistency flagged in `devices/zoom_l6max.yaml` (quirk #3). **Confirm on hardware** by sending PC 3 and watching the scene buttons; only then record the fourth scene's number.
@@ -191,8 +209,15 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
 6. **RESOLVED (2026-11-17):** Nord Modular jack types/levels are no longer unverified. The manual carries only rear-panel illustration references, but the owner inspected the unit: all audio and pedal jacks are **1/4" TS**, headphones 1/4" stereo TRS, **line level** with no dBu/dBV figure printed. The mains lead is **hardwired with a two-prong plug** (no IEC inlet). Recorded in the profile; nothing left to guess.
 7. **Environment status (2026-11-17, updated).** `.venv` has been restored: Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0 and mcp 2.3.0. `app.py` should therefore run, and validation works from either interpreter. Still missing: **`fastmcp`** (so `server.py` cannot start) and **`docling`** (so `ingest_manual.py` cannot run). Install those two when the MCP server or PDF ingestion is next needed.
 8. **Retire or rewrite rule 7 in §2.** Since `.clinerules` rule 4 now says "never ask how a menu setting is currently configured", §2 rule 7's "take the owner's setting and name the alternative in the port `notes`" is obsolete and contradicts it. Decide the wording once, then delete the loser.
-9. **Migrate the five device YAMLs to `configurable_settings`.** They still carry ~14 instance-specific statements ("in this studio…", "OFF in this studio", "no pedal connected", "This studio runs STD/Type A"). Each becomes a `configurable_settings` entry (options + factory default + `source`) and the chosen value moves to the future `studio_state.yaml` `overrides`. Do this before writing the Octatrack.
+9. **Migrate the five device YAMLs to `configurable_settings` — PARTIAL (2 of 5).** Done: `elektron_model_cycles` and `elektron_model_samples` (11 settings each; SYNC/PORTS/FILTER), with all "in this studio…" wording stripped from class files. Remaining:
+   - `zoom_l6max` — `phantom` (×4 channels or 1 setting?), `hi_z`, `pad_minus20`, `mono_5_6`, `usb_source_7/8`, `mixer_control_via_midi`, `midi_out_mode`, `midi_clock_source`, `midi_clock_sync`, `midi_channel`; current quirks say "OFF in this studio", "In this studio: Out", "this studio".
+   - `clavia_nord_modular` — `clk_source` INT/EXT, `local`, `program_change` Off/Send/Receive/Send and Receive, `keyboard_mode`, `pedal_polarity`, `pedal_mode`, `master_tune` (int ±100), `memory_protect`, `knob_mode`; port notes say "No pedal is connected at present".
+   - `doepfer_drehbank` — Event/Realtime/SysEx Thru + merge-step option (editor-side, so `source: manual` with the editor as `menu_path`); quirk says "Merge is enabled and feeds hardware only in this studio".
+
+   Channel assignment (per-track / per-slot) is **not** modelled yet: it is instance state with 16 values per device, and needs the instance schema to hold it sensibly.
 10. **`app.py` ignores `configurable_settings`.** Same failure mode as `power` (§7.1): the Streamlit builder rebuilds the payload field-by-field, so saving a device from the GUI silently drops the block. Add an expander (or stop round-tripping through the form) before trusting the GUI again.
+
+11. **MCP config is machine-local (2026-11-17).** `docs/mcp-cline-settings.json` is only a **template**: the applied entry lives in Cline's user-profile `cline_mcp_settings.json` (paths in the README). A fresh clone starts with **no server attached**, and a stale entry fails silently — the process exits and no tools appear. The previous machine's entry also pointed at `i:\Programming\studio-brain` and at the removed `fastmcp` import, so it could not have worked even if copied. Verify by calling `get_studio_overview`; expected `active_setup: current_studio` with five owned units. **Verified 2026-11-17:** the owner attached the config and all seven tools answered live — `get_studio_overview`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `get_device_profile` (including the not-found path) and `validate_setup` (`ok: true`, zero errors/warnings, `channel_map: (no channel settings in this setup)`).
 
 ## 8. Validation (run after every device YAML)
 
@@ -210,13 +235,24 @@ Extra checks worth running (they caught real defects in this project):
 python -c "import yaml,os; d=yaml.safe_load(open('devices/<id>.yaml',encoding='utf-8')); ids=[p['id'] for p in d['ports']]; print(len(ids), len(set(ids)), os.path.exists(d['identity']['manual_ref']), list(d))"
 ```
 
-Schema change discipline: edit `schema.py` lists **and** the mirrored `Literal`s, then regenerate `device.schema.json`, then re-validate every existing device YAML (a narrowed enum can invalidate old files).
+Schema change discipline: edit `schema.py` lists **and** the mirrored `Literal`s, then run `python schema.py` (writes `device.schema.json`, `inventory.schema.json` and `setup.schema.json`), then re-validate every existing device YAML (a narrowed enum or a new required field can invalidate old files).
+
+### Cross-layer validation (`validation.py`, added 2026-11-17)
+
+```powershell
+python validation.py --setup current_studio        # human-readable report
+python validation.py --all --strict                # CI: warnings fail; channel sharing stays info
+python validation.py --setup portable --json       # machine-readable (MCP-ready)
+python validation.py --setup plan --allow-new-gear # propose unowned units (never writes)
+```
+
+Read-only. **Errors** = impossible (unknown unit/port/setting, illegal value, out→out, signal mismatch, Type A↔B, `require_owned` violation). **Warnings** = risky (multiple clock masters, inert MIDI cycle, unowned or unavailable unit). **Info** = legal and often deliberate (channel sharing, polarity-agnostic ends, declared adapter). Every report ends with the channel-map line; channel sharing is never an error. Exercised with 15 fixture cases while being built (all passing), covering each error class plus the acquisitions and `--allow-new-gear` paths.
 
 ## 9. How to continue tomorrow (ready-made prompt)
 
-> Read `PROJECT_STATE.md` and `.clinerules`. **Do not start another device profile yet.** The class/instance split is now in the schema (`configurable_settings` + validators, §3) but not yet applied. Work the queue in §7 in this order: (1) decide the boundary between `midi_and_sync` capability flags and `configurable_settings` (#8 is related — retire §2 rule 7), (2) fix the `studio_state.yaml` filename (#2) and sketch the instance schema — `instances[].overrides` validating against the class, plus `connections` for cables, (3) migrate the five existing YAMLs (#9), (4) update `devices/_example.yaml` so rule 4's "follow the example" actually shows `configurable_settings`, then (5) ask for an explicit go-ahead on `elektron_octatrack_mk2` (§6d).
+> Read `PROJECT_STATE.md`, `ARCHITECTURE.md` and `.clinerules`. The three layers are live: classes in `devices/`, units in `inventory.yaml`, rigs in `setups/`, checks in `validation.py`, MCP tools in `server.py`. Next, in order: (1) finish the class migration — strip the remaining instance wording and add `configurable_settings` to `zoom_l6max`, `clavia_nord_modular`, `doepfer_drehbank` (§7.9), (2) add `parts`/`part_settings` to Cycles/Samples from their channel tables (T1-6 IN/OUT, FX, AUTO, PCH) so `t2.in_channel` becomes valid, (3) update `devices/_example.yaml` to show `configurable_settings`, `parts` and a `kind: channel` example, (4) fix `app.py` so it stops dropping `power`, a null `display` and `configurable_settings` on save, (5) only then ask for an explicit go-ahead on `elektron_octatrack_mk2` (§6d).
 
-Also open: `app.py` drops `power`, an undocumented `display`, and the whole `configurable_settings` block on save (§7.1, §7.10).
+Also open: §2 rule 7 is superseded by `.clinerules` Rule 0/4 — delete it on the next §3 edit. `setups/current_studio.yaml` is a membership-only skeleton: roles, settings and wiring still need to be captured from the room.
 
 
 
