@@ -196,6 +196,7 @@
           "enum": [
             "manual",
             "owner",
+            "software",
             "unverified"
           ],
           "title": "Source",
@@ -774,7 +775,8 @@
             "toslink",
             "rj45",
             "barrel_dc",
-            "iec_c14"
+            "iec_c14",
+            "rca"
           ],
           "title": "Connector",
           "type": "string"
@@ -805,6 +807,19 @@
           ],
           "default": null,
           "title": "Level"
+        },
+        "pair_with": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Id of the other jack that forms one stereo channel with this one (5L/5R, A/B)",
+          "title": "Pair With"
         },
         "notes": {
           "anyOf": [
@@ -980,6 +995,90 @@
       "title": "PowerSpec",
       "type": "object"
     },
+    "RoutingCapability": {
+      "additionalProperties": true,
+      "description": "How a device's internal signal paths are configured. A capability, never a preset.",
+      "properties": {
+        "model": {
+          "enum": [
+            "fixed",
+            "normalled",
+            "programmable"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "endpoints": {
+          "description": "Port ids that can be a source or destination of an internal route",
+          "items": {
+            "type": "string"
+          },
+          "title": "Endpoints",
+          "type": "array"
+        },
+        "layers": {
+          "description": "Programmable layers exposed by the vendor app, e.g. [\"router\", \"mapper\", \"filter\"]",
+          "items": {
+            "type": "string"
+          },
+          "title": "Layers",
+          "type": "array"
+        },
+        "presets": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Number of stored presets, when the hardware has them",
+          "title": "Presets"
+        },
+        "mapper_slots": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mapper Slots"
+        },
+        "source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "owner",
+            "software",
+            "unverified"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "title": "RoutingCapability",
+      "type": "object"
+    },
     "TactileInputs": {
       "additionalProperties": true,
       "properties": {
@@ -1036,6 +1135,17 @@
       ],
       "default": null,
       "title": "Internal Routing"
+    },
+    "routing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RoutingCapability"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "power": {
       "anyOf": [

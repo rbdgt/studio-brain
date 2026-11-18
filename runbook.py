@@ -305,6 +305,10 @@ def _cards(
                     continue
                 provenance = "rig" if key in participant.settings else "factory"
                 lines.append(SettingLine(f"{part.label or part.id} - {part_setting.id}", str(value), provenance))
+        for port_id, label in sorted(participant.port_labels.items()):
+            lines.append(SettingLine(f"port label {port_id}", label, "rig"))
+        if participant.routing_preset is not None:
+            lines.append(SettingLine("routing preset", str(participant.routing_preset), "rig"))
         subtitle = f"{device.identity.manufacturer} {device.identity.model}"
         if participant.role:
             subtitle += f" - {participant.role}"
@@ -359,6 +363,44 @@ def _steps(
         if connection.signal in MIDI_SIGNALS or connection.signal == "audio":
             continue
         steps.append(Step("Other links", f"Connect {connection.from_endpoint} -> {connection.to_endpoint} ({connection.signal})", connection.cable or ""))
+    for participant in setup.participants:
+        if not participant.routing:
+            continue
+        labels = participant.port_labels
+        prefix = ""
+        if participant.routing_preset is not None:
+            prefix = f"preset {participant.routing_preset}: "
+        for link in participant.routing:
+            source = link.from_port + (f' ("{labels[link.from_port]}")' if link.from_port in labels else "")
+            target = link.to_port + (f' ("{labels[link.to_port]}")' if link.to_port in labels else "")
+            steps.append(
+                Step(
+                    "Program the router",
+                    f"{participant.unit_id} {prefix}{source} -> {target}",
+                    "route exactly this - any other link stays silent",
+                )
+            )
+
+    for participant in setup.participants:
+        if not participant.filters:
+            continue
+        labels = participant.port_labels
+        for port_filter in participant.filters:
+            port = port_filter.port + (f' ("{labels[port_filter.port]}")' if port_filter.port in labels else "")
+            channels = (
+                "channels " + ", ".join(str(channel) for channel in port_filter.channels)
+                if port_filter.channels
+                else "all channels"
+            )
+            messages = ", ".join(port_filter.messages) if port_filter.messages else "all messages"
+            state = "enabled" if port_filter.enabled else "disabled"
+            steps.append(
+                Step(
+                    "Set the filters",
+                    f"{participant.unit_id} {port}: {messages} on {channels} ({state})",
+                    "a filter belongs to a port, not to a link - match the preset exactly",
+                )
+            )
     steps.append(Step("Menus", f"Work through the {len(cards)} setting cards", "tick every row, including the ones you leave alone"))
     if start and midi:
         steps.append(Step("Verify", f"Change the tempo on {start} and confirm the slaves follow", "no follow: check OUT/THRU = THRU along the chain"))

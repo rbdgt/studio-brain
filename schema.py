@@ -8,7 +8,7 @@ CATEGORIES = [
     "synthesizer", "analog", "digital", "hybrid", "polyphonic", "monophonic",
     "drum_machine", "sampler", "groovebox", "fx", "reverb", "delay",
     "dynamics", "patchbay", "mixer", "interface", "midi_router", "sequencer", "computer",
-    "midi_controller"
+    "midi_controller", "monitor"
 ]
 PORT_DIRS = ["in", "out", "bidir", "passive_thru"]
 SIGNAL_TYPES = ["audio", "midi", "cv", "gate", "clock", "usb_data", "adat", "spdif", "network", "power"]
@@ -16,7 +16,7 @@ CONNECTOR_TYPES = [
     "ts_1_4", "trs_1_4", "xlr", "combo_xlr_trs", "din_5",
     "trs_3_5_midi_a", "trs_3_5_midi_b", "ts_3_5", "trs_3_5",
     "usb_b", "usb_c", "usb_a", "toslink", "rj45",
-    "barrel_dc", "iec_c14"
+    "barrel_dc", "iec_c14", "rca"
 ]
 SIGNAL_LEVELS = [
     "+4dBu", "-10dBV", "hi_z", "mic", "eurorack_10vpp", "midi_current_loop", "digital",
@@ -49,12 +49,15 @@ class Port(FlexModel):
         "ts_1_4", "trs_1_4", "xlr", "combo_xlr_trs", "din_5",
         "trs_3_5_midi_a", "trs_3_5_midi_b", "ts_3_5", "trs_3_5",
         "usb_b", "usb_c", "usb_a", "toslink", "rj45",
-        "barrel_dc", "iec_c14"
+        "barrel_dc", "iec_c14", "rca"
     ]
     level: Optional[Literal[
         "+4dBu", "-10dBV", "hi_z", "mic", "eurorack_10vpp", "midi_current_loop", "digital",
         "+6dBu", "+9.5dBu", "+10dBu", "+15dBu", "+17dBu", "cv_0_5v"
     ]] = None
+    pair_with: Optional[str] = Field(
+        default=None, description="Id of the other jack that forms one stereo channel with this one (5L/5R, A/B)"
+    )
     notes: Optional[str] = None
 
 
@@ -283,7 +286,7 @@ class ConfigurableSetting(FlexModel):
     unit: Optional[str] = Field(default=None, description='e.g., "channel", "cents", "quarter notes"')
     default: Optional[str] = Field(default=None, description="Factory default from the manual")
     affects: list[str] = Field(default_factory=list, description="What this setting changes in a setup")
-    source: Literal["manual", "owner", "unverified"] = Field(
+    source: Literal["manual", "owner", "software", "unverified"] = Field(
         default="manual",
         description='Where the options/default came from - "manual" keeps guesses out of the class file.',
     )
@@ -338,11 +341,30 @@ class PowerSpec(FlexModel):
     notes: Optional[str] = None
 
 
+class RoutingCapability(FlexModel):
+    """How a device's internal signal paths are configured. A capability, never a preset."""
+
+    model: Literal["fixed", "normalled", "programmable"]
+    endpoints: list[str] = Field(
+        default_factory=list,
+        description="Port ids that can be a source or destination of an internal route",
+    )
+    layers: list[str] = Field(
+        default_factory=list,
+        description='Programmable layers exposed by the vendor app, e.g. ["router", "mapper", "filter"]',
+    )
+    presets: Optional[int] = Field(default=None, description="Number of stored presets, when the hardware has them")
+    mapper_slots: Optional[int] = None
+    source: Literal["manual", "owner", "software", "unverified"] = "manual"
+    notes: Optional[str] = None
+
+
 class DeviceDefinition(FlexModel):
     schema_version: str = "1.0"
     identity: Identity
     ports: list[Port] = Field(default_factory=list)
     internal_routing: Optional[list[InternalRoute]] = None
+    routing: Optional[RoutingCapability] = None
     power: Optional[PowerSpec] = None
     capabilities: Optional[Capabilities] = None
     control_surface: Optional[ControlSurface] = None
@@ -400,6 +422,23 @@ class DeviceDefinition(FlexModel):
                         f"{setting.less_than}={target.default!r} violate less_than"
                     )
 
+        port_ids = {port.id for port in self.ports}
+        for port in self.ports:
+            if port.pair_with is None:
+                continue
+            if port.pair_with == port.id:
+                raise ValueError(f"port {port.id}: pair_with must reference another port")
+            if port.pair_with not in port_ids:
+                raise ValueError(f"port {port.id}: pair_with references unknown port {port.pair_with!r}")
+            partner = next(other for other in self.ports if other.id == port.pair_with)
+            if partner.pair_with != port.id:
+                raise ValueError(f"ports {port.id}/{partner.id}: pair_with must be symmetric")
+
+        if self.routing is not None:
+            unknown_routing = sorted(set(self.routing.endpoints) - {port.id for port in self.ports})
+            if unknown_routing:
+                raise ValueError(f"routing.endpoints reference unknown port ids: {unknown_routing}")
+
         if self.channel_model is not None and not self.parts:
             raise ValueError("channel_model is set but no parts are declared")
         return self
@@ -442,6 +481,45 @@ class GlobalClock(FlexModel):
     notes: Optional[str] = None
 
 
+class SetupRoutingLink(FlexModel):
+    """One internal route this rig requires on a programmable router. Ports only - channels belong to filters."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    from_port: str = Field(..., alias="from", description="Port id on the same unit")
+    to_port: str = Field(..., alias="to", description="Port id on the same unit")
+    notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_link(self) -> "SetupRoutingLink":
+        if self.from_port == self.to_port:
+            raise ValueError("a routing link needs two different ports")
+        return self
+
+
+class SetupPortFilter(FlexModel):
+    """Channel / message filtering this rig requires on one port of a programmable device."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    port: str = Field(..., description="Port id on the same unit")
+    channels: list[int] = Field(
+        default_factory=list, description="MIDI channels this filter applies to; empty = every channel"
+    )
+    messages: list[str] = Field(
+        default_factory=list, description='Message classes, as the vendor app names them; empty = every message'
+    )
+    enabled: bool = Field(default=True, description="False = configured but switched off")
+    notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_filter(self) -> "SetupPortFilter":
+        for channel in self.channels:
+            if not 1 <= channel <= 16:
+                raise ValueError(f"filter channel {channel} is outside 1..16")
+        return self
+
+
 class SetupParticipant(FlexModel):
     """One unit inside a setup, with only the settings this rig constrains."""
 
@@ -449,6 +527,19 @@ class SetupParticipant(FlexModel):
     role: Optional[str] = Field(default=None, description='e.g. "drums", "clock_master", "monitor"')
     settings: dict[str, Scalar] = Field(
         default_factory=dict, description='Dotted keys (out_pol, t2.in_channel) resolved before class defaults'
+    )
+    port_labels: dict[str, str] = Field(
+        default_factory=dict,
+        description='Port id -> the label configured on the unit for this rig (e.g. din_in_1: "Octatrack")',
+    )
+    routing_preset: Optional[int] = Field(
+        default=None, description="Preset number this rig uses, when the device stores presets"
+    )
+    routing: list[SetupRoutingLink] = Field(
+        default_factory=list, description="Internal routes this rig requires; only for programmable routing"
+    )
+    filters: list[SetupPortFilter] = Field(
+        default_factory=list, description="Port filters this rig requires; only for programmable routing"
     )
     notes: Optional[str] = None
 

@@ -326,6 +326,49 @@ def clock_receives(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
     return bool(device.midi_and_sync and device.midi_and_sync.clock_rx)
 
 
+def _connection_port(setup: SetupConfiguration, source_unit: str, target_unit: str, *, take: str) -> Optional[str]:
+    """Port on one side of a cabled link between two units, or None."""
+    for connection in setup.connections:
+        source, _, from_port = connection.from_endpoint.partition(".")
+        target, _, to_port = connection.to_endpoint.partition(".")
+        if source == source_unit and target == target_unit:
+            return from_port if take == "from" else to_port
+    return None
+
+
+def _forwards(
+    setup: SetupConfiguration,
+    unit_id: str,
+    device: DeviceDefinition,
+    resolved: dict[str, Any],
+    upstream_unit: str,
+    downstream_unit: str,
+) -> bool:
+    """Can this unit pass MIDI from its upstream neighbour on to its downstream one?"""
+    if device.routing is not None and device.routing.model == "programmable":
+        participant = next((p for p in setup.participants if p.unit_id == unit_id), None)
+        if participant is None or not participant.routing:
+            return False
+        in_port = _connection_port(setup, upstream_unit, unit_id, take="to")
+        out_port = _connection_port(setup, unit_id, downstream_unit, take="from")
+        if in_port is None or out_port is None:
+            return False
+        return any(link.from_port == in_port and link.to_port == out_port for link in participant.routing)
+
+    in_port_id = _connection_port(setup, upstream_unit, unit_id, take="to")
+    out_port_id = _connection_port(setup, unit_id, downstream_unit, take="from")
+    in_port = next((p for p in device.ports if p.id == in_port_id), None)
+    out_port = next((p for p in device.ports if p.id == out_port_id), None)
+    if in_port is None or out_port is None or in_port.signal != "midi" or out_port.signal != "midi":
+        return False
+    mode = device.midi_and_sync.midi_thru_mode if device.midi_and_sync else "none"
+    if mode == "hardware_thru_jack":
+        return out_port.dir == "passive_thru"
+    if mode in ("configurable_soft_thru", "switchable_out_thru", "merged_out"):
+        return out_port.dir in ("out", "bidir") and thru_active(device, resolved)
+    return False
+
+
 def thru_active(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
     """Can data arriving at this unit leave again down a MIDI cable?"""
     mode = device.midi_and_sync.midi_thru_mode if device.midi_and_sync else "none"
@@ -566,6 +609,59 @@ def validate_setup(
                     setting=setting.id,
                 )
 
+        if participant.routing or participant.filters or participant.port_labels or participant.routing_preset is not None:
+            capability = device.routing
+            if capability is None or capability.model != "programmable":
+                report.add(
+                    "error",
+                    "ROUTING_NOT_DECLARED",
+                    f"'{participant.unit_id}' declares internal routing, but {unit.device_id} does not model "
+                    "programmable routing",
+                    unit_id=unit.unit_id,
+                )
+            else:
+                ports = {port.id: port for port in device.ports}
+                for port_id in sorted(participant.port_labels):
+                    if port_id not in ports:
+                        report.add(
+                            "error",
+                            "ROUTING_PORT_UNKNOWN",
+                            f"port label '{port_id}' on '{participant.unit_id}' is not a port of {unit.device_id}",
+                            unit_id=unit.unit_id,
+                            setting=port_id,
+                        )
+                for link in participant.routing:
+                    for side, port_id in (("from", link.from_port), ("to", link.to_port)):
+                        port = ports.get(port_id)
+                        if port is None:
+                            report.add(
+                                "error",
+                                "ROUTING_PORT_UNKNOWN",
+                                f"routing link {link.from_port} -> {link.to_port} references unknown port '{port_id}'",
+                                unit_id=unit.unit_id,
+                                setting=port_id,
+                            )
+                            continue
+                        allowed = ("in", "bidir", "passive_thru") if side == "from" else ("out", "bidir", "passive_thru")
+                        if port.dir not in allowed:
+                            report.add(
+                                "error",
+                                "ROUTING_DIRECTION_INVALID",
+                                f"routing link {link.from_port} -> {link.to_port}: '{port_id}' is '{port.dir}' "
+                                f"and cannot be the {side} end",
+                                unit_id=unit.unit_id,
+                                setting=port_id,
+                            )
+                for port_filter in participant.filters:
+                    if port_filter.port not in ports:
+                        report.add(
+                            "error",
+                            "ROUTING_PORT_UNKNOWN",
+                            f"filter on '{participant.unit_id}' references unknown port '{port_filter.port}'",
+                            unit_id=unit.unit_id,
+                            setting=port_filter.port,
+                        )
+
         if not unit.owned:
             if owned_required:
                 report.add(
@@ -664,9 +760,39 @@ def validate_setup(
                     connection_id=connection.id,
                 )
 
+    # --- programmable routing -------------------------------------------------
+    for participant in setup.participants:
+        entry = participant_devices.get(participant.unit_id)
+        if entry is None:
+            continue
+        device = entry[1]
+        if device.routing is None or device.routing.model != "programmable":
+            continue
+        prefix = participant.unit_id + "."
+        cabled = [
+            connection
+            for connection in setup.connections
+            if connection.from_endpoint.startswith(prefix) or connection.to_endpoint.startswith(prefix)
+        ]
+        if cabled and not participant.routing:
+            report.add(
+                "warning",
+                "ROUTING_UNPROGRAMMED",
+                f"'{participant.unit_id}' is programmable and cabled here, but no internal route is declared - "
+                "nothing passes until a preset is programmed",
+                unit_id=participant.unit_id,
+            )
+
     # --- clock / timebase ----------------------------------------------------
+    midi_sources = {
+        endpoint_parts(connection.from_endpoint)[0]
+        for connection in setup.connections
+        if connection.signal in ("midi", "clock")
+    }
     transmitters = [
-        uid for uid, (_, dev) in participant_devices.items() if clock_transmits(dev, resolved_by_unit[uid])
+        uid
+        for uid, (_, dev) in participant_devices.items()
+        if uid in midi_sources and clock_transmits(dev, resolved_by_unit[uid])
     ]
     receivers = [
         uid for uid, (_, dev) in participant_devices.items() if clock_receives(dev, resolved_by_unit[uid])
@@ -695,11 +821,15 @@ def validate_setup(
     # --- MIDI loops ----------------------------------------------------------
     for cycle in midi_cycles(setup.connections):
         path = " -> ".join(cycle)
-        active = [
-            uid
-            for uid in cycle[:-1]
-            if uid in participant_devices and thru_active(participant_devices[uid][1], resolved_by_unit[uid])
-        ]
+        edges = list(zip(cycle, cycle[1:]))
+        active: list[str] = []
+        for position, (source, forwarder) in enumerate(edges):
+            entry = participant_devices.get(forwarder)
+            if entry is None:
+                continue
+            downstream = edges[(position + 1) % len(edges)][1]
+            if _forwards(setup, forwarder, entry[1], resolved_by_unit[forwarder], source, downstream):
+                active.append(forwarder)
         if active:
             report.add(
                 "error",

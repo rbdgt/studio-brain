@@ -193,6 +193,43 @@
           "title": "Settings",
           "type": "object"
         },
+        "port_labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Port id -> the label configured on the unit for this rig (e.g. din_in_1: \"Octatrack\")",
+          "title": "Port Labels",
+          "type": "object"
+        },
+        "routing_preset": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Preset number this rig uses, when the device stores presets",
+          "title": "Routing Preset"
+        },
+        "routing": {
+          "description": "Internal routes this rig requires; only for programmable routing",
+          "items": {
+            "$ref": "#/$defs/SetupRoutingLink"
+          },
+          "title": "Routing",
+          "type": "array"
+        },
+        "filters": {
+          "description": "Port filters this rig requires; only for programmable routing",
+          "items": {
+            "$ref": "#/$defs/SetupPortFilter"
+          },
+          "title": "Filters",
+          "type": "array"
+        },
         "notes": {
           "anyOf": [
             {
@@ -210,6 +247,90 @@
         "unit_id"
       ],
       "title": "SetupParticipant",
+      "type": "object"
+    },
+    "SetupPortFilter": {
+      "additionalProperties": false,
+      "description": "Channel / message filtering this rig requires on one port of a programmable device.",
+      "properties": {
+        "port": {
+          "description": "Port id on the same unit",
+          "title": "Port",
+          "type": "string"
+        },
+        "channels": {
+          "description": "MIDI channels this filter applies to; empty = every channel",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "messages": {
+          "description": "Message classes, as the vendor app names them; empty = every message",
+          "items": {
+            "type": "string"
+          },
+          "title": "Messages",
+          "type": "array"
+        },
+        "enabled": {
+          "default": true,
+          "description": "False = configured but switched off",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "port"
+      ],
+      "title": "SetupPortFilter",
+      "type": "object"
+    },
+    "SetupRoutingLink": {
+      "additionalProperties": false,
+      "description": "One internal route this rig requires on a programmable router. Ports only - channels belong to filters.",
+      "properties": {
+        "from": {
+          "description": "Port id on the same unit",
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "description": "Port id on the same unit",
+          "title": "To",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "SetupRoutingLink",
       "type": "object"
     }
   },
