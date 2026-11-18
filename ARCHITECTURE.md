@@ -34,6 +34,7 @@ Data flows one way. A setup never redefines a port; a class never knows a unit e
 `devices/<device_id>.yaml` describes the **model**, derived strictly from `manuals/<device_id>.md`.
 
 - **Fixed facts:** typed ports with unique ids, direction, signal, connector, level, power, physical quirks, MIDI CC/NRPN table, implementation matrix facts, economics.
+- **`routing`:** how the internal paths are configured - `fixed`, `normalled` or **`programmable`** - plus the ports that act as endpoints, the layers the vendor app exposes (router / mapper / filter), and how many presets exist. It describes *what can be programmed*, never a program. Routing and filtering are separate layers on such a device: a link says *where*, a filter says *which channels/messages*.
 - **`configurable_settings`:** every switchable hardware/menu option (output polarity, TRS MIDI `STD`/`INV`, clock source, soft-thru, filters, phantom…) as a *schema*: `id`, `menu_path`, `kind` (`enum`/`bool`/`int`/`channel`), `options` or `minimum`/`maximum`, factory `default`, `affects`, `source`. A **paired range** (e.g. velocity min/max) puts `less_than: <other id>` on the lower bound: the schema rejects an unknown or non-`int` target, ranges that admit no legal combination, and defaults that violate the order; the validator reports a rig whose resolved values cross as `SETTING_RELATION_INVALID`.
 - **Never** an active menu state. Never ask the owner how a setting is currently configured while onboarding a class; record its options and documented default instead. `default` stays `null` when the manual does not state one — never invent it.
 - **`channel_model`** — how the device addresses MIDI: `per_part`, `auto_plus_per_part`, `single_part`, `key_split`.
@@ -121,6 +122,7 @@ connections:
 Rules:
 
 - **Configuration belongs here, per participant.** Two units of the same class can differ; the same unit can differ between setups.
+- **A programmable router is configured here too:** `participants[].routing` lists the internal links the rig needs (`from`, `to` - ports only), `filters` lists the per-port channel/message filters (`port`, `channels`, `messages`, `enabled`), `routing_preset` names the preset, and `port_labels` records the labels shown on the unit (e.g. `din_in_1: "Octatrack"`). Channels are a filter, never a link. Physical cables never imply an internal path on such a device - an unprogrammed, cabled endpoint is a warning, not a pass-through.
 - **Only deltas are stored.** Never copy a class default into a setup — a corrected default would otherwise go stale in every rig.
 - **No patches, projects, samples or plugin state.** A setup describes the rig, not its content. Loading a project is an operational step, not part of this model.
 - **`connections` are port-to-port and cable-aware.** Endpoints are `<unit_id>.<port_id>`; the cable/adapter records TRS-MIDI polarity, DIN adapters and TS/TRS, because a port pair alone cannot express whether the link physically works.
@@ -159,8 +161,8 @@ channel map: cycles_1 t1=1 t2=3 t3=OFF | cycles_2 t2=3 | shared ch 3: cycles_1.t
 
 | Severity | Meaning | Examples |
 | :--- | :--- | :--- |
-| **error** | impossible or silently broken; blocks the setup | unknown `unit_id`; `device_id` without a class file; undeclared setting key; a value on a lane outside its `parts:` filter; a paired range crossing its `less_than` bound; value outside `options`/range; dangling `<unit>.<port>`; `out`→`out`; audio↔MIDI; TRS Type A↔B on one cable; `require_owned: true` with an unowned unit |
-| **warning** | legal but almost certainly unintended *here* | two clock masters; MIDI cycle with a thru enabled; unowned unit in a planning rig |
+| **error** | impossible or silently broken; blocks the setup | unknown `unit_id`; `device_id` without a class file; undeclared setting key; a value on a lane outside its `parts:` filter; a paired range crossing its `less_than` bound; a routing link on a device that is not programmable, or one that references an unknown port or the wrong direction; value outside `options`/range; dangling `<unit>.<port>`; `out`→`out`; audio↔MIDI; TRS Type A↔B on one cable; `require_owned: true` with an unowned unit |
+| **warning** | legal but almost certainly unintended *here* | two clock masters; MIDI cycle with a thru enabled; unowned unit in a planning rig; a cabled programmable router with no route declared |
 | **info** | legal, documented, often deliberate | all channel sharing; a part set to `OFF`; an output feeding several inputs through a real thru |
 
 Checks in order: (1) references — participant → unit → class, and endpoint → port; (2) settings — key exists on the class, value legal for its `kind`, lane applicable when the key is per part, precedence resolved; (3) connections — direction and signal compatibility, connector/adapter reality, TRS-MIDI polarity; (4) clock/timebase — one master, no unclocked slave, no feedback loop; (5) ownership — `require_owned`, plus acquisitions priced from `economics` (estimate, never invented).

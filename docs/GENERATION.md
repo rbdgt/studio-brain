@@ -119,6 +119,11 @@ Validate every real class (underscore templates are skipped):
 python -c "import glob,os,yaml; from schema import DeviceDefinition; [DeviceDefinition.model_validate(yaml.safe_load(open(p,encoding='utf-8'))) for p in glob.glob('devices/*.yaml') if not os.path.basename(p).startswith('_')]; print('all VALID')"
 ```
 
+**When the manual hides its option lists in screenshots** (a vendor app), capture the app pages and/or an exported
+preset into `docs/<vendor>/`, then record the facts with `source: software` and link the evidence from that folder's
+README. Never decode a vendor binary/blob into the class: the class says what is programmable, a setup says what is
+programmed (see `docs/h4midi/` for a worked example).
+
 Checklist: unique port ids; `manual_ref` resolves; lane ids unique; `parts:` filters reference declared lanes;
 no invented CC numbers, connectors, TRS A/B or signal levels; ask the owner 3-5 questions about **physical**
 quirks (jack types, revisions, polarity) - never about how a menu is currently set.

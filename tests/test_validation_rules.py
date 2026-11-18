@@ -202,20 +202,37 @@ class ConnectionTests(FixtureCase):
 
 class ClockTests(FixtureCase):
     def test_two_clock_masters_warn(self):
-        self.fx.device("clock_box", device(midi_and_sync={"clock_tx": True}))
+        ports = [port("midi_in", "in", "midi", "din_5"), port("midi_out", "out", "midi", "din_5")]
+        self.fx.device("clock_box", device("Clock", ports, midi_and_sync={"clock_tx": True}))
         self.fx.inventory([unit("a_1", "clock_box"), unit("b_1", "clock_box")])
-        self.fx.setup([{"unit_id": "a_1"}, {"unit_id": "b_1"}])
+        self.fx.setup(
+            [{"unit_id": "a_1"}, {"unit_id": "b_1"}],
+            connections=[
+                {"id": "c1", "from": "a_1.midi_out", "to": "b_1.midi_in", "signal": "midi"},
+                {"id": "c2", "from": "b_1.midi_out", "to": "a_1.midi_in", "signal": "midi"},
+            ],
+        )
         report = self.fx.validate()
         self.assertIn("MULTIPLE_CLOCK_MASTERS", codes(report, "warning"))
         self.assertTrue(report.ok)
 
+    def test_a_clock_capable_unit_without_a_cable_is_not_a_master(self):
+        # Ability to transmit is a class fact; a master must also be wired in this rig.
+        self.fx.device("clock_box", device(midi_and_sync={"clock_tx": True}))
+        self.fx.inventory([unit("a_1", "clock_box"), unit("b_1", "clock_box")])
+        self.fx.setup([{"unit_id": "a_1"}, {"unit_id": "b_1"}])
+        report = self.fx.validate()
+        self.assertNotIn("MULTIPLE_CLOCK_MASTERS", codes(report, "warning"))
+
     def test_declared_master_must_actually_transmit(self):
-        self.fx.device("clock_box", device("Clock", midi_and_sync={"clock_tx": True}))
-        self.fx.device("follower_box", device("Follower", midi_and_sync={"clock_tx": False}))
+        ports = [port("midi_in", "in", "midi", "din_5"), port("midi_out", "out", "midi", "din_5")]
+        self.fx.device("clock_box", device("Clock", ports, midi_and_sync={"clock_tx": True}))
+        self.fx.device("follower_box", device("Follower", ports, midi_and_sync={"clock_tx": False}))
         self.fx.inventory([unit("a_1", "clock_box"), unit("b_1", "follower_box")])
         self.fx.setup(
             [{"unit_id": "a_1"}, {"unit_id": "b_1"}],
             timebase={"master": "b_1", "bpm": 120},
+            connections=[{"id": "c1", "from": "a_1.midi_out", "to": "b_1.midi_in", "signal": "midi"}],
         )
         report = self.fx.validate()
         self.assertIn("TIMEBASE_MASTER_NOT_TRANSMITTING", codes(report, "warning"))
@@ -227,32 +244,47 @@ class ClockTests(FixtureCase):
         report = self.fx.validate()
         self.assertIn("CLOCK_SOURCE_UNDECLARED", codes(report, "warning"))
 
-    def _loop(self, thru_mode):
+    def _loop(self, *, hardware_thru: bool):
+        """A two-unit cycle; with a hardware THRU jack the return path leaves on the THRU port."""
         midi_ports = [
             port("midi_in", "in", "midi", "din_5"),
             port("midi_out", "out", "midi", "din_5"),
         ]
+        if hardware_thru:
+            midi_ports.append(port("midi_thru", "passive_thru", "midi", "din_5"))
         self.fx.device(
             "loop_box",
-            device("Loop", midi_ports, midi_and_sync={"midi_thru_mode": thru_mode, "clock_tx": False}),
+            device(
+                "Loop",
+                midi_ports,
+                midi_and_sync={
+                    "midi_thru_mode": "hardware_thru_jack" if hardware_thru else "none",
+                    "clock_tx": False,
+                },
+            ),
         )
         self.fx.inventory([unit("a_1", "loop_box"), unit("b_1", "loop_box")])
-        self.fx.setup(
-            [{"unit_id": "a_1"}, {"unit_id": "b_1"}],
-            connections=[
+        if hardware_thru:
+            connections = [
+                {"id": "c1", "from": "b_1.midi_out", "to": "a_1.midi_in", "signal": "midi"},
+                {"id": "c2", "from": "a_1.midi_thru", "to": "b_1.midi_in", "signal": "midi"},
+            ]
+        else:
+            connections = [
                 {"id": "c1", "from": "a_1.midi_out", "to": "b_1.midi_in", "signal": "midi"},
                 {"id": "c2", "from": "b_1.midi_out", "to": "a_1.midi_in", "signal": "midi"},
-            ],
-        )
+            ]
+        self.fx.setup([{"unit_id": "a_1"}, {"unit_id": "b_1"}], connections=connections)
         return self.fx.validate()
 
-    def test_loop_with_an_active_thru_is_an_error(self):
-        report = self._loop("hardware_thru_jack")
+    def test_loop_through_a_hardware_thru_is_an_error(self):
+        report = self._loop(hardware_thru=True)
         self.assertIn("MIDI_FEEDBACK_LOOP", codes(report, "error"))
         self.assertFalse(report.ok)
 
-    def test_loop_without_a_thru_is_inert_but_warned(self):
-        report = self._loop("none")
+    def test_loop_returning_via_out_is_inert_but_warned(self):
+        # OUT carries the unit's own data, so a cycle returning through OUT forwards nothing.
+        report = self._loop(hardware_thru=False)
         self.assertIn("MIDI_CYCLE_INERT", codes(report, "warning"))
         self.assertNotIn("MIDI_FEEDBACK_LOOP", codes(report, "error"))
         self.assertTrue(report.ok)

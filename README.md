@@ -69,11 +69,13 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `devices/<device_id>.yaml` | Validated device **classes** (Layer 1) |
 | `devices/_example.yaml` | Schema-valid class template — **not** physical gear (a test keeps it valid) |
 | `inventory.yaml`, `setups/` | Layer 2 (units, ownership) and Layer 3 (rigs) — see `ARCHITECTURE.md` |
+| `setups/_rig_description.md` | Fill-in template for describing a rig: units, cables, channel plan, clock, H4MIDI preset |
 | `ARCHITECTURE.md` | The binding 3-layer contract |
 | `ROADMAP.md` | Intent and sequence: phases, done-criteria, open decisions |
 | `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP config |
 | `docs/runbook-sample.html` | Hand-built print-ready sample build sheet (format reference for roadmap phase 2) |
 | `docs/GENERATION.md` | **Every generator command**: schemas, raw manuals, normalized manuals, device classes, rigs, build sheets, MCP |
+| `docs/h4midi/` | H4MIDI WC evidence + decoded format: preset exports, HxMIDI Tools screenshots, `ROUTER-BITS.md`, `FILTER-BITS.md`, `PROBES.md` |
 | `docs/runbook-sample.generated.md` / `.html` | Real generator output for the sample rig, kept in sync by a test |
 | `setups/_example_desk.yaml` | The sample rig behind that example (template, never the studio) |
 | `PROJECT_STATE.md` | Session handoff: what's done, what's next, open questions |
@@ -109,8 +111,8 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 
 ```powershell
 python schema.py                          # regenerate the three JSON schemas after any model edit
-python validation.py --all --strict       # every rig: warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v   # 97 tests: parts/relations, builder, runbook, validator rules, class hygiene, schema freshness + links
+python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
+python -m unittest discover -s tests -v   # 119 tests: parts/relations, routing, builder, runbook, validator rules, class hygiene, schema freshness + links
 python runbook.py --setup current_studio --format html --out build-sheet.html
 ```
 
@@ -124,6 +126,7 @@ python runbook.py --setup current_studio --format html --out build-sheet.html
 - **`control_surface`** records the ergonomics: paradigm, display, tactile inputs, what is hands-on vs menu-buried. `display` may be `null` when the panel has a screen whose type the manual never states — `null` means "undocumented", `none` means "no display".
 - **Class vs. instance:** `devices/<device_id>.yaml` is the **class** — fixed I/O, capabilities, and `configurable_settings` (each with `kind: enum|bool|int`, `options` or `minimum`/`maximum`, and the factory `default`). The **per-rig** values for a specific unit belong in `setups/<setup_id>.yaml` under `participants[].settings`. Never write an active menu state ("currently set to…") into a device file; validators enforce that a `default` lies inside its `options`/range and that setting `id`s are unique.
 - **`parts` + `part_settings`** model lanes once (`t1`, `slot_a`, L6max `ch1`) instead of per-track keys like `t1_in`. A `parts:` list on a part setting is an **applicability filter** — empty means every declared lane, otherwise only those lanes may be set in a setup; anything else is a `SETTING_NOT_APPLICABLE` error, and factory `defaults` may not target a lane outside the filter.
+- **Programmable routing**: a class declares `routing.model: fixed | normalled | programmable` with its endpoints; a rig declares the links (`from`/`to`) and the per-port `filters` (channels + messages). Channels are a filter, never a link, and a cabled but unprogrammed router is a **warning**, not a silent pass-through.
 - **Paired ranges** put `less_than: <setting id>` on the lower bound (e.g. `vel_scale_min` < `vel_scale_max`). The schema rejects an unknown or non-`int` target, ranges with no legal combination, and defaults that break the order; the validator rejects a rig whose resolved values cross (`SETTING_RELATION_INVALID`), and stays silent while only half the pair is set.
 
 If a spec can't be expressed by the schema, **extend the schema** (lists *and* mirrored `Literal`s, then regenerate) rather than writing something untrue.
@@ -138,6 +141,7 @@ If a spec can't be expressed by the schema, **extend the schema** (lists *and* m
 
 ## Status
 
-- **Normalized manuals: 6** — Doepfer Drehbank, Elektron Model:Cycles, Elektron Model:Samples, ZOOM L6max, Clavia Nord Modular, Elektron Octatrack MKII.
-- **Device profiles: 5** — `devices/doepfer_drehbank.yaml`, `devices/elektron_model_cycles.yaml`, `devices/elektron_model_samples.yaml`, `devices/zoom_l6max.yaml`, `devices/clavia_nord_modular.yaml` (rack version).
+- **Normalized manuals: 8** — Doepfer Drehbank, Elektron Model:Cycles, Elektron Model:Samples, ZOOM L6max, Clavia Nord Modular, Elektron Octatrack MKII, CME H4MIDI WC, Samson Rubicon R6a.
+- **H4MIDI WC export format: decoded** - router source cells/destination bits and filter port/channel/message masks, derived from 15 probe exports (`docs/h4midi/`). The studio rig itself is **not** written yet: it needs the Octatrack class and the real wiring.
+- **Device profiles: 8** — `devices/doepfer_drehbank.yaml`, `devices/elektron_model_cycles.yaml`, `devices/elektron_model_samples.yaml`, `devices/zoom_l6max.yaml`, `devices/clavia_nord_modular.yaml` (rack version), `devices/cme_h4midi_wc.yaml`, `devices/elektron_octatrack_mk2.yaml` (16 lanes, full C.7 CC map), `devices/samson_r6a.yaml` (active monitor: XLR/TRS/RCA).
 - **Next:** none by default. The **Elektron Octatrack MKII** profile is deferred by owner decision — the profile approach and schema get reviewed first, so §6d stays untouched until then. Analysis for it is already prepared in `PROJECT_STATE.md` §6d.

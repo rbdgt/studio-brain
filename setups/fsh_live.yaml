@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=../schemas/setup.schema.json
+schema_version: "1.0"
+setup_id: "fsh_live"
+name: "FSH live"
+mode: "dawless"
+require_owned: true
+
+timebase:
+  master: "octatrack_1"
+  bpm: 145
+  transport: "start_stop"
+
+participants:
+  - unit_id: "octatrack_1"
+    role: "master sequencer / live sampler"
+    settings:
+      clock_send: "on"
+      transport_send: "on"
+      turbo_speed: "X10"
+      auto_channel: 15
+      t1.machine: "THRU"
+      t1.in_ab_source: "-"
+      t1.in_cd_source: "CD"
+      t2.trig_channel: 2
+      t3.trig_channel: 3
+      t4.trig_channel: 4
+      t5.machine: "THRU"
+      t5.in_ab_source: "A"
+      t5.in_cd_source: "-"
+      t6.machine: "THRU"
+      t6.in_ab_source: "B"
+      t6.in_cd_source: "-"
+      t7.trig_channel: 7
+      t8.trig_channel: 8
+      m1.midi_channel: 9
+      m2.midi_channel: 10
+      m3.midi_channel: 11
+      m4.midi_channel: 12
+      m5.midi_channel: 9
+      m6.midi_channel: 10
+      m7.midi_channel: "OFF"
+      m8.midi_channel: "OFF"
+
+  - unit_id: "samples_1"
+    role: "sampler - rhythm, percussion, some melodic parts"
+    settings:
+      clk_in: "on"
+      clk_out: "off"
+      out_thru: "THRU"
+      auto_channel: 16
+      t1.in_channel: 1
+      t2.in_channel: 2
+      t3.in_channel: 3
+      t4.in_channel: 4
+      t5.in_channel: 5
+      t6.in_channel: 6
+      fx.in_channel: 7
+
+  - unit_id: "nord_modular_rack_1"
+    role: "basslines, synth stabs"
+    settings:
+      clk_source: "EXT"
+      slot_a.channel: 9
+      slot_b.channel: 10
+      slot_c.channel: 11
+      slot_d.channel: 12
+
+  - unit_id: "l6max_1"
+    role: "mixer / recorder (no MIDI in this rig)"
+
+  - unit_id: "h4midi_1"
+    role: "MIDI router"
+    routing_preset: 1
+    port_labels:
+      din_in_1: "Octatrack"
+      din_in_2: "Drehbank"
+      din_out_1: "Model:Samples"
+      din_out_2: "Octatrack"
+    routing:
+      - { from: "din_in_1", to: "din_out_1" }
+      - { from: "din_in_2", to: "din_out_1" }
+      - { from: "din_in_2", to: "din_out_2" }
+    filters:
+      - { port: "din_out_1", channels: [7, 8, 13, 14, 15], messages: [] }
+      - { port: "din_out_2", channels: [16], messages: [] }
+
+  - unit_id: "drehbank_1"
+    role: "knob controller (custom preset, mostly Model:Samples)"
+
+  - unit_id: "samson_r6a_l_1"
+    role: "left monitor"
+
+  - unit_id: "samson_r6a_r_1"
+    role: "right monitor"
+
+connections:
+  # --- MIDI / clock
+  - { id: "midi_1", signal: "midi", from: "octatrack_1.midi_out", to: "h4midi_1.din_in_1", cable: "5-pin DIN" }
+  - { id: "midi_2", signal: "midi", from: "drehbank_1.midi_out_thru_merge", to: "h4midi_1.din_in_2", cable: "5-pin DIN" }
+  - { id: "midi_3", signal: "midi", from: "h4midi_1.din_out_1", to: "samples_1.midi_in", cable: "5-pin DIN to 3.5 mm TRS Type A adapter" }
+  - { id: "midi_4", signal: "midi", from: "h4midi_1.din_out_2", to: "octatrack_1.midi_in", cable: "5-pin DIN" }
+  - { id: "midi_5", signal: "midi", from: "samples_1.midi_out_thru", to: "nord_modular_rack_1.midi_in", cable: "3.5 mm TRS Type A adapter to 5-pin DIN" }
+
+  # --- audio into the Octatrack
+  - { id: "audio_1", signal: "audio", from: "samples_1.main_out_l", to: "octatrack_1.input_c", cable: "TRS 1/4" }
+  - { id: "audio_2", signal: "audio", from: "samples_1.main_out_r", to: "octatrack_1.input_d", cable: "TRS 1/4" }
+  - { id: "audio_3", signal: "audio", from: "l6max_1.aux_send_1", to: "octatrack_1.input_a", cable: "TS 1/4" }
+  - { id: "audio_4", signal: "audio", from: "l6max_1.aux_send_2", to: "octatrack_1.input_b", cable: "TS 1/4" }
+
+  # --- audio into the mixer
+  - { id: "audio_5", signal: "audio", from: "octatrack_1.main_out_l", to: "l6max_1.input_8_l", cable: "TS 1/4" }
+  - { id: "audio_6", signal: "audio", from: "octatrack_1.main_out_r", to: "l6max_1.input_8_r", cable: "TS 1/4" }
+  - { id: "audio_7", signal: "audio", from: "nord_modular_rack_1.out_1", to: "l6max_1.input_1", cable: "TRS 1/4" }
+  - { id: "audio_8", signal: "audio", from: "nord_modular_rack_1.out_2", to: "l6max_1.input_2", cable: "TRS 1/4" }
+  - { id: "audio_9", signal: "audio", from: "nord_modular_rack_1.out_3", to: "l6max_1.input_3", cable: "TS 1/4" }
+  - { id: "audio_10", signal: "audio", from: "nord_modular_rack_1.out_4", to: "l6max_1.input_4", cable: "TS 1/4" }
+
+  # --- monitoring
+  - { id: "audio_11", signal: "audio", from: "l6max_1.master_out_l", to: "samson_r6a_l_1.input_trs", cable: "TRS 1/4" }
+  - { id: "audio_12", signal: "audio", from: "l6max_1.master_out_r", to: "samson_r6a_r_1.input_trs", cable: "TRS 1/4" }
+
+notes: >
+  Desk rig as described by the owner, valid 2026-11-18. Octatrack is the clock and
+  transport master at 145 BPM; T1/T5/T6 are THRU tracks fed from CD, A and B
+  respectively. Drehbank carries a custom controller preset in the unit itself, so
+  no per-CC settings are recorded here yet. Octatrack Turbo shows X10 on the
+  unit; the router between the Elektron units may make negotiation fall back to x1.0,
+  which the owner accepts as functionally harmless. Deliberately unused: Octatrack CUE OUT,
+  L6max MONITOR/SUB outputs, Drehbank CV inputs.
