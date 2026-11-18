@@ -26,12 +26,12 @@
 | midi | `cycles_1.midi_out_thru -> samples_1.midi_in` | info: at least one end is polarity-agnostic or unset - no polarity requirement enforced |
 | midi | `nord_modular_rack_1.midi_out -> cycles_1.midi_in` | info: TRS-to-DIN adapter declared on the connection; info: at least one end is polarity-agnostic or unset - no polarity requirement enforced |
 | midi | `samples_1.midi_out_thru -> l6max_1.midi_in` |  |
-| audio | `cycles_1.main_out_l -> l6max_1.input_5` | info: balanced/unbalanced 1/4" pair - correct cabling, level may differ |
-| audio | `cycles_1.main_out_r -> l6max_1.input_6` | info: balanced/unbalanced 1/4" pair - correct cabling, level may differ |
+| audio | `cycles_1.main_out_l -> l6max_1.input_5_l` | info: balanced/unbalanced 1/4" pair - correct cabling, level may differ |
+| audio | `cycles_1.main_out_r -> l6max_1.input_5_r` | info: balanced/unbalanced 1/4" pair - correct cabling, level may differ |
 | audio | `nord_modular_rack_1.out_1 -> l6max_1.input_1` |  |
 | audio | `nord_modular_rack_1.out_2 -> l6max_1.input_2` |  |
-| audio | `samples_1.main_out_l -> l6max_1.input_7` | info: balanced/unbalanced 1/4" pair - correct cabling, level may differ |
-| audio | `samples_1.main_out_r -> l6max_1.input_8` | info: balanced/unbalanced 1/4" pair - correct cabling, level may differ |
+| audio | `samples_1.main_out_l -> l6max_1.input_7_l` | info: balanced/unbalanced 1/4" pair - correct cabling, level may differ |
+| audio | `samples_1.main_out_r -> l6max_1.input_7_r` | info: balanced/unbalanced 1/4" pair - correct cabling, level may differ |
 
 ## Build order
 
@@ -58,13 +58,13 @@
 
 8. [ ] Connect nord_modular_rack_1.out_1 -> l6max_1.input_1 with TS 1/4 5 m
 9. [ ] Connect nord_modular_rack_1.out_2 -> l6max_1.input_2 with TS 1/4 5 m
-10. [ ] Connect cycles_1.main_out_l -> l6max_1.input_5 with TRS 1/4 (balanced) 3 m
+10. [ ] Connect cycles_1.main_out_l -> l6max_1.input_5_l with TRS 1/4 (balanced) 3 m
    - look for: balanced/unbalanced 1/4" pair - correct cabling, level may differ
-11. [ ] Connect cycles_1.main_out_r -> l6max_1.input_6 with TRS 1/4 (balanced) 3 m
+11. [ ] Connect cycles_1.main_out_r -> l6max_1.input_5_r with TRS 1/4 (balanced) 3 m
    - look for: balanced/unbalanced 1/4" pair - correct cabling, level may differ
-12. [ ] Connect samples_1.main_out_l -> l6max_1.input_7 with TRS 1/4 (balanced) 3 m
+12. [ ] Connect samples_1.main_out_l -> l6max_1.input_7_l with TRS 1/4 (balanced) 3 m
    - look for: balanced/unbalanced 1/4" pair - correct cabling, level may differ
-13. [ ] Connect samples_1.main_out_r -> l6max_1.input_8 with TRS 1/4 (balanced) 3 m
+13. [ ] Connect samples_1.main_out_r -> l6max_1.input_7_r with TRS 1/4 (balanced) 3 m
    - look for: balanced/unbalanced 1/4" pair - correct cabling, level may differ
 
 ### Menus
@@ -80,13 +80,13 @@
    - look for: meter moves, nothing else does
 17. [ ] Play nord_modular_rack_1.out_2 and expect l6max_1.input_2
    - look for: meter moves, nothing else does
-18. [ ] Play cycles_1.main_out_l and expect l6max_1.input_5
+18. [ ] Play cycles_1.main_out_l and expect l6max_1.input_5_l
    - look for: meter moves, nothing else does
-19. [ ] Play cycles_1.main_out_r and expect l6max_1.input_6
+19. [ ] Play cycles_1.main_out_r and expect l6max_1.input_5_r
    - look for: meter moves, nothing else does
-20. [ ] Play samples_1.main_out_l and expect l6max_1.input_7
+20. [ ] Play samples_1.main_out_l and expect l6max_1.input_7_l
    - look for: meter moves, nothing else does
-21. [ ] Play samples_1.main_out_r and expect l6max_1.input_8
+21. [ ] Play samples_1.main_out_r and expect l6max_1.input_7_r
    - look for: meter moves, nothing else does
 22. [ ] Channels 1, 2, 3, 4 answer two units
    - look for: layering on purpose - not a mistake
@@ -153,18 +153,18 @@ No documented default (set by ear): SETTINGS > MIDI > SYNC > PCH IN, SETTINGS > 
 | MENU > MIDI > MIDI Out Mode | `Out` | rig |
 | MENU > MIDI > MIDI Channel | `16` | rig |
 | MENU > MIDI > MIDI Clock Source | `MIDI IN` | rig |
-| INPUT 1 - phantom | `off` | rig |
-| INPUT 2 - phantom | `off` | rig |
-| INPUT 1 - pad_minus_20 | `on` | rig |
-| INPUT 2 - pad_minus_20 | `on` | rig |
-| INPUT 5 (stereo 5/6, L) - pad_minus_20 | `on` | rig |
-| INPUT 6 (stereo 5/6, R) - pad_minus_20 | `on` | rig |
-| INPUT 7 (stereo 7/8, L/MONO) - pad_minus_20 | `on` | rig |
-| INPUT 8 (stereo 7/8, R) - pad_minus_20 | `on` | rig |
-| INPUT 5 (stereo 5/6, L) - mono | `off` | rig |
-| INPUT 6 (stereo 5/6, R) - mono | `off` | rig |
-| INPUT 7 (stereo 7/8, L/MONO) - usb_1_2_source | `off` | rig |
-| INPUT 8 (stereo 7/8, R) - usb_3_4_source | `off` | rig |
+| Channel 1 (mono) - phantom | `off` | rig |
+| Channel 2 (mono) - phantom | `off` | rig |
+| Channel 1 (mono) - pad_minus_20 | `on` | rig |
+| Channel 2 (mono) - pad_minus_20 | `on` | rig |
+| Channel 5 (stereo, 5L/5R) - pad_minus_20 | `on` | rig |
+| Channel 6 (stereo, 6L/6R) - pad_minus_20 | `on` | rig |
+| Channel 7 (stereo, 7L=MONO) - pad_minus_20 | `on` | rig |
+| Channel 8 (stereo, 8L=MONO) - pad_minus_20 | `on` | rig |
+| Channel 5 (stereo, 5L/5R) - mono | `off` | rig |
+| Channel 6 (stereo, 6L/6R) - mono | `off` | rig |
+| Channel 7 (stereo, 7L=MONO) - usb_1_2_source | `off` | rig |
+| Channel 8 (stereo, 8L=MONO) - usb_3_4_source | `off` | rig |
 
 No documented default (set by ear): MENU > MIDI > MIDI Clock Sync
 

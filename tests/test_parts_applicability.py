@@ -151,9 +151,10 @@ class RealClassTests(unittest.TestCase):
             self.assertIsNone(setting.default, setting.id)
             self.assertEqual(setting.defaults, {}, setting.id)
 
-    def test_cycles_receive_channel_excludes_the_fx_lane(self):
+    def test_cycles_receive_channel_applies_to_every_lane(self):
+        # FX IN is documented for DELAY/REVERB parameters, so the fx lane is included.
         in_channel = next(s for s in self.cycles.part_settings if s.id == "in_channel")
-        self.assertEqual(in_channel.parts, ["t1", "t2", "t3", "t4", "t5", "t6"])
+        self.assertEqual(in_channel.parts, [])
 
     def test_cycles_send_channel_stays_unfiltered(self):
         out_channel = next(s for s in self.cycles.part_settings if s.id == "out_channel")
@@ -223,9 +224,9 @@ class ValidatorTests(unittest.TestCase):
         report = self._validate("l6max_1", {"ch9.phantom": "on"})
         self.assertEqual(self._codes(report), ["PART_UNKNOWN"])
 
-    def test_fx_lane_has_no_receive_channel(self):
+    def test_fx_lane_accepts_a_receive_channel(self):
         report = self._validate("cycles_1", {"fx.in_channel": 3})
-        self.assertEqual(self._codes(report), ["SETTING_NOT_APPLICABLE"])
+        self.assertEqual(self._codes(report), [])
 
     def test_track_receive_channel_still_validates(self):
         report = self._validate("cycles_1", {"t2.in_channel": 3})

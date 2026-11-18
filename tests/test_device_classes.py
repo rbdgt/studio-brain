@@ -278,6 +278,62 @@ class SchemaLinkTests(unittest.TestCase):
                 )
 
 
+class PortPairingTests(unittest.TestCase):
+    @staticmethod
+    def _device(ports):
+        return {"identity": {"manufacturer": "t", "model": "pair"}, "ports": ports}
+
+    @staticmethod
+    def _port(pid, pair_with=None):
+        port = {"id": pid, "label": pid.upper(), "dir": "in", "signal": "audio", "connector": "ts_1_4"}
+        if pair_with:
+            port["pair_with"] = pair_with
+        return port
+
+    def test_symmetric_pair_is_valid(self):
+        device = DeviceDefinition.model_validate(
+            self._device([self._port("l", "r"), self._port("r", "l")])
+        )
+        self.assertEqual(device.ports[0].pair_with, "r")
+
+    def test_asymmetric_pair_is_rejected(self):
+        with self.assertRaises(ValidationError) as ctx:
+            DeviceDefinition.model_validate(self._device([self._port("l", "r"), self._port("r")]))
+        self.assertIn("must be symmetric", str(ctx.exception))
+
+    def test_unknown_pair_target_is_rejected(self):
+        with self.assertRaises(ValidationError) as ctx:
+            DeviceDefinition.model_validate(self._device([self._port("l", "nope")]))
+        self.assertIn("unknown port", str(ctx.exception))
+
+
+class OctatrackClassTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.device = DeviceDefinition.model_validate(load_raw(ROOT / "devices" / "elektron_octatrack_mk2.yaml"))
+        cls.by_id = {setting.id: setting for setting in cls.device.part_settings}
+
+    def test_input_source_options_match_the_src_screen(self):
+        self.assertEqual(self.by_id["in_ab_source"].options, ["-", "AB", "A", "B", "A+B"])
+        self.assertEqual(self.by_id["in_cd_source"].options, ["-", "CD", "C", "D", "C+D"])
+
+    def test_machine_options(self):
+        self.assertEqual(
+            self.by_id["machine"].options,
+            ["FLEX", "STATIC", "THRU", "NEIGHBOR", "PICKUP", "MASTER"],
+        )
+
+    def test_track_settings_cover_every_audio_track(self):
+        audio_tracks = [part.id for part in self.device.parts if part.kind == "audio_track"]
+        self.assertEqual(len(audio_tracks), 8)
+        for setting_id in ("machine", "in_ab_source", "in_cd_source", "trig_channel"):
+            self.assertEqual(self.by_id[setting_id].parts, audio_tracks, setting_id)
+
+    def test_inputs_are_four_separate_jacks(self):
+        ids = [port.id for port in self.device.ports if port.id.startswith("input_")]
+        self.assertEqual(ids, ["input_a", "input_b", "input_c", "input_d"])
+
+
 class RepositoryDataTests(unittest.TestCase):
     def test_inventory_validates_and_points_at_a_real_setup(self):
         inventory = Inventory.model_validate(load_raw(ROOT / "inventory.yaml"))

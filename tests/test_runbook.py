@@ -70,10 +70,10 @@ SETTINGS = {
 }
 
 CONNECTIONS = [
-    {"id": "audio_1", "signal": "audio", "from": "cycles_1.main_out_l", "to": "l6max_1.input_5", "cable": "TRS 1/4 (balanced) 3 m"},
-    {"id": "audio_2", "signal": "audio", "from": "cycles_1.main_out_r", "to": "l6max_1.input_6", "cable": "TRS 1/4 (balanced) 3 m"},
-    {"id": "audio_3", "signal": "audio", "from": "samples_1.main_out_l", "to": "l6max_1.input_7", "cable": "TRS 1/4 (balanced) 3 m"},
-    {"id": "audio_4", "signal": "audio", "from": "samples_1.main_out_r", "to": "l6max_1.input_8", "cable": "TRS 1/4 (balanced) 3 m"},
+    {"id": "audio_1", "signal": "audio", "from": "cycles_1.main_out_l", "to": "l6max_1.input_5_l", "cable": "TRS 1/4 (balanced) 3 m"},
+    {"id": "audio_2", "signal": "audio", "from": "cycles_1.main_out_r", "to": "l6max_1.input_5_r", "cable": "TRS 1/4 (balanced) 3 m"},
+    {"id": "audio_3", "signal": "audio", "from": "samples_1.main_out_l", "to": "l6max_1.input_7_l", "cable": "TRS 1/4 (balanced) 3 m"},
+    {"id": "audio_4", "signal": "audio", "from": "samples_1.main_out_r", "to": "l6max_1.input_7_r", "cable": "TRS 1/4 (balanced) 3 m"},
     {"id": "audio_5", "signal": "audio", "from": "nord_modular_rack_1.out_1", "to": "l6max_1.input_1", "cable": "TS 1/4 5 m"},
     {"id": "audio_6", "signal": "audio", "from": "nord_modular_rack_1.out_2", "to": "l6max_1.input_2", "cable": "TS 1/4 5 m"},
     {"id": "midi_1", "signal": "midi", "from": "nord_modular_rack_1.midi_out", "to": "cycles_1.midi_in", "cable": "DIN-5 to 3.5 mm TRS Type A adapter"},

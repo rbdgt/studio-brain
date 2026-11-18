@@ -38,33 +38,69 @@ ports:
     connector: "combo_xlr_trs"
     notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB."
 
-  - id: "input_5"
-    label: "INPUT 5 (L of stereo pair 5/6)"
+  - id: "input_5_l"
+    label: "INPUT 5L"
     dir: "in"
     signal: "audio"
     connector: "ts_1_4"
-    notes: "Line-level stereo channel, TS plugs intended. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB; impedance >= 30 kOhm. The MONO button turns INPUT 5/6 into two independent mono inputs."
+    pair_with: "input_5_r"
+    notes: "Left jack of stereo channel 5 (TS). The MONO button for channel 5 turns the channel into a mono input."
 
-  - id: "input_6"
-    label: "INPUT 6 (R of stereo pair 5/6)"
+  - id: "input_5_r"
+    label: "INPUT 5R"
     dir: "in"
     signal: "audio"
     connector: "ts_1_4"
-    notes: "Line-level stereo channel, TS plugs intended. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. Split to mono on the MONO button."
+    pair_with: "input_5_l"
+    notes: "Right jack of stereo channel 5 (TS)."
 
-  - id: "input_7"
-    label: "INPUT 7 (L(MONO) of stereo pair 7/8)"
+  - id: "input_6_l"
+    label: "INPUT 6L"
     dir: "in"
     signal: "audio"
     connector: "ts_1_4"
-    notes: "Line-level stereo channel, TS plugs. Connect a mono source to the L (MONO) jack. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. This channel can instead take USB 1/2 from a host."
+    pair_with: "input_6_r"
+    notes: "Left jack of stereo channel 6 (TS). The MONO button for channel 6 turns the channel into a mono input - it is a separate button from channel 5."
 
-  - id: "input_8"
-    label: "INPUT 8 (R of stereo pair 7/8)"
+  - id: "input_6_r"
+    label: "INPUT 6R"
     dir: "in"
     signal: "audio"
     connector: "ts_1_4"
-    notes: "Line-level stereo channel, TS plugs. Max input +4 dBu at PAD 0 dB, +24 dBu at PAD -20 dB. Lighting USB 3/4 as this channel's source DISABLES the INPUT 8 jacks."
+    pair_with: "input_6_l"
+    notes: "Right jack of stereo channel 6 (TS)."
+
+  - id: "input_7_l"
+    label: "INPUT 7L (MONO)"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "input_7_r"
+    notes: "Left jack of stereo channel 7, printed L(MONO). With only this jack patched the channel behaves as mono automatically; no button is involved. The channel can instead source USB 1/2 from a host."
+
+  - id: "input_7_r"
+    label: "INPUT 7R"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "input_7_l"
+    notes: "Right jack of stereo channel 7 (TS). Patching both jacks makes the channel stereo."
+
+  - id: "input_8_l"
+    label: "INPUT 8L (MONO)"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "input_8_r"
+    notes: "Left jack of stereo channel 8, printed L(MONO): with only this jack patched the channel behaves as mono automatically. Selecting USB 3/4 as this channel's source DISABLES the INPUT 8 jacks."
+
+  - id: "input_8_r"
+    label: "INPUT 8R"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "input_8_l"
+    notes: "Right jack of stereo channel 8 (TS). Patching only the R jack gives a stereo channel carrying the right side only."
 
   - id: "aux_send_1"
     label: "AUX SEND 1"
@@ -210,14 +246,14 @@ midi_and_sync:
 # channel_model is deliberately left unset while these lanes carry the
 # per-channel switches.
 parts:
-  - { id: "ch1", label: "INPUT 1", kind: "mixer_channel" }
-  - { id: "ch2", label: "INPUT 2", kind: "mixer_channel" }
-  - { id: "ch3", label: "INPUT 3", kind: "mixer_channel" }
-  - { id: "ch4", label: "INPUT 4", kind: "mixer_channel" }
-  - { id: "ch5", label: "INPUT 5 (stereo 5/6, L)", kind: "mixer_channel" }
-  - { id: "ch6", label: "INPUT 6 (stereo 5/6, R)", kind: "mixer_channel" }
-  - { id: "ch7", label: "INPUT 7 (stereo 7/8, L/MONO)", kind: "mixer_channel" }
-  - { id: "ch8", label: "INPUT 8 (stereo 7/8, R)", kind: "mixer_channel" }
+  - { id: "ch1", label: "Channel 1 (mono)", kind: "mixer_channel" }
+  - { id: "ch2", label: "Channel 2 (mono)", kind: "mixer_channel" }
+  - { id: "ch3", label: "Channel 3 (mono)", kind: "mixer_channel" }
+  - { id: "ch4", label: "Channel 4 (mono)", kind: "mixer_channel" }
+  - { id: "ch5", label: "Channel 5 (stereo, 5L/5R)", kind: "mixer_channel" }
+  - { id: "ch6", label: "Channel 6 (stereo, 6L/6R)", kind: "mixer_channel" }
+  - { id: "ch7", label: "Channel 7 (stereo, 7L=MONO)", kind: "mixer_channel" }
+  - { id: "ch8", label: "Channel 8 (stereo, 8L=MONO)", kind: "mixer_channel" }
 
 part_settings:
   - id: "phantom"
@@ -242,7 +278,7 @@ part_settings:
     kind: "bool"
     parts: ["ch5", "ch6"]
     source: "manual"
-    notes: "The MONO button acts on the INPUT 5/6 pair as a whole: it turns the stereo channel into two independent mono inputs, so both lanes always carry the same state. Factory default not stated."
+    notes: "Channels 5 and 6 each have their own MONO button: it turns that stereo channel into a mono input. The two buttons are independent. Factory default not stated."
 
   - id: "usb_1_2_source"
     kind: "bool"
@@ -312,7 +348,7 @@ quirks_and_gotchas:
   - "The PAD -20 dB switch is what makes the line inputs usable: max input is +4 dBu at PAD 0 dB and +24 dBu at PAD -20 dB. Hi-Z raises the TRS impedance from >= 18 kOhm to >= 1 MOhm for instruments."
   - "Input gain is not adjustable on this unit by design - the dual A/D circuit switches converters instead. Looking for a gain knob wastes time; use PAD, Hi-Z and the channel level."
   - "Channels 7/8 can source USB 1/2 or USB 3/4 from a host, and selecting USB 3/4 DISABLES the INPUT 8 jacks. A silent channel 8 usually means a USB source is still lit."
-  - "The MONO button turns INPUT 5/6 into two independent mono inputs, and mono sources for 7/8 must go into the L (MONO) jack. Channels 5-8 are TS line inputs, not balanced TRS."
+  - "Channels 5 and 6 each have a MONO button; channels 7 and 8 have none - with only the L jack patched they become mono automatically, with both jacks they are stereo, and with only R patched they carry the right side only. Mono sources for 7/8 go into the L (MONO) jack. All eight line jacks are TS, not balanced TRS."
   - "Every path runs at 48 kHz - there is no 44.1 kHz mode anywhere (recorder, interface or internal processing). A 44.1 kHz project must be sample-rate converted, and mismatched rates in the same aggregate setup are a real fault source."
   - "Recording media is microSD/microSDHC/microSDXC, Class 10 or faster, formatted IN the L6max and checked with the built-in card test before a session. The card is not a port in this schema (no connector enum), so it is recorded here."
   - "Battery runtime depends on the battery-type setting matching the installed cells; if it is wrong the runtime meter lies. Alkaline ~1.5 h, NiMH 1900 mAh ~2.5 h, lithium ~5 h for 14-track recording with phantom off."

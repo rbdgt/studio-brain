@@ -63,22 +63,22 @@ connections:
 - id: audio_1
   signal: audio
   from: cycles_1.main_out_l
-  to: l6max_1.input_5
+  to: l6max_1.input_5_l
   cable: TRS 1/4 (balanced) 3 m
 - id: audio_2
   signal: audio
   from: cycles_1.main_out_r
-  to: l6max_1.input_6
+  to: l6max_1.input_5_r
   cable: TRS 1/4 (balanced) 3 m
 - id: audio_3
   signal: audio
   from: samples_1.main_out_l
-  to: l6max_1.input_7
+  to: l6max_1.input_7_l
   cable: TRS 1/4 (balanced) 3 m
 - id: audio_4
   signal: audio
   from: samples_1.main_out_r
-  to: l6max_1.input_8
+  to: l6max_1.input_7_r
   cable: TRS 1/4 (balanced) 3 m
 - id: audio_5
   signal: audio

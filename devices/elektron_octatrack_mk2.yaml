@@ -1,0 +1,403 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "Elektron Music Machines MAV AB"
+  model: "Octatrack MKII"
+  category: ["sampler", "sequencer", "groovebox"]
+  manual_ref: "manuals/elektron_octatrack_mk2.md"
+
+ports:
+  - id: "dc_in"
+    label: "DC In"
+    dir: "in"
+    signal: "power"
+    connector: "barrel_dc"
+    notes: "12 V DC / 2 A, center positive, 5.5 x 2.5 mm. Elektron PSU-3c included."
+
+  - id: "usb"
+    label: "USB"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "USB 2.0 Hi-speed. USB disk mode (Compact Flash shown as mass storage) and OS upgrade only - the manual documents no USB MIDI or USB audio streaming on this port."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+
+  - id: "midi_thru"
+    label: "MIDI THRU"
+    dir: "passive_thru"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Hardware thru: forwards what arrives at MIDI IN."
+
+  - id: "input_a"
+    label: "INPUT A"
+    dir: "in"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+17dBu"
+    pair_with: "input_b"
+    notes: "1/4-inch balanced/unbalanced, +17 dBu peak, 21 kOhm, 106 dB S/N. A and B form one stereo pair when the pair is configured as stereo; each jack can also be a mono input."
+
+  - id: "input_b"
+    label: "INPUT B"
+    dir: "in"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+17dBu"
+    pair_with: "input_a"
+    notes: "Same stage as INPUT A. Stereo or mono depending on the input configuration of the track that uses it."
+
+  - id: "input_c"
+    label: "INPUT C"
+    dir: "in"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+17dBu"
+    pair_with: "input_d"
+    notes: "1/4-inch balanced/unbalanced, +17 dBu peak, 21 kOhm, 106 dB S/N. C and D form the second stereo pair."
+
+  - id: "input_d"
+    label: "INPUT D"
+    dir: "in"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+17dBu"
+    pair_with: "input_c"
+    notes: "Same stage as INPUT C."
+
+  - id: "main_out_l"
+    label: "MAIN OUT L"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+17dBu"
+    notes: "Impedance-balanced, +17 dBu peak, 440 Ohm unbalanced, 104 dB S/N."
+
+  - id: "main_out_r"
+    label: "MAIN OUT R"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+17dBu"
+
+  - id: "cue_out_l"
+    label: "CUE OUT L"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    notes: "Impedance-balanced. The manual states NO output level for CUE OUT, so no level is recorded."
+
+  - id: "cue_out_r"
+    label: "CUE OUT R"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    notes: "Same as CUE OUT L: impedance-balanced, level not stated in the manual."
+
+  - id: "headphones"
+    label: "HEADPHONES"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: "+17dBu"
+    notes: "1/4-inch stereo, +17 dBu peak, 55 Ohm, own HEADPHONES VOL control."
+
+power:
+  source: "external_adapter"
+  dc_voltage_v: 12
+  dc_current_ma: 2000
+  polarity: "center_positive"
+  barrel_size_mm: "5.5 x 2.5"
+  included_psu: "Elektron PSU-3c"
+  consumption_w: "7 W typical"
+
+capabilities:
+  multitimbral_parts: 16
+  architecture_summary: >
+    Eight audio tracks and eight MIDI tracks. Each audio track hosts one machine (Flex, Static, Thru,
+    Neighbor, Pickup; track 8 can be a Master track), two effect slots, an amp page, LFO pages and a track
+    recorder. 44.1 kHz / 24-bit converters, Compact Flash storage, 4 parts per bank, 16 scenes per part,
+    128 patterns per project, crossfader interpolation between scene A and B.
+  tags: ["performance_sampler", "live_looping", "midi_sequencer", "cf_storage", "crossfader"]
+
+control_surface:
+  paradigm: "encoder_and_screen"
+  display: "oled"
+  tactile_inputs:
+    keys_or_pads: "16_trig_keys"
+    aftertouch: false
+    performance_controls: ["crossfader", "scene_a", "scene_b"]
+  dedicated_hands_on:
+    - "Eight track parameter encoders plus dedicated [TRACK PARAMETER] pages"
+    - "Crossfader and 16 scene pads for performance interpolation"
+    - "Dedicated [REC1]/[REC2]/[REC3], [TRACK], [TEMPO] and transport keys"
+  shift_or_menu_buried:
+    - "Project MIDI settings (CONTROL, SYNC, CHANNELS), Turbo status and per-track channels"
+    - "Recorder setup, memory configuration and card management"
+  ergonomic_notes:
+    - "OLED 128 x 64 with one encoder-driven UI; almost every parameter is reached through a page key first."
+
+midi_and_sync:
+  midi_channels: "1-16 per track; the auto channel is separate"
+  clock_rx: true
+  clock_tx: true
+  midi_thru_mode: "hardware_thru_jack"
+  program_change_rx: true
+  key_parameters:
+    - { name: "Track level", cc: 7, range: [0, 127] }
+    - { name: "Track balance", cc: 8, range: [0, 127] }
+    - { name: "Playback param #1", cc: 16, range: [0, 127] }
+    - { name: "Playback param #2", cc: 17, range: [0, 127] }
+    - { name: "Playback param #3", cc: 18, range: [0, 127] }
+    - { name: "Playback param #4", cc: 19, range: [0, 127] }
+    - { name: "Playback param #5", cc: 20, range: [0, 127] }
+    - { name: "Playback param #6", cc: 21, range: [0, 127] }
+    - { name: "Amp param #1 (Attack)", cc: 22, range: [0, 127] }
+    - { name: "Amp param #2 (Hold)", cc: 23, range: [0, 127] }
+    - { name: "Amp param #3 (Release)", cc: 24, range: [0, 127] }
+    - { name: "Amp param #4 (Volume)", cc: 25, range: [0, 127] }
+    - { name: "Amp param #5 (Balance)", cc: 26, range: [0, 127] }
+    - { name: "Amp param #6 (N/A)", cc: 27, range: [0, 127] }
+    - { name: "LFO param #1 (Speed 1)", cc: 28, range: [0, 127] }
+    - { name: "LFO param #2 (Speed 2)", cc: 29, range: [0, 127] }
+    - { name: "LFO param #3 (Speed 3)", cc: 30, range: [0, 127] }
+    - { name: "LFO param #4 (Depth 1)", cc: 31, range: [0, 127] }
+    - { name: "LFO param #5 (Depth 2)", cc: 32, range: [0, 127] }
+    - { name: "LFO param #6 (Depth 3)", cc: 33, range: [0, 127] }
+    - { name: "FX1 param #1", cc: 34, range: [0, 127] }
+    - { name: "FX1 param #2", cc: 35, range: [0, 127] }
+    - { name: "FX1 param #3", cc: 36, range: [0, 127] }
+    - { name: "FX1 param #4", cc: 37, range: [0, 127] }
+    - { name: "FX1 param #5", cc: 38, range: [0, 127] }
+    - { name: "FX1 param #6", cc: 39, range: [0, 127] }
+    - { name: "FX2 param #1", cc: 40, range: [0, 127] }
+    - { name: "FX2 param #2", cc: 41, range: [0, 127] }
+    - { name: "FX2 param #3", cc: 42, range: [0, 127] }
+    - { name: "FX2 param #4", cc: 43, range: [0, 127] }
+    - { name: "FX2 param #5", cc: 44, range: [0, 127] }
+    - { name: "FX2 param #6", cc: 45, range: [0, 127] }
+    - { name: "Track level", cc: 46, range: [0, 127] }
+    - { name: "Cue level", cc: 47, range: [0, 127] }
+    - { name: "Crossfader", cc: 48, range: [0, 127] }
+    - { name: "Track Mute", cc: 49, range: [0, 127] }
+    - { name: "Track Solo", cc: 50, range: [0, 127] }
+    - { name: "Track Cue", cc: 51, range: [0, 127] }
+    - { name: "Track Arm", cc: 52, range: [0, 127] }
+    - { name: "Recorder Arm", cc: 53, range: [0, 127] }
+    - { name: "All Arm", cc: 54, range: [0, 127] }
+    - { name: "Scene A Select", cc: 55, range: [0, 127] }
+    - { name: "Scene B Select", cc: 56, range: [0, 127] }
+    - { name: "Pickup SRC AB level", cc: 57, range: [0, 127] }
+    - { name: "Pickup SRC CD level", cc: 58, range: [0, 127] }
+    - { name: "Note on", cc: 59, range: [0, 127] }
+    - { name: "Note off", cc: 60, range: [0, 127] }
+    - { name: "Send request", cc: 61, range: [0, 127] }
+    - { name: "MIDI Trk 1 Mute", cc: 112, range: [0, 127] }
+    - { name: "MIDI Trk 2 Mute", cc: 113, range: [0, 127] }
+    - { name: "MIDI Trk 3 Mute", cc: 114, range: [0, 127] }
+    - { name: "MIDI Trk 4 Mute", cc: 115, range: [0, 127] }
+    - { name: "MIDI Trk 5 Mute", cc: 116, range: [0, 127] }
+    - { name: "MIDI Trk 6 Mute", cc: 117, range: [0, 127] }
+    - { name: "MIDI Trk 7 Mute", cc: 118, range: [0, 127] }
+    - { name: "MIDI Trk 8 Mute", cc: 119, range: [0, 127] }
+    - { name: "MIDI Trk 1 Solo", cc: 120, range: [0, 127] }
+    - { name: "MIDI Trk 2 Solo", cc: 121, range: [0, 127] }
+    - { name: "MIDI Trk 3 Solo", cc: 122, range: [0, 127] }
+    - { name: "MIDI Trk 4 Solo", cc: 123, range: [0, 127] }
+    - { name: "MIDI Trk 5 Solo", cc: 124, range: [0, 127] }
+    - { name: "MIDI Trk 6 Solo", cc: 125, range: [0, 127] }
+    - { name: "MIDI Trk 7 Solo", cc: 126, range: [0, 127] }
+    - { name: "MIDI Trk 8 Solo", cc: 127, range: [0, 127] }
+
+channel_model: "auto_plus_per_part"
+
+parts:
+  - { id: "t1", label: "Audio Track 1", kind: "audio_track" }
+  - { id: "t2", label: "Audio Track 2", kind: "audio_track" }
+  - { id: "t3", label: "Audio Track 3", kind: "audio_track" }
+  - { id: "t4", label: "Audio Track 4", kind: "audio_track" }
+  - { id: "t5", label: "Audio Track 5", kind: "audio_track" }
+  - { id: "t6", label: "Audio Track 6", kind: "audio_track" }
+  - { id: "t7", label: "Audio Track 7", kind: "audio_track" }
+  - { id: "t8", label: "Audio Track 8 (can be Master)", kind: "audio_track" }
+  - { id: "m1", label: "MIDI Track 1", kind: "midi_track" }
+  - { id: "m2", label: "MIDI Track 2", kind: "midi_track" }
+  - { id: "m3", label: "MIDI Track 3", kind: "midi_track" }
+  - { id: "m4", label: "MIDI Track 4", kind: "midi_track" }
+  - { id: "m5", label: "MIDI Track 5", kind: "midi_track" }
+  - { id: "m6", label: "MIDI Track 6", kind: "midi_track" }
+  - { id: "m7", label: "MIDI Track 7", kind: "midi_track" }
+  - { id: "m8", label: "MIDI Track 8", kind: "midi_track" }
+
+part_settings:
+  - id: "trig_channel"
+    kind: "channel"
+    parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
+    off_allowed: true
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "PROJECT > MIDI > CHANNELS, per audio track: the channel the track responds to and sends on. OFF = the track neither responds to nor sends MIDI. Factory default not stated."
+
+  - id: "midi_channel"
+    kind: "channel"
+    parts: ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8"]
+    off_allowed: true
+    affects: ["midi_in", "midi_out_thru"]
+    source: "manual"
+    notes: "Per MIDI track in MIDI mode. Unassigned is a real state (OS notes mention recording to a MIDI track without an assigned channel as a fixed bug). Factory default not stated."
+
+  - id: "machine"
+    kind: "enum"
+    parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
+    options: ["FLEX", "STATIC", "THRU", "NEIGHBOR", "PICKUP", "MASTER"]
+    source: "manual"
+    notes: "Machine assigned to the audio track. Stored in the PART (4 parts per bank), so the value describes the part used live. MASTER exists only on track 8 and NEIGHBOR only makes sense after a non-empty track. Factory default not stated."
+
+  - id: "in_ab_source"
+    kind: "enum"
+    parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
+    options: ["-", "AB", "A", "B", "A+B"]
+    source: "owner"
+    notes: "SRC screen input selection for the A/B pair, in the order the screen lists it (owner read from the unit). Only meaningful on tracks that ingest audio (THRU, Pickup). Factory default not stated."
+
+  - id: "in_cd_source"
+    kind: "enum"
+    parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
+    options: ["-", "CD", "C", "D", "C+D"]
+    source: "owner"
+    notes: "SRC screen input selection for the C/D pair, in screen order (owner read from the unit). Factory default not stated."
+
+configurable_settings:
+  - id: "auto_channel"
+    menu_path: "PROJECT > MIDI > CHANNELS > AUTO CHANNEL"
+    kind: "channel"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Addresses whichever track is active; data received here can be recorded to the active track in LIVE RECORDING. Factory default not stated."
+
+  - id: "audio_cc_in"
+    menu_path: "PROJECT > MIDI > CONTROL > AUDIO CC IN"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Off = incoming CCs do not affect the audio tracks. Factory default not stated."
+
+  - id: "audio_cc_out"
+    menu_path: "PROJECT > MIDI > CONTROL > AUDIO CC OUT"
+    kind: "enum"
+    options: ["INT", "EXT", "INT+EXT"]
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "INT = knobs change parameters only, no CC sent; EXT = knobs send CC but do not change parameters (local off); INT+EXT = both. Factory default not stated."
+
+  - id: "audio_note_in"
+    menu_path: "PROJECT > MIDI > CONTROL > AUDIO NOTE IN"
+    kind: "enum"
+    options: ["OFF", "STANDARD", "FOLLOW TM", "MAP/TRACK"]
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "How incoming notes trigger audio tracks; STANDARD is the documented default (C.1 note map)."
+
+  - id: "audio_note_out"
+    menu_path: "PROJECT > MIDI > CONTROL > AUDIO NOTE OUT"
+    kind: "enum"
+    options: ["INT", "EXT", "INT+EXT"]
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "What the [TRIG] keys transmit. Factory default not stated."
+
+  - id: "transport_send"
+    menu_path: "PROJECT > MIDI > SYNC > TRANSPORT SEND"
+    kind: "bool"
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "Sends play/stop/continue and song position pointer. Factory default not stated."
+
+  - id: "transport_receive"
+    menu_path: "PROJECT > MIDI > SYNC > TRANSPORT RECEIVE"
+    kind: "bool"
+    affects: ["clock_reception"]
+    source: "manual"
+    notes: "Responds to system realtime transport. Factory default not stated."
+
+  - id: "clock_send"
+    menu_path: "PROJECT > MIDI > SYNC > CLOCK SEND"
+    kind: "bool"
+    affects: ["clock_transmission"]
+    source: "manual"
+    notes: "Transmits MIDI clock. Factory default not stated."
+
+  - id: "clock_receive"
+    menu_path: "PROJECT > MIDI > SYNC > CLOCK RECEIVE"
+    kind: "bool"
+    affects: ["clock_reception"]
+    source: "manual"
+    notes: "Follows external MIDI clock. Factory default not stated."
+
+  - id: "prog_ch_send"
+    menu_path: "PROJECT > MIDI > SYNC > PROG CH SEND"
+    kind: "bool"
+    affects: ["midi_out_thru"]
+    source: "manual"
+    notes: "Sends program change when the active pattern changes, on the channel below. Factory default not stated."
+
+  - id: "prog_ch_receive"
+    menu_path: "PROJECT > MIDI > SYNC > PROG CH RECEIVE"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Queues the matching pattern when a program change arrives; added in OS 1.02 together with bank change handling. Factory default not stated."
+
+  - id: "prog_ch_channel"
+    menu_path: "PROJECT > MIDI > SYNC > CHANNEL"
+    kind: "channel"
+    auto_allowed: true
+    affects: ["midi_out_thru", "midi_in"]
+    source: "manual"
+    notes: "Channel used for outgoing program change; AUTO sends on the first audio-track channel not used by a MIDI track. Factory default not stated."
+
+  - id: "cc_direct_connect"
+    menu_path: "PROJECT > CONTROL > MIDI SEQUENCER > CC DIRECT CONNECT"
+    kind: "bool"
+    affects: ["midi_in", "midi_out_thru"]
+    source: "manual"
+    notes: "On = CCs on the auto/active-track channel go straight to MIDI OUT; Off = CC 36-45 on the auto channel are remapped to the CTRL 1/CTRL 2 pages (C.8). Factory default not stated."
+
+  - id: "turbo_speed"
+    menu_path: "PROJECT > MIDI > TURBO STATUS > CURRENT SPEED"
+    kind: "enum"
+    options: ["X1.0", "X2", "X3.3", "X10"]
+    affects: ["midi_in", "midi_out_thru"]
+    source: "manual"
+    notes: "Turbo negotiation with other Elektron gear, up to 10x. X1.0 appears when no Turbo device is present; the owner's unit has negotiated X10. X2 and X3.3 are named in the OS 1.03B release notes. Factory default not stated."
+
+quirks_and_gotchas:
+  - "The USB port is disk mode / OS upgrade only - no USB MIDI and no USB audio interface. MIDI exists solely on the DIN ports."
+  - "With CLOCK RECEIVE and TRANSPORT RECEIVE both on, the unit waits 16 seconds for clock after start/continue before declaring sync lost: a two-master rig looks like a sluggish transport rather than an error."
+  - "Shared-channel rule (manual 15.2): if an audio track and a MIDI track share a channel, the MIDI track blocks the audio track from SENDING and the audio track blocks the MIDI track from RECEIVING. Keep the two sets of channels apart."
+  - "CC DIRECT CONNECT Off remaps CC 36-45 received on the auto channel onto the CTRL 1/CTRL 2 parameters - a controller sending those numbers does not reach the MIDI out unchanged."
+  - "Turbo falls back to x1.0 when only one side negotiates; mixed Turbo/non-Turbo chains can jitter until negotiation completes."
+  - "CUE OUT is impedance-balanced but the manual states no output level; CUE is also never available from the master track (OS 1.25D note)."
+  - "Everything runs at 44.1 kHz / 24-bit. There is no other sample rate anywhere in the manual."
+  - "Compact Flash is the only storage (fitted card reports 14.91 GB, i.e. a 16 GB card). Card compatibility issues and format-on-device rules are documented in the OS release notes."
+  - "Track recorders share the 85.5 MB sample RAM with Flex samples: bigger record buffers mean fewer/ smaller Flex slots."
+  - "Pickup machines cannot be sequenced or parameter-locked; a new loop can also pull the sequencer tempo to the loop's tempo."
+  - "Machine and input source belong to the PART, not the project: the same track can be a THRU machine in one part and a FLEX in another. A rig description therefore always means the part used live."
+  - "A rig may contain zero THRU tracks - the SRC input selectors only do something on ingest-style machines (THRU, Pickup)."
+  - "MASTER can only be assigned to track 8, and NEIGHBOR only works when the preceding track is non-empty."

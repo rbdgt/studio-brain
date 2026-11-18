@@ -30,3 +30,27 @@ units:
     device_id: "doepfer_drehbank"
     owned: true
     label: "Drehbank"
+
+  - unit_id: "h4midi_1"
+    device_id: "cme_h4midi_wc"
+    owned: true
+    label: "CME H4MIDI WC"
+    firmware: "device V7.0 / host 4.7"
+    notes: "No WIDI Core module fitted. Preset FSHLiveConfig captured in docs/h4midi/."
+
+  - unit_id: "samson_r6a_l_1"
+    device_id: "samson_r6a"
+    owned: true
+    label: "Samson Rubicon R6a (left)"
+
+  - unit_id: "samson_r6a_r_1"
+    device_id: "samson_r6a"
+    owned: true
+    label: "Samson Rubicon R6a (right)"
+
+  - unit_id: "octatrack_1"
+    device_id: "elektron_octatrack_mk2"
+    owned: true
+    label: "Octatrack MKII"
+    firmware: "OS 1.40C"
+    notes: "16 GB Compact Flash fitted (device reports 14.91 GB). OS 1.40C release notes added as manuals/raw/OCTATRACK_OS1.40C_readme.md."

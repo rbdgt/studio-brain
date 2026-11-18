@@ -71,12 +71,12 @@
 <tr><td>midi</td><td><code>cycles_1.midi_out_thru -&gt; samples_1.midi_in</code></td><td>info: at least one end is polarity-agnostic or unset - no polarity requirement enforced</td></tr>
 <tr><td>midi</td><td><code>nord_modular_rack_1.midi_out -&gt; cycles_1.midi_in</code></td><td>info: TRS-to-DIN adapter declared on the connection; info: at least one end is polarity-agnostic or unset - no polarity requirement enforced</td></tr>
 <tr><td>midi</td><td><code>samples_1.midi_out_thru -&gt; l6max_1.midi_in</code></td><td></td></tr>
-<tr><td>audio</td><td><code>cycles_1.main_out_l -&gt; l6max_1.input_5</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
-<tr><td>audio</td><td><code>cycles_1.main_out_r -&gt; l6max_1.input_6</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
+<tr><td>audio</td><td><code>cycles_1.main_out_l -&gt; l6max_1.input_5_l</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
+<tr><td>audio</td><td><code>cycles_1.main_out_r -&gt; l6max_1.input_5_r</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
 <tr><td>audio</td><td><code>nord_modular_rack_1.out_1 -&gt; l6max_1.input_1</code></td><td></td></tr>
 <tr><td>audio</td><td><code>nord_modular_rack_1.out_2 -&gt; l6max_1.input_2</code></td><td></td></tr>
-<tr><td>audio</td><td><code>samples_1.main_out_l -&gt; l6max_1.input_7</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
-<tr><td>audio</td><td><code>samples_1.main_out_r -&gt; l6max_1.input_8</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
+<tr><td>audio</td><td><code>samples_1.main_out_l -&gt; l6max_1.input_7_l</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
+<tr><td>audio</td><td><code>samples_1.main_out_r -&gt; l6max_1.input_7_r</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
 </table>
 <h2>Build order</h2>
 <h3>Place and power</h3>
@@ -116,19 +116,19 @@
 <b>9. Connect nord_modular_rack_1.out_2 -&gt; l6max_1.input_2 with TS 1/4 5 m</b>
 </div></div>
 <div class="step"><div class="box"></div><div>
-<b>10. Connect cycles_1.main_out_l -&gt; l6max_1.input_5 with TRS 1/4 (balanced) 3 m</b>
+<b>10. Connect cycles_1.main_out_l -&gt; l6max_1.input_5_l with TRS 1/4 (balanced) 3 m</b>
 <span class="look">look for: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</span>
 </div></div>
 <div class="step"><div class="box"></div><div>
-<b>11. Connect cycles_1.main_out_r -&gt; l6max_1.input_6 with TRS 1/4 (balanced) 3 m</b>
+<b>11. Connect cycles_1.main_out_r -&gt; l6max_1.input_5_r with TRS 1/4 (balanced) 3 m</b>
 <span class="look">look for: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</span>
 </div></div>
 <div class="step"><div class="box"></div><div>
-<b>12. Connect samples_1.main_out_l -&gt; l6max_1.input_7 with TRS 1/4 (balanced) 3 m</b>
+<b>12. Connect samples_1.main_out_l -&gt; l6max_1.input_7_l with TRS 1/4 (balanced) 3 m</b>
 <span class="look">look for: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</span>
 </div></div>
 <div class="step"><div class="box"></div><div>
-<b>13. Connect samples_1.main_out_r -&gt; l6max_1.input_8 with TRS 1/4 (balanced) 3 m</b>
+<b>13. Connect samples_1.main_out_r -&gt; l6max_1.input_7_r with TRS 1/4 (balanced) 3 m</b>
 <span class="look">look for: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</span>
 </div></div>
 <h3>Menus</h3>
@@ -150,19 +150,19 @@
 <span class="look">look for: meter moves, nothing else does</span>
 </div></div>
 <div class="step"><div class="box"></div><div>
-<b>18. Play cycles_1.main_out_l and expect l6max_1.input_5</b>
+<b>18. Play cycles_1.main_out_l and expect l6max_1.input_5_l</b>
 <span class="look">look for: meter moves, nothing else does</span>
 </div></div>
 <div class="step"><div class="box"></div><div>
-<b>19. Play cycles_1.main_out_r and expect l6max_1.input_6</b>
+<b>19. Play cycles_1.main_out_r and expect l6max_1.input_5_r</b>
 <span class="look">look for: meter moves, nothing else does</span>
 </div></div>
 <div class="step"><div class="box"></div><div>
-<b>20. Play samples_1.main_out_l and expect l6max_1.input_7</b>
+<b>20. Play samples_1.main_out_l and expect l6max_1.input_7_l</b>
 <span class="look">look for: meter moves, nothing else does</span>
 </div></div>
 <div class="step"><div class="box"></div><div>
-<b>21. Play samples_1.main_out_r and expect l6max_1.input_8</b>
+<b>21. Play samples_1.main_out_r and expect l6max_1.input_7_r</b>
 <span class="look">look for: meter moves, nothing else does</span>
 </div></div>
 <div class="step"><div class="box"></div><div>
@@ -233,18 +233,18 @@
 <tr><td>MENU &gt; MIDI &gt; MIDI Out Mode</td><td><code>Out</code></td><td><span class="badge rig">rig</span></td></tr>
 <tr><td>MENU &gt; MIDI &gt; MIDI Channel</td><td><code>16</code></td><td><span class="badge rig">rig</span></td></tr>
 <tr><td>MENU &gt; MIDI &gt; MIDI Clock Source</td><td><code>MIDI IN</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 1 - phantom</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 2 - phantom</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 1 - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 2 - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 5 (stereo 5/6, L) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 6 (stereo 5/6, R) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 7 (stereo 7/8, L/MONO) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 8 (stereo 7/8, R) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 5 (stereo 5/6, L) - mono</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 6 (stereo 5/6, R) - mono</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 7 (stereo 7/8, L/MONO) - usb_1_2_source</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>INPUT 8 (stereo 7/8, R) - usb_3_4_source</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 1 (mono) - phantom</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 2 (mono) - phantom</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 1 (mono) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 2 (mono) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 5 (stereo, 5L/5R) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 6 (stereo, 6L/6R) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 7 (stereo, 7L=MONO) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 8 (stereo, 8L=MONO) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 5 (stereo, 5L/5R) - mono</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 6 (stereo, 6L/6R) - mono</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 7 (stereo, 7L=MONO) - usb_1_2_source</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
+<tr><td>Channel 8 (stereo, 8L=MONO) - usb_3_4_source</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
 </table>
 <div class="floating">No documented default: MENU &gt; MIDI &gt; MIDI Clock Sync</div>
 </div>
