@@ -280,6 +280,8 @@ def connector_issue(from_conn: str, to_conn: str, cable: Optional[str]) -> Optio
         return None  # reported precisely by the polarity check
     if pair <= {"trs_3_5", "trs_3_5_midi_a", "trs_3_5_midi_b"}:
         return None  # same 3.5 mm jack; only the documented polarity differs
+    if "combo_xlr_trs" in pair and pair <= {"combo_xlr_trs", "ts_1_4", "trs_1_4", "xlr"}:
+        return None  # a combo jack accepts TS/TRS 1/4-inch and XLR plugs directly
     if pair & {"din_5"}:
         if "adap" in cable_text or "din" in cable_text:
             return ("info", "ADAPTER_DECLARED", "TRS-to-DIN adapter declared on the connection")

@@ -181,6 +181,25 @@ class ConnectionTests(FixtureCase):
         self.assertEqual(codes(report, "error"), [])
 
 
+    def test_a_combo_input_takes_a_quarter_inch_jack(self):
+        report = self._pair(
+            port("out", "out", "audio", "ts_1_4"),
+            port("in", "in", "audio", "combo_xlr_trs"),
+            "audio",
+        )
+        self.assertEqual(codes(report, "error"), [])
+        self.assertNotIn("CONNECTOR_ADAPTER_REQUIRED", codes(report, "warning"))
+        self.assertNotIn("XLR_ADAPTER_REQUIRED", codes(report, "warning"))
+
+    def test_a_combo_input_takes_an_xlr(self):
+        report = self._pair(
+            port("out", "out", "audio", "xlr"),
+            port("in", "in", "audio", "combo_xlr_trs"),
+            "audio",
+        )
+        self.assertEqual(codes(report, "error"), [])
+        self.assertNotIn("XLR_ADAPTER_REQUIRED", codes(report, "warning"))
+
 class ClockTests(FixtureCase):
     def test_two_clock_masters_warn(self):
         self.fx.device("clock_box", device(midi_and_sync={"clock_tx": True}))
