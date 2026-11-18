@@ -18,6 +18,7 @@ from mcp.server.mcpserver import MCPServer
 
 from schema import DeviceDefinition, Inventory, SetupConfiguration
 from validation import resolved_settings, validate_setup as _validate_setup
+from runbook import RunbookError, build_runbook, render_html, render_markdown
 
 ROOT = Path(__file__).resolve().parent
 mcp = MCPServer("studio-brain")
@@ -160,6 +161,21 @@ def validate_setup(setup_id: str, strict: bool = False, allow_new_gear: bool = F
         payload["ok"] = False
         payload["strict_failure"] = True
     return payload
+
+
+@mcp.tool()
+def get_setup_runbook(setup_id: str, format: str = "markdown") -> dict:
+    """Printable build sheet for one setup (read-only).
+
+    format="markdown" returns the sheet an agent can quote; format="html"
+    returns an A4 page that a browser prints to PDF.
+    """
+    try:
+        book = build_runbook(setup_id, root=ROOT)
+    except RunbookError as exc:
+        return {"error": str(exc), "setup_id": setup_id}
+    text = render_html(book) if format == "html" else render_markdown(book)
+    return {"setup_id": book.setup_id, "format": format, "text": text}
 
 
 if __name__ == "__main__":

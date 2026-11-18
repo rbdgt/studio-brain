@@ -1,0 +1,220 @@
+# Generating things in Studio-Brain
+
+Every artefact in this repo is produced the same way: **a source, a command, a check**. Nothing here is
+hand-waved, and nothing here is a service - the only long-running process is the MCP server, and Cline starts it.
+
+All commands run from the repository root. `python` means your interpreter; with the bundled environment use
+`.\.venv\Scripts\python` instead.
+
+## 0. Environment and the green bar
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\pip install mcp pyyaml pydantic streamlit
+.\.venv\Scripts\pip install docling        # PDF ingestion only
+# or: uv sync                                 (uv.lock is committed)
+```
+
+Run this before and after generating anything:
+
+```powershell
+python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
+python -m unittest discover -s tests -v          # 97 tests
+```
+
+## 1. Quick reference
+
+| I want to generate | Command | Writes |
+| :--- | :--- | :--- |
+| The three JSON schemas | `python schema.py` | `schemas/device.schema.json`, `inventory`, `setup` |
+| Raw text from a PDF manual | `python ingest_manual.py path\to\manual.pdf` | `manuals/raw/<stem>.md` |
+| A normalized manual | agent/human editing, see §4 | `manuals/<device_id>.md` |
+| A device class (GUI) | `streamlit run app.py` | `devices/<device_id>.yaml` |
+| A device class (by hand) | follow `devices/_example.yaml` | `devices/<device_id>.yaml` |
+| A rig | copy `setups/_example.yaml`, edit | `setups/<setup_id>.yaml` |
+| A printable build sheet | `python runbook.py --setup <id>` | stdout, or `--out file` |
+| The committed example sheet | see §7 | `docs/runbook-sample.generated.{md,html}` |
+| A validation report | `python validation.py --setup <id>` | stdout / `--json` |
+
+## 2. JSON schemas (from `schema.py`)
+
+The schemas are **generated**. Never hand-edit `schemas/*.json`; edit `schema.py` instead (the shared list **and**
+the mirrored `Literal`, then regenerate), because the editor autocomplete and the validator must agree.
+
+```powershell
+python schema.py
+```
+
+Writes `schemas/device.schema.json`, `schemas/inventory.schema.json`, `schemas/setup.schema.json`.
+
+Check: `tests/test_schema_generation.py` compares the checked-in files with a fresh export, so a stale schema fails
+the suite. Every YAML points at one of them on line 1; `tests/test_device_classes.py` verifies those paths resolve.
+
+## 3. Raw manual transcripts (PDF -> `manuals/raw/`)
+
+```powershell
+python ingest_manual.py "pdfs_to_process/Some Manual.pdf"
+python ingest_manual.py "pdfs_to_process/Scanned Manual.pdf" --ocr   # image-only PDFs
+```
+
+- One positional argument per PDF; the output name is the PDF stem: `manuals/raw/<stem>.md`.
+- Uses Docling on **CUDA** with table structure enabled. If VRAM runs out, lower `layout_batch_size` /
+  `table_batch_size` at the top of `ingest_manual.py` (16 / 4 are the commented safe values).
+- `docling` is **not** in `pyproject.toml` (it is heavy and GPU-bound). Install it when you need ingestion.
+- `manuals/raw/` is **read-only source of truth**: never edit it during a studio query, only when normalizing.
+
+## 4. Normalized manuals (`manuals/<device_id>.md`)
+
+There is no script for this step - it is judgement work, guided by `manuals/_template.md`. Use **exactly these
+seven headings**, in this order:
+
+1. `## 1. Architecture & Signal Flow`
+2. `## 2. Physical I/O & Electrical Specs`
+3. `## 3. Sync, Clock & MIDI Routing Rules`
+4. `## 4. MIDI CC & NRPN Reference Table`
+5. `## 5. MIDI Implementation Matrix`
+6. `## 6. Global Settings & Key Button Combos`
+7. `## 7. Complete Manual Reference`
+
+Rules: every CC/NRPN row and implementation-matrix row survives **verbatim**; merge Docling table fragments, strip
+`<!-- image -->` artefacts and mojibake; drop TOC/legal/index boilerplate; frontmatter carries `device_id`,
+`manufacturer`, `model`, `manual_version`.
+
+Check the section skeleton:
+
+```powershell
+python -c "from pathlib import Path; t=Path('manuals/my_device.md').read_text(encoding='utf-8'); missing=[f'## {n}.' for n in range(1,8) if f'## {n}.' not in t]; print(missing or 'all 7 sections present')"
+```
+
+`tests/test_device_classes.py` also checks that every class's `manual_ref` resolves and keeps all seven headings.
+
+## 5. Device classes (`devices/<device_id>.yaml`)
+
+### Through the GUI
+
+```powershell
+streamlit run app.py
+```
+
+Create or edit a class in the form. Blocks the form cannot edit (`power`, `parts`, `part_settings`,
+`configurable_settings`, `channel_model`) are **preserved verbatim** and shown read-only, and the output is
+validated with `DeviceDefinition` before it is written. `tests/test_builder.py` proves the round-trip is lossless.
+
+### By hand or by agent
+
+1. Copy `devices/_example.yaml` to `devices/<device_id>.yaml`; keep line 1 as
+   `# yaml-language-server: $schema=../schemas/device.schema.json`.
+2. Fill in only documented facts from `manuals/<device_id>.md`: ports, power, capabilities, control surface,
+   MIDI, `configurable_settings` (options + documented default), `parts` + `part_settings`.
+   A class never holds an active menu value.
+3. Validate one file:
+
+```powershell
+python -c "import yaml; from schema import DeviceDefinition; DeviceDefinition.model_validate(yaml.safe_load(open('devices/<device_id>.yaml', encoding='utf-8'))); print('VALID')"
+```
+
+Validate every real class (underscore templates are skipped):
+
+```powershell
+python -c "import glob,os,yaml; from schema import DeviceDefinition; [DeviceDefinition.model_validate(yaml.safe_load(open(p,encoding='utf-8'))) for p in glob.glob('devices/*.yaml') if not os.path.basename(p).startswith('_')]; print('all VALID')"
+```
+
+Checklist: unique port ids; `manual_ref` resolves; lane ids unique; `parts:` filters reference declared lanes;
+no invented CC numbers, connectors, TRS A/B or signal levels; ask the owner 3-5 questions about **physical**
+quirks (jack types, revisions, polarity) - never about how a menu is currently set.
+
+## 6. Units and rigs (`inventory.yaml`, `setups/*.yaml`)
+
+Adding a unit is a two-line edit - there is no generator, by design:
+
+```yaml
+units:
+  - unit_id: "cycles_2"
+    device_id: "elektron_model_cycles"
+    owned: false          # planning candidate until it physically arrives
+```
+
+A rig starts from the template:
+
+```powershell
+Copy-Item setups/_example.yaml setups/my_rig.yaml
+```
+
+Then edit `setup_id`, `participants` (only the settings this rig changes), `connections`
+(`from`/`to` are `<unit_id>.<port_id>`, plus `cable` and optional `gain_staging`), `timebase`, `require_owned`,
+`mode`. Validate:
+
+```powershell
+python validation.py --setup my_rig
+python validation.py --setup my_rig --json
+python validation.py --all --strict
+python validation.py --setup my_rig --allow-new-gear     # proposes unowned/unlisted gear, never writes
+```
+
+Underscore files (`setups/_example.yaml`, `setups/_example_desk.yaml`) are templates: `--all` and `list_setups`
+skip them.
+
+## 7. Build sheets (`runbook.py`)
+
+```powershell
+python runbook.py --setup current_studio                                  # markdown to stdout
+python runbook.py --setup current_studio --format html --out build-sheet.html
+python runbook.py --setup setups/my_rig.yaml --root . --format md --out sheet.md
+```
+
+Content: status from the validator, pre-flight checklist, cable BOM grouped by type plus a per-link table,
+ordered steps (clock chain master-first), setting cards with provenance (rig / factory / floating), channel plan,
+troubleshooting and acquisitions. Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF
+library is involved.
+
+Over MCP: `get_setup_runbook(setup_id, format="markdown")` returns the same text. A code change needs a server
+restart before the tool list changes.
+
+Regenerate the committed example:
+
+```powershell
+python runbook.py --setup setups/_example_desk.yaml --format md   --out docs/runbook-sample.generated.md
+python runbook.py --setup setups/_example_desk.yaml --format html --out docs/runbook-sample.generated.html
+```
+
+`tests/test_runbook.py` compares those two files with a fresh render, so the example cannot drift silently.
+`docs/runbook-sample.html` is the hand-built visual target, not generated.
+
+## 8. MCP server
+
+- The server speaks **stdio**; Cline launches it. The template lives in `docs/mcp-cline-settings.json` and is
+  copied into Cline's machine-local MCP settings.
+- Update `command` and `args` to your checkout: the committed template still shows `C:\Programming\studio-brain`.
+- Restart the server after any code change - tools are registered at startup, so a new tool is invisible until the
+  process is relaunched.
+- Verify with `get_studio_overview` (expect `active_setup: current_studio` and five owned units).
+- Tools: overview, inventory, device profile, list/get setup, effective settings, validation, build sheet.
+
+## 9. Order of operations
+
+```
+PDF            --ingest_manual.py-->      manuals/raw/<stem>.md
+raw            --normalize (7 sections)-> manuals/<device_id>.md
+normalized     --write the class-------> devices/<device_id>.yaml
+class          --add the unit----------> inventory.yaml
+inventory+class--write the rig---------> setups/<setup_id>.yaml
+setup          --validation.py---------> errors / warnings / info + channel map
+setup          --runbook.py------------> printable build sheet
+schemas        --schema.py-------------> schemas/*.json (checked by tests)
+```
+
+Each arrow is one-way. A spec belongs to the class, a value to the setup, existence and ownership to the
+inventory - never the other way round.
+
+## 10. If something goes wrong
+
+| Symptom | Fix |
+| :--- | :--- |
+| `ModuleNotFoundError: docling` | `pip install docling` - it is deliberately not in `pyproject.toml` |
+| CUDA out of memory during ingestion | lower `layout_batch_size` / `table_batch_size` at the top of `ingest_manual.py`, or install a CPU build of docling |
+| `schemas/... is stale or hand-edited` | `python schema.py` |
+| `docs/runbook-sample... is stale` | run the regeneration command quoted in the failure message |
+| MCP tools missing or stale | fix the paths in Cline's MCP settings, then restart the server |
+| `setup 'x' not found` | pass `--setup setups/x.yaml`, or the setup id, and check `--root` |
+| A `_` file seems ignored | by design: underscore means template, skipped by `--all` and `list_setups` |
+| `python` is not the venv | use `.\.venv\Scripts\python`, and quote paths that contain spaces |

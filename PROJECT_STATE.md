@@ -8,21 +8,27 @@ Read this file first, then `.clinerules`. Anything marked **DONE** should not be
 
 | Path | Role |
 | :--- | :--- |
-| `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing 7 read-only tools: overview, inventory, device class, list/get setup, effective settings, validation |
+| `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing 8 read-only tools: overview, inventory, device class, list/get setup, effective settings, validation, build sheet |
 | `schema.py` | Pydantic `DeviceDefinition` + the option lists that drive both validation and the Streamlit dropdowns |
 | `schemas/*.schema.json` | **Generated** from `schema.py` — never hand-edit. `device`, `inventory` and `setup`; every YAML points at one on line 1 |
 | `validation.py` | Cross-layer validator (`--setup`, `--all`, `--strict`, `--allow-new-gear`, `--json`) |
 | `ARCHITECTURE.md` | The binding 3-layer contract (class -> inventory -> setups) |
+| `ROADMAP.md` | Intent and sequence for phases 1-6 — live status stays in this file |
 | `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP entry |
+| `docs/runbook-sample.html` | Hand-built sample of the printable build sheet (format reference for roadmap phase 2) |
+| `docs/GENERATION.md` | Every generator command (schemas, manuals, classes, rigs, build sheets, MCP) |
+| `docs/runbook-sample.generated.md` / `.html` | Generator output for the sample rig; a test fails if it drifts |
 | `app.py` | Streamlit "Hardware YAML Builder" that writes `devices/*.yaml` |
 | `builder.py` | Pure merge/render layer behind `app.py`: overlays the form on the loaded file, preserves blocks the form cannot edit (`power`, `parts`, `part_settings`, `configurable_settings`, `channel_model`) |
-| `tests/` | Stdlib `unittest` regression suite (79 tests): part filters, setting relations, builder round-trip, one test per validator finding, schema freshness + links |
+| `runbook.py` | Build-sheet generator (roadmap phase 2): cable BOM, clock-first steps, setting cards with provenance, channel plan, troubleshooting - Markdown + A4 HTML |
+| `tests/` | Stdlib `unittest` regression suite (97 tests): part filters, setting relations, builder round-trip, runbook, one test per validator finding, schema freshness + links |
 | `manuals/raw/*.md` | Docling transcripts of the PDFs — **read-only, never edit** |
 | `manuals/<device_id>.md` | Normalized 7-section manuals (see `manuals/_template.md`) |
 | `devices/<device_id>.yaml` | **Layer 1** device classes: ports, power, CC map, `configurable_settings`, `parts` |
 | `devices/_example.yaml` | Schema-valid class template (a test enforces it), **not** real gear |
 | `inventory.yaml` | Layer 2: the units that exist (`owned`, availability, `active_setup`) |
 | `setups/<setup_id>.yaml` | Layer 3: one rig — participants' settings + connections |
+| `setups/_example_desk.yaml` | Sample rig behind the generated build-sheet example (template, never the studio) |
 
 Data flows one way: `manuals/raw` -> normalized manual -> `devices/<id>.yaml` (class) -> `inventory.yaml` (unit) -> `setups/<id>.yaml` (rig). See `ARCHITECTURE.md`.
 
@@ -233,15 +239,19 @@ Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (t
 
    **Closed 2026-11-17 (2): the applicability filter landed.** `PartSetting.parts` restricts a setting to declared lanes (empty = every part), the schema rejects filter ids that are not declared parts and `defaults` that point outside the filter, the validator raises **`SETTING_NOT_APPLICABLE`** for a value on a non-applicable lane, and the channel map now lists only `kind: channel` settings so boolean lane switches never masquerade as MIDI channels. Consequently the L6max models `ch1..ch8` as `mixer_channel` parts with `phantom`/`hi_z` (ch1-4), `pad_minus_20` (ch1-8), `mono` (ch5/6) and one USB source per USB lane (ch7 = USB 1/2, ch8 = USB 3/4); `channel_model` stays unset because the mixer has one global MIDI channel and no per-channel address. Cycles/Samples `in_channel` is filtered to `t1..t6`, so the `fx` lane can no longer be given a receive channel.
 
-   Still open in the classes: Nord `Global Sync` division and `MIDI VEL SCALE` min/max are not modelled because the manual states no ranges.
+   No class-level gaps remain: the Nord `Global Sync` range (1-32 quarter notes) and the `MIDI VEL SCALE` pair were owner-confirmed and are now modelled, with the ordering rule expressed as `less_than` (see 6c and section 3).
 10. **RESOLVED 2026-11-17:** `app.py` no longer drops `configurable_settings` / `parts` / `part_settings` — see §7 item 1 (the `builder.py` merge layer plus `tests/test_builder.py`).
 
 11. **MCP config is machine-local (2026-11-17).** `docs/mcp-cline-settings.json` is only a **template**: the applied entry lives in Cline's user-profile `cline_mcp_settings.json` (paths in the README). A fresh clone starts with **no server attached**, and a stale entry fails silently — the process exits and no tools appear. The previous machine's entry also pointed at `i:\Programming\studio-brain` and at the removed `fastmcp` import, so it could not have worked even if copied. Verify by calling `get_studio_overview`; expected `active_setup: current_studio` with five owned units. **Verified 2026-11-17:** the owner attached the config and all seven tools answered live — `get_studio_overview`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `get_device_profile` (including the not-found path) and `validate_setup` (`ok: true`, zero errors/warnings). Since `parts` landed, the same rig now reports six `CHANNEL_SHARED` **info** lines (both Elektron units default to channels 1–6) and a populated channel map — sharing is never an error.
 
+12. **FIXED 2026-11-17 - combo jacks demanded an adapter.** `connector_issue()` treated `combo_xlr_trs` like a plain XLR input, so a 1/4-inch TS/TRS cable into L6max INPUT 1-4 produced `CONNECTOR_ADAPTER_REQUIRED` / `XLR_ADAPTER_REQUIRED` warnings. A combo jack accepts XLR and 1/4-inch plugs directly, so that pair now yields no finding; two tests pin it. Found while hand-building `docs/runbook-sample.html`.
+
+13. **DONE 2026-11-17 - build sheet (roadmap phase 2).** `runbook.py` derives the printable sheet from a setup: cable BOM grouped by type, clock-first build order, per-unit setting cards with provenance (rig / factory / floating), channel plan, troubleshooting from the real findings, and acquisitions. Rendered as Markdown (agent) and A4 HTML (browser print to PDF), and exposed as the MCP tool `get_setup_runbook`. `docs/runbook-sample.html` stays the visual reference, and `docs/runbook-sample.generated.{md,html}` holds real generator output (kept in sync by a test). 15 tests cover connection coverage, provenance, clock order, channel plan, print CSS, determinism and read-only behaviour.
+
 ## 8. Validation (run after every device YAML)
 
 ```powershell
-cd c:\Programming\studio-brain
+cd <repo-root>
 python -c "import yaml; from schema import DeviceDefinition; DeviceDefinition.model_validate(yaml.safe_load(open('devices/<device_id>.yaml', encoding='utf-8'))); print('VALID')"
 ```
 
@@ -268,14 +278,16 @@ python validation.py --setup plan --allow-new-gear # propose unowned units (neve
 **Part applicability (added 2026-11-17):** a setup may only set a per-part key on a lane listed in that `part_settings[].parts` filter. `l6max_1.ch5.phantom` is an error (`SETTING_NOT_APPLICABLE`, legal lanes ch1-ch4), `l6max_1.ch9.phantom` is `PART_UNKNOWN`, and `cycles_1.fx.in_channel` no longer silently validates. Regression suite (stdlib `unittest`, no extra dependencies):
 
 ```powershell
-python -m unittest discover -s tests -v     # 79 tests: part filters (21), class hygiene + relations + Nord + schema links (19), validator findings (27), builder round-trip (10), schema freshness (2)
+python -m unittest discover -s tests -v     # 97 tests: part filters (21), class hygiene + relations + Nord + schema links (19), validator findings (29), builder round-trip (10), runbook (16), schema freshness (2)
 ```
 
 Read-only. **Errors** = impossible (unknown unit/port/setting, illegal value, out→out, signal mismatch, Type A↔B, `require_owned` violation, a value on a non-applicable lane, a paired range that crosses its `less_than` bound). **Warnings** = risky (multiple clock masters, inert MIDI cycle, unowned or unavailable unit). **Info** = legal and often deliberate (channel sharing, polarity-agnostic ends, declared adapter). Every report ends with the channel-map line; channel sharing is never an error. The original 15 ad-hoc fixture cases now live permanently in `tests/test_validation_rules.py` (one test per finding, plus the acquisitions and `--allow-new-gear` paths).
 
 ## 9. How to continue tomorrow (ready-made prompt)
 
-> Read `PROJECT_STATE.md`, `ARCHITECTURE.md` and `.clinerules`. The three layers, validator and MCP tools are live (verified through the client). Done: `parts`/`part_settings` on Cycles/Samples, the `parts:` applicability filter, the L6max per-channel switches, a schema-valid `devices/_example.yaml`, `builder.py` (the `app.py` round-trip, with tests), the Nord `global_sync` (1-32 quarter notes) + `vel_scale_min`/`vel_scale_max` pair with the `less_than` constraint, and a **78-test regression base**.
+> Read `PROJECT_STATE.md`, `ARCHITECTURE.md` and `.clinerules`. The three layers, validator and MCP tools are live (verified through the client). Done: `parts`/`part_settings` on Cycles/Samples, the `parts:` applicability filter, the L6max per-channel switches, a schema-valid `devices/_example.yaml`, `builder.py` (the `app.py` round-trip, with tests), the Nord `global_sync` (1-32 quarter notes) + `vel_scale_min`/`vel_scale_max` pair with the `less_than` constraint, and a **96-test regression base**.
+
+**Phase order lives in `ROADMAP.md`** - phase 2 (the printable build sheet) is DONE in `runbook.py`; next is phase 1, the in-memory validator seam that unblocks the canvas. The owner-gated items below are the only exceptions.
 
 **Owner holds two items (2026-11-17) — do NOT do these until explicitly asked:** capturing `setups/current_studio.yaml` (the room is not physically set up yet, and every role/cable must come from the owner) and starting `elektron_octatrack_mk2` (§6d still needs five owner answers). Immediately actionable without the room: (1) decide whether the builder gets *editable* expanders for `power`/`configurable_settings`/`parts`/`part_settings` — today it preserves and displays them, but editing them is still a YAML job; (2) any behaviour change gets a test first.
 

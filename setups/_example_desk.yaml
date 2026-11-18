@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../schemas/setup.schema.json
+# SAMPLE RIG - a formatting and runbook example, never the real studio.
+# Render it with: python runbook.py --setup setups/_example_desk.yaml --format html --out docs/runbook-sample.generated.html
+schema_version: '1.0'
+setup_id: example_desk
+name: Sample desk
+mode: hybrid
+require_owned: true
+timebase:
+  master: nord_modular_rack_1
+  bpm: 118
+participants:
+- unit_id: nord_modular_rack_1
+  settings:
+    clk_source: INT
+    global_sync: 4
+    vel_scale_min: 1
+    vel_scale_max: 112
+    slot_a.channel: 1
+    slot_b.channel: 2
+    slot_c.channel: 3
+    slot_d.channel: 4
+- unit_id: cycles_1
+  settings:
+    clk_in: 'on'
+    clk_out: 'off'
+    inp_from: MID
+    out_to: MID
+    out_thru: THRU
+- unit_id: samples_1
+  settings:
+    clk_in: 'on'
+    clk_out: 'off'
+    inp_from: MID
+    out_to: MID
+    out_thru: THRU
+    out_pol: STD
+    t1.in_channel: 7
+    t2.in_channel: 8
+    t3.in_channel: 9
+    t4.in_channel: 10
+    t5.in_channel: 11
+    t6.in_channel: 12
+- unit_id: l6max_1
+  settings:
+    midi_channel: 16
+    midi_clock_source: MIDI IN
+    midi_out_mode: Out
+    mixer_control_via_midi: 'off'
+    ch1.pad_minus_20: 'on'
+    ch2.pad_minus_20: 'on'
+    ch1.phantom: 'off'
+    ch2.phantom: 'off'
+    ch5.pad_minus_20: 'on'
+    ch6.pad_minus_20: 'on'
+    ch7.pad_minus_20: 'on'
+    ch8.pad_minus_20: 'on'
+    ch5.mono: 'off'
+    ch6.mono: 'off'
+    ch7.usb_1_2_source: 'off'
+    ch8.usb_3_4_source: 'off'
+connections:
+- id: audio_1
+  signal: audio
+  from: cycles_1.main_out_l
+  to: l6max_1.input_5
+  cable: TRS 1/4 (balanced) 3 m
+- id: audio_2
+  signal: audio
+  from: cycles_1.main_out_r
+  to: l6max_1.input_6
+  cable: TRS 1/4 (balanced) 3 m
+- id: audio_3
+  signal: audio
+  from: samples_1.main_out_l
+  to: l6max_1.input_7
+  cable: TRS 1/4 (balanced) 3 m
+- id: audio_4
+  signal: audio
+  from: samples_1.main_out_r
+  to: l6max_1.input_8
+  cable: TRS 1/4 (balanced) 3 m
+- id: audio_5
+  signal: audio
+  from: nord_modular_rack_1.out_1
+  to: l6max_1.input_1
+  cable: TS 1/4 5 m
+- id: audio_6
+  signal: audio
+  from: nord_modular_rack_1.out_2
+  to: l6max_1.input_2
+  cable: TS 1/4 5 m
+- id: midi_1
+  signal: midi
+  from: nord_modular_rack_1.midi_out
+  to: cycles_1.midi_in
+  cable: DIN-5 to 3.5 mm TRS Type A adapter
+- id: midi_2
+  signal: midi
+  from: cycles_1.midi_out_thru
+  to: samples_1.midi_in
+  cable: 3.5 mm TRS stereo 1 m
+- id: midi_3
+  signal: midi
+  from: samples_1.midi_out_thru
+  to: l6max_1.midi_in
+  cable: 3.5 mm TRS stereo 2 m

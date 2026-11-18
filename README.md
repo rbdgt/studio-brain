@@ -54,13 +54,14 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 
 | Path | Role |
 | :--- | :--- |
-| `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing `get_studio_overview`, `get_device_profile`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `validate_setup` |
+| `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing `get_studio_overview`, `get_device_profile`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `validate_setup`, `get_setup_runbook` |
 | `schema.py` | Pydantic `DeviceDefinition` + the option lists that drive validation and the GUI; also the Layer 2/3 models (`Inventory`, `SetupConfiguration`) |
 | `schemas/*.schema.json` | **Generated** from `schema.py` — never hand-edit (`python schema.py`). `device`, `inventory`, `setup`; every YAML's line 1 points at one |
 | `validation.py` | Cross-layer validator (read-only): `--setup`, `--all`, `--strict`, `--allow-new-gear`, `--json` |
 | `tests/` | Stdlib `unittest` suites: class hygiene + option lists, every validator finding, builder round-trip, schema freshness + links, part filters |
 | `app.py` | Streamlit hardware-YAML builder |
 | `builder.py` | Pure merge/render layer behind `app.py` (round-trip safe; unit-tested) |
+| `runbook.py` | Build-sheet generator: Markdown for the agent, A4 HTML for print (`--setup <id> --format html --out sheet.html`) |
 | `ingest_manual.py` | Docling PDF → markdown pipeline (GPU by default, `--ocr` to force OCR) |
 | `manuals/raw/*.md` | Raw Docling transcripts — **read-only source of truth** |
 | `manuals/<device_id>.md` | Normalized manuals in the fixed 7-section format |
@@ -69,7 +70,12 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `devices/_example.yaml` | Schema-valid class template — **not** physical gear (a test keeps it valid) |
 | `inventory.yaml`, `setups/` | Layer 2 (units, ownership) and Layer 3 (rigs) — see `ARCHITECTURE.md` |
 | `ARCHITECTURE.md` | The binding 3-layer contract |
+| `ROADMAP.md` | Intent and sequence: phases, done-criteria, open decisions |
 | `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP config |
+| `docs/runbook-sample.html` | Hand-built print-ready sample build sheet (format reference for roadmap phase 2) |
+| `docs/GENERATION.md` | **Every generator command**: schemas, raw manuals, normalized manuals, device classes, rigs, build sheets, MCP |
+| `docs/runbook-sample.generated.md` / `.html` | Real generator output for the sample rig, kept in sync by a test |
+| `setups/_example_desk.yaml` | The sample rig behind that example (template, never the studio) |
 | `PROJECT_STATE.md` | Session handoff: what's done, what's next, open questions |
 
 ## Workflow 1 — normalize a manual
@@ -104,7 +110,8 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 ```powershell
 python schema.py                          # regenerate the three JSON schemas after any model edit
 python validation.py --all --strict       # every rig: warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v   # 79 tests: parts/relations, builder round-trip, validator rules, class hygiene, schema freshness + links
+python -m unittest discover -s tests -v   # 97 tests: parts/relations, builder, runbook, validator rules, class hygiene, schema freshness + links
+python runbook.py --setup current_studio --format html --out build-sheet.html
 ```
 
 ## Schema highlights

@@ -1,0 +1,137 @@
+# Studio-Brain Roadmap
+
+_Intent and sequence. This file says **what we plan to build, in what order, and when a phase is done**._
+_It does not track status (that is `PROJECT_STATE.md`) and it may not contradict the binding contract (`ARCHITECTURE.md`)._
+
+## 1. North star
+
+One dataset, two clients:
+
+- **a human on a canvas** - drag gear, connect it, get told immediately when the rig cannot work;
+- **an agent over MCP** - propose a rig, including gear that is not owned yet.
+
+Both read the same three layers and are judged by the same validator, so a human and an agent can never disagree about whether a patch is legal. Everything else in this repo serves that.
+
+## 2. Baseline (what already exists)
+
+- 5 device classes (`devices/`), 6 normalized manuals (`manuals/`), 1 inventory with 5 owned units.
+- `validation.py`: one read-only cross-layer validator (CLI + JSON), with a channel map and acquisitions.
+- `server.py`: 7 read-only MCP tools on top of the same functions.
+- `builder.py` + `app.py`: a device-class builder that is round-trip safe.
+- `tests/`: 97 stdlib tests (part filters, paired ranges, builder round-trip, every validator finding, class hygiene, schema freshness + schema links).
+- Generated schemas in `schemas/`; every YAML points at one on line 1.
+- A print-ready sample build sheet in `docs/runbook-sample.html` - the target format for phase 2.
+
+Green bar for every phase: `python validation.py --all --strict` OK **and** `python -m unittest discover -s tests` OK.
+
+## 3. Phases
+
+| Phase | Outcome | Size | Blocked by |
+| :--- | :--- | :--- | :--- |
+| 0 | Foundation: classes, inventory, validator, MCP, tests | **DONE** | - |
+| 1 | Validator can judge an **in-memory** setup, plus one port-to-port check | S | - |
+| 2 | **Build sheet**: a printable, ordered runbook generated from a setup | **DONE** | - |
+| 3 | Canvas that **renders** an existing setup and paints live findings | M | 2 |
+| 4 | Canvas that **edits** (drag, connect, set values) and saves the YAML | M | 3 |
+| 5 | **Suggestions**: turn findings into concrete offers | M/L | 4 |
+| 6 | Real data: capture the studio rig; onboard the Octatrack | S/M | owner availability |
+| 7 | Backlog: further gear, manual pipeline, acquisition planning | - | - |
+
+### Phase 1 - Live validation seam
+
+**Goal:** a canvas can validate an unsaved graph, and can ask "may this cable go here?" without building a rig.
+
+- Split `validate_setup()` into `load...` + `validate_configuration(setup, devices, units, ...)`, keeping the CLI/MCP signatures unchanged. One validator, two entry points.
+- Expose `port_link_ok(device_a, port_a, device_b, port_b) -> verdict`, reusing `port_signal_ok`, `direction_ok` and `connector_issue` (which already returns severity + code + message).
+- Keep findings machine-addressable: `unit_id`, `connection_id`, `setting` are set wherever they apply.
+
+**Done when:** a test feeds a `SetupConfiguration` object (never written to disk) and gets the same report as the file-based path; a test proves `port_link_ok` agrees with the validator on a legal pair, a signal mismatch, an `out -> out` pair and a Type A/B mismatch.
+
+### Phase 2 - Build sheet (the printable runbook)
+
+**Goal:** a setup becomes a document you carry into the studio - cable by cable, menu by menu.
+
+- `runbook.py`: a pure generator (no UI). Input: a setup plus the validator report. Output: a structured
+  document (Markdown for the agent) and an A4 print stylesheet (HTML that the browser saves as PDF - no new
+  dependency).
+- Content, in build order: pre-flight safety, cable BOM grouped by type (including adapters and power), ordered
+  steps (clock chain master-first, then audio, then menus), per-unit setting cards with provenance
+  (RIG / FACTORY / UNSET), the channel plan, and troubleshooting drawn from the real findings and quirks.
+- Expose the same generator as an MCP tool (`get_setup_runbook`) so the agent prints exactly what the GUI prints.
+- Reference format: `docs/runbook-sample.html` (a hand-built sample, validated at 0 errors / 0 warnings / 11 notes).
+
+**Done when:** `python runbook.py --setup <setup_id>` writes a sheet whose cable list, setting cards and channel
+plan match the validator report, and a test proves the document mentions every connection and every setting that
+has a resolved value exactly once.
+
+**DONE 2026-11-17:** shipped as `runbook.py` plus the MCP tool `get_setup_runbook`;
+15 tests in `tests/test_runbook.py`. Output checked in at `docs/runbook-sample.generated.{md,html}`; the hand-built `docs/runbook-sample.html` remains the visual target.
+
+### Phase 3 - Canvas, read-only
+
+**Goal:** see a rig, not edit it yet.
+
+- Palette from `inventory.yaml`, nodes from `devices/<device_id>.yaml`, ports as sockets, connections as edges.
+- Every graph change posts to `validate_configuration` and paints findings by `connection_id` / `unit_id` (red error, amber warning, blue info - channel sharing stays blue, never red).
+- Side panels reuse what the validator already computes: channel map, effective settings, acquisitions.
+- Load an existing `setups/<setup_id>.yaml`; no writing yet.
+
+**Done when:** `current_studio.yaml` renders, and every finding the CLI prints appears on the matching node/edge.
+
+### Phase 4 - Canvas, editable
+
+**Goal:** build a rig in the GUI and save it as the same file the validator and MCP consume.
+
+- Drag from the palette, draw cables, delete, and set participant values (class-level editing already exists in `builder.py`).
+- **Layout persistence:** node positions are presentation, not spec. Store them in an optional `layout:` block on the setup (ignored by the validator) or a sibling `setups/<id>.layout.yaml` - decide once and document it in `ARCHITECTURE.md`.
+- Saving writes `setups/<setup_id>.yaml` through the schema model, never through hand-built dictionaries.
+
+**Done when:** a rig built only in the GUI passes `validation.py --strict`, and re-opening it restores the same canvas; the validator never reads layout data.
+
+### Phase 5 - Suggestions
+
+**Goal:** stop at "what is wrong" and start offering "what to do".
+
+- Cables: propose the adapter BOM (Type A/B, TRS/DIN, XLR/jack) from `connector_issue`.
+- Clock: propose a master when none is declared or two compete.
+- Channels: propose a non-conflicting plan from the channel map, keeping deliberate layering.
+- Ownership: turn acquisitions into a priced shortlist (already estimated from `economics`).
+- Suggestions stay **advisory**: they never mutate a setup, and each cites the rule it satisfies.
+
+**Done when:** each suggestion has a test that it appears for the failing case and does not appear for the legal one.
+
+### Phase 6 - Real data (owner-gated)
+
+Independent of the UI, and deliberately after the model is stable:
+
+- **Capture `setups/current_studio.yaml`** from the room: roles, per-unit settings, cabling, clock master. Never assumed - the owner supplies the facts.
+- **Onboard `elektron_octatrack_mk2`** once its five open questions are answered (PROJECT_STATE 6d).
+
+### Phase 7 - Backlog (unordered, not committed)
+
+- More device classes (including the Nord keyboard version as its own class).
+- Manual ingestion (`ingest_manual.py`) without `docling` on the critical path.
+- Acquisition planning: compare two proposed rigs and price the delta.
+- Setup diffing / history (ARCHITECTURE 11 lists this as desirable, not designed).
+
+## 4. Rules that apply to every phase
+
+1. **Contract first:** if a phase needs a new fact, extend `ARCHITECTURE.md`, then `schema.py`, then the data.
+2. **One fact, one place:** no duplicated specs, no active menu values in class files, no layout data in the model.
+3. **Never invent specs:** a missing manual detail stays absent; a suggestion never becomes a silent edit.
+4. **Green bar:** tests plus `--all --strict` before a phase is called done; a new behaviour gets a test.
+5. **Handoff:** each phase ends by updating `PROJECT_STATE.md` (section 7 issues, section 9 next steps).
+
+## 5. Decisions still open
+
+| Decision | Options | Recommendation |
+| :--- | :--- | :--- |
+| Frontend stack | Streamlit flow component / React or Svelte Flow + FastAPI | React Flow + FastAPI; Streamlit stays for class editing |
+| Where layout lives | `layout:` inside the setup / sibling `*.layout.yaml` | `layout:` block, ignored by the validator |
+| GUI write path | write setups directly / export for a human to commit | Write directly, validated through `schema.py` |
+| PDF output | browser print-to-PDF / a PDF library | Browser print: no dependency, identical HTML |
+| Phase 6 timing | now / when the room is ready | When the owner says so - do not assume wiring |
+
+## 6. Out of scope
+
+Patches, projects, samples and plugin state; room geometry beyond node positions; exact pricing (estimates only); multi-user/auth; cloud sync; auto-generated gear.
