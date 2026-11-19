@@ -4,3 +4,9 @@ __pycache__/
 *.pyc
 # Generated session checkpoint: derived from PROJECT_STATE.md, never committed.
 /docs/HANDOFF.md
+# Generated build sheets: a real rig's sheet is derived (python runbook.py --setup <id>).
+# Only the template rig's sample is tracked, so the format cannot drift unnoticed.
+/runbooks/*
+!/runbooks/README.md
+!/runbooks/example_desk.md
+!/runbooks/example_desk.html

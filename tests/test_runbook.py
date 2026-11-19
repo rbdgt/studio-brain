@@ -11,6 +11,8 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import contextlib
+import io
 import shutil
 import tempfile
 import unittest
@@ -19,7 +21,7 @@ from pathlib import Path
 import yaml
 from html import escape
 
-from runbook import RunbookError, build_runbook, main, render_html, render_markdown
+from runbook import RUNBOOKS_DIR, RunbookError, build_runbook, main, output_path, render_html, render_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -246,12 +248,35 @@ class RunbookTests(unittest.TestCase):
         self.assertIn("spare_l6max_1", " ".join(book.acquisitions))
         self.assertIn("Required acquisitions", render_markdown(book))
 
-    def test_cli_writes_a_printable_file(self):
-        target = self.root / "sheet.html"
-        code = main(["--setup", "sample_desk", "--format", "html", "--out", str(target), "--root", str(self.root)])
+    def test_cli_writes_a_printable_file_into_the_runbooks_folder(self):
+        code = main(["--setup", "sample_desk", "--format", "html", "--root", str(self.root)])
         self.assertEqual(code, 0)
-        self.assertTrue(target.exists())
+        target = self.root / "runbooks" / "sample_desk.html"
+        self.assertTrue(target.exists(), "the default destination is <root>/runbooks/<setup_id>.html")
         self.assertIn("@page", target.read_text(encoding="utf-8"))
+
+    def test_out_names_a_directory_and_keeps_the_setup_name(self):
+        elsewhere = self.root / "print"
+        code = main(
+            ["--setup", "sample_desk", "--format", "md", "--out", str(elsewhere), "--root", str(self.root)]
+        )
+        self.assertEqual(code, 0)
+        self.assertTrue((elsewhere / "sample_desk.md").exists())
+
+    def test_stdout_prints_and_writes_nothing(self):
+        folder = self.root / "runbooks"
+        before = sorted(path.name for path in folder.glob("*")) if folder.exists() else []
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = main(["--setup", "sample_desk", "--stdout", "--root", str(self.root)])
+        self.assertEqual(code, 0)
+        self.assertIn("# Build sheet", buffer.getvalue())
+        after = sorted(path.name for path in folder.glob("*")) if folder.exists() else []
+        self.assertEqual(before, after, "--stdout leaves no file behind")
+
+    def test_a_sheet_is_named_after_its_setup_in_the_standard_folder(self):
+        self.assertEqual(output_path("fsh_live", "md"), RUNBOOKS_DIR / "fsh_live.md")
+        self.assertEqual(output_path("fsh_live", "html"), RUNBOOKS_DIR / "fsh_live.html")
 
     def test_unknown_setup_raises(self):
         with self.assertRaises(RunbookError):
@@ -267,18 +292,18 @@ class RunbookTests(unittest.TestCase):
 
     def test_committed_example_matches_the_generator(self):
         book = build_runbook("setups/_example_desk.yaml", root=ROOT)
-        docs = ROOT / "docs"
+        runbooks_dir = ROOT / "runbooks"
         self.assertEqual(
-            (docs / "runbook-sample.generated.md").read_text(encoding="utf-8"),
+            (runbooks_dir / "example_desk.md").read_text(encoding="utf-8"),
             render_markdown(book),
-            "docs/runbook-sample.generated.md is stale - regenerate with: "
-            "python runbook.py --setup setups/_example_desk.yaml --format md --out docs/runbook-sample.generated.md",
+            "runbooks/example_desk.md is stale - regenerate with: "
+            "python runbook.py --setup setups/_example_desk.yaml",
         )
         self.assertEqual(
-            (docs / "runbook-sample.generated.html").read_text(encoding="utf-8"),
+            (runbooks_dir / "example_desk.html").read_text(encoding="utf-8"),
             render_html(book),
-            "docs/runbook-sample.generated.html is stale - regenerate with: "
-            "python runbook.py --setup setups/_example_desk.yaml --format html --out docs/runbook-sample.generated.html",
+            "runbooks/example_desk.html is stale - regenerate with: "
+            "python runbook.py --setup setups/_example_desk.yaml --format html",
         )
 
 

@@ -18,7 +18,7 @@ Both read the same three layers and are judged by the same validator, so a human
 - `validation.py`: one read-only cross-layer validator (CLI + JSON), with a channel map and acquisitions.
 - `server.py`: 7 read-only MCP tools on top of the same functions.
 - `builder.py` + `app.py`: a device-class builder that is round-trip safe.
-- `tests/`: 160 stdlib tests (part filters, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, class hygiene, schema freshness + schema links).
+- `tests/`: 163 stdlib tests (part filters, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, class hygiene, schema freshness + schema links).
 - Generated schemas in `schemas/`; every YAML points at one on line 1.
 - A print-ready sample build sheet in `docs/runbook-sample.html` - the target format for phase 2.
 
@@ -65,7 +65,8 @@ plan match the validator report, and a test proves the document mentions every c
 has a resolved value exactly once.
 
 **DONE 2026-11-17:** shipped as `runbook.py` plus the MCP tool `get_setup_runbook`;
-15 tests in `tests/test_runbook.py`. Output checked in at `docs/runbook-sample.generated.{md,html}`; the hand-built `docs/runbook-sample.html` remains the visual target.
+15 tests in `tests/test_runbook.py`. Output checked in at `runbooks/example_desk.{md,html}` (since 2026-11-19;
+every sheet goes to `runbooks/`); the hand-built `docs/runbook-sample.html` remains the visual target.
 
 ### Phase 3 - Canvas, read-only
 

@@ -61,7 +61,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `tests/` | Stdlib `unittest` suites: class hygiene + option lists, every validator finding, builder round-trip, schema freshness + links, part filters |
 | `app.py` | Streamlit hardware-YAML builder |
 | `builder.py` | Pure merge/render layer behind `app.py` (round-trip safe; unit-tested) |
-| `runbook.py` | Build-sheet generator: Markdown for the agent, A4 HTML for print (`--setup <id> --format html --out sheet.html`) |
+| `runbook.py` | Build-sheet generator: Markdown for the agent, A4 HTML for print; writes `runbooks/<setup_id>.{md,html}` (`--stdout` to print) |
 | `ingest_manual.py` | Docling PDF → markdown pipeline (GPU by default, `--ocr` to force OCR) |
 | `manuals/raw/*.md` | Raw Docling transcripts — **read-only source of truth** |
 | `manuals/<device_id>.md` | Normalized manuals in the fixed 7-section format |
@@ -76,7 +76,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `docs/runbook-sample.html` | Hand-built print-ready sample build sheet (format reference for roadmap phase 2) |
 | `docs/GENERATION.md` | **Every generator command**: schemas, raw manuals, normalized manuals, device classes, rigs, build sheets, MCP |
 | `docs/h4midi/` | H4MIDI WC evidence + decoded format: preset exports, HxMIDI Tools screenshots, `ROUTER-BITS.md`, `FILTER-BITS.md`, `PROBES.md` |
-| `docs/runbook-sample.generated.md` / `.html` | Real generator output for the sample rig, kept in sync by a test |
+| `runbooks/` | **Every generated build sheet**, `runbooks/<setup_id>.{md,html}`; `example_desk.*` is the committed sample, real rigs are gitignored |
 | `setups/_example_desk.yaml` | The sample rig behind that example (template, never the studio) |
 | `PROJECT_STATE.md` | Session handoff: what's done, what's next, open questions |
 
@@ -126,8 +126,8 @@ regenerate. Details in `.clinerules` rule 8 and `docs/GENERATION.md` §8.
 ```powershell
 python schema.py                          # regenerate the three JSON schemas after any model edit
 python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
-python -m unittest discover -s tests -v   # 160 tests: parts/relations, routing, controls, builder, runbook, handoff, live seam, validator rules, class hygiene, schema freshness + links
-python runbook.py --setup current_studio --format html --out build-sheet.html
+python -m unittest discover -s tests -v   # 163 tests: parts/relations, routing, controls, builder, runbook, handoff, live seam, validator rules, class hygiene, schema freshness + links
+python runbook.py --setup current_studio --format html   # writes runbooks/current_studio.html
 python handoff.py --format md --out docs/HANDOFF.md   # checkpoint before a break or a handover
 ```
 

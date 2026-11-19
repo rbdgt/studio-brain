@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 160 tests
+python -m unittest discover -s tests -v          # 163 tests
 ```
 
 ## 1. Quick reference
@@ -32,8 +32,8 @@ python -m unittest discover -s tests -v          # 160 tests
 | A device class (GUI) | `streamlit run app.py` | `devices/<device_id>.yaml` |
 | A device class (by hand) | follow `devices/_example.yaml` | `devices/<device_id>.yaml` |
 | A rig | copy `setups/_example.yaml`, edit | `setups/<setup_id>.yaml` |
-| A printable build sheet | `python runbook.py --setup <id>` | stdout, or `--out file` |
-| The committed example sheet | see §7 | `docs/runbook-sample.generated.{md,html}` |
+| A printable build sheet | `python runbook.py --setup <id>` | `runbooks/<setup_id>.{md,html}` (`--stdout` to print) |
+| The committed example sheet | see §7 | `runbooks/example_desk.{md,html}` |
 | A validation report | `python validation.py --setup <id>` | stdout / `--json` |
 | A session handoff | `python handoff.py` (brief) / `--format md` (checkpoint) | stdout, or `--out docs/HANDOFF.md` |
 
@@ -165,11 +165,18 @@ skip them.
 
 ## 7. Build sheets (`runbook.py`)
 
+Every sheet is written to **`runbooks/`**, named after its setup - one file per rig and format:
+
 ```powershell
-python runbook.py --setup current_studio                                  # markdown to stdout
-python runbook.py --setup current_studio --format html --out build-sheet.html
-python runbook.py --setup setups/my_rig.yaml --root . --format md --out sheet.md
+python runbook.py --setup current_studio                 # -> runbooks/current_studio.md
+python runbook.py --setup current_studio --format html    # -> runbooks/current_studio.html
+python runbook.py --setup fsh_live --stdout               # print it, write nothing
+python runbook.py --setup fsh_live --out D:\print         # another directory, same file name
 ```
+
+`--out` names a **directory**, never a file: the name always comes from `setup_id`, so nobody invents
+`build-sheet-final-2.html` and a rig's sheet is always in the same place. The folder is gitignored except for
+the template rig's sample (below); a real sheet is one command away, so it is never committed.
 
 Content: status from the validator, pre-flight checklist, cable BOM grouped by type plus a per-link table,
 ordered steps (clock chain master-first), setting cards with provenance (rig / factory / floating), channel plan,
@@ -177,18 +184,18 @@ controller maps (one table per controller bank, from `participants[].controls`),
 Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF
 library is involved.
 
-Over MCP: `get_setup_runbook(setup_id, format="markdown")` returns the same text. A code change needs a server
-restart before the tool list changes.
+Over MCP: `get_setup_runbook(setup_id, format="markdown")` returns the same text without writing anything.
+A code change needs a server restart before the tool list changes.
 
-Regenerate the committed example:
+Regenerate the committed sample (the template rig):
 
 ```powershell
-python runbook.py --setup setups/_example_desk.yaml --format md   --out docs/runbook-sample.generated.md
-python runbook.py --setup setups/_example_desk.yaml --format html --out docs/runbook-sample.generated.html
+python runbook.py --setup setups/_example_desk.yaml
+python runbook.py --setup setups/_example_desk.yaml --format html
 ```
 
-`tests/test_runbook.py` compares those two files with a fresh render, so the example cannot drift silently.
-`docs/runbook-sample.html` is the hand-built visual target, not generated.
+`tests/test_runbook.py` compares `runbooks/example_desk.{md,html}` with a fresh render, so the format cannot
+drift silently. `docs/runbook-sample.html` is the hand-built visual target, not generated.
 
 ## 8. Session handoff (`handoff.py`)
 

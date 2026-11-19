@@ -9,8 +9,10 @@ acquisitions from the inventory.
     render_html(book)      -> A4 print sheet; the browser saves it as PDF
 
 CLI:
-    python runbook.py --setup current_studio
-    python runbook.py --setup sample_desk --format html --out build-sheet.html
+    python runbook.py --setup current_studio            # -> runbooks/current_studio.md
+    python runbook.py --setup current_studio --format html
+    python runbook.py --setup current_studio --stdout   # print instead of writing
+    python runbook.py --setup fsh_live --out some/dir   # another directory, same file name
 """
 
 from __future__ import annotations
@@ -40,6 +42,16 @@ from validation import (
 )
 
 ROOT = Path(__file__).resolve().parent
+
+# Every generated build sheet lives here. `_example_desk.yaml` is the template rig,
+# so its sheet is the committed format sample; real rigs' sheets are derived and
+# therefore ignored by git - regenerate instead of committing them.
+RUNBOOKS_DIR = ROOT / "runbooks"
+
+
+def output_path(setup_id: str, fmt: str, directory: Optional[Path] = None) -> Path:
+    """Where a build sheet belongs: `<directory>/<setup_id>.<md|html>`."""
+    return (RUNBOOKS_DIR if directory is None else directory) / f"{setup_id}.{fmt}"
 
 MIDI_SIGNALS = {"midi", "clock"}
 SIGNAL_ORDER = {"power": 0, "midi": 1, "clock": 1, "audio": 2}
@@ -816,7 +828,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Printable build sheet for one setup (read-only).")
     parser.add_argument("--setup", required=True, help="setup_id or path to setups/*.yaml")
     parser.add_argument("--format", choices=("md", "html"), default="md")
-    parser.add_argument("--out", help="write to this file instead of stdout")
+    parser.add_argument("--out", type=Path, default=None, help="output directory (default: runbooks/)")
+    parser.add_argument("--stdout", action="store_true", help="print the sheet instead of writing a file")
     parser.add_argument("--root", default=str(ROOT), help="repository root")
     args = parser.parse_args(argv)
     try:
@@ -825,11 +838,14 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"error: {exc}")
         return 1
     text = render_html(book) if args.format == "html" else render_markdown(book)
-    if args.out:
-        Path(args.out).write_text(text, encoding="utf-8")
-        print(f"wrote {args.out}")
-    else:
+    if args.stdout:
         print(text)
+        return 0
+    directory = args.out if args.out is not None else Path(args.root) / "runbooks"
+    target = output_path(book.setup_id, args.format, directory)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    print(f"wrote {target}")
     return 0
 
 

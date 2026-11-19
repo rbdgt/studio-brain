@@ -1,0 +1,20 @@
+# Runbooks
+
+Every generated build sheet lands here, named after its setup: `runbooks/<setup_id>.md` (for the agent and
+for reading) and `runbooks/<setup_id>.html` (the A4 print sheet - open it and use **Ctrl+P -> A4 -> Save as PDF**).
+
+```powershell
+python runbook.py --setup fsh_live                  # -> runbooks/fsh_live.md
+python runbook.py --setup fsh_live --format html    # -> runbooks/fsh_live.html
+python runbook.py --setup fsh_live --stdout         # print it, write nothing
+python runbook.py --setup fsh_live --out D:\print   # another directory, same file name
+```
+
+- **Derived, never stored.** A sheet is one command away from `setups/<setup_id>.yaml`, so git ignores the real
+  rigs' sheets. Regenerate instead of committing them; if you need something durable, print the HTML to PDF.
+- **`example_desk.md` / `example_desk.html` are committed.** They are the output for the template rig
+  (`setups/_example_desk.yaml`) and `tests/test_runbook.py` fails the moment they drift from the generator.
+- **Never hand-edit a sheet.** Change the setup, then regenerate. A finding you disagree with belongs in
+  `validation.py` (with a test), never patched into the document.
+- The folder holds one file per rig and format: no dated copies, no per-user names. `--stdout` exists for
+  pipes and for agents that want the text without a file.

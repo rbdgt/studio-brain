@@ -41,6 +41,7 @@
 6. **Human-Executed Setup Runbooks & State Sync:**
    - Assume the human physically patches cables and changes hardware menus. Output an ordered, step-by-step checklist grouped into: (1) Physical Patching & Adapters, (2) Gain Staging, (3) Hardware Menu & Sync Config, and (4) DAW/Computer Routing (if used).
    - **Resolution & ownership:** compute each participant's effective settings as `setups/<setup_id>.yaml` → `participants[].settings.<key>` → class `configurable_settings[].default` → floating, and say which values are inherited versus set for this rig. Check `inventory.yaml`: `owned: false` under `require_owned: true` blocks the rig; under `require_owned: false` it becomes a **Required Acquisitions** entry (priced from `economics`, never invented).
+   - **One home for generated sheets:** a build sheet is produced only by `runbook.py`, which writes `runbooks/<setup_id>.{md,html}` (`--stdout` prints instead). Never hand-write or hand-edit a sheet, never write one outside that folder, and remember that a real rig's sheet is gitignored because it is derived - regenerate it rather than committing it.
    - End every setup runbook by asking the user to confirm once patched. On confirmation, update `setups/<setup_id>.yaml` (settings and connections) and point `inventory.yaml` → `active_setup` at it; change `owned`/`availability` only when the physical inventory changes. Nothing else stores current state.
 
 7. **Hardware Gap-Finder (3-Option Proposals):**
