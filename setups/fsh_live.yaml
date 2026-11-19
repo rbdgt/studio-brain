@@ -32,6 +32,7 @@ participants:
       t6.machine: "THRU"
       t6.in_ab_source: "B"
       t6.in_cd_source: "-"
+      t7.machine: "PICKUP"
       t7.trig_channel: 7
       t8.trig_channel: 8
       m1.midi_channel: 9
@@ -268,7 +269,11 @@ connections:
 notes: >
   Desk rig as described by the owner, valid 2026-11-18. Octatrack is the clock and
   transport master at 145 BPM; T1/T5/T6 are THRU tracks fed from CD, A and B
-  respectively. Drehbank carries a custom controller preset in the unit itself, so
+  respectively. T7 is a PICKUP machine whose recorder source is the internal mix:
+  it captures tracks 1-6, so the external audio arriving through the THRU tracks is
+  included (recorder source REC3, not the external inputs). The class models the
+  machine and the SRC input selectors but not the recorder source, so that fact
+  lives here rather than as a setting. Drehbank carries a custom controller preset in the unit itself, so
   no per-CC settings are recorded here yet. Octatrack Turbo shows X10 on the
   unit; the router between the Elektron units may make negotiation fall back to x1.0,
   which the owner accepts as functionally harmless.
