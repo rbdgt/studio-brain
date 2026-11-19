@@ -339,7 +339,7 @@ _Start here: read `docs/HANDOFF.md`, or run `python handoff.py` for a fresh brie
 
 **Phase order lives in `ROADMAP.md`** - phase 1 (the in-memory validation seam: `validate_configuration` / `port_link_ok`) and phase 2 (the printable build sheet) are DONE; next is phase 3, the canvas that renders an existing setup and paints live findings. The owner-gated items below are the only exceptions.
 
-**Next step:** the rig is captured in `setups/fsh_live.yaml` (validated: 0 errors, 0 warnings, strict bar green) and its Drehbank preset is recorded knob by knob in `participants[].controls` (122 assigned knobs, checked against `docs/FSH_LiveSetup.txt`). Remaining data work: the L6max per-channel switch states and a confirm-on-hardware pass for the build sheet.
+**Next step:** start **roadmap phase 3** - a canvas that renders an existing setup (use `setups/fsh_live.yaml`, the real rig) and paints `validate_setup`'s findings on the matching nodes and edges. The seam it needs is done: `validate_configuration()` judges an unsaved graph and `port_link_ok()` answers one candidate cable, both agreeing with the CLI (`tests/test_live_seam.py`). The rig data is current too: `fsh_live` validates with 0 errors and 0 warnings. The remaining *data* work is owner-gated - the L6max per-channel switch states and a confirm-on-hardware pass for the build sheet.
 
 **Owner-supplied facts still pending:** the L6max channel switches (PAD / phantom / MONO) - deliberately left floating in the setup rather than guessed. The Drehbank preset is **no longer** an open fact: `docs/FSH_LiveSetup.txt` is authoritative and `tests/test_controls.py` fails if the setup drifts from it; re-export that file and re-run the test whenever the preset changes.
 
