@@ -160,6 +160,8 @@ channel map: cycles_1 t1=1 t2=3 t3=OFF | cycles_2 t2=3 | shared ch 3: cycles_1.t
 
 `validate_setup(setup_id)` (CLI and MCP) is **read-only** and returns `errors`, `warnings`, `info`, `channel_map`, `acquisitions`, and — only with `--allow-new-gear` — `suggested_inventory_entries`.
 
+**Two entry points, one rule set.** `validate_setup()` loads the three layers and delegates to `validate_configuration(setup, devices, units)`; a canvas or an agent can hand in an unsaved `SetupConfiguration` and get the identical report, findings still addressed by `unit_id`, `connection_id` and `setting`. `port_link_ok(device_a, port_a, device_b, port_b)` answers "may this cable go here?" for one edge - port ids or `Port` objects, optional `cable` and resolved settings - by reusing the same signal, direction, connector and polarity checks, and returns a `LinkVerdict` (`ok`, `codes`, `error_codes`). Asking about a cable therefore never has to build a rig.
+
 | Severity | Meaning | Examples |
 | :--- | :--- | :--- |
 | **error** | impossible or silently broken; blocks the setup | unknown `unit_id`; `device_id` without a class file; undeclared setting key; a value on a lane outside its `parts:` filter; a paired range crossing its `less_than` bound; a routing link on a device that is not programmable, or one that references an unknown port or the wrong direction; value outside `options`/range; dangling `<unit>.<port>`; `out`→`out`; audio↔MIDI; TRS Type A↔B on one cable; `require_owned: true` with an unowned unit; a MIDI cycle with a hop that would forward data (a real loop) |

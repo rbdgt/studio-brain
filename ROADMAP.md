@@ -18,7 +18,7 @@ Both read the same three layers and are judged by the same validator, so a human
 - `validation.py`: one read-only cross-layer validator (CLI + JSON), with a channel map and acquisitions.
 - `server.py`: 7 read-only MCP tools on top of the same functions.
 - `builder.py` + `app.py`: a device-class builder that is round-trip safe.
-- `tests/`: 150 stdlib tests (part filters, paired ranges, builder round-trip, controller maps, session handoff, every validator finding, class hygiene, schema freshness + schema links).
+- `tests/`: 160 stdlib tests (part filters, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, class hygiene, schema freshness + schema links).
 - Generated schemas in `schemas/`; every YAML points at one on line 1.
 - A print-ready sample build sheet in `docs/runbook-sample.html` - the target format for phase 2.
 
@@ -29,7 +29,7 @@ Green bar for every phase: `python validation.py --all --strict` OK **and** `pyt
 | Phase | Outcome | Size | Blocked by |
 | :--- | :--- | :--- | :--- |
 | 0 | Foundation: classes, inventory, validator, MCP, tests | **DONE** | - |
-| 1 | Validator can judge an **in-memory** setup, plus one port-to-port check | S | - |
+| 1 | Validator can judge an **in-memory** setup, plus one port-to-port check | **DONE** | - |
 | 2 | **Build sheet**: a printable, ordered runbook generated from a setup | **DONE** | - |
 | 3 | Canvas that **renders** an existing setup and paints live findings | M | 2 |
 | 4 | Canvas that **edits** (drag, connect, set values) and saves the YAML | M | 3 |

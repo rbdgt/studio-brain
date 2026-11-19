@@ -91,6 +91,31 @@ class Report:
         }
 
 
+@dataclass
+class LinkVerdict:
+    """Answer to "may this cable go here?" - legal, or every reason it is not."""
+
+    ok: bool
+    findings: list[Finding] = field(default_factory=list)
+
+    @property
+    def codes(self) -> list[str]:
+        return [finding.code for finding in self.findings]
+
+    @property
+    def error_codes(self) -> list[str]:
+        """Only what blocks the cable - warnings and info are advisory."""
+        return [finding.code for finding in self.findings if finding.severity == "error"]
+
+    @property
+    def severity(self) -> Optional[str]:
+        """The worst severity present, so a caller can colour an edge."""
+        for level in ("error", "warning", "info"):
+            if any(finding.severity == level for finding in self.findings):
+                return level
+        return None
+
+
 # --------------------------------------------------------------------------- io
 
 
@@ -298,6 +323,102 @@ def connector_issue(from_conn: str, to_conn: str, cable: Optional[str]) -> Optio
 def endpoint_parts(endpoint: str) -> tuple[str, str]:
     unit_id, _, port_id = endpoint.partition(".")
     return unit_id, port_id
+
+
+def class_defaults(device: DeviceDefinition) -> dict[str, Any]:
+    """The documented factory values, used when no rig supplies a participant."""
+    return {setting.id: setting.default for setting in device.configurable_settings}
+
+
+def _resolve_port(device: DeviceDefinition, ref: Any) -> Any:
+    """A port of this device by id or by object; None when it is not one of its ports."""
+    wanted = ref if isinstance(ref, str) else getattr(ref, "id", None)
+    return next((port for port in device.ports if port.id == wanted), None)
+
+
+def _port_name(ref: Any) -> str:
+    return ref if isinstance(ref, str) else str(getattr(ref, "id", ref))
+
+
+def port_link_ok(
+    device_a: DeviceDefinition,
+    port_a: Any,
+    device_b: DeviceDefinition,
+    port_b: Any,
+    *,
+    cable: Optional[str] = None,
+    settings_a: Optional[dict[str, Any]] = None,
+    settings_b: Optional[dict[str, Any]] = None,
+) -> LinkVerdict:
+    """May a cable join these two ports? The validator's own checks, without a rig.
+
+    `port_a` / `port_b` accept a port id or a `Port`. Settings fall back to the
+    documented factory values, because a canvas asks before a rig exists; pass
+    `settings_a` / `settings_b` to ask about a rig's resolved values instead.
+    """
+    left = _resolve_port(device_a, port_a)
+    right = _resolve_port(device_b, port_b)
+    if left is None or right is None:
+        findings: list[Finding] = []
+        if left is None:
+            findings.append(
+                Finding("error", "PORT_UNKNOWN", f"'{_port_name(port_a)}' is not a port of {device_a.identity.model}")
+            )
+        if right is None:
+            findings.append(
+                Finding("error", "PORT_UNKNOWN", f"'{_port_name(port_b)}' is not a port of {device_b.identity.model}")
+            )
+        return LinkVerdict(False, findings)
+
+    findings = []
+    if not direction_ok(left, right):
+        findings.append(
+            Finding(
+                "error",
+                "DIRECTION_INVALID",
+                f"{device_a.identity.model}.{left.id} is '{left.dir}' and {device_b.identity.model}.{right.id} is '{right.dir}'",
+            )
+        )
+    if not port_signal_ok(left.signal, left, right):
+        findings.append(
+            Finding(
+                "error",
+                "SIGNAL_MISMATCH",
+                f"{device_a.identity.model}.{left.id} carries '{left.signal}', "
+                f"but {device_b.identity.model}.{right.id} is '{right.signal}'",
+            )
+        )
+    issue = connector_issue(left.connector, right.connector, cable)
+    if issue is not None:
+        severity, code, message = issue
+        findings.append(Finding(severity, code, message))
+
+    if left.signal == "midi" and right.signal == "midi":
+        polarity_a = effective_polarity(
+            device_a, left, class_defaults(device_a) if settings_a is None else settings_a
+        )
+        polarity_b = effective_polarity(
+            device_b, right, class_defaults(device_b) if settings_b is None else settings_b
+        )
+        if polarity_a and polarity_b and polarity_a != polarity_b:
+            findings.append(
+                Finding(
+                    "error",
+                    "MIDI_POLARITY_MISMATCH",
+                    f"{device_a.identity.model}.{left.id} transmits Type {polarity_a} "
+                    f"but {device_b.identity.model}.{right.id} expects Type {polarity_b}",
+                )
+            )
+        elif polarity_a is None or polarity_b is None:
+            findings.append(
+                Finding(
+                    "info",
+                    "MIDI_POLARITY_AGNOSTIC",
+                    "at least one end is polarity-agnostic or unset - no polarity requirement enforced",
+                )
+            )
+
+    return LinkVerdict(not any(finding.severity == "error" for finding in findings), findings)
 
 
 # ------------------------------------------------------------------- clock/sync
@@ -520,30 +641,24 @@ def acquisition_entry(unit: InventoryUnit, device: DeviceDefinition) -> dict:
 # ------------------------------------------------------------------ orchestration
 
 
-def validate_setup(
-    ref: str,
+def validate_configuration(
+    setup: SetupConfiguration,
+    devices: dict[str, DeviceDefinition],
+    units: dict[str, InventoryUnit],
     *,
-    root: Path = ROOT,
     require_owned: Optional[bool] = None,
     allow_new_gear: bool = False,
+    report: Optional[Report] = None,
 ) -> Report:
-    """Validate one setup against the inventory and device classes. Read-only."""
-    report = Report()
-    setup, problem = load_setup(ref, root)
-    if problem is not None or setup is None:
-        report.errors.append(problem or Finding("error", "SETUP_INVALID", "unreadable setup"))
-        return report
+    """Judge one rig from objects: no files, no writes, no assumptions.
+
+    This is the live seam a canvas uses: hand in the graph being edited and get
+    the same findings the file-based `validate_setup` produces, each addressed by
+    `unit_id`, `connection_id` and `setting`.
+    """
+    if report is None:
+        report = Report()
     report.setup_id = setup.setup_id
-
-    devices, device_problems = load_device_classes(root)
-    report.errors.extend(device_problems)
-
-    inventory, inv_problem = load_inventory(root)
-    if inv_problem is not None or inventory is None:
-        report.errors.append(inv_problem or Finding("error", "INVENTORY_INVALID", "unreadable inventory"))
-        return report
-
-    units = {u.unit_id: u for u in inventory.units}
     owned_required = setup.require_owned if require_owned is None else require_owned
 
     resolved_by_unit: dict[str, dict[str, Any]] = {}
@@ -891,6 +1006,43 @@ def validate_setup(
 
 
 # --------------------------------------------------------------------------- cli
+
+
+def validate_setup(
+    ref: str,
+    *,
+    root: Path = ROOT,
+    require_owned: Optional[bool] = None,
+    allow_new_gear: bool = False,
+) -> Report:
+    """Validate one saved setup against the inventory and device classes. Read-only.
+
+    The loader half of the seam: it reads the three layers, then hands the objects
+    to `validate_configuration`, so a canvas and the CLI are judged by one rule set.
+    """
+    report = Report()
+    setup, problem = load_setup(ref, root)
+    if problem is not None or setup is None:
+        report.errors.append(problem or Finding("error", "SETUP_INVALID", "unreadable setup"))
+        return report
+    report.setup_id = setup.setup_id
+
+    devices, device_problems = load_device_classes(root)
+    report.errors.extend(device_problems)
+
+    inventory, inv_problem = load_inventory(root)
+    if inv_problem is not None or inventory is None:
+        report.errors.append(inv_problem or Finding("error", "INVENTORY_INVALID", "unreadable inventory"))
+        return report
+
+    return validate_configuration(
+        setup,
+        devices,
+        {unit.unit_id: unit for unit in inventory.units},
+        require_owned=require_owned,
+        allow_new_gear=allow_new_gear,
+        report=report,
+    )
 
 
 def _print_report(report: Report, as_json: bool, strict: bool = False) -> None:
