@@ -14,7 +14,7 @@ Both read the same three layers and are judged by the same validator, so a human
 
 ## 2. Baseline (what already exists)
 
-- 9 device classes (`devices/`), 9 normalized manuals (`manuals/`), 1 inventory with 9 owned units.
+- 9 device classes (`devices/`), 9 normalized manuals (`manuals/`), 1 inventory with 10 owned units.
 - `validation.py`: one read-only cross-layer validator (CLI + JSON), with a channel map and acquisitions.
 - `server.py`: 7 read-only MCP tools on top of the same functions.
 - `builder.py` + `app.py`: a device-class builder that is round-trip safe.
