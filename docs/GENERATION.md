@@ -147,7 +147,10 @@ Copy-Item setups/_example.yaml setups/my_rig.yaml
 
 Then edit `setup_id`, `participants` (only the settings this rig changes), `connections`
 (`from`/`to` are `<unit_id>.<port_id>`, plus `cable` and optional `gain_staging`), `timebase`, `require_owned`,
-`mode`. Validate:
+`mode`. A controller's deployed assignments are rig data too: `participants[].controls` takes `bank`, `knob`,
+`channel`, `cc` and optional `range` (with `label`), one entry per assigned knob. Keep the vendor's own config text
+in `docs/` (the Drehbank's is `docs/FSH_LiveSetup.txt`) and let a test compare the two, so the setup cannot drift
+from the hardware. Validate:
 
 ```powershell
 python validation.py --setup my_rig
@@ -169,7 +172,8 @@ python runbook.py --setup setups/my_rig.yaml --root . --format md --out sheet.md
 
 Content: status from the validator, pre-flight checklist, cable BOM grouped by type plus a per-link table,
 ordered steps (clock chain master-first), setting cards with provenance (rig / factory / floating), channel plan,
-troubleshooting and acquisitions. Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF
+controller maps (one table per controller bank, from `participants[].controls`), troubleshooting and acquisitions.
+Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF
 library is involved.
 
 Over MCP: `get_setup_runbook(setup_id, format="markdown")` returns the same text. A code change needs a server

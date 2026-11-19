@@ -1,0 +1,128 @@
+-bn1 -kn1 -ch1 -fu CC -cc 95 -ra 0-127,1 -la 'M:Samples CH1 Level' ; CH1 CC95
+-bn1 -kn2 -ch1 -fu CC -cc 80 -ra 0-127,2 -la 'M:Samples CH1 Decay Time' ; CH1 CC80
+-bn1 -kn3 -ch2 -fu CC -cc 95 -ra 0-127,3 -la 'M:Samples CH2 Level' ; CH2 CC95
+-bn1 -kn4 -ch2 -fu CC -cc 80 -ra 0-127,4 -la 'M:Samples CH2 Decay Time' ; CH2 CC80
+-bn1 -kn5 -ch3 -fu CC -cc 95 -ra 0-127,5 -la 'M:Samples CH3 Level' ; CH3 CC95
+-bn1 -kn6 -ch3 -fu CC -cc 80 -ra 0-127,6 -la 'M:Samples CH3 Decay Time' ; CH3 CC80
+-bn1 -kn7 -ch4 -fu CC -cc 95 -ra 0-127,7 -la 'M:Samples CH4 Level' ; CH4 CC95
+-bn1 -kn8 -ch4 -fu CC -cc 80 -ra 0-127,8 -la 'M:Samples CH4 Decay Time' ; CH4 CC80
+-bn1 -kn9 -ch5 -fu CC -cc 95 -ra 0-127,9 -la 'M:Samples CH5 Level' ; CH5 CC95
+-bn1 -kn10 -ch5 -fu CC -cc 80 -ra 0-127,10 -la 'M:Samples CH5 Decay Time' ; CH5 CC80
+-bn1 -kn11 -ch6 -fu CC -cc 95 -ra 0-127,11 -la 'M:Samples CH6 Level' ; CH6 CC95
+-bn1 -kn12 -ch6 -fu CC -cc 80 -ra 0-127,12 -la 'M:Samples CH6 Decay Time' ; CH6 CC80
+-bn1 -kn13 -ch16 -fu CC -cc 86 -ra 0-127,1 -la 'M:Samples CH16 Del FB' ; CH16 CC86
+-bn1 -kn14 -ch16 -fu CC -cc 88 -ra 0-127,1 -la 'M:Samples CH16 Rev Tone' ; CH16 CC88
+-bn1 -kn15 -ch1 -fu CC -cc 46 -ra 0-127,1 -la 'Octatrack CH1 Track Level' ; CH1 CC46
+-bn1 -kn16 -ch5 -fu CC -cc 46 -ra 0-127,1 -la 'Octatrack CH5 Track Level' ; CH5 CC46
+-bn1 -kn17 -ch1 -fu CC -cc 74 -ra 0-127,1 -la 'M:Samples CH1 Cutoff' ; CH1 CC74
+-bn1 -kn18 -ch1 -fu CC -cc 71 -ra 0-127,1 -la 'M:Samples CH1 Resonance' ; CH1 CC71
+-bn1 -kn19 -ch2 -fu CC -cc 74 -ra 0-127,1 -la 'M:Samples CH2 Cutoff' ; CH2 CC74
+-bn1 -kn20 -ch2 -fu CC -cc 71 -ra 0-127,1 -la 'M:Samples CH2 Resonance' ; CH2 CC71
+-bn1 -kn21 -ch3 -fu CC -cc 74 -ra 0-127,1 -la 'M:Samples CH3 Cutoff' ; CH3 CC74
+-bn1 -kn22 -ch3 -fu CC -cc 71 -ra 0-127,1 -la 'M:Samples CH3 Resonance' ; CH3 CC71
+-bn1 -kn23 -ch4 -fu CC -cc 74 -ra 0-127,1 -la 'M:Samples CH4 Cutoff' ; CH4 CC74
+-bn1 -kn24 -ch4 -fu CC -cc 71 -ra 0-127,1 -la 'M:Samples CH4 Resonance' ; CH4 CC71
+-bn1 -kn25 -ch5 -fu CC -cc 74 -ra 0-127,1 -la 'M:Samples CH5 Cutoff' ; CH5 CC74
+-bn1 -kn26 -ch5 -fu CC -cc 71 -ra 0-127,1 -la 'M:Samples CH5 Resonance' ; CH5 CC71
+-bn1 -kn27 -ch6 -fu CC -cc 74 -ra 0-127,1 -la 'M:Samples CH6 Cutoff' ; CH6 CC74
+-bn1 -kn28 -ch6 -fu CC -cc 71 -ra 0-127,1 -la 'M:Samples CH6 Resonance' ; CH6 CC71
+-bn1 -kn29 -ch1 -fu CC -cc 34 -ra 0-127,1 -la 'Octatrack CH1 FX1 P1' ; CH1 CC34
+-bn1 -kn30 -ch16 -fu CC -cc 87 -ra 0-127,1 -la 'M:Samples CH16 Rev Size' ; CH16 CC87
+-bn1 -kn31 -ch2 -fu CC -cc 46 -ra 0-127,1 -la 'Octatrack CH2 Track Level' ; CH2 CC46
+-bn1 -kn32 -ch6 -fu CC -cc 46 -ra 0-127,1 -la 'Octatrack CH6 Track Level' ; CH6 CC46
+-bn1 -kn33 -ch1 -fu CC -cc 12 -ra 0-127,1 -la 'M:Samples CH1 Del Send' ; CH1 CC12
+-bn1 -kn34 -ch1 -fu CC -cc 13 -ra 0-127,1 -la 'M:Samples CH1 Rev Send' ; CH1 CC13
+-bn1 -kn35 -ch2 -fu CC -cc 12 -ra 0-127,1 -la 'M:Samples CH2 Del Send' ; CH2 CC12
+-bn1 -kn36 -ch2 -fu CC -cc 13 -ra 0-127,1 -la 'M:Samples CH2 Rev Send' ; CH2 CC13
+-bn1 -kn37 -ch3 -fu CC -cc 12 -ra 0-127,1 -la 'M:Samples CH3 Del Send' ; CH3 CC12
+-bn1 -kn38 -ch3 -fu CC -cc 13 -ra 0-127,1 -la 'M:Samples CH3 Rev Send' ; CH3 CC13
+-bn1 -kn39 -ch4 -fu CC -cc 12 -ra 0-127,1 -la 'M:Samples CH4 Del Send' ; CH4 CC12
+-bn1 -kn40 -ch4 -fu CC -cc 13 -ra 0-127,1 -la 'M:Samples CH4 Rev Send' ; CH4 CC13
+-bn1 -kn41 -ch5 -fu CC -cc 12 -ra 0-127,1 -la 'M:Samples CH5 Del Send' ; CH5 CC12
+-bn1 -kn42 -ch5 -fu CC -cc 13 -ra 0-127,1 -la 'M:Samples CH5 Rev Send' ; CH5 CC13
+-bn1 -kn43 -ch6 -fu CC -cc 12 -ra 0-127,1 -la 'M:Samples CH6 Del Send' ; CH6 CC12
+-bn1 -kn44 -ch6 -fu CC -cc 13 -ra 0-127,1 -la 'M:Samples CH6 Rev Send' ; CH6 CC13
+-bn1 -kn45 -ch1 -fu CC -cc 35 -ra 0-127,1 -la 'Octatrack CH1 FX1 P2' ; CH1 CC35
+-bn1 -kn46 -ch2 -fu CC -cc 35 -ra 0-127,1 -la 'Octatrack CH2 FX1 P2' ; CH2 CC35
+-bn1 -kn47 -ch3 -fu CC -cc 46 -ra 0-127,1 -la 'Octatrack CH3 Track Level' ; CH3 CC46
+-bn1 -kn48 -ch7 -fu CC -cc 46 -ra 0-127,1 -la 'Octatrack CH7 Track Level' ; CH7 CC46
+-bn1 -kn49 -fu Off -la '49 Off' ; CH1 OffOff
+-bn1 -kn50 -ch1 -fu CC -cc 14 -ra 0-127,1 -la 'M:Samples CH1 Chance' ; CH1 CC14
+-bn1 -kn51 -fu Off -la '51 Off' ; CH2 OffOff
+-bn1 -kn52 -ch2 -fu CC -cc 14 -ra 0-127,1 -la 'M:Samples CH2 Chance' ; CH2 CC14
+-bn1 -kn53 -fu Off -la '53 Off' ; CH3 OffOff
+-bn1 -kn54 -ch3 -fu CC -cc 14 -ra 0-127,1 -la 'M:Samples CH3 Chance' ; CH3 CC14
+-bn1 -kn55 -fu Off -la '55 Off' ; CH4 OffOff
+-bn1 -kn56 -ch4 -fu CC -cc 14 -ra 0-127,1 -la 'M:Samples CH4 Chance' ; CH4 CC14
+-bn1 -kn57 -fu Off -la '57 Off' ; CH5 OffOff
+-bn1 -kn58 -ch5 -fu CC -cc 14 -ra 0-127,1 -la 'M:Samples CH5 Chance' ; CH5 CC14
+-bn1 -kn59 -fu Off -la '59 Off' ; CH6 OffOff
+-bn1 -kn60 -ch6 -fu CC -cc 14 -ra 0-127,1 -la 'M:Samples CH6 Chance' ; CH6 CC14
+-bn1 -kn61 -ch3 -fu CC -cc 35 -ra 0-127,1 -la 'Octatrack CH3 FX1 P2' ; CH3 CC35
+-bn1 -kn62 -ch4 -fu CC -cc 35 -ra 0-127,1 -la 'Octatrack CH4 FX1 P2' ; CH4 CC35
+-bn1 -kn63 -ch4 -fu CC -cc 46 -ra 0-127,1 -la 'Octatrack CH4 Track Level' ; CH4 CC46
+-bn1 -kn64 -ch8 -fu CC -cc 46 -ra 0-127,1 -la 'Octatrack CH8 Track Level' ; CH8 CC46
+-bn2 -kn1 -ch9 -fu CC -cc 1 -ra 0-127,1 -la 'NordModular CH9 Param 1' ; CH9 CC1
+-bn2 -kn2 -ch9 -fu CC -cc 2 -ra 0-127,1 -la 'NordModular CH9 Param 2' ; CH9 CC2
+-bn2 -kn3 -ch9 -fu CC -cc 3 -ra 0-127,1 -la 'NordModular CH9 Param 3' ; CH9 CC3
+-bn2 -kn4 -ch9 -fu CC -cc 4 -ra 0-127,1 -la 'NordModular CH9 Param 4' ; CH9 CC4
+-bn2 -kn5 -ch10 -fu CC -cc 1 -ra 0-127,1 -la 'NordModular CH10 Param 1' ; CH10 CC1
+-bn2 -kn6 -ch10 -fu CC -cc 2 -ra 0-127,1 -la 'NordModular CH10 Param 2' ; CH10 CC2
+-bn2 -kn7 -ch10 -fu CC -cc 3 -ra 0-127,1 -la 'NordModular CH10 Param 3' ; CH10 CC3
+-bn2 -kn8 -ch10 -fu CC -cc 4 -ra 0-127,1 -la 'NordModular CH10 Param 4' ; CH10 CC4
+-bn2 -kn9 -ch11 -fu CC -cc 1 -ra 0-127,1 -la 'NordModular CH11 Param 1' ; CH11 CC1
+-bn2 -kn10 -ch11 -fu CC -cc 2 -ra 0-127,1 -la 'NordModular CH11 Param 2' ; CH11 CC2
+-bn2 -kn11 -ch11 -fu CC -cc 3 -ra 0-127,1 -la 'NordModular CH11 Param 3' ; CH11 CC3
+-bn2 -kn12 -ch11 -fu CC -cc 4 -ra 0-127,1 -la 'NordModular CH11 Param 4' ; CH11 CC4
+-bn2 -kn13 -ch12 -fu CC -cc 1 -ra 0-127,1 -la 'NordModular CH12 Param 1' ; CH12 CC1
+-bn2 -kn14 -ch12 -fu CC -cc 2 -ra 0-127,1 -la 'NordModular CH12 Param 2' ; CH12 CC2
+-bn2 -kn15 -ch12 -fu CC -cc 3 -ra 0-127,1 -la 'NordModular CH12 Param 3' ; CH12 CC3
+-bn2 -kn16 -ch12 -fu CC -cc 4 -ra 0-127,1 -la 'NordModular CH12 Param 4' ; CH12 CC4
+-bn2 -kn17 -ch9 -fu CC -cc 5 -ra 0-127,1 -la 'NordModular CH9 Param 5' ; CH9 CC5
+-bn2 -kn18 -ch9 -fu CC -cc 6 -ra 0-127,1 -la 'NordModular CH9 Param 6' ; CH9 CC6
+-bn2 -kn19 -ch9 -fu CC -cc 7 -ra 0-127,1 -la 'NordModular CH9 Param 7' ; CH9 CC7
+-bn2 -kn20 -ch9 -fu CC -cc 8 -ra 0-127,1 -la 'NordModular CH9 Param 8' ; CH9 CC8
+-bn2 -kn21 -ch10 -fu CC -cc 5 -ra 0-127,1 -la 'NordModular CH10 Param 5' ; CH10 CC5
+-bn2 -kn22 -ch10 -fu CC -cc 6 -ra 0-127,1 -la 'NordModular CH10 Param 6' ; CH10 CC6
+-bn2 -kn23 -ch10 -fu CC -cc 7 -ra 0-127,1 -la 'NordModular CH10 Param 7' ; CH10 CC7
+-bn2 -kn24 -ch10 -fu CC -cc 8 -ra 0-127,1 -la 'NordModular CH10 Param 8' ; CH10 CC8
+-bn2 -kn25 -ch11 -fu CC -cc 5 -ra 0-127,1 -la 'NordModular CH11 Param 5' ; CH11 CC5
+-bn2 -kn26 -ch11 -fu CC -cc 6 -ra 0-127,1 -la 'NordModular CH11 Param 6' ; CH11 CC6
+-bn2 -kn27 -ch11 -fu CC -cc 7 -ra 0-127,1 -la 'NordModular CH11 Param 7' ; CH11 CC7
+-bn2 -kn28 -ch11 -fu CC -cc 8 -ra 0-127,1 -la 'NordModular CH11 Param 8' ; CH11 CC8
+-bn2 -kn29 -ch12 -fu CC -cc 5 -ra 0-127,1 -la 'NordModular CH12 Param 5' ; CH12 CC5
+-bn2 -kn30 -ch12 -fu CC -cc 6 -ra 0-127,1 -la 'NordModular CH12 Param 6' ; CH12 CC6
+-bn2 -kn31 -ch12 -fu CC -cc 7 -ra 0-127,1 -la 'NordModular CH12 Param 7' ; CH12 CC7
+-bn2 -kn32 -ch12 -fu CC -cc 8 -ra 0-127,1 -la 'NordModular CH12 Param 8' ; CH12 CC8
+-bn2 -kn33 -ch9 -fu CC -cc 9 -ra 0-127,1 -la 'NordModular CH9 Param 9' ; CH9 CC9
+-bn2 -kn34 -ch9 -fu CC -cc 10 -ra 0-127,1 -la 'NordModular CH9 Param 10' ; CH9 CC10
+-bn2 -kn35 -ch9 -fu CC -cc 11 -ra 0-127,1 -la 'NordModular CH9 Param 11' ; CH9 CC11
+-bn2 -kn36 -ch9 -fu CC -cc 12 -ra 0-127,1 -la 'NordModular CH9 Param 12' ; CH9 CC12
+-bn2 -kn37 -ch10 -fu CC -cc 9 -ra 0-127,1 -la 'NordModular CH10 Param 9' ; CH10 CC9
+-bn2 -kn38 -ch10 -fu CC -cc 10 -ra 0-127,1 -la 'NordModular CH10 Param 10' ; CH10 CC10
+-bn2 -kn39 -ch10 -fu CC -cc 11 -ra 0-127,1 -la 'NordModular CH10 Param 11' ; CH10 CC11
+-bn2 -kn40 -ch10 -fu CC -cc 12 -ra 0-127,1 -la 'NordModular CH10 Param 12' ; CH10 CC12
+-bn2 -kn41 -ch11 -fu CC -cc 9 -ra 0-127,1 -la 'NordModular CH11 Param 9' ; CH11 CC9
+-bn2 -kn42 -ch11 -fu CC -cc 10 -ra 0-127,1 -la 'NordModular CH11 Param 10' ; CH11 CC10
+-bn2 -kn43 -ch11 -fu CC -cc 11 -ra 0-127,1 -la 'NordModular CH11 Param 11' ; CH11 CC11
+-bn2 -kn44 -ch11 -fu CC -cc 12 -ra 0-127,1 -la 'NordModular CH11 Param 12' ; CH11 CC12
+-bn2 -kn45 -ch12 -fu CC -cc 9 -ra 0-127,1 -la 'NordModular CH12 Param 9' ; CH12 CC9
+-bn2 -kn46 -ch12 -fu CC -cc 10 -ra 0-127,1 -la 'NordModular CH12 Param 10' ; CH12 CC10
+-bn2 -kn47 -ch12 -fu CC -cc 11 -ra 0-127,1 -la 'NordModular CH12 Param 11' ; CH12 CC11
+-bn2 -kn48 -ch12 -fu CC -cc 12 -ra 0-127,1 -la 'NordModular CH12 Param 12' ; CH12 CC12
+-bn2 -kn49 -ch9 -fu CC -cc 13 -ra 0-127,1 -la 'NordModular CH9 Param 13' ; CH9 CC13
+-bn2 -kn50 -ch9 -fu CC -cc 14 -ra 0-127,1 -la 'NordModular CH9 Param 14' ; CH9 CC14
+-bn2 -kn51 -ch9 -fu CC -cc 15 -ra 0-127,1 -la 'NordModular CH9 Param 15' ; CH9 CC15
+-bn2 -kn52 -ch9 -fu CC -cc 16 -ra 0-127,1 -la 'NordModular CH9 Param 16' ; CH9 CC16
+-bn2 -kn53 -ch10 -fu CC -cc 13 -ra 0-127,1 -la 'NordModular CH10 Param 13' ; CH10 CC13
+-bn2 -kn54 -ch10 -fu CC -cc 14 -ra 0-127,1 -la 'NordModular CH10 Param 14' ; CH10 CC14
+-bn2 -kn55 -ch10 -fu CC -cc 15 -ra 0-127,1 -la 'NordModular CH10 Param 15' ; CH10 CC15
+-bn2 -kn56 -ch10 -fu CC -cc 16 -ra 0-127,1 -la 'NordModular CH10 Param 16' ; CH10 CC16
+-bn2 -kn57 -ch11 -fu CC -cc 13 -ra 0-127,1 -la 'NordModular CH11 Param 13' ; CH11 CC13
+-bn2 -kn58 -ch11 -fu CC -cc 14 -ra 0-127,1 -la 'NordModular CH11 Param 14' ; CH11 CC14
+-bn2 -kn59 -ch11 -fu CC -cc 15 -ra 0-127,1 -la 'NordModular CH11 Param 15' ; CH11 CC15
+-bn2 -kn60 -ch11 -fu CC -cc 16 -ra 0-127,1 -la 'NordModular CH11 Param 16' ; CH11 CC16
+-bn2 -kn61 -ch12 -fu CC -cc 13 -ra 0-127,1 -la 'NordModular CH12 Param 13' ; CH12 CC13
+-bn2 -kn62 -ch12 -fu CC -cc 14 -ra 0-127,1 -la 'NordModular CH12 Param 14' ; CH12 CC14
+-bn2 -kn63 -ch12 -fu CC -cc 15 -ra 0-127,1 -la 'NordModular CH12 Param 15' ; CH12 CC15
+-bn2 -kn64 -ch12 -fu CC -cc 16 -ra 0-127,1 -la 'NordModular CH12 Param 16' ; CH12 CC16

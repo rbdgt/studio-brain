@@ -520,6 +520,27 @@ class SetupPortFilter(FlexModel):
         return self
 
 
+class ControlAssignment(FlexModel):
+    """One physical control mapped to a MIDI message for this rig (knob box, controller)."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    bank: int = Field(..., ge=1, description="Bank/layer number on the controller")
+    knob: int = Field(..., ge=1, description="Control number within the bank")
+    channel: int = Field(..., ge=1, le=16, description="MIDI channel the control sends on")
+    cc: int = Field(..., ge=0, le=127, description="Control change number")
+    range: Optional[list[int]] = Field(default=None, description="[min, max] value range, when the controller states it")
+    label: Optional[str] = Field(default=None, description="Human name written in the controller config")
+
+    @model_validator(mode="after")
+    def _validate_range(self) -> "ControlAssignment":
+        if self.range is None:
+            return self
+        if len(self.range) != 2 or not (0 <= self.range[0] <= self.range[1] <= 127):
+            raise ValueError(f"bank {self.bank} knob {self.knob}: range must be [min, max] inside 0..127")
+        return self
+
+
 class SetupParticipant(FlexModel):
     """One unit inside a setup, with only the settings this rig constrains."""
 
@@ -538,10 +559,18 @@ class SetupParticipant(FlexModel):
     routing: list[SetupRoutingLink] = Field(
         default_factory=list, description="Internal routes this rig requires; only for programmable routing"
     )
+    controls: list[ControlAssignment] = Field(
+        default_factory=list, description="Physical controls mapped for this rig (knob boxes, controllers)"
+    )
     filters: list[SetupPortFilter] = Field(
         default_factory=list, description="Port filters this rig requires; only for programmable routing"
     )
     notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_controls(self) -> "SetupParticipant":
+        _unique_controls(self)
+        return self
 
 
 class SetupConnection(FlexModel):
@@ -553,6 +582,13 @@ class SetupConnection(FlexModel):
     gain_staging: Optional[str] = None
     channel_map: Optional[dict[str, int]] = Field(default=None, description="Source channel -> destination channel")
     notes: Optional[str] = None
+
+
+def _unique_controls(participant: "SetupParticipant") -> None:
+    seen = [(control.bank, control.knob) for control in participant.controls]
+    dupes = sorted({key for key in seen if seen.count(key) > 1})
+    if dupes:
+        raise ValueError(f"{participant.unit_id}: duplicate control assignments {dupes}")
 
 
 class SetupConfiguration(FlexModel):

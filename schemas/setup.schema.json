@@ -1,5 +1,74 @@
 {
   "$defs": {
+    "ControlAssignment": {
+      "additionalProperties": false,
+      "description": "One physical control mapped to a MIDI message for this rig (knob box, controller).",
+      "properties": {
+        "bank": {
+          "description": "Bank/layer number on the controller",
+          "minimum": 1,
+          "title": "Bank",
+          "type": "integer"
+        },
+        "knob": {
+          "description": "Control number within the bank",
+          "minimum": 1,
+          "title": "Knob",
+          "type": "integer"
+        },
+        "channel": {
+          "description": "MIDI channel the control sends on",
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Channel",
+          "type": "integer"
+        },
+        "cc": {
+          "description": "Control change number",
+          "maximum": 127,
+          "minimum": 0,
+          "title": "Cc",
+          "type": "integer"
+        },
+        "range": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[min, max] value range, when the controller states it",
+          "title": "Range"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Human name written in the controller config",
+          "title": "Label"
+        }
+      },
+      "required": [
+        "bank",
+        "knob",
+        "channel",
+        "cc"
+      ],
+      "title": "ControlAssignment",
+      "type": "object"
+    },
     "GlobalClock": {
       "additionalProperties": true,
       "properties": {
@@ -220,6 +289,14 @@
             "$ref": "#/$defs/SetupRoutingLink"
           },
           "title": "Routing",
+          "type": "array"
+        },
+        "controls": {
+          "description": "Physical controls mapped for this rig (knob boxes, controllers)",
+          "items": {
+            "$ref": "#/$defs/ControlAssignment"
+          },
+          "title": "Controls",
           "type": "array"
         },
         "filters": {

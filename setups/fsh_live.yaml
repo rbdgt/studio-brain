@@ -16,6 +16,8 @@ participants:
     settings:
       clock_send: "on"
       transport_send: "on"
+      clock_receive: "off"
+      transport_receive: "off"
       turbo_speed: "X10"
       auto_channel: 15
       t1.machine: "THRU"
@@ -67,6 +69,27 @@ participants:
 
   - unit_id: "l6max_1"
     role: "mixer / recorder (no MIDI in this rig)"
+    settings:
+      ch1.pad_minus_20: "off"
+      ch2.pad_minus_20: "off"
+      ch3.pad_minus_20: "off"
+      ch4.pad_minus_20: "off"
+      ch5.pad_minus_20: "off"
+      ch6.pad_minus_20: "off"
+      ch7.pad_minus_20: "off"
+      ch8.pad_minus_20: "off"
+      ch1.phantom: "off"
+      ch1.hi_z: "off"
+      ch2.phantom: "off"
+      ch2.hi_z: "off"
+      ch3.phantom: "off"
+      ch3.hi_z: "off"
+      ch4.phantom: "off"
+      ch4.hi_z: "off"
+      ch5.mono: "off"
+      ch6.mono: "off"
+      ch7.usb_1_2_source: "off"
+      ch8.usb_3_4_source: "off"
 
   - unit_id: "h4midi_1"
     role: "MIDI router"
@@ -81,11 +104,134 @@ participants:
       - { from: "din_in_2", to: "din_out_1" }
       - { from: "din_in_2", to: "din_out_2" }
     filters:
-      - { port: "din_out_1", channels: [7, 8, 13, 14, 15], messages: [] }
-      - { port: "din_out_2", channels: [16], messages: [] }
+      - { port: "din_out_1", channels: [7, 8, 13, 14, 15], messages: [], enabled: false }
+      - { port: "din_out_2", channels: [16], messages: [], enabled: false }
 
   - unit_id: "drehbank_1"
     role: "knob controller (custom preset, mostly Model:Samples)"
+    controls:
+      - { bank: 1, knob: 1, channel: 1, cc: 95, range: [0, 127], label: "M:Samples CH1 Level" }
+      - { bank: 1, knob: 2, channel: 1, cc: 80, range: [0, 127], label: "M:Samples CH1 Decay Time" }
+      - { bank: 1, knob: 3, channel: 2, cc: 95, range: [0, 127], label: "M:Samples CH2 Level" }
+      - { bank: 1, knob: 4, channel: 2, cc: 80, range: [0, 127], label: "M:Samples CH2 Decay Time" }
+      - { bank: 1, knob: 5, channel: 3, cc: 95, range: [0, 127], label: "M:Samples CH3 Level" }
+      - { bank: 1, knob: 6, channel: 3, cc: 80, range: [0, 127], label: "M:Samples CH3 Decay Time" }
+      - { bank: 1, knob: 7, channel: 4, cc: 95, range: [0, 127], label: "M:Samples CH4 Level" }
+      - { bank: 1, knob: 8, channel: 4, cc: 80, range: [0, 127], label: "M:Samples CH4 Decay Time" }
+      - { bank: 1, knob: 9, channel: 5, cc: 95, range: [0, 127], label: "M:Samples CH5 Level" }
+      - { bank: 1, knob: 10, channel: 5, cc: 80, range: [0, 127], label: "M:Samples CH5 Decay Time" }
+      - { bank: 1, knob: 11, channel: 6, cc: 95, range: [0, 127], label: "M:Samples CH6 Level" }
+      - { bank: 1, knob: 12, channel: 6, cc: 80, range: [0, 127], label: "M:Samples CH6 Decay Time" }
+      - { bank: 1, knob: 13, channel: 16, cc: 86, range: [0, 127], label: "M:Samples CH16 Del FB" }
+      - { bank: 1, knob: 14, channel: 16, cc: 88, range: [0, 127], label: "M:Samples CH16 Rev Tone" }
+      - { bank: 1, knob: 15, channel: 1, cc: 46, range: [0, 127], label: "Octatrack CH1 Track Level" }
+      - { bank: 1, knob: 16, channel: 5, cc: 46, range: [0, 127], label: "Octatrack CH5 Track Level" }
+      - { bank: 1, knob: 17, channel: 1, cc: 74, range: [0, 127], label: "M:Samples CH1 Cutoff" }
+      - { bank: 1, knob: 18, channel: 1, cc: 71, range: [0, 127], label: "M:Samples CH1 Resonance" }
+      - { bank: 1, knob: 19, channel: 2, cc: 74, range: [0, 127], label: "M:Samples CH2 Cutoff" }
+      - { bank: 1, knob: 20, channel: 2, cc: 71, range: [0, 127], label: "M:Samples CH2 Resonance" }
+      - { bank: 1, knob: 21, channel: 3, cc: 74, range: [0, 127], label: "M:Samples CH3 Cutoff" }
+      - { bank: 1, knob: 22, channel: 3, cc: 71, range: [0, 127], label: "M:Samples CH3 Resonance" }
+      - { bank: 1, knob: 23, channel: 4, cc: 74, range: [0, 127], label: "M:Samples CH4 Cutoff" }
+      - { bank: 1, knob: 24, channel: 4, cc: 71, range: [0, 127], label: "M:Samples CH4 Resonance" }
+      - { bank: 1, knob: 25, channel: 5, cc: 74, range: [0, 127], label: "M:Samples CH5 Cutoff" }
+      - { bank: 1, knob: 26, channel: 5, cc: 71, range: [0, 127], label: "M:Samples CH5 Resonance" }
+      - { bank: 1, knob: 27, channel: 6, cc: 74, range: [0, 127], label: "M:Samples CH6 Cutoff" }
+      - { bank: 1, knob: 28, channel: 6, cc: 71, range: [0, 127], label: "M:Samples CH6 Resonance" }
+      - { bank: 1, knob: 29, channel: 1, cc: 34, range: [0, 127], label: "Octatrack CH1 FX1 P1" }
+      - { bank: 1, knob: 30, channel: 16, cc: 87, range: [0, 127], label: "M:Samples CH16 Rev Size" }
+      - { bank: 1, knob: 31, channel: 2, cc: 46, range: [0, 127], label: "Octatrack CH2 Track Level" }
+      - { bank: 1, knob: 32, channel: 6, cc: 46, range: [0, 127], label: "Octatrack CH6 Track Level" }
+      - { bank: 1, knob: 33, channel: 1, cc: 12, range: [0, 127], label: "M:Samples CH1 Del Send" }
+      - { bank: 1, knob: 34, channel: 1, cc: 13, range: [0, 127], label: "M:Samples CH1 Rev Send" }
+      - { bank: 1, knob: 35, channel: 2, cc: 12, range: [0, 127], label: "M:Samples CH2 Del Send" }
+      - { bank: 1, knob: 36, channel: 2, cc: 13, range: [0, 127], label: "M:Samples CH2 Rev Send" }
+      - { bank: 1, knob: 37, channel: 3, cc: 12, range: [0, 127], label: "M:Samples CH3 Del Send" }
+      - { bank: 1, knob: 38, channel: 3, cc: 13, range: [0, 127], label: "M:Samples CH3 Rev Send" }
+      - { bank: 1, knob: 39, channel: 4, cc: 12, range: [0, 127], label: "M:Samples CH4 Del Send" }
+      - { bank: 1, knob: 40, channel: 4, cc: 13, range: [0, 127], label: "M:Samples CH4 Rev Send" }
+      - { bank: 1, knob: 41, channel: 5, cc: 12, range: [0, 127], label: "M:Samples CH5 Del Send" }
+      - { bank: 1, knob: 42, channel: 5, cc: 13, range: [0, 127], label: "M:Samples CH5 Rev Send" }
+      - { bank: 1, knob: 43, channel: 6, cc: 12, range: [0, 127], label: "M:Samples CH6 Del Send" }
+      - { bank: 1, knob: 44, channel: 6, cc: 13, range: [0, 127], label: "M:Samples CH6 Rev Send" }
+      - { bank: 1, knob: 45, channel: 1, cc: 35, range: [0, 127], label: "Octatrack CH1 FX1 P2" }
+      - { bank: 1, knob: 46, channel: 2, cc: 35, range: [0, 127], label: "Octatrack CH2 FX1 P2" }
+      - { bank: 1, knob: 47, channel: 3, cc: 46, range: [0, 127], label: "Octatrack CH3 Track Level" }
+      - { bank: 1, knob: 48, channel: 7, cc: 46, range: [0, 127], label: "Octatrack CH7 Track Level" }
+      - { bank: 1, knob: 50, channel: 1, cc: 14, range: [0, 127], label: "M:Samples CH1 Chance" }
+      - { bank: 1, knob: 52, channel: 2, cc: 14, range: [0, 127], label: "M:Samples CH2 Chance" }
+      - { bank: 1, knob: 54, channel: 3, cc: 14, range: [0, 127], label: "M:Samples CH3 Chance" }
+      - { bank: 1, knob: 56, channel: 4, cc: 14, range: [0, 127], label: "M:Samples CH4 Chance" }
+      - { bank: 1, knob: 58, channel: 5, cc: 14, range: [0, 127], label: "M:Samples CH5 Chance" }
+      - { bank: 1, knob: 60, channel: 6, cc: 14, range: [0, 127], label: "M:Samples CH6 Chance" }
+      - { bank: 1, knob: 61, channel: 3, cc: 35, range: [0, 127], label: "Octatrack CH3 FX1 P2" }
+      - { bank: 1, knob: 62, channel: 4, cc: 35, range: [0, 127], label: "Octatrack CH4 FX1 P2" }
+      - { bank: 1, knob: 63, channel: 4, cc: 46, range: [0, 127], label: "Octatrack CH4 Track Level" }
+      - { bank: 1, knob: 64, channel: 8, cc: 46, range: [0, 127], label: "Octatrack CH8 Track Level" }
+      - { bank: 2, knob: 1, channel: 9, cc: 1, range: [0, 127], label: "NordModular CH9 Param 1" }
+      - { bank: 2, knob: 2, channel: 9, cc: 2, range: [0, 127], label: "NordModular CH9 Param 2" }
+      - { bank: 2, knob: 3, channel: 9, cc: 3, range: [0, 127], label: "NordModular CH9 Param 3" }
+      - { bank: 2, knob: 4, channel: 9, cc: 4, range: [0, 127], label: "NordModular CH9 Param 4" }
+      - { bank: 2, knob: 5, channel: 10, cc: 1, range: [0, 127], label: "NordModular CH10 Param 1" }
+      - { bank: 2, knob: 6, channel: 10, cc: 2, range: [0, 127], label: "NordModular CH10 Param 2" }
+      - { bank: 2, knob: 7, channel: 10, cc: 3, range: [0, 127], label: "NordModular CH10 Param 3" }
+      - { bank: 2, knob: 8, channel: 10, cc: 4, range: [0, 127], label: "NordModular CH10 Param 4" }
+      - { bank: 2, knob: 9, channel: 11, cc: 1, range: [0, 127], label: "NordModular CH11 Param 1" }
+      - { bank: 2, knob: 10, channel: 11, cc: 2, range: [0, 127], label: "NordModular CH11 Param 2" }
+      - { bank: 2, knob: 11, channel: 11, cc: 3, range: [0, 127], label: "NordModular CH11 Param 3" }
+      - { bank: 2, knob: 12, channel: 11, cc: 4, range: [0, 127], label: "NordModular CH11 Param 4" }
+      - { bank: 2, knob: 13, channel: 12, cc: 1, range: [0, 127], label: "NordModular CH12 Param 1" }
+      - { bank: 2, knob: 14, channel: 12, cc: 2, range: [0, 127], label: "NordModular CH12 Param 2" }
+      - { bank: 2, knob: 15, channel: 12, cc: 3, range: [0, 127], label: "NordModular CH12 Param 3" }
+      - { bank: 2, knob: 16, channel: 12, cc: 4, range: [0, 127], label: "NordModular CH12 Param 4" }
+      - { bank: 2, knob: 17, channel: 9, cc: 5, range: [0, 127], label: "NordModular CH9 Param 5" }
+      - { bank: 2, knob: 18, channel: 9, cc: 6, range: [0, 127], label: "NordModular CH9 Param 6" }
+      - { bank: 2, knob: 19, channel: 9, cc: 7, range: [0, 127], label: "NordModular CH9 Param 7" }
+      - { bank: 2, knob: 20, channel: 9, cc: 8, range: [0, 127], label: "NordModular CH9 Param 8" }
+      - { bank: 2, knob: 21, channel: 10, cc: 5, range: [0, 127], label: "NordModular CH10 Param 5" }
+      - { bank: 2, knob: 22, channel: 10, cc: 6, range: [0, 127], label: "NordModular CH10 Param 6" }
+      - { bank: 2, knob: 23, channel: 10, cc: 7, range: [0, 127], label: "NordModular CH10 Param 7" }
+      - { bank: 2, knob: 24, channel: 10, cc: 8, range: [0, 127], label: "NordModular CH10 Param 8" }
+      - { bank: 2, knob: 25, channel: 11, cc: 5, range: [0, 127], label: "NordModular CH11 Param 5" }
+      - { bank: 2, knob: 26, channel: 11, cc: 6, range: [0, 127], label: "NordModular CH11 Param 6" }
+      - { bank: 2, knob: 27, channel: 11, cc: 7, range: [0, 127], label: "NordModular CH11 Param 7" }
+      - { bank: 2, knob: 28, channel: 11, cc: 8, range: [0, 127], label: "NordModular CH11 Param 8" }
+      - { bank: 2, knob: 29, channel: 12, cc: 5, range: [0, 127], label: "NordModular CH12 Param 5" }
+      - { bank: 2, knob: 30, channel: 12, cc: 6, range: [0, 127], label: "NordModular CH12 Param 6" }
+      - { bank: 2, knob: 31, channel: 12, cc: 7, range: [0, 127], label: "NordModular CH12 Param 7" }
+      - { bank: 2, knob: 32, channel: 12, cc: 8, range: [0, 127], label: "NordModular CH12 Param 8" }
+      - { bank: 2, knob: 33, channel: 9, cc: 9, range: [0, 127], label: "NordModular CH9 Param 9" }
+      - { bank: 2, knob: 34, channel: 9, cc: 10, range: [0, 127], label: "NordModular CH9 Param 10" }
+      - { bank: 2, knob: 35, channel: 9, cc: 11, range: [0, 127], label: "NordModular CH9 Param 11" }
+      - { bank: 2, knob: 36, channel: 9, cc: 12, range: [0, 127], label: "NordModular CH9 Param 12" }
+      - { bank: 2, knob: 37, channel: 10, cc: 9, range: [0, 127], label: "NordModular CH10 Param 9" }
+      - { bank: 2, knob: 38, channel: 10, cc: 10, range: [0, 127], label: "NordModular CH10 Param 10" }
+      - { bank: 2, knob: 39, channel: 10, cc: 11, range: [0, 127], label: "NordModular CH10 Param 11" }
+      - { bank: 2, knob: 40, channel: 10, cc: 12, range: [0, 127], label: "NordModular CH10 Param 12" }
+      - { bank: 2, knob: 41, channel: 11, cc: 9, range: [0, 127], label: "NordModular CH11 Param 9" }
+      - { bank: 2, knob: 42, channel: 11, cc: 10, range: [0, 127], label: "NordModular CH11 Param 10" }
+      - { bank: 2, knob: 43, channel: 11, cc: 11, range: [0, 127], label: "NordModular CH11 Param 11" }
+      - { bank: 2, knob: 44, channel: 11, cc: 12, range: [0, 127], label: "NordModular CH11 Param 12" }
+      - { bank: 2, knob: 45, channel: 12, cc: 9, range: [0, 127], label: "NordModular CH12 Param 9" }
+      - { bank: 2, knob: 46, channel: 12, cc: 10, range: [0, 127], label: "NordModular CH12 Param 10" }
+      - { bank: 2, knob: 47, channel: 12, cc: 11, range: [0, 127], label: "NordModular CH12 Param 11" }
+      - { bank: 2, knob: 48, channel: 12, cc: 12, range: [0, 127], label: "NordModular CH12 Param 12" }
+      - { bank: 2, knob: 49, channel: 9, cc: 13, range: [0, 127], label: "NordModular CH9 Param 13" }
+      - { bank: 2, knob: 50, channel: 9, cc: 14, range: [0, 127], label: "NordModular CH9 Param 14" }
+      - { bank: 2, knob: 51, channel: 9, cc: 15, range: [0, 127], label: "NordModular CH9 Param 15" }
+      - { bank: 2, knob: 52, channel: 9, cc: 16, range: [0, 127], label: "NordModular CH9 Param 16" }
+      - { bank: 2, knob: 53, channel: 10, cc: 13, range: [0, 127], label: "NordModular CH10 Param 13" }
+      - { bank: 2, knob: 54, channel: 10, cc: 14, range: [0, 127], label: "NordModular CH10 Param 14" }
+      - { bank: 2, knob: 55, channel: 10, cc: 15, range: [0, 127], label: "NordModular CH10 Param 15" }
+      - { bank: 2, knob: 56, channel: 10, cc: 16, range: [0, 127], label: "NordModular CH10 Param 16" }
+      - { bank: 2, knob: 57, channel: 11, cc: 13, range: [0, 127], label: "NordModular CH11 Param 13" }
+      - { bank: 2, knob: 58, channel: 11, cc: 14, range: [0, 127], label: "NordModular CH11 Param 14" }
+      - { bank: 2, knob: 59, channel: 11, cc: 15, range: [0, 127], label: "NordModular CH11 Param 15" }
+      - { bank: 2, knob: 60, channel: 11, cc: 16, range: [0, 127], label: "NordModular CH11 Param 16" }
+      - { bank: 2, knob: 61, channel: 12, cc: 13, range: [0, 127], label: "NordModular CH12 Param 13" }
+      - { bank: 2, knob: 62, channel: 12, cc: 14, range: [0, 127], label: "NordModular CH12 Param 14" }
+      - { bank: 2, knob: 63, channel: 12, cc: 15, range: [0, 127], label: "NordModular CH12 Param 15" }
+      - { bank: 2, knob: 64, channel: 12, cc: 16, range: [0, 127], label: "NordModular CH12 Param 16" }
 
   - unit_id: "samson_r6a_l_1"
     role: "left monitor"
@@ -125,5 +271,10 @@ notes: >
   respectively. Drehbank carries a custom controller preset in the unit itself, so
   no per-CC settings are recorded here yet. Octatrack Turbo shows X10 on the
   unit; the router between the Elektron units may make negotiation fall back to x1.0,
-  which the owner accepts as functionally harmless. Deliberately unused: Octatrack CUE OUT,
+  which the owner accepts as functionally harmless.
+  The Drehbank preset is deployed from docs/FSH_LiveSetup.txt: bank 1 drives
+  Model:Samples (tracks 1-6, FX) and Octatrack track levels plus two FX1
+  parameters; bank 2 is a generic layout for Modular patches and is currently
+  unused because the Modular is played from its own panel. The trailing number
+  after each -ra range in that file is not modelled here. Deliberately unused: Octatrack CUE OUT,
   L6max MONITOR/SUB outputs, Drehbank CV inputs.

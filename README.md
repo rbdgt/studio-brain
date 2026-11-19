@@ -112,7 +112,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 ```powershell
 python schema.py                          # regenerate the three JSON schemas after any model edit
 python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
-python -m unittest discover -s tests -v   # 119 tests: parts/relations, routing, builder, runbook, validator rules, class hygiene, schema freshness + links
+python -m unittest discover -s tests -v   # 128 tests: parts/relations, routing, controls, builder, runbook, validator rules, class hygiene, schema freshness + links
 python runbook.py --setup current_studio --format html --out build-sheet.html
 ```
 
@@ -126,6 +126,7 @@ python runbook.py --setup current_studio --format html --out build-sheet.html
 - **`control_surface`** records the ergonomics: paradigm, display, tactile inputs, what is hands-on vs menu-buried. `display` may be `null` when the panel has a screen whose type the manual never states — `null` means "undocumented", `none` means "no display".
 - **Class vs. instance:** `devices/<device_id>.yaml` is the **class** — fixed I/O, capabilities, and `configurable_settings` (each with `kind: enum|bool|int`, `options` or `minimum`/`maximum`, and the factory `default`). The **per-rig** values for a specific unit belong in `setups/<setup_id>.yaml` under `participants[].settings`. Never write an active menu state ("currently set to…") into a device file; validators enforce that a `default` lies inside its `options`/range and that setting `id`s are unique.
 - **`parts` + `part_settings`** model lanes once (`t1`, `slot_a`, L6max `ch1`) instead of per-track keys like `t1_in`. A `parts:` list on a part setting is an **applicability filter** — empty means every declared lane, otherwise only those lanes may be set in a setup; anything else is a `SETTING_NOT_APPLICABLE` error, and factory `defaults` may not target a lane outside the filter.
+- **Controller maps**: `participants[].controls` stores a knob box's assignments for one rig (`bank`, `knob`, `channel`, `cc`, range, label). The class keeps only what the hardware offers; the deployed config stays in `docs/` and a test keeps the setup in step with it.
 - **Programmable routing**: a class declares `routing.model: fixed | normalled | programmable` with its endpoints; a rig declares the links (`from`/`to`) and the per-port `filters` (channels + messages). Channels are a filter, never a link, and a cabled but unprogrammed router is a **warning**, not a silent pass-through.
 - **Paired ranges** put `less_than: <setting id>` on the lower bound (e.g. `vel_scale_min` < `vel_scale_max`). The schema rejects an unknown or non-`int` target, ranges with no legal combination, and defaults that break the order; the validator rejects a rig whose resolved values cross (`SETTING_RELATION_INVALID`), and stays silent while only half the pair is set.
 

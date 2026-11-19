@@ -98,6 +98,17 @@ class Card:
     subtitle: str
     settings: list[SettingLine] = field(default_factory=list)
     floating: list[str] = field(default_factory=list)
+    note: str = ""
+
+
+@dataclass
+class ControlLine:
+    unit_id: str
+    bank: int
+    knob: int
+    channel: int
+    cc: int
+    label: str
 
 
 @dataclass
@@ -116,6 +127,7 @@ class Runbook:
     cards: list[Card]
     channel_plan: list[tuple[str, str, str]]
     troubleshooting: list[tuple[str, str]]
+    controls: list[ControlLine]
     acquisitions: list[str]
     units: list[str]
 
@@ -312,7 +324,10 @@ def _cards(
         subtitle = f"{device.identity.manufacturer} {device.identity.model}"
         if participant.role:
             subtitle += f" - {participant.role}"
-        cards.append(Card(participant.unit_id, subtitle, lines, floating))
+        note = ""
+        if lines and any(setting.id == "machine" for setting in device.part_settings):
+            note = "machine and input values are stored per part - they apply to the part used live"
+        cards.append(Card(participant.unit_id, subtitle, lines, floating, note))
     return cards
 
 
@@ -381,6 +396,18 @@ def _steps(
                 )
             )
 
+    if any(participant.routing for participant in setup.participants):
+        steps.append(
+            Step("Program the router", "Save the preset on the unit", "unsaved routes are lost at power-off")
+        )
+        steps.append(
+            Step(
+                "Program the router",
+                "Power-cycle once, recall that preset and confirm the LED blinks its number",
+                "one blink = preset 1",
+            )
+        )
+
     for participant in setup.participants:
         if not participant.filters:
             continue
@@ -392,8 +419,11 @@ def _steps(
                 if port_filter.channels
                 else "all channels"
             )
-            messages = ", ".join(port_filter.messages) if port_filter.messages else "all messages"
-            state = "enabled" if port_filter.enabled else "disabled"
+            messages = ", ".join(port_filter.messages) if port_filter.messages else "no message class"
+            if port_filter.messages:
+                state = "enabled" if port_filter.enabled else "disabled"
+            else:
+                state = "inactive - nothing is filtered"
             steps.append(
                 Step(
                     "Set the filters",
@@ -406,6 +436,19 @@ def _steps(
         steps.append(Step("Verify", f"Change the tempo on {start} and confirm the slaves follow", "no follow: check OUT/THRU = THRU along the chain"))
     for connection in audio:
         steps.append(Step("Verify", f"Play {connection.from_endpoint} and expect {connection.to_endpoint}", "meter moves, nothing else does"))
+    for participant in setup.participants:
+        labels = participant.port_labels
+        for link in participant.routing:
+            source = link.from_port + (f' ("{labels[link.from_port]}")' if link.from_port in labels else "")
+            target = link.to_port + (f' ("{labels[link.to_port]}")' if link.to_port in labels else "")
+            steps.append(
+                Step(
+                    "Verify",
+                    f"Feed {participant.unit_id} {source} and confirm it reaches {target} and nothing else",
+                    "internal route check - this is what the router preset is for",
+                )
+            )
+
     shared = [row for row in channel_rows if row[2]]
     if shared:
         steps.append(
@@ -486,6 +529,11 @@ def build_runbook(setup_id: str, root: Path = ROOT) -> Runbook:
         cable_totals=totals,
         steps=steps,
         cards=cards,
+        controls=[
+            ControlLine(participant.unit_id, control.bank, control.knob, control.channel, control.cc, control.label or "")
+            for participant in setup.participants
+            for control in participant.controls
+        ],
         channel_plan=channel_rows,
         troubleshooting=_troubleshooting(report),
         acquisitions=[
@@ -506,7 +554,8 @@ def render_markdown(book: Runbook) -> str:
         meta.append(f"{book.bpm} BPM")
     add(" | ".join(meta))
     add("")
-    add(f"**Status:** {book.errors} errors | {book.warnings} warnings | {book.notes} notes")
+    plural = lambda count, word: f"{count} {word}" + ("" if count == 1 else "s")
+    add(f"**Status:** {plural(book.errors, 'error')} | {plural(book.warnings, 'warning')} | {plural(book.notes, 'note')}")
     add("")
     add("## Before you touch a cable")
     add("")
@@ -557,6 +606,12 @@ def render_markdown(book: Runbook) -> str:
         if card.floating:
             add("No documented default (set by ear): " + ", ".join(card.floating))
             add("")
+        if card.note:
+            add("_" + card.note + "_")
+            add("")
+        if not card.settings and not card.floating and not card.note:
+            add("No settings to change on this unit.")
+            add("")
     add("## Channel plan")
     add("")
     add("| Ch | Who | Note |")
@@ -564,6 +619,19 @@ def render_markdown(book: Runbook) -> str:
     for channel, who, note in book.channel_plan:
         add(f"| {channel} | {who} | {note} |")
     add("")
+    if book.controls:
+        add("## Controller maps")
+        add("")
+        current: tuple[str, int] | None = None
+        for line in book.controls:
+            if (line.unit_id, line.bank) != current:
+                current = (line.unit_id, line.bank)
+                add(f"### {line.unit_id} - bank {line.bank}")
+                add("")
+                add("| Knob | Channel | CC | Controls |")
+                add("| ---: | ---: | ---: | :--- |")
+            add(f"| {line.knob} | {line.channel} | {line.cc} | {line.label} |")
+        add("")
     add("## If something is wrong")
     add("")
     if book.troubleshooting:
@@ -700,6 +768,8 @@ def render_html(book: Runbook) -> str:
             add("</table>")
         if card.floating:
             add(f'<div class="floating">No documented default: {esc(", ".join(card.floating))}</div>')
+        if card.note:
+            add(f'<div class="floating"><i>{esc(card.note)}</i></div>')
         add("</div>")
     add("</div>")
     add("<h2>Channel plan</h2>")
@@ -707,6 +777,20 @@ def render_html(book: Runbook) -> str:
     for channel, who, note in book.channel_plan:
         add(f"<tr><td>{esc(channel)}</td><td>{esc(who)}</td><td>{esc(note)}</td></tr>")
     add("</table>")
+    if book.controls:
+        add('<div class="page-break"></div>')
+        add("<h2>Controller maps</h2>")
+        current: tuple[str, int] | None = None
+        for line in book.controls:
+            if (line.unit_id, line.bank) != current:
+                current = (line.unit_id, line.bank)
+                add(f"<h3>{esc(line.unit_id)} - bank {line.bank}</h3>")
+                add("<table><tr><th>Knob</th><th>Channel</th><th>CC</th><th>Controls</th></tr>")
+            add(
+                f"<tr><td>{line.knob}</td><td>{line.channel}</td><td>{line.cc}</td>"
+                f"<td>{esc(line.label)}</td></tr>"
+            )
+        add("</table>")
     add("<h2>If something is wrong</h2>")
     if book.troubleshooting:
         add('<table><tr><th style="width:60mm">Symptom</th><th>Check</th></tr>')

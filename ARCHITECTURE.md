@@ -122,6 +122,7 @@ connections:
 Rules:
 
 - **Configuration belongs here, per participant.** Two units of the same class can differ; the same unit can differ between setups.
+- **Controller maps live here too:** `participants[].controls` records a physical control mapped to a MIDI message for this rig - `bank`, `knob`, `channel`, `cc`, optional `range` and `label`. A knob box's custom preset is rig configuration, not a device capability, so the class only keeps its editor-side thrus and the setup keeps the map (validated: one knob per bank, MIDI-legal channel and CC).
 - **A programmable router is configured here too:** `participants[].routing` lists the internal links the rig needs (`from`, `to` - ports only), `filters` lists the per-port channel/message filters (`port`, `channels`, `messages`, `enabled`), `routing_preset` names the preset, and `port_labels` records the labels shown on the unit (e.g. `din_in_1: "Octatrack"`). Channels are a filter, never a link. Physical cables never imply an internal path on such a device - an unprogrammed, cabled endpoint is a warning, not a pass-through.
 - **Only deltas are stored.** Never copy a class default into a setup — a corrected default would otherwise go stale in every rig.
 - **No patches, projects, samples or plugin state.** A setup describes the rig, not its content. Loading a project is an operational step, not part of this model.
