@@ -239,7 +239,7 @@ def collect(root: Path = ROOT, run_tests: bool = True) -> Handoff:
     prompt_lines = [
         "Read PROJECT_STATE.md, ARCHITECTURE.md and .clinerules, then run `python handoff.py` for live state.",
         f"HEAD is {commit or '(unknown)'} {subject}; the working tree is {tree}.",
-        f"Next step: {_flush(next_step) or '(PROJECT_STATE section 9 states none)'}",
+        f"Next step: {_flush(_without_lead(next_step)) or '(PROJECT_STATE section 9 states none)'}",
         f"Open items (PROJECT_STATE section 7): {', '.join(str(number) for number, _ in open_items) or 'none'}.",
         f"Owner-gated facts: {_flush(owner_pending) or 'none recorded'}",
         "Test first for any behaviour change, keep the green bar (tests + validation --all),",

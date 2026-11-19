@@ -59,7 +59,7 @@ SYMPTOMS = {
     "CLOCK_SOURCE_UNDECLARED": ("Nothing is in charge of the clock", "declare a master, or set one unit to transmit"),
     "TIMEBASE_MASTER_NOT_TRANSMITTING": ("The declared master sends no clock", "pick a unit that transmits"),
     "MIDI_FEEDBACK_LOOP": ("MIDI data loops", "break the cycle or turn the thru off"),
-    "MIDI_CYCLE_INERT": ("A MIDI cycle exists but does nothing", "re-check after any thru change"),
+    "MIDI_CYCLE_INERT": ("A MIDI cycle exists but carries nothing", "nothing to do; re-check if a thru or the routing preset changes"),
     "SETTING_NOT_APPLICABLE": ("A setting does not exist on that lane", "use a lane the setting applies to"),
     "SETTING_RELATION_INVALID": ("A paired range is inverted", "the low value must stay below the high one"),
     "NOT_OWNED": ("A participant is not owned", "acquire it or drop require_owned"),

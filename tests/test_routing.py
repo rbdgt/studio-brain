@@ -144,13 +144,25 @@ class RoutingRigTests(unittest.TestCase):
         report = self.fx.validate(self.participants(extra), loop)
         self.assertIn("MIDI_FEEDBACK_LOOP", codes(report))
 
-    def test_a_route_that_does_not_close_the_cycle_is_inert(self):
+    def test_a_cycle_the_declared_route_closes_is_info(self):
         # Same cable, but IN 1 -> OUT 1: nothing that arrives on IN 2 leaves again.
+        # The rig's own routing list is what closes the cycle, so this is documented, not risky.
         extra = {"routing": [{"from": "din_in_1", "to": "din_out_1"}]}
         loop = [{"id": "loop", "signal": "midi", "from": "h4midi_1.din_out_1", "to": "h4midi_1.din_in_2"}]
         report = self.fx.validate(self.participants(extra), loop)
         self.assertNotIn("MIDI_FEEDBACK_LOOP", codes(report))
+        self.assertIn("MIDI_CYCLE_INERT", codes(report, "info"))
+        self.assertNotIn("MIDI_CYCLE_INERT", codes(report, "warning"))
+
+    def test_a_cycle_with_an_undeclared_router_stays_a_warning(self):
+        # No preset recorded: nothing proves the closure, so it is still worth re-checking.
+        loop = [
+            {"id": "a", "signal": "midi", "from": "h4midi_1.din_out_1", "to": "cycles_1.midi_in"},
+            {"id": "b", "signal": "midi", "from": "cycles_1.midi_out_thru", "to": "h4midi_1.din_in_1"},
+        ]
+        report = self.fx.validate(self.participants({}), loop)
         self.assertIn("MIDI_CYCLE_INERT", codes(report, "warning"))
+        self.assertNotIn("MIDI_FEEDBACK_LOOP", codes(report))
 
     def test_the_runbook_prints_router_and_filter_steps(self):
         self.fx.write(self.participants(), LINKS)

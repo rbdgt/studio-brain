@@ -385,6 +385,35 @@ def thru_active(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
     return False
 
 
+def _declared_router_block(
+    setup: SetupConfiguration,
+    unit_id: str,
+    device: DeviceDefinition,
+    upstream_unit: str,
+    downstream_unit: str,
+) -> Optional[tuple[str, str]]:
+    """The (in, out) pair the rig's own routing leaves out, or None.
+
+    A programmable router is the one device where "nothing forwards" can be a
+    recorded decision: `participants[].routing` lists every link the preset
+    contains, so a cycle that no listed link closes is closed by the rig itself
+    - documented, not lucky.
+    """
+    routing = device.routing
+    if routing is None or routing.model != "programmable":
+        return None
+    participant = next((p for p in setup.participants if p.unit_id == unit_id), None)
+    if participant is None or not participant.routing:
+        return None
+    in_port = _connection_port(setup, upstream_unit, unit_id, take="to")
+    out_port = _connection_port(setup, unit_id, downstream_unit, take="from")
+    if in_port is None or out_port is None:
+        return None
+    if any(link.from_port == in_port and link.to_port == out_port for link in participant.routing):
+        return None
+    return in_port, out_port
+
+
 def midi_cycles(connections: list[Any]) -> list[list[str]]:
     """Unit-level cycles over MIDI/clock cables (a subset of the physical graph)."""
     adjacency: dict[str, set[str]] = {}
@@ -822,19 +851,30 @@ def validate_setup(
     for cycle in midi_cycles(setup.connections):
         path = " -> ".join(cycle)
         edges = list(zip(cycle, cycle[1:]))
-        active: list[str] = []
+        forwarded: list[str] = []
+        declared: list[str] = []
         for position, (source, forwarder) in enumerate(edges):
             entry = participant_devices.get(forwarder)
             if entry is None:
                 continue
             downstream = edges[(position + 1) % len(edges)][1]
             if _forwards(setup, forwarder, entry[1], resolved_by_unit[forwarder], source, downstream):
-                active.append(forwarder)
-        if active:
+                forwarded.append(forwarder)
+                continue
+            block = _declared_router_block(setup, forwarder, entry[1], source, downstream)
+            if block is not None:
+                declared.append(f"{forwarder} does not route {block[0]} -> {block[1]}")
+        if forwarded:
             report.add(
                 "error",
                 "MIDI_FEEDBACK_LOOP",
-                f"MIDI cycle {path} with thru active on {', '.join(active)} - data would loop",
+                f"MIDI cycle {path} with thru active on {', '.join(forwarded)} - data would loop",
+            )
+        elif declared:
+            report.add(
+                "info",
+                "MIDI_CYCLE_INERT",
+                f"MIDI cycle {path} carries nothing: {', '.join(declared)} - closed by the declared preset, legal",
             )
         else:
             report.add(
