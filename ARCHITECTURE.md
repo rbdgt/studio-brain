@@ -194,6 +194,8 @@ Read §1–§6, write the class from documented facts, model every menu switch i
 
 **F. Print the build sheet** - `runbook.py --setup <id> [--format html]` derives an ordered document from the same layers: cable BOM, clock-first steps, setting cards with provenance, channel plan and troubleshooting. It never invents a cable or a value, and it writes nothing.
 
+**G. Hand a session over** - `handoff.py` derives a resume brief (and, with `--format md`, a checkpoint) from section 7 status items, section 9, git and the same three layers. It is derived data: the source is `PROJECT_STATE.md`, so edit that first and regenerate. The ladder - 50% check fit, 70% write the checkpoint, 85% stop coding - lives in `.clinerules` rule 8, and it never writes studio data.
+
 ## 11. Deliberately out of scope
 
 Documented here so nobody re-adds them by accident:

@@ -1,0 +1,211 @@
+"""The handoff brief must be derived from the repository, never from memory.
+
+Fixture-free by design: the assertions compare the generated brief with the
+files it claims to summarise (`PROJECT_STATE.md`, `inventory.yaml`, `setups/`),
+so a handoff that invents a next step or loses an open item fails here.
+
+Run from the repository root:
+
+    python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import tempfile
+import textwrap
+import unittest
+from dataclasses import replace
+from pathlib import Path
+
+from handoff import (
+    PROTOCOL,
+    collect,
+    is_open_item,
+    main,
+    numbered_items,
+    paragraph,
+    render_brief,
+    render_markdown,
+    section,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+ISSUES = textwrap.dedent(
+    """\
+    1. **DONE 2026-11-01 - shipped.** details follow
+       on a continuation line
+    2. **OPEN 2026-11-02 - still pending.** details
+    3. **RESOLVED 2026-11-03:** closed
+    4. Unlabelled prose item, which section 7 treats as a TODO
+    5. **NOTE 2026-11-04 - a recorded fact.** closed
+    6. **FIXED 2026-11-05 - patched.** closed
+    7. **TODO something**
+    - a bullet that mentions 8. but is not an item
+    """
+)
+
+
+class ItemParsingTests(unittest.TestCase):
+    def test_labels_decide_what_is_open(self):
+        items = numbered_items(ISSUES)
+        self.assertEqual([number for number, _ in items], [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual([number for number, headline in items if is_open_item(headline)], [2, 4, 7])
+
+    def test_a_continuation_line_is_not_a_second_item(self):
+        self.assertEqual(numbered_items(ISSUES)[0][1], "**DONE 2026-11-01 - shipped.** details follow")
+
+    def test_a_section_stops_at_the_next_level_two_heading(self):
+        text = "## 6. earlier\nbody6\n## 7. issues\n1. an item\n## 8. later\nbody8\n"
+        body = section(text, "7")
+        self.assertIn("1. an item", body)
+        self.assertNotIn("body8", body)
+
+    def test_a_paragraph_keeps_its_lead_and_ends_at_a_blank_line(self):
+        body = "**Next step:** one\n  two\n\nlater text\n"
+        self.assertEqual(paragraph(body, "**Next step:**"), "**Next step:** one two")
+
+
+class RealStateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.book = collect(root=ROOT, run_tests=False)
+        cls.state = (ROOT / "PROJECT_STATE.md").read_text(encoding="utf-8")
+
+    def test_counts_match_the_tree(self):
+        classes = [p for p in (ROOT / "devices").glob("*.yaml") if not p.stem.startswith("_")]
+        manuals = [p for p in (ROOT / "manuals").glob("*.md") if not p.stem.startswith("_")]
+        self.assertEqual(self.book.device_classes, len(classes))
+        self.assertEqual(self.book.manuals, len(manuals))
+
+    def test_every_real_rig_is_reported(self):
+        expected = sorted(
+            path.stem for path in (ROOT / "setups").glob("*.yaml") if not path.stem.startswith("_")
+        )
+        self.assertEqual([rig.setup_id for rig in self.book.rigs], expected)
+
+    def test_open_items_are_quoted_from_section_seven(self):
+        recorded = dict(numbered_items(section(self.state, "7")))
+        for number, headline in self.book.open_items:
+            self.assertEqual(recorded[number], headline)
+            self.assertTrue(is_open_item(headline))
+        self.assertEqual(
+            len(self.book.open_items) + self.book.closed_items,
+            len(recorded),
+            "every section 7 item is either open or closed - none may vanish",
+        )
+
+    def test_a_done_item_is_not_reported_as_open(self):
+        done = [number for number, headline in numbered_items(section(self.state, "7")) if not is_open_item(headline)]
+        self.assertTrue(done, "at least one item is labelled DONE/RESOLVED/FIXED/NOTE")
+        self.assertFalse(set(done) & {number for number, _ in self.book.open_items})
+
+    def test_the_next_step_comes_from_section_nine(self):
+        self.assertTrue(self.book.next_step.startswith("**Next step:**"))
+        self.assertIn("**Owner-supplied facts still pending:**", self.book.owner_pending)
+
+    def test_the_test_line_is_honest_when_the_suite_is_skipped(self):
+        self.assertIn("not run", self.book.test_line)
+
+
+class ReadOnlyTests(unittest.TestCase):
+    def test_collect_never_writes_to_the_studio(self):
+        watched = [ROOT / "inventory.yaml", ROOT / "PROJECT_STATE.md"]
+        watched += sorted((ROOT / "devices").glob("*.yaml"))
+        watched += sorted((ROOT / "setups").glob("*.yaml"))
+        before = {path: path.read_bytes() for path in watched}
+        collect(root=ROOT, run_tests=False)
+        after = {path: path.read_bytes() for path in watched}
+        self.assertEqual(before, after)
+
+
+class RenderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.book = collect(root=ROOT, run_tests=False)
+
+    def test_the_brief_stays_short_and_names_the_facts(self):
+        brief = render_brief(self.book)
+        self.assertLessEqual(len(brief.splitlines()), 15)
+        self.assertIn(f"branch {self.book.branch}", brief)
+        self.assertIn(self.book.subject, brief)
+        self.assertIn(f"{self.book.units_total} units", brief)
+        if self.book.active_setup:
+            self.assertIn(self.book.active_setup, brief)
+
+    def test_the_brief_reports_the_strict_bar_from_the_findings(self):
+        line = next(row for row in render_brief(self.book).splitlines() if row.startswith("Strict bar:"))
+        blocking = any(rig.errors or rig.warnings for rig in self.book.rigs)
+        self.assertEqual(line.startswith("Strict bar: RED"), blocking)
+        for rig in self.book.rigs:
+            for code in rig.codes:
+                self.assertIn(code, line)
+
+    def test_the_brief_carries_the_next_step_without_repeating_its_label(self):
+        line = next(row for row in render_brief(self.book).splitlines() if row.startswith("Next step:"))
+        self.assertNotIn("Next step: **Next step:**", line)
+        self.assertNotIn("**", line)
+
+    def test_the_checkpoint_has_every_section(self):
+        markdown = render_markdown(self.book)
+        for heading in (
+            "## 1. Where the tree stands",
+            "## 2. Green bar",
+            "## 3. The layers",
+            "## 4. Still open (PROJECT_STATE section 7)",
+            "## 5. Next step (PROJECT_STATE section 9)",
+            "## 6. Prompt for the next session",
+            "## 7. Handoff protocol",
+        ):
+            self.assertIn(heading, markdown)
+
+    def test_the_checkpoint_names_each_open_item_and_each_rig(self):
+        markdown = render_markdown(self.book)
+        for number, headline in self.book.open_items:
+            self.assertIn(f"**{number}.** {headline}", markdown)
+        for rig in self.book.rigs:
+            self.assertIn(f"| `{rig.setup_id}` |", markdown)
+
+    def test_an_uncommitted_task_is_visible_in_both_formats(self):
+        dirty = replace(self.book, dirty=["handoff.py", "tests/test_handoff.py"])
+        self.assertIn("handoff.py", render_brief(dirty))
+        self.assertIn("`handoff.py`", render_markdown(dirty))
+        if self.book.dirty:
+            self.assertIn("uncommitted", render_brief(self.book))
+
+
+class CliTests(unittest.TestCase):
+    def test_main_writes_the_checkpoint_where_asked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "nested" / "HANDOFF.md"
+            self.assertEqual(main(["--format", "md", "--no-tests", "--out", str(out)]), 0)
+            self.assertIn("# Studio-Brain checkpoint", out.read_text(encoding="utf-8"))
+
+    def test_the_brief_is_the_default_format(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            self.assertEqual(main(["--no-tests"]), 0)
+        self.assertTrue(buffer.getvalue().startswith("# Resume: Studio-Brain"))
+
+
+class ProtocolTests(unittest.TestCase):
+    def test_the_brief_and_the_rules_state_the_same_ladder(self):
+        brief = render_brief(collect(root=ROOT, run_tests=False))
+        rules = (ROOT / ".clinerules").read_text(encoding="utf-8")
+        for share, label, _ in PROTOCOL:
+            self.assertIn(f"{share}%", brief)
+            self.assertIn(label, brief)
+            self.assertIn(f"{share}%", rules)
+        self.assertIn("handoff.py", rules)
+
+    def test_the_thresholds_are_ordered_and_below_the_window(self):
+        shares = [int(share) for share, _, _ in PROTOCOL]
+        self.assertEqual(shares, sorted(shares))
+        self.assertLess(shares[-1], 100)
+
+
+if __name__ == "__main__":
+    unittest.main()
+

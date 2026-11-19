@@ -2,3 +2,5 @@
 /pdfs_to_process
 __pycache__/
 *.pyc
+# Generated session checkpoint: derived from PROJECT_STATE.md, never committed.
+/docs/HANDOFF.md

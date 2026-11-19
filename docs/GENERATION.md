@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 97 tests
+python -m unittest discover -s tests -v          # 149 tests
 ```
 
 ## 1. Quick reference
@@ -35,6 +35,7 @@ python -m unittest discover -s tests -v          # 97 tests
 | A printable build sheet | `python runbook.py --setup <id>` | stdout, or `--out file` |
 | The committed example sheet | see §7 | `docs/runbook-sample.generated.{md,html}` |
 | A validation report | `python validation.py --setup <id>` | stdout / `--json` |
+| A session handoff | `python handoff.py` (brief) / `--format md` (checkpoint) | stdout, or `--out docs/HANDOFF.md` |
 
 ## 2. JSON schemas (from `schema.py`)
 
@@ -189,7 +190,24 @@ python runbook.py --setup setups/_example_desk.yaml --format html --out docs/run
 `tests/test_runbook.py` compares those two files with a fresh render, so the example cannot drift silently.
 `docs/runbook-sample.html` is the hand-built visual target, not generated.
 
-## 8. MCP server
+## 8. Session handoff (`handoff.py`)
+
+A context window ends mid-task more often than at a clean boundary, so the handoff is generated from the
+repository instead of written from memory:
+
+```powershell
+python handoff.py                                     # ~15-line resume brief
+python handoff.py --format md --out docs/HANDOFF.md   # full checkpoint (gitignored)
+python handoff.py --no-tests                          # skip the suite to answer in a second
+```
+
+It reads `PROJECT_STATE.md` (section 7 status items, section 9 next step), validates every real setup, runs the
+suite by default and lists uncommitted paths, so a fresh session starts from facts rather than recollection.
+`docs/HANDOFF.md` is derived - edit `PROJECT_STATE.md`, then regenerate. The ladder (50% = check fit, 70% = write
+the checkpoint, 85% = stop coding) lives in `.clinerules` rule 8 and in `handoff.PROTOCOL`, and a test keeps the
+two in step.
+
+## 9. MCP server
 
 - The server speaks **stdio**; Cline launches it. The template lives in `docs/mcp-cline-settings.json` and is
   copied into Cline's machine-local MCP settings.
@@ -199,7 +217,7 @@ python runbook.py --setup setups/_example_desk.yaml --format html --out docs/run
 - Verify with `get_studio_overview` (expect `active_setup: current_studio` and five owned units).
 - Tools: overview, inventory, device profile, list/get setup, effective settings, validation, build sheet.
 
-## 9. Order of operations
+## 10. Order of operations
 
 ```
 PDF            --ingest_manual.py-->      manuals/raw/<stem>.md
@@ -215,7 +233,7 @@ schemas        --schema.py-------------> schemas/*.json (checked by tests)
 Each arrow is one-way. A spec belongs to the class, a value to the setup, existence and ownership to the
 inventory - never the other way round.
 
-## 10. If something goes wrong
+## 11. If something goes wrong
 
 | Symptom | Fix |
 | :--- | :--- |

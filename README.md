@@ -107,13 +107,28 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 .\.venv\Scripts\python -c "import yaml; from schema import DeviceDefinition; DeviceDefinition.model_validate(yaml.safe_load(open('devices/<device_id>.yaml', encoding='utf-8'))); print('VALID')"
 ```
 
+## Workflow 3 — hand a session over
+
+The context window is finite, so a session often ends mid-task. The handoff is generated from the repository,
+not written from memory:
+
+```powershell
+python handoff.py                                     # ~15 lines: HEAD, dirty paths, green bar, next step, open items
+python handoff.py --format md --out docs/HANDOFF.md   # full checkpoint for the next session
+```
+
+Ladder, in percent of the window: **50%** check whether the task still fits, **70%** write the checkpoint,
+**85%** stop coding and hand over. `docs/HANDOFF.md` is derived and gitignored - edit `PROJECT_STATE.md`, then
+regenerate. Details in `.clinerules` rule 8 and `docs/GENERATION.md` §8.
+
 ## Verification (run before trusting a change)
 
 ```powershell
 python schema.py                          # regenerate the three JSON schemas after any model edit
 python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
-python -m unittest discover -s tests -v   # 128 tests: parts/relations, routing, controls, builder, runbook, validator rules, class hygiene, schema freshness + links
+python -m unittest discover -s tests -v   # 149 tests: parts/relations, routing, controls, builder, runbook, handoff, validator rules, class hygiene, schema freshness + links
 python runbook.py --setup current_studio --format html --out build-sheet.html
+python handoff.py --format md --out docs/HANDOFF.md   # checkpoint before a break or a handover
 ```
 
 ## Schema highlights
