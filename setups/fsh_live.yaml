@@ -274,7 +274,9 @@ notes: >
   which the owner accepts as functionally harmless.
   The Drehbank preset is deployed from docs/FSH_LiveSetup.txt: bank 1 drives
   Model:Samples (tracks 1-6, FX) and Octatrack track levels plus two FX1
-  parameters; bank 2 is a generic layout for Modular patches and is currently
-  unused because the Modular is played from its own panel. The trailing number
-  after each -ra range in that file is not modelled here. Deliberately unused: Octatrack CUE OUT,
-  L6max MONITOR/SUB outputs, Drehbank CV inputs.
+  parameters; bank 2 is a generic layout for Modular patches. Its CCs do reach
+  the Nord (Samples MIDI THRU -> Nord MIDI IN, midi_5), but the Nord assigns CCs
+  per patch, so which of those 16 parameters answer is patch content, not rig
+  state. The trailing number after each -ra range in that file is not modelled
+  here. Deliberately unused: Octatrack CUE OUT, L6max MONITOR/SUB outputs,
+  Drehbank CV inputs.
