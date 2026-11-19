@@ -312,6 +312,47 @@ class ConfigurableSetting(FlexModel):
         return self
 
 
+class PortSetting(FlexModel):
+    """A setting schema instantiated once per port (see ARCHITECTURE.md §3).
+
+    The case that forced it: TRS MIDI Type A/B is chosen per output jack, so the
+    lane is the port and the option is declared once behind a `ports` filter.
+    """
+
+    id: str = Field(..., description='e.g. "trs_type"')
+    ports: list[str] = Field(
+        default_factory=list,
+        description="Applicability filter: the Port ids this setting exists on. Empty = every declared port.",
+    )
+    kind: Literal["enum", "bool", "int", "channel"] = "enum"
+    options: Optional[list[str]] = None
+    minimum: Optional[int] = None
+    maximum: Optional[int] = None
+    step: Optional[int] = None
+    off_allowed: bool = Field(default=False, description="Allow the literal OFF (kind=channel)")
+    auto_allowed: bool = Field(default=False, description="Allow the literal AUTO (kind=channel)")
+    unit: Optional[str] = None
+    default: Optional[Scalar] = Field(default=None, description="Factory default, uniform across the filtered ports")
+    affects: list[str] = Field(default_factory=list)
+    source: Literal["manual", "owner", "software", "unverified"] = "manual"
+    notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_shape(self) -> "PortSetting":
+        check_setting_shape(
+            sid=self.id,
+            kind=self.kind,
+            options=self.options,
+            minimum=self.minimum,
+            maximum=self.maximum,
+            step=self.step,
+            off_allowed=self.off_allowed,
+            auto_allowed=self.auto_allowed,
+            default=self.default,
+        )
+        return self
+
+
 class Economics(FlexModel):
     solves_problems: list[str] = Field(default_factory=list)
     price_tier: Optional[Literal["utility_under_100", "budget_100_300", "mid_300_800", "flagship_800_plus"]] = None
@@ -372,6 +413,7 @@ class DeviceDefinition(FlexModel):
     channel_model: Optional[Literal["per_part", "auto_plus_per_part", "single_part", "key_split"]] = None
     parts: list[Part] = Field(default_factory=list)
     part_settings: list[PartSetting] = Field(default_factory=list)
+    port_settings: list[PortSetting] = Field(default_factory=list)
     configurable_settings: list[ConfigurableSetting] = Field(default_factory=list)
     quirks_and_gotchas: list[str] = Field(default_factory=list)
     economics: Optional[Economics] = None
@@ -400,6 +442,33 @@ class DeviceDefinition(FlexModel):
         unknown_filter_parts = sorted({pid for s in self.part_settings for pid in s.parts} - set(part_ids))
         if unknown_filter_parts:
             raise ValueError(f"part_settings.parts reference unknown part ids: {unknown_filter_parts}")
+
+        port_ids = [p.id for p in self.ports]
+        port_dupes = sorted({i for i in port_ids if port_ids.count(i) > 1})
+        if port_dupes:
+            raise ValueError(f"duplicate port ids: {port_dupes}")
+
+        port_setting_ids = [s.id for s in self.port_settings]
+        port_setting_dupes = sorted({i for i in port_setting_ids if port_setting_ids.count(i) > 1})
+        if port_setting_dupes:
+            raise ValueError(f"duplicate port_settings ids: {port_setting_dupes}")
+
+        unknown_filter_ports = sorted({pid for s in self.port_settings for pid in s.ports} - set(port_ids))
+        if unknown_filter_ports:
+            raise ValueError(f"port_settings.ports reference unknown port ids: {unknown_filter_ports}")
+
+        shared_lanes = sorted(set(part_ids) & set(port_ids))
+        if shared_lanes:
+            raise ValueError(
+                f"part and port ids overlap: {shared_lanes} - '<lane>.<setting>' in a setup would be ambiguous"
+            )
+
+        shared_settings = sorted(set(setting_ids) & set(port_setting_ids))
+        if shared_settings:
+            raise ValueError(
+                f"part_settings and port_settings share ids: {shared_settings} - "
+                "'<lane>.<setting>' in a setup would be ambiguous"
+            )
 
         by_id = {s.id: s for s in self.configurable_settings}
         for setting in self.configurable_settings:

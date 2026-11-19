@@ -40,6 +40,7 @@ Data flows one way. A setup never redefines a port; a class never knows a unit e
 - **`channel_model`** — how the device addresses MIDI: `per_part`, `auto_plus_per_part`, `single_part`, `key_split`.
 - **`parts[]`** — the independently addressable lanes (`id`, `label`, `kind`). Tracks, slots, timbres and mixer channels are the same abstraction with different kinds: `midi_part`, `audio_track`, `midi_track`, `fx_part`, `mixer_channel`.
 - **`part_settings[]`** — the setting schema *instantiated per part* (`in_channel`, `out_channel`, and `output` **only** where the hardware really has per-part output routing, e.g. Octatrack main/cue). Do not invent a generic "output" for devices that sum everything to one bus.
+- **`port_settings[]`** — the setting schema *instantiated per port*, for options the hardware chooses per jack rather than globally. The case that forced it: TRS MIDI Type A/B is selected **per MIDI OUT** on the CME H12MIDI PRO, so the lane is the port and the option is declared once (`ports: [trs_out_1 … trs_out_6]`, `kind: enum`, `options: [A, B]`, documented `default: A`). `ports` is an applicability filter exactly like `parts`: empty = every declared port, otherwise only the listed jacks have that setting. **Never** write `trs_out_1_type` … `trs_out_6_type` - the lane is declared once. A port id may not equal a part id, and a `port_settings` id may not equal a `part_settings` id, because `<lane>.<setting>` in a setup must resolve to exactly one kind of lane.
 - **`economics`** — used for acquisition estimates, never for performance claims.
 
 ```yaml
@@ -170,7 +171,7 @@ channel map: cycles_1 t1=1 t2=3 t3=OFF | cycles_2 t2=3 | shared ch 3: cycles_1.t
 
 A two-jack loop is the normal shape of a router rig - Octatrack OUT -> router IN 1, router OUT 2 -> Octatrack IN - so a cable cycle alone says nothing about faults. What matters is whether data can travel round it: if any hop forwards (a hardware THRU, a soft-thru/thru setting, a declared route) it is an `error`; if nothing forwards, it is `info` when the setup's own `routing` list is what closes the cycle (the preset is recorded, so the closure is documented) and a `warning` when nothing explains it. The rule is conservative on purpose: over-reporting a loop is cheaper than a flooded MIDI bus.
 
-Checks in order: (1) references — participant → unit → class, and endpoint → port; (2) settings — key exists on the class, value legal for its `kind`, lane applicable when the key is per part, precedence resolved; (3) connections — direction and signal compatibility, connector/adapter reality, TRS-MIDI polarity; (4) clock/timebase — one master, no unclocked slave, no feedback loop; (5) ownership — `require_owned`, plus acquisitions priced from `economics` (estimate, never invented).
+Checks in order: (1) references — participant → unit → class, and endpoint → port; (2) settings — key exists on the class, value legal for its `kind`, lane applicable when the key is per part **or per port**, precedence resolved; (3) connections — direction and signal compatibility, connector/adapter reality, TRS-MIDI polarity; (4) clock/timebase — one master, no unclocked slave, no feedback loop; (5) ownership — `require_owned`, plus acquisitions priced from `economics` (estimate, never invented).
 
 `--strict` may promote **warnings** for CI. It must never promote channel sharing.
 

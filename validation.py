@@ -166,18 +166,30 @@ def load_setup(ref: str, root: Path = ROOT) -> tuple[Optional[SetupConfiguration
 # ----------------------------------------------------------------- resolution
 
 
-def declared_setting(device: DeviceDefinition, key: str) -> tuple[Any, Any, bool]:
-    """Resolve 'out_pol' (device-wide) or 't2.in_channel' (per part).
+def declared_setting(device: DeviceDefinition, key: str) -> tuple[Optional[str], Any, Any]:
+    """Resolve 'out_pol' (device-wide), 't2.in_channel' (per part) or 'trs_out_3.trs_type' (per port).
 
-    Returns (part, setting, is_part_scoped); part is None for device-wide keys.
+    Returns (scope, lane, setting): scope is None, "part" or "port"; lane is the
+    Part/Port for a scoped key and None when the class does not declare that lane.
+    A declared lane decides the kind, so `trs_out_1.no_such` is a *setting* error;
+    when neither lane exists the setting id says which kind was intended, so the
+    unknown lane is reported precisely (`SETTING_PORT_UNKNOWN` vs `PART_UNKNOWN`).
     """
-    if "." in key:
-        part_id, _, setting_id = key.partition(".")
-        part = next((p for p in device.parts if p.id == part_id), None)
-        setting = next((s for s in device.part_settings if s.id == setting_id), None)
-        return part, setting, True
-    setting = next((s for s in device.configurable_settings if s.id == key), None)
-    return None, setting, False
+    if "." not in key:
+        setting = next((s for s in device.configurable_settings if s.id == key), None)
+        return None, None, setting
+
+    lane_id, _, setting_id = key.partition(".")
+    port = next((p for p in device.ports if p.id == lane_id), None)
+    if port is not None:
+        return "port", port, next((s for s in device.port_settings if s.id == setting_id), None)
+    part = next((p for p in device.parts if p.id == lane_id), None)
+    if part is not None:
+        return "part", part, next((s for s in device.part_settings if s.id == setting_id), None)
+    port_setting = next((s for s in device.port_settings if s.id == setting_id), None)
+    if port_setting is not None:
+        return "port", None, port_setting
+    return "part", None, next((s for s in device.part_settings if s.id == setting_id), None)
 
 
 def as_bool(value: Any) -> Optional[bool]:
@@ -248,6 +260,13 @@ def resolved_settings(device: DeviceDefinition, participant: SetupParticipant) -
                 if part_setting.parts and part.id not in part_setting.parts:
                     continue
                 resolved.setdefault(f"{part.id}.{part_setting.id}", part_setting.default)
+    for port_setting in device.port_settings:
+        if port_setting.default is None:
+            continue
+        for port in device.ports:
+            if port_setting.ports and port.id not in port_setting.ports:
+                continue
+            resolved.setdefault(f"{port.id}.{port_setting.id}", port_setting.default)
     return resolved
 
 
@@ -292,6 +311,16 @@ def effective_polarity(device: DeviceDefinition, port: Any, resolved: dict[str, 
                 return "A"
             if token == "INV":
                 return "B"
+    for setting in device.port_settings:
+        if setting.ports and port.id not in setting.ports:
+            continue
+        if not (setting.options and {"A", "B"} <= set(setting.options)):
+            continue
+        value = resolved.get(f"{port.id}.{setting.id}")
+        if isinstance(value, str):
+            token = value.strip().upper()
+            if token in ("A", "B"):
+                return token
     return None
 
 
@@ -326,8 +355,20 @@ def endpoint_parts(endpoint: str) -> tuple[str, str]:
 
 
 def class_defaults(device: DeviceDefinition) -> dict[str, Any]:
-    """The documented factory values, used when no rig supplies a participant."""
-    return {setting.id: setting.default for setting in device.configurable_settings}
+    """The documented factory values, used when no rig supplies a participant.
+
+    Device-global settings keep their bare id; a per-port option is keyed
+    `<port_id>.<setting_id>`, exactly as `resolved_settings` produces it.
+    """
+    values: dict[str, Any] = {setting.id: setting.default for setting in device.configurable_settings}
+    for setting in device.port_settings:
+        if setting.default is None:
+            continue
+        for port in device.ports:
+            if setting.ports and port.id not in setting.ports:
+                continue
+            values[f"{port.id}.{setting.id}"] = setting.default
+    return values
 
 
 def _resolve_port(device: DeviceDefinition, ref: Any) -> Any:
@@ -586,6 +627,7 @@ def build_channel_map(
         entries: list[str] = []
         device = (devices_by_unit or {}).get(participant.unit_id)
         channel_settings = {s.id for s in (device.part_settings if device else []) if s.kind == "channel"}
+        channel_settings |= {s.id for s in (device.port_settings if device else []) if s.kind == "channel"}
         for key, value in sorted(resolved_by_unit[participant.unit_id].items()):
             if "." not in key:
                 continue
@@ -700,12 +742,20 @@ def validate_configuration(
         resolved_by_unit[unit.unit_id] = resolved_settings(device, participant)
 
         for key, value in participant.settings.items():
-            part, setting, part_scoped = declared_setting(device, key)
-            if part_scoped and part is None:
+            scope, lane, setting = declared_setting(device, key)
+            if scope == "part" and lane is None:
                 report.add(
                     "error",
                     "PART_UNKNOWN",
                     f"setting '{key}' references part '{key.split('.')[0]}', which {unit.device_id} does not declare",
+                    unit_id=unit.unit_id,
+                    setting=key,
+                )
+            elif scope == "port" and lane is None:
+                report.add(
+                    "error",
+                    "SETTING_PORT_UNKNOWN",
+                    f"setting '{key}' references port '{key.split('.')[0]}', which {unit.device_id} does not have",
                     unit_id=unit.unit_id,
                     setting=key,
                 )
@@ -717,11 +767,19 @@ def validate_configuration(
                     unit_id=unit.unit_id,
                     setting=key,
                 )
-            elif part_scoped and setting.parts and part.id not in setting.parts:
+            elif scope == "part" and setting.parts and lane.id not in setting.parts:
                 report.add(
                     "error",
                     "SETTING_NOT_APPLICABLE",
                     f"setting '{key}' exists on {unit.device_id}, but only for parts {', '.join(setting.parts)}",
+                    unit_id=unit.unit_id,
+                    setting=key,
+                )
+            elif scope == "port" and setting.ports and lane.id not in setting.ports:
+                report.add(
+                    "error",
+                    "SETTING_NOT_APPLICABLE",
+                    f"setting '{key}' exists on {unit.device_id}, but only for ports {', '.join(setting.ports)}",
                     unit_id=unit.unit_id,
                     setting=key,
                 )

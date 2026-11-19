@@ -844,6 +844,168 @@
       "title": "Port",
       "type": "object"
     },
+    "PortSetting": {
+      "additionalProperties": true,
+      "description": "A setting schema instantiated once per port (see ARCHITECTURE.md \u00a73).\n\nThe case that forced it: TRS MIDI Type A/B is chosen per output jack, so the\nlane is the port and the option is declared once behind a `ports` filter.",
+      "properties": {
+        "id": {
+          "description": "e.g. \"trs_type\"",
+          "title": "Id",
+          "type": "string"
+        },
+        "ports": {
+          "description": "Applicability filter: the Port ids this setting exists on. Empty = every declared port.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Ports",
+          "type": "array"
+        },
+        "kind": {
+          "default": "enum",
+          "enum": [
+            "enum",
+            "bool",
+            "int",
+            "channel"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Options"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "off_allowed": {
+          "default": false,
+          "description": "Allow the literal OFF (kind=channel)",
+          "title": "Off Allowed",
+          "type": "boolean"
+        },
+        "auto_allowed": {
+          "default": false,
+          "description": "Allow the literal AUTO (kind=channel)",
+          "title": "Auto Allowed",
+          "type": "boolean"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Factory default, uniform across the filtered ports",
+          "title": "Default"
+        },
+        "affects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affects",
+          "type": "array"
+        },
+        "source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "owner",
+            "software",
+            "unverified"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "PortSetting",
+      "type": "object"
+    },
     "PowerSpec": {
       "additionalProperties": true,
       "description": "Electrical power requirements and the supply philosophy of the unit.\n\nUse `source` to describe how the device is powered. Fill `dc_voltage_v`,\n`polarity` and `barrel_size_mm` when an external DC adapter with a barrel\nconnector is involved; use `mains_voltage` for internal-PSU devices; use\n`battery` / `usb_bus_power` for portable or bus-powered units.",
@@ -1221,6 +1383,13 @@
         "$ref": "#/$defs/PartSetting"
       },
       "title": "Part Settings",
+      "type": "array"
+    },
+    "port_settings": {
+      "items": {
+        "$ref": "#/$defs/PortSetting"
+      },
+      "title": "Port Settings",
       "type": "array"
     },
     "configurable_settings": {
