@@ -18,6 +18,7 @@
   th { background:#f4f6f8; font-size:8.4pt; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   td.n, th.n { text-align:center; white-space:nowrap; }
   td.v { white-space:nowrap; }
+  table.costs { table-layout:fixed; }
   td.k { width:42%; color:var(--muted); }
   code { font-family:Consolas, monospace; font-size:9pt; background:#f4f6f8; padding:0 1mm; border-radius:1mm; }
   .status { display:flex; flex-wrap:wrap; gap:2mm; margin:2mm 0 3mm; }
@@ -56,18 +57,18 @@
 <span class="chip">≈ EUR 56</span>
 </div>
 <h2>1. What you need</h2>
-<table><tr><th>Machine</th><th>Role</th><th>Price</th></tr>
+<table class="costs"><colgroup><col style="width:44%"><col style="width:38%"><col style="width:18%"></colgroup><tr><th>Machine</th><th>Role</th><th>Price</th></tr>
 <tr><td>Nord Modular (rack)</td><td>clock master and lead synth</td><td>—</td></tr>
 <tr><td>Model:Cycles</td><td>drums and percussion</td><td>—</td></tr>
 <tr><td>Model:Samples</td><td>samples and one-shots</td><td>—</td></tr>
 <tr><td>ZOOM L6max</td><td>mixer and monitor feed</td><td>—</td></tr>
 </table>
-<table><tr><th>Cable</th><th class="n" style="width:14mm">Qty</th><th>Unit</th><th>Total</th></tr>
-<tr><td>TRS 1/4 (balanced) 3 m</td><td class="n">4</td><td>EUR 8</td><td>EUR 32</td></tr>
-<tr><td>TS 1/4 5 m</td><td class="n">2</td><td>EUR 6</td><td>EUR 12</td></tr>
-<tr><td>3.5 mm TRS stereo 1 m</td><td class="n">1</td><td>—</td><td>—</td></tr>
-<tr><td>3.5 mm TRS stereo 2 m</td><td class="n">1</td><td>—</td><td>—</td></tr>
-<tr><td>DIN-5 to 3.5 mm TRS Type A adapter</td><td class="n">1</td><td>EUR 12</td><td>EUR 12</td></tr>
+<table class="costs"><colgroup><col style="width:44%"><col style="width:38%"><col style="width:18%"></colgroup><tr><th>Cable</th><th>Qty × price</th><th>Total</th></tr>
+<tr><td>TRS 1/4 (balanced) 3 m</td><td>4 × EUR 8</td><td>EUR 32</td></tr>
+<tr><td>TS 1/4 5 m</td><td>2 × EUR 6</td><td>EUR 12</td></tr>
+<tr><td>3.5 mm TRS stereo 1 m</td><td>1 × —</td><td>—</td></tr>
+<tr><td>3.5 mm TRS stereo 2 m</td><td>1 × —</td><td>—</td></tr>
+<tr><td>DIN-5 to 3.5 mm TRS Type A adapter</td><td>1 × EUR 12</td><td>EUR 12</td></tr>
 </table>
 <p><strong>Rig total ≈ EUR 56</strong> — cables EUR 56 · 6 of 9 lines unpriced</p>
 <h2>2. Connect it in this order</h2>
@@ -176,26 +177,26 @@
 <div class="page-break"></div>
 <h2>Appendix A — Power &amp; adapters</h2>
 <table><tr><th>Machine</th><th>Power</th><th>Polarity</th><th>As in YAML</th></tr>
-<tr><td>Nord Modular (rack)</td><td>mains lead (internal supply)</td><td>—</td><td><code>nord_modular_rack_1</code></td></tr>
-<tr><td>Model:Cycles</td><td>Elektron PSU-4/b (5 V DC, 1.2 A)</td><td>center positive</td><td><code>cycles_1</code></td></tr>
-<tr><td>Model:Samples</td><td>Elektron PSU-4 (5 V DC)</td><td>center positive</td><td><code>samples_1</code></td></tr>
-<tr><td>ZOOM L6max</td><td>5 V DC / 1 A, USB bus power</td><td>—</td><td><code>l6max_1</code></td></tr>
+<tr><td>Nord Modular (rack)</td><td>mains lead (230 V AC)</td><td>—</td><td><code>nord_modular_rack_1</code></td></tr>
+<tr><td>Model:Cycles</td><td>5 V DC / 1 A (Elektron PSU-4/b)</td><td>center positive</td><td><code>cycles_1</code></td></tr>
+<tr><td>Model:Samples</td><td>5 V DC / 1 A (Elektron PSU-4)</td><td>center positive</td><td><code>samples_1</code></td></tr>
+<tr><td>ZOOM L6max</td><td>5 V DC / 1 A or batteries (4 x AA (alkaline / lithium / NiMH)) or USB bus power</td><td>—</td><td><code>l6max_1</code></td></tr>
 </table>
 <h2>Appendix B — Channel plan</h2>
-<table><tr><th class="n">Channel</th><th>Who answers</th><th>Note</th></tr>
-<tr><td class="n">1</td><td>Nord Modular (rack) Slot A, Model:Cycles Track 1</td><td>layering</td></tr>
-<tr><td class="n">2</td><td>Nord Modular (rack) Slot B, Model:Cycles Track 2</td><td>layering</td></tr>
-<tr><td class="n">3</td><td>Nord Modular (rack) Slot C, Model:Cycles Track 3</td><td>layering</td></tr>
-<tr><td class="n">4</td><td>Nord Modular (rack) Slot D, Model:Cycles Track 4</td><td>layering</td></tr>
-<tr><td class="n">5</td><td>Model:Cycles Track 5</td><td></td></tr>
-<tr><td class="n">6</td><td>Model:Cycles Track 6</td><td></td></tr>
-<tr><td class="n">7</td><td>Model:Samples Track 1</td><td></td></tr>
-<tr><td class="n">8</td><td>Model:Samples Track 2</td><td></td></tr>
-<tr><td class="n">9</td><td>Model:Samples Track 3</td><td></td></tr>
-<tr><td class="n">10</td><td>Model:Samples Track 4</td><td></td></tr>
-<tr><td class="n">11</td><td>Model:Samples Track 5</td><td></td></tr>
-<tr><td class="n">12</td><td>Model:Samples Track 6</td><td></td></tr>
-<tr><td class="n">16</td><td>ZOOM L6max (MIDI Channel)</td><td></td></tr>
+<table><tr><th class="n">Channel</th><th>Answers</th><th>Sends</th><th>Note</th></tr>
+<tr><td class="n">1</td><td>Nord Modular (rack) Slot A, Model:Cycles Track 1</td><td></td><td>layering</td></tr>
+<tr><td class="n">2</td><td>Nord Modular (rack) Slot B, Model:Cycles Track 2</td><td></td><td>layering</td></tr>
+<tr><td class="n">3</td><td>Nord Modular (rack) Slot C, Model:Cycles Track 3</td><td></td><td>layering</td></tr>
+<tr><td class="n">4</td><td>Nord Modular (rack) Slot D, Model:Cycles Track 4</td><td></td><td>layering</td></tr>
+<tr><td class="n">5</td><td>Model:Cycles Track 5</td><td></td><td></td></tr>
+<tr><td class="n">6</td><td>Model:Cycles Track 6</td><td></td><td></td></tr>
+<tr><td class="n">7</td><td>Model:Samples Track 1</td><td></td><td></td></tr>
+<tr><td class="n">8</td><td>Model:Samples Track 2</td><td></td><td></td></tr>
+<tr><td class="n">9</td><td>Model:Samples Track 3</td><td></td><td></td></tr>
+<tr><td class="n">10</td><td>Model:Samples Track 4</td><td></td><td></td></tr>
+<tr><td class="n">11</td><td>Model:Samples Track 5</td><td></td><td></td></tr>
+<tr><td class="n">12</td><td>Model:Samples Track 6</td><td></td><td></td></tr>
+<tr><td class="n">16</td><td>ZOOM L6max (MIDI Channel)</td><td></td><td></td></tr>
 </table>
 <div class="page-break"></div>
 <h2>Appendix D — Troubleshooting</h2>

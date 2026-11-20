@@ -182,6 +182,23 @@
           "description": "e.g., \"channel\", \"cents\", \"quarter notes\"",
           "title": "Unit"
         },
+        "direction": {
+          "anyOf": [
+            {
+              "enum": [
+                "in",
+                "out"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For kind=channel: \"in\" = the device answers the channel, \"out\" = it sends on it. None is treated as in. The build sheet keeps the two apart (answers vs sends).",
+          "title": "Direction"
+        },
         "default": {
           "anyOf": [
             {
@@ -681,6 +698,23 @@
           ],
           "default": null,
           "title": "Unit"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "enum": [
+                "in",
+                "out"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For kind=channel: \"in\" = this lane answers the channel, \"out\" = it sends on it. None is treated as in. The build sheet keeps the two apart (answers vs sends).",
+          "title": "Direction"
         },
         "default": {
           "anyOf": [

@@ -225,6 +225,13 @@ class PartSetting(FlexModel):
     off_allowed: bool = Field(default=False, description="Allow the literal OFF (Elektron-style)")
     auto_allowed: bool = Field(default=False, description="Allow the literal AUTO (follow active part)")
     unit: Optional[str] = None
+    direction: Optional[Literal["in", "out"]] = Field(
+        default=None,
+        description=(
+            'For kind=channel: "in" = this lane answers the channel, "out" = it sends on it. '
+            "None is treated as in. The build sheet keeps the two apart (answers vs sends)."
+        ),
+    )
     default: Optional[Scalar] = Field(default=None, description="Default when it does not vary per part")
     defaults: dict[str, Scalar] = Field(
         default_factory=dict, description="Per-part factory defaults, keyed by Part.id"
@@ -292,6 +299,13 @@ class ConfigurableSetting(FlexModel):
         description="Id of another kind=int setting on the same device that this value must stay strictly below (paired ranges, e.g. velocity min < velocity max).",
     )
     unit: Optional[str] = Field(default=None, description='e.g., "channel", "cents", "quarter notes"')
+    direction: Optional[Literal["in", "out"]] = Field(
+        default=None,
+        description=(
+            'For kind=channel: "in" = the device answers the channel, "out" = it sends on it. '
+            "None is treated as in. The build sheet keeps the two apart (answers vs sends)."
+        ),
+    )
     default: Optional[str] = Field(default=None, description="Factory default from the manual")
     affects: list[str] = Field(default_factory=list, description="What this setting changes in a setup")
     source: Literal["manual", "owner", "software", "unverified"] = Field(

@@ -23,17 +23,24 @@ participants:
       t1.machine: "THRU"
       t1.in_ab_source: "-"
       t1.in_cd_source: "CD"
+      t1.trig_channel: 1
+      t2.machine: "FLEX"
       t2.trig_channel: 2
+      t3.machine: "FLEX"
       t3.trig_channel: 3
+      t4.machine: "FLEX"
       t4.trig_channel: 4
       t5.machine: "THRU"
       t5.in_ab_source: "A"
       t5.in_cd_source: "-"
+      t5.trig_channel: 5
       t6.machine: "THRU"
       t6.in_ab_source: "B"
       t6.in_cd_source: "-"
+      t6.trig_channel: 6
       t7.machine: "PICKUP"
       t7.trig_channel: 7
+      t8.machine: "MASTER"
       t8.trig_channel: 8
       m1.midi_channel: 9
       m2.midi_channel: 10

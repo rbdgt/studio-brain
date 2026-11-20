@@ -13,13 +13,13 @@ Format sample - four units, one clock master, audio into a mixer.
 | Model:Samples | samples and one-shots | — |
 | ZOOM L6max | mixer and monitor feed | — |
 
-| Cable | Qty | Unit | Total |
-| :--- | :---: | :--- | :--- |
-| TRS 1/4 (balanced) 3 m | 4 | EUR 8 | EUR 32 |
-| TS 1/4 5 m | 2 | EUR 6 | EUR 12 |
-| 3.5 mm TRS stereo 1 m | 1 | — | — |
-| 3.5 mm TRS stereo 2 m | 1 | — | — |
-| DIN-5 to 3.5 mm TRS Type A adapter | 1 | EUR 12 | EUR 12 |
+| Cable | Qty × price | Total |
+| :--- | :--- | :--- |
+| TRS 1/4 (balanced) 3 m | 4 × EUR 8 | EUR 32 |
+| TS 1/4 5 m | 2 × EUR 6 | EUR 12 |
+| 3.5 mm TRS stereo 1 m | 1 × — | — |
+| 3.5 mm TRS stereo 2 m | 1 × — | — |
+| DIN-5 to 3.5 mm TRS Type A adapter | 1 × EUR 12 | EUR 12 |
 
 **Rig total ≈ EUR 56** — cables EUR 56 · 6 of 9 lines unpriced
 
@@ -142,28 +142,28 @@ _Not set and no documented default: MIDI Clock Sync._
 
 | Machine | Power | Polarity | As in YAML |
 | :--- | :--- | :--- | :--- |
-| Nord Modular (rack) | mains lead (internal supply) | — | `nord_modular_rack_1` |
-| Model:Cycles | Elektron PSU-4/b (5 V DC, 1.2 A) | center positive | `cycles_1` |
-| Model:Samples | Elektron PSU-4 (5 V DC) | center positive | `samples_1` |
-| ZOOM L6max | 5 V DC / 1 A, USB bus power | — | `l6max_1` |
+| Nord Modular (rack) | mains lead (230 V AC) | — | `nord_modular_rack_1` |
+| Model:Cycles | 5 V DC / 1 A (Elektron PSU-4/b) | center positive | `cycles_1` |
+| Model:Samples | 5 V DC / 1 A (Elektron PSU-4) | center positive | `samples_1` |
+| ZOOM L6max | 5 V DC / 1 A or batteries (4 x AA (alkaline / lithium / NiMH)) or USB bus power | — | `l6max_1` |
 
 ## Appendix B — Channel plan
 
-| Channel | Who answers | Note |
-| ---: | :--- | :--- |
-| 1 | Nord Modular (rack) Slot A, Model:Cycles Track 1 | layering |
-| 2 | Nord Modular (rack) Slot B, Model:Cycles Track 2 | layering |
-| 3 | Nord Modular (rack) Slot C, Model:Cycles Track 3 | layering |
-| 4 | Nord Modular (rack) Slot D, Model:Cycles Track 4 | layering |
-| 5 | Model:Cycles Track 5 |  |
-| 6 | Model:Cycles Track 6 |  |
-| 7 | Model:Samples Track 1 |  |
-| 8 | Model:Samples Track 2 |  |
-| 9 | Model:Samples Track 3 |  |
-| 10 | Model:Samples Track 4 |  |
-| 11 | Model:Samples Track 5 |  |
-| 12 | Model:Samples Track 6 |  |
-| 16 | ZOOM L6max (MIDI Channel) |  |
+| Channel | Answers | Sends | Note |
+| :---: | :--- | :--- | :--- |
+| 1 | Nord Modular (rack) Slot A, Model:Cycles Track 1 |  | layering |
+| 2 | Nord Modular (rack) Slot B, Model:Cycles Track 2 |  | layering |
+| 3 | Nord Modular (rack) Slot C, Model:Cycles Track 3 |  | layering |
+| 4 | Nord Modular (rack) Slot D, Model:Cycles Track 4 |  | layering |
+| 5 | Model:Cycles Track 5 |  |  |
+| 6 | Model:Cycles Track 6 |  |  |
+| 7 | Model:Samples Track 1 |  |  |
+| 8 | Model:Samples Track 2 |  |  |
+| 9 | Model:Samples Track 3 |  |  |
+| 10 | Model:Samples Track 4 |  |  |
+| 11 | Model:Samples Track 5 |  |  |
+| 12 | Model:Samples Track 6 |  |  |
+| 16 | ZOOM L6max (MIDI Channel) |  |  |
 
 ## Appendix D — Troubleshooting
 

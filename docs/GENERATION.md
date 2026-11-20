@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 221 tests
+python -m unittest discover -s tests -v          # 225 tests
 ```
 
 ## 1. Quick reference
@@ -181,9 +181,10 @@ the template rig's sample (below); a real sheet is one command away, so it is ne
 
 The sheet is a **field guide**, not a state dump: assume the person knows the gear.
 
-1. **What you need** - the machines with their roles and price, then the cable table (`Cable | Qty | Unit |
-   Total`), then one total line and the "To acquire" note. Columns stay even when a price is unknown, so a printed
-   sheet has room to write; an unowned unit is marked `not owned yet`.
+1. **What you need** - the machines with their roles and price, then the cable table (`Cable | Qty × price |
+   Total`), then one total line and the "To acquire" note. Both tables use the same fixed column grid, so `Total`
+   sits under `Price`; columns stay even when a price is unknown, so a printed sheet has room to write. An unowned
+   unit is marked `not owned yet`.
 2. **Connect it in this order** - the one place a route is written, in human names (`Octatrack MIDI OUT → H4MIDI
    MIDI IN 1`), clock chain master-first, cable type inline, one checkbox per cable. Only faults earn an
    `attention:` line.
@@ -212,10 +213,12 @@ A paid price wins; otherwise an in-production model shows its MSRP, a discontinu
 `price_tier` is named but never summed). The total splits `paid` from `to acquire`, adds the cables, and says how
 many lines are still unpriced; with no prices at all it prints "No prices recorded yet."
 
-Appendices carry the reference load: **A** power and adapters (voltage, polarity, the `unit_id` for YAML
-cross-reference), **B** channel plan, **C** controller maps, **D** troubleshooting (a two-minute check, then
-faults, then a separate "legal, deliberate" block for info findings), **E** setup notes and provenance.
-`--no-appendices` prints sections 1-3 only.
+Appendices carry the reference load: **A** power and adapters in one notation - volts/amps first, the supply model in
+brackets (`12 V DC / 2 A (Elektron PSU-3c)`), polarity and the `unit_id` for YAML cross-reference; **B** channel plan
+split into **answers** and **sends**, because an Octatrack MIDI track sends on its channel and never answers it;
+**C** controller maps, two columns per bank; **D** troubleshooting (a two-minute check, then faults, then a separate
+"legal, deliberate" block for info findings); **E** setup notes and provenance. `--no-appendices` prints sections 1-3
+only.
 
 Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF library is involved.
 

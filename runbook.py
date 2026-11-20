@@ -167,12 +167,12 @@ class Runbook:
     warnings: int
     notes: int
     machines: list[Machine]
-    cable_rows: list[tuple[str, int, str, str]]
+    cable_rows: list[tuple[str, str, str]]
     cost_line: str
     header_total: str
     patch: list[PatchStep]
     cards: list[Card]
-    channel_plan: list[tuple[str, str, str]]
+    channel_plan: list[tuple[str, str, str, str]]
     controls: list[ControlLine]
     power: list[tuple[str, str, str, str]]
     quick_check: list[str]
@@ -305,8 +305,8 @@ def _money_range(low: float, high: float, currency: str) -> str:
     return f"{currency} {low:,.0f}-{high:,.0f}"
 
 
-def _cable_rows(setup: SetupConfiguration) -> tuple[list[tuple[str, int, str, str]], dict[str, Any]]:
-    """Rows for the cable table plus the numbers behind them."""
+def _cable_rows(setup: SetupConfiguration) -> tuple[list[tuple[str, str, str]], dict[str, Any]]:
+    """Rows for the cable table plus the numbers behind them (qty x price, total)."""
     currency = setup.costs.currency if setup.costs is not None and setup.costs.currency else "EUR"
     prices = (
         {_normalise(name): float(value) for name, value in setup.costs.cables.items()}
@@ -314,18 +314,18 @@ def _cable_rows(setup: SetupConfiguration) -> tuple[list[tuple[str, int, str, st
         else {}
     )
     summary: dict[str, Any] = {"currency": currency, "low": 0.0, "high": 0.0, "priced": 0, "lines": 0}
-    rows: list[tuple[str, int, str, str]] = []
+    rows: list[tuple[str, str, str]] = []
     for qty, cable in _bom(setup):
         summary["lines"] += 1
         unit = prices.get(_normalise(cable))
         if unit is None:
-            rows.append((cable, qty, "—", "—"))
+            rows.append((cable, f"{qty} × —", "—"))
             continue
         total = unit * qty
         summary["priced"] += 1
         summary["low"] += total
         summary["high"] += total
-        rows.append((cable, qty, _money(unit, currency), _money(total, currency)))
+        rows.append((cable, f"{qty} × {_money(unit, currency)}", _money(total, currency)))
     return rows, summary
 
 
@@ -658,29 +658,38 @@ def _cards(
 
 
 def _power_text(device: Optional[DeviceDefinition]) -> tuple[str, str]:
+    """One notation for every supply: volts/amps first, the model name in brackets."""
     if device is None or device.power is None:
         return ("unknown", "")
     power = device.power
     polarity = power.polarity.replace("_", " ") if power.polarity else ""
-    adapter = ""
-    if power.included_psu:
-        adapter = power.included_psu
-    elif power.dc_voltage_v:
-        adapter = f"{power.dc_voltage_v:g} V DC"
+    spec = ""
+    if power.dc_voltage_v:
+        spec = f"{power.dc_voltage_v:g} V DC"
         if power.dc_current_ma:
-            adapter += f" / {power.dc_current_ma / 1000:g} A"
+            spec += f" / {power.dc_current_ma / 1000:g} A"
+    psu = (power.included_psu or "").strip()
     if power.source == "external_adapter":
-        return (adapter or "external adapter", polarity)
+        text = spec or "external adapter"
+        return (f"{text} ({psu})" if psu else text, polarity)
     if power.source == "internal_psu":
-        return ("mains lead (internal supply)", polarity)
+        return (f"mains lead ({power.mains_voltage or 'internal supply'})", polarity)
     if power.source == "usb_bus":
         return ("USB bus power", polarity)
     if power.source == "batteries":
-        return ("batteries" + (f" ({power.battery})" if power.battery else ""), polarity)
-    if power.source == "multiple":
-        bits = [bit for bit in (adapter, "USB bus power" if power.usb_bus_power else "") if bit]
-        return (", ".join(bits) or "see the device class", polarity)
-    return ("see the device class", polarity)
+        text = "batteries" + (f" ({power.battery})" if power.battery else "")
+        return (text + (" or USB bus power" if power.usb_bus_power else ""), polarity)
+    parts: list[str] = []
+    if spec:
+        parts.append(spec)
+    if power.battery:
+        parts.append(f"batteries ({power.battery})")
+    if power.usb_bus_power:
+        parts.append("USB bus power")
+    text = " or ".join(parts) if parts else "see the device class"
+    if psu:
+        text += f" ({psu})"
+    return (text, polarity)
 
 
 def _power_rows(
@@ -697,9 +706,10 @@ def _power_rows(
 
 def _channel_rows(
     setup: SetupConfiguration, units: dict[str, InventoryUnit], devices: dict[str, DeviceDefinition], names: Names
-) -> list[tuple[str, str, str]]:
-    part_owners: dict[str, list[str]] = {}
-    device_owners: dict[str, list[str]] = {}
+) -> list[tuple[str, str, str, str]]:
+    """One row per channel: who answers it, who sends on it, and whether two units answer."""
+    answers: dict[str, list[str]] = {}
+    sends: dict[str, list[str]] = {}
     for participant in setup.participants:
         unit = units.get(participant.unit_id)
         device = devices.get(unit.device_id) if unit is not None else None
@@ -709,24 +719,31 @@ def _channel_rows(
         for part_setting in device.part_settings:
             if part_setting.kind != "channel":
                 continue
+            bucket = sends if part_setting.direction == "out" else answers
             for part in device.parts:
                 if part_setting.parts and part.id not in part_setting.parts:
                     continue
                 token = str(resolved.get(f"{part.id}.{part_setting.id}", "")).strip()
                 if token.isdigit():
-                    part_owners.setdefault(token, []).append(names.part(participant.unit_id, part))
+                    bucket.setdefault(token, []).append(names.part(participant.unit_id, part))
         for setting in device.configurable_settings:
             if setting.kind != "channel" and setting.unit != "channel":
                 continue
+            bucket = sends if setting.direction == "out" else answers
             token = str(resolved.get(setting.id, "")).strip()
             if token.isdigit():
-                device_owners.setdefault(token, []).append(
-                    f"{names.unit(participant.unit_id)} ({_label(setting)})"
-                )
-    rows: list[tuple[str, str, str]] = []
-    for channel in sorted(set(part_owners) | set(device_owners), key=int):
-        who = part_owners.get(channel, []) + device_owners.get(channel, [])
-        rows.append((channel, ", ".join(who), "layering" if len(who) > 1 else ""))
+                bucket.setdefault(token, []).append(f"{names.unit(participant.unit_id)} ({_label(setting)})")
+    rows: list[tuple[str, str, str, str]] = []
+    for channel in sorted(set(answers) | set(sends), key=int):
+        answering = answers.get(channel, [])
+        rows.append(
+            (
+                channel,
+                ", ".join(answering),
+                ", ".join(sends.get(channel, [])),
+                "layering" if len(answering) > 1 else "",
+            )
+        )
     return rows
 
 
@@ -866,10 +883,10 @@ def _markdown_appendices(book: Runbook) -> list[str]:
     add("## Appendix B — Channel plan")
     add("")
     if book.channel_plan:
-        add("| Channel | Who answers | Note |")
-        add("| ---: | :--- | :--- |")
-        for channel, who, note in book.channel_plan:
-            add(f"| {channel} | {who} | {note} |")
+        add("| Channel | Answers | Sends | Note |")
+        add("| :---: | :--- | :--- | :--- |")
+        for channel, answering, sending, note in book.channel_plan:
+            add(f"| {channel} | {answering} | {sending} | {note} |")
     else:
         add("No channel-carrying lane is set in this rig.")
     add("")
@@ -975,10 +992,10 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
             role += " · not owned yet"
         add(f"| {machine.name} | {role} | {machine.price} |")
     add("")
-    add("| Cable | Qty | Unit | Total |")
-    add("| :--- | :---: | :--- | :--- |")
-    for cable, qty, unit, total in book.cable_rows:
-        add(f"| {cable} | {qty} | {unit} | {total} |")
+    add("| Cable | Qty × price | Total |")
+    add("| :--- | :--- | :--- |")
+    for cable, quantity, total in book.cable_rows:
+        add(f"| {cable} | {quantity} | {total} |")
     add("")
     if book.cost_line:
         add(book.cost_line)
@@ -1053,6 +1070,7 @@ _CSS = """
   th { background:#f4f6f8; font-size:8.4pt; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   td.n, th.n { text-align:center; white-space:nowrap; }
   td.v { white-space:nowrap; }
+  table.costs { table-layout:fixed; }
   td.k { width:42%; color:var(--muted); }
   code { font-family:Consolas, monospace; font-size:9pt; background:#f4f6f8; padding:0 1mm; border-radius:1mm; }
   .status { display:flex; flex-wrap:wrap; gap:2mm; margin:2mm 0 3mm; }
@@ -1093,9 +1111,12 @@ def _html_appendices(book: Runbook) -> list[str]:
     add("</table>")
     add("<h2>Appendix B — Channel plan</h2>")
     if book.channel_plan:
-        add('<table><tr><th class="n">Channel</th><th>Who answers</th><th>Note</th></tr>')
-        for channel, who, note in book.channel_plan:
-            add(f'<tr><td class="n">{esc(channel)}</td><td>{esc(who)}</td><td>{esc(note)}</td></tr>')
+        add('<table><tr><th class="n">Channel</th><th>Answers</th><th>Sends</th><th>Note</th></tr>')
+        for channel, answering, sending, note in book.channel_plan:
+            add(
+                f'<tr><td class="n">{esc(channel)}</td><td>{esc(answering)}</td>'
+                f"<td>{esc(sending)}</td><td>{esc(note)}</td></tr>"
+            )
         add("</table>")
     else:
         add('<p class="small">No channel-carrying lane is set in this rig.</p>')
@@ -1180,16 +1201,17 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
     add("</div>")
 
     add("<h2>1. What you need</h2>")
-    add("<table><tr><th>Machine</th><th>Role</th><th>Price</th></tr>")
+    columns = '<colgroup><col style="width:44%"><col style="width:38%"><col style="width:18%"></colgroup>'
+    add(f'<table class="costs">{columns}<tr><th>Machine</th><th>Role</th><th>Price</th></tr>')
     for machine in book.machines:
         role = esc(machine.role or "—")
         if not machine.owned:
             role += " · not owned yet"
         add(f"<tr><td>{esc(machine.name)}</td><td>{role}</td><td>{esc(machine.price)}</td></tr>")
     add("</table>")
-    add('<table><tr><th>Cable</th><th class="n" style="width:14mm">Qty</th><th>Unit</th><th>Total</th></tr>')
-    for cable, qty, unit, total in book.cable_rows:
-        add(f'<tr><td>{esc(cable)}</td><td class="n">{qty}</td><td>{esc(unit)}</td><td>{esc(total)}</td></tr>')
+    add(f'<table class="costs">{columns}<tr><th>Cable</th><th>Qty × price</th><th>Total</th></tr>')
+    for cable, quantity, total in book.cable_rows:
+        add(f"<tr><td>{esc(cable)}</td><td>{esc(quantity)}</td><td>{esc(total)}</td></tr>")
     add("</table>")
     if book.cost_line:
         add(f'<p>{_inline_html(book.cost_line)}</p>')

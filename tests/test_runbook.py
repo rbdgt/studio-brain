@@ -221,9 +221,9 @@ class RunbookTests(unittest.TestCase):
             self.assertIn(f"| {name} |", self.markdown)
 
     def test_cable_list_has_quantities_and_no_routes(self):
-        self.assertIn("| Cable | Qty | Unit | Total |", self.markdown)
-        self.assertIn("| TRS 1/4 (balanced) 3 m | 4 | EUR 8 | EUR 32 |", self.markdown)
-        self.assertIn("| TS 1/4 5 m | 2 | — | — |", self.markdown)
+        self.assertIn("| Cable | Qty × price | Total |", self.markdown)
+        self.assertIn("| TRS 1/4 (balanced) 3 m | 4 × EUR 8 | EUR 32 |", self.markdown)
+        self.assertIn("| TS 1/4 5 m | 2 × — | — |", self.markdown)
         body = body_of(self.markdown)
         self.assertNotIn("cycles_1.main_out_l", body)
         self.assertNotIn(" -> ", body)
@@ -286,7 +286,7 @@ class RunbookTests(unittest.TestCase):
     def test_power_lives_only_in_the_appendix(self):
         self.assertNotIn("PSU", body_of(self.markdown))
         appendix = self.markdown.split("## Appendix A — Power & adapters", 1)[1].split("## Appendix B", 1)[0]
-        self.assertIn("| Nord Modular (rack) | mains lead (internal supply) |", appendix)
+        self.assertIn("| Nord Modular (rack) | mains lead (230 V AC) |", appendix)
         self.assertIn("`nord_modular_rack_1`", appendix)
 
     def test_channel_plan_is_human_and_in_the_appendix(self):
@@ -484,6 +484,32 @@ class RouterCardTests(unittest.TestCase):
     def test_inactive_filters_are_not_work(self):
         self.assertIn("Leave as is: filter on MIDI OUT 1", self.section)
         self.assertNotIn("#### Filters", self.section)
+
+    def test_midi_track_channels_are_sends_not_answers(self):
+        plan = self.markdown.split("## Appendix B — Channel plan", 1)[1].split("## Appendix C", 1)[0]
+        row = next(line for line in plan.splitlines() if line.startswith("| 9 |"))
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        self.assertEqual(cells[0], "9")
+        self.assertNotIn("MIDI Track", cells[1], "a MIDI track does not answer its channel")
+        self.assertIn("Octatrack MKII MIDI Track 1", cells[2])
+        self.assertIn("Nord Modular (rack) Slot A", cells[1])
+
+    def test_the_octatrack_card_names_the_channel_and_covers_all_tracks(self):
+        section = self.markdown.split("### Octatrack MKII", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("| Track | CHANNEL | MIDI Channel | Machine | AB | CD |", section)
+        rows = [line for line in section.splitlines() if line.startswith("| Audio Track ")]
+        self.assertEqual(len(rows), 8)
+        channels = [row.strip("|").split("|")[1].strip() for row in rows]
+        self.assertEqual(channels, [f"`{number}`" for number in range(1, 9)])
+        self.assertIn("`FLEX`", section)
+        self.assertIn("`MASTER`", section)
+
+    def test_the_power_appendix_uses_one_notation(self):
+        power = self.markdown.split("## Appendix A — Power & adapters", 1)[1].split("## Appendix B", 1)[0]
+        self.assertIn("| Octatrack MKII | 12 V DC / 2 A (Elektron PSU-3c) |", power)
+        self.assertIn("| Drehbank | 9 V DC / 0.25 A (230 V Euro-plug supply) |", power)
+        self.assertIn("| Nord Modular (rack) | mains lead (230 V AC) |", power)
+        self.assertIn("| Model:Samples | 5 V DC / 1 A (Elektron PSU-4) |", power)
 
 
 if __name__ == "__main__":

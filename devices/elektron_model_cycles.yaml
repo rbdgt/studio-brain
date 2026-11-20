@@ -74,7 +74,7 @@ power:
   dc_current_ma: 1000
   polarity: "center_positive"
   barrel_size_mm: "3.5 x 1.35"
-  included_psu: "Elektron PSU-4/b (5 V DC, 1.2 A)"
+  included_psu: "Elektron PSU-4/b"
   consumption_w: "2-4 W depending on LED/LCD brightness"
   notes: "Manual electrical spec is 5 V DC @ 1 A; the recommended PSU-4/b is rated 1.2 A. The 3.5 x 1.35 mm centre-positive barrel is smaller than the common 5.5 x 2.1/2.5 mm type and is not interchangeable with Elektron's 12 V units (Octatrack/Analog series)."
 

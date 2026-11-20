@@ -247,20 +247,23 @@ parts:
 
 part_settings:
   - id: "trig_channel"
+    label: "CHANNEL"
     kind: "channel"
     parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
     off_allowed: true
     affects: ["midi_in"]
+    direction: "in"
     source: "manual"
-    notes: "PROJECT > MIDI > CHANNELS, per audio track: the channel the track responds to and sends on. OFF = the track neither responds to nor sends MIDI. Factory default not stated."
+    notes: "PROJECT > MIDI > CHANNELS, per audio track: the channel the track responds to (notes and CC, which is also how its FX are controlled) and sends on. OFF = the track neither responds to nor sends MIDI. Factory default not stated."
 
   - id: "midi_channel"
     kind: "channel"
     parts: ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8"]
     off_allowed: true
-    affects: ["midi_in", "midi_out_thru"]
+    affects: ["midi_out_thru"]
+    direction: "out"
     source: "manual"
-    notes: "Per MIDI track in MIDI mode. Unassigned is a real state (OS notes mention recording to a MIDI track without an assigned channel as a fixed bug). Factory default not stated."
+    notes: "Per MIDI track in MIDI mode: the channel that track SENDS its notes on - it does not answer it. Unassigned is a real state (OS notes mention recording to a MIDI track without an assigned channel as a fixed bug). Factory default not stated."
 
   - id: "machine"
     kind: "enum"

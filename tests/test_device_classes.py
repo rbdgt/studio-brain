@@ -333,6 +333,13 @@ class OctatrackClassTests(unittest.TestCase):
         ids = [port.id for port in self.device.ports if port.id.startswith("input_")]
         self.assertEqual(ids, ["input_a", "input_b", "input_c", "input_d"])
 
+    def test_channel_settings_declare_their_direction(self):
+        # Audio tracks answer their CHANNEL (notes and CC, which also drives their FX);
+        # MIDI tracks send on theirs and never answer it.
+        self.assertEqual(self.by_id["trig_channel"].label, "CHANNEL")
+        self.assertEqual(self.by_id["trig_channel"].direction, "in")
+        self.assertEqual(self.by_id["midi_channel"].direction, "out")
+
 
 class AkaiMpcOneG2ClassTests(unittest.TestCase):
     """The One G2: no MIDI THRU, no lanes, and no invented defaults or CC map."""

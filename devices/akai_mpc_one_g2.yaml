@@ -117,7 +117,7 @@ power:
   dc_voltage_v: 12
   dc_current_ma: 3000
   polarity: "center_positive"
-  included_psu: "Included 12 V / 3 A centre-positive adapter"
+  included_psu: "Included adapter"
   notes: "No battery and no USB bus power - USB-C is a device port. Rear-panel power switch and adapter restraint. Barrel size not stated in the manual."
 
 capabilities:

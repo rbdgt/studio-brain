@@ -101,7 +101,7 @@ power:
   dc_voltage_v: 9
   dc_current_ma: 250
   polarity: "center_positive"
-  included_psu: "230 V Euro-plug 9 V DC @ 250 mA supply"
+  included_psu: "230 V Euro-plug supply"
   mains_voltage: "230 V AC (Euro plug)"
   notes: "Owner-confirmed 9 V DC centre positive. Doepfer specifies a 9 V DC @ 250 mA adapter; barrel polarity and dimensions are not documented in the manual."
 
