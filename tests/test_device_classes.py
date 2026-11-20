@@ -334,6 +334,63 @@ class OctatrackClassTests(unittest.TestCase):
         self.assertEqual(ids, ["input_a", "input_b", "input_c", "input_d"])
 
 
+class AkaiMpcOneG2ClassTests(unittest.TestCase):
+    """The One G2: no MIDI THRU, no lanes, and no invented defaults or CC map."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.device = DeviceDefinition.model_validate(load_raw(ROOT / "devices" / "akai_mpc_one_g2.yaml"))
+        cls.by_id = {port.id: port for port in cls.device.ports}
+        cls.settings = {setting.id: setting for setting in cls.device.configurable_settings}
+
+    def test_there_is_no_midi_thru(self):
+        self.assertEqual(self.device.midi_and_sync.midi_thru_mode, "none")
+        self.assertNotIn("midi_thru", self.by_id)
+        self.assertEqual(self.by_id["midi_in"].connector, "din_5")
+        self.assertEqual(self.by_id["midi_out"].connector, "din_5")
+
+    def test_four_cv_gate_jacks(self):
+        jacks = [port for port in self.device.ports if port.id.startswith("cv_gate_")]
+        self.assertEqual([port.id for port in jacks], ["cv_gate_1", "cv_gate_2", "cv_gate_3", "cv_gate_4"])
+        for port in jacks:
+            with self.subTest(port=port.id):
+                self.assertEqual((port.signal, port.connector, port.level), ("cv", "ts_3_5", None))
+
+    def test_usb_roles_are_explicit(self):
+        self.assertEqual((self.by_id["usb_a"].connector, self.by_id["usb_a"].dir), ("usb_a", "bidir"))
+        self.assertEqual((self.by_id["usb_c"].connector, self.by_id["usb_c"].dir), ("usb_c", "bidir"))
+        self.assertIn("host", self.by_id["usb_a"].notes.lower())
+
+    def test_tracks_are_project_content_so_no_lanes_are_declared(self):
+        self.assertEqual(self.device.parts, [])
+        self.assertEqual(self.device.part_settings, [])
+        self.assertEqual(self.device.capabilities.multitimbral_parts, 0)
+
+    def test_clock_menus_keep_their_documented_options(self):
+        receive = self.settings["sync_receive"]
+        self.assertEqual(receive.options, ["Off", "MIDI Clock", "MIDI Time Code (MTC)", "Ableton Link"])
+        self.assertEqual(receive.affects, ["clock_reception"])
+        send = self.settings["sync_send"]
+        self.assertEqual(send.options, ["Off", "MIDI Clock", "MIDI Time Code (MTC)"])
+        self.assertEqual(send.affects, ["clock_transmission"])
+
+    def test_no_factory_default_is_invented(self):
+        for setting in self.device.configurable_settings:
+            with self.subTest(setting=setting.id):
+                self.assertIsNone(setting.default)
+
+    def test_no_cc_map_is_claimed(self):
+        self.assertEqual(self.device.midi_and_sync.key_parameters, [])
+        quirks = " ".join(self.device.quirks_and_gotchas)
+        self.assertIn("no factory CC parameter map", quirks)
+        self.assertIn("NO MIDI THRU", quirks)
+
+    def test_power_is_the_documented_adapter(self):
+        self.assertEqual(self.device.power.dc_voltage_v, 12)
+        self.assertEqual(self.device.power.dc_current_ma, 3000)
+        self.assertEqual(self.device.power.polarity, "center_positive")
+
+
 class RepositoryDataTests(unittest.TestCase):
     def test_inventory_validates_and_points_at_a_real_setup(self):
         inventory = Inventory.model_validate(load_raw(ROOT / "inventory.yaml"))

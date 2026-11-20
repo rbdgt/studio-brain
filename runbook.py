@@ -65,6 +65,7 @@ SYMPTOMS = {
     "XLR_ADAPTER_REQUIRED": ("A cable does not fit", "XLR and jack need an adapter"),
     "CONNECTOR_ADAPTER_REQUIRED": ("A cable does not fit", "the connectors differ - check the adapter"),
     "USB_CONNECTOR_MISMATCH": ("A USB link cannot work", "USB-B and USB-C need a hub or adapter"),
+    "USB_HOST_CABLE": ("USB link roles", "USB-A host to USB-C device is a normal cable - check which end is the host"),
     "BALANCE_MISMATCH": ("Level may differ", "balanced into unbalanced - correct cabling, level may differ"),
     "CHANNEL_SHARED": ("Two units answer the same channel", "layering by design - disable one to separate them"),
     "MULTIPLE_CLOCK_MASTERS": ("Clock runs at double or half speed", "turn off clock transmission on all but one unit"),

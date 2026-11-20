@@ -1,0 +1,71 @@
+MPC 3.10.1 Release Notes
+
+New Features & Improvements
+
+MPC 3.10.1 introduces optional experimental enhancements for standalone MPC and Force. Enable them individually under Menu > Preferences > Enhancements.
+
+    MPC Plugin SDK: Build and install custom instrument and effect plugins for standalone MPC and Force. Download Here 
+    USB Mouse Support: Connect a USB mouse to control the standalone interface with an on-screen pointer.
+    Screenshot Capture: Save touchscreen screenshots as PNG files to the internal drive or an attached drive.
+    Expanded Track & Plugin Limits: Remove the separate limits on audio and plugin tracks while keeping the overall track limit, and optionally lift instance limits on selected instruments and effects.
+    Advanced Audio Settings: Adjust buffer size, latency compensation and sample rate where supported by the audio hardware.
+    Developer Panel: Access system logs, resource monitoring, voice statistics and external plugin management.
+    Remote Screen: View the hardware screen and stream audio to a computer on the same network, with optional remote control, screenshots and screen recording. Download Drivers Here
+
+Important: Experimental enhancements may affect performance and stability. Projects saved above the standard track or plugin instance limits lose the extra tracks or instances if reopened with the corresponding enhancement disabled.
+
+Bug Fixes & Stability
+
+    Fixed a crash that could occur when using Redo in the browser to reload a Drum Kit or Keygroup containing disk-streamed samples.
+    MPC Desktop now checks for updates on launch.
+
+Compatibility
+
+Available for supported MPC standalone hardware, Force (standalone only), and MPC Desktop on macOS and Windows.
+
+Important: Projects created in Standalone Mode with versions 3.4 through 3.10.1 are not backward-compatible with MPC 2.15 Desktop.
+
+For full details, please refer to the complete MPC 3.10.1 Release Notes.
+
+New Features & Improvements
+
+    MPC 3 Desktop: MPC 3 is officially out of beta, introducing the latest MPC workflow to desktop users.
+    Enhanced Arrange Mode: New Marquee, Track and Arrangement selection modes provide greater flexibility when editing tracks, regions and full arrangements.
+    AAX Plugin Support: MPC Desktop now supports AAX on macOS and Windows for integration with Avid Pro Tools.
+    MPC Beats Mode: A new activation option brings the MPC 3 workflow to MPC Beats users.
+    MPK Controller Integration: Dedicated support for the Akai MPK Mini IV and MPK Mini Plus II in MPC Standalone and Desktop.
+    Expanded MPCe Pads: MPC Live III and MPC XL now support 8×8 Notes and Clip Launch modes, providing access to 64 pads for performance and clip triggering.
+    Force Enhancements: Added 16 Levels Scale support, Arp Latch feedback and improved Pad Mode configuration shortcuts.
+    Workflow Improvements: Improved loop editing, plugin browsing, CV port visibility, expansion detection and Arrange Mode navigation.
+
+Bug Fixes & Stability
+
+    Improved overall stability and performance during playback, recording and editing.
+    Resolved various MIDI routing, synchronization and controller issues.
+    Improved plugin compatibility, including VST3, AU and Kontakt.
+    Fixed issues affecting project saving, loading, audio recording and sample editing.
+    Additional fixes across Arrange Mode, Track Edit, Step Sequencer, Force and MPC Studio MKII.
+
+Compatibility
+
+Available for supported MPC standalone hardware, Force (standalone only), and MPC Desktop on macOS and Windows.
+
+Important: Projects created in MPC 3 Standalone versions 3.4–3.10 are not backward-compatible with MPC 2.15 Desktop.
+
+For full details, please refer to the complete MPC 3.10 Release Notes.
+
+MPC 3.9.1 Release Notes
+
+MPC 3 Firmware Update
+
+Compatibility
+
+This release is for MPC Key 37 G2, MPC One G2, MPC XL, MPC Live III, MPC Key 37, MPC One+, MPC X Special Edition, MPC Key 61, MPC One, MPC Live II, MPC X, MPC X SE, MPC Live and Force (standalone only).
+
+MPC 3 Desktop Software
+
+MPC Live III is compatible with MPC 3.6 desktop onwards. MPC XL is compatible with MPC 3.7 desktop onwards. MPC One G2 and MPC Key 37 G2 require MPC 3.9 or greater.
+
+Other MPC devices remain compatible with MPC 2.15 desktop, but please note that projects created in MPC 3 are not backward-compatible with MPC 2.15 desktop.
+
+Force is not compatible with MPC 3 desktop. To view the full list of changes and improvements click here.

@@ -171,6 +171,18 @@ class ConnectionTests(FixtureCase):
         )
         self.assertIn("USB_CONNECTOR_MISMATCH", codes(report, "error"))
 
+    def test_usb_a_host_to_usb_c_device_is_info(self):
+        # A host port cabled to a device port is an ordinary USB cable, not an adapter problem.
+        report = self._pair(
+            port("usb", "bidir", "usb_data", "usb_a"),
+            port("usb", "bidir", "usb_data", "usb_c"),
+            "usb_data",
+            cable="USB-C to USB-A cable",
+        )
+        self.assertIn("USB_HOST_CABLE", codes(report, "info"))
+        self.assertEqual(codes(report, "error"), [])
+        self.assertNotIn("CONNECTOR_ADAPTER_REQUIRED", codes(report, "warning"))
+
     def test_balanced_unbalanced_pair_is_info(self):
         report = self._pair(
             port("out", "out", "audio", "ts_1_4"),
@@ -288,6 +300,63 @@ class ClockTests(FixtureCase):
         self.assertIn("MIDI_CYCLE_INERT", codes(report, "warning"))
         self.assertNotIn("MIDI_FEEDBACK_LOOP", codes(report, "error"))
         self.assertTrue(report.ok)
+
+
+class ClockSettingTokenTests(FixtureCase):
+    """A documented clock-menu value counts as on; an unrecognised token stays unknown."""
+
+    SETTINGS = [
+        {
+            "id": "receive",
+            "menu_path": "Preferences > MIDI / Sync > Receive",
+            "kind": "enum",
+            "options": ["Off", "MIDI Clock", "MIDI Time Code (MTC)", "Ableton Link"],
+            "affects": ["clock_reception"],
+        },
+        {
+            "id": "send",
+            "menu_path": "Preferences > MIDI / Sync > Send",
+            "kind": "enum",
+            "options": ["Off", "MIDI Clock", "MIDI Time Code (MTC)"],
+            "affects": ["clock_transmission"],
+        },
+    ]
+
+    def _rig(self, settings, master=None):
+        ports = [port("midi_in", "in", "midi", "din_5"), port("midi_out", "out", "midi", "din_5")]
+        self.fx.device("clock_menu_box", device("Menu Clock", ports, configurable_settings=self.SETTINGS))
+        self.fx.inventory([unit("menu_1", "clock_menu_box"), unit("other_1", "clock_menu_box")])
+        self.fx.setup(
+            [{"unit_id": "menu_1", "settings": settings}, {"unit_id": "other_1"}],
+            connections=[{"id": "c1", "from": "menu_1.midi_out", "to": "other_1.midi_in", "signal": "midi"}],
+            timebase={"master": master, "bpm": 120} if master else None,
+        )
+        return self.fx.validate()
+
+    def test_midi_clock_counts_as_a_receiver(self):
+        report = self._rig({"receive": "MIDI Clock"})
+        self.assertIn("CLOCK_SOURCE_UNDECLARED", codes(report, "warning"))
+
+    def test_midi_time_code_counts_as_a_receiver(self):
+        report = self._rig({"receive": "MIDI Time Code (MTC)"})
+        self.assertIn("CLOCK_SOURCE_UNDECLARED", codes(report, "warning"))
+
+    def test_off_is_not_a_receiver(self):
+        report = self._rig({"receive": "Off"})
+        self.assertNotIn("CLOCK_SOURCE_UNDECLARED", codes(report, "warning"))
+
+    def test_an_unrecognised_token_stays_unknown(self):
+        # The Nord's EXT is deliberately not read as a clock receiver.
+        report = self._rig({"receive": "External"})
+        self.assertNotIn("CLOCK_SOURCE_UNDECLARED", codes(report, "warning"))
+
+    def test_midi_clock_counts_as_a_transmitter(self):
+        report = self._rig({"send": "MIDI Clock"}, master="menu_1")
+        self.assertNotIn("TIMEBASE_MASTER_NOT_TRANSMITTING", codes(report, "warning"))
+
+    def test_off_sends_no_clock(self):
+        report = self._rig({"send": "Off"}, master="menu_1")
+        self.assertIn("TIMEBASE_MASTER_NOT_TRANSMITTING", codes(report, "warning"))
 
 
 class ReferenceAndOwnershipTests(FixtureCase):

@@ -59,3 +59,10 @@ units:
     label: "Octatrack MKII"
     firmware: "OS 1.40C"
     notes: "16 GB Compact Flash fitted (device reports 14.91 GB). OS 1.40C release notes added as manuals/raw/OCTATRACK_OS1.40C_readme.md."
+
+  - unit_id: "mpc_1"
+    device_id: "akai_mpc_one_g2"
+    owned: false
+    label: "Akai MPC One G2"
+    firmware: "3.10.1"
+    notes: "Not in the room yet (2026-11-20). The class comes from the v3.9 guide plus the 3.10.1 release notes; nothing has been verified on the unit, and whether it enumerates the H4MIDI WC's virtual ports over USB-A is still untested."

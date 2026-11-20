@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -206,6 +207,27 @@ def as_bool(value: Any) -> Optional[bool]:
     return None
 
 
+CLOCK_ACTIVE_TOKENS = {"midi clock", "clock", "mtc", "midi time code", "ableton link"}
+
+
+def as_clock(value: Any) -> Optional[bool]:
+    """Clock linkage for a setting whose documented values name a sync source.
+
+    `as_bool` only understands on/off, while a menu such as the MPC's
+    Preferences > MIDI / Sync offers "MIDI Clock", "MIDI Time Code (MTC)" and
+    "Ableton Link". Those name an active clock, so they count as on; anything
+    unrecognised (e.g. the Nord Modular's EXT) stays unknown rather than guessed.
+    """
+    direct = as_bool(value)
+    if direct is not None:
+        return direct
+    if isinstance(value, str):
+        token = " ".join(re.sub(r"\(.*?\)", " ", value).split()).lower()
+        if token in CLOCK_ACTIVE_TOKENS:
+            return True
+    return None
+
+
 def as_int(value: Any) -> Optional[int]:
     """Coerce a stored scalar to int, or None when it is not an integer."""
     if isinstance(value, bool):
@@ -340,6 +362,8 @@ def connector_issue(from_conn: str, to_conn: str, cable: Optional[str]) -> Optio
         if "adap" in cable_text or "din" in cable_text:
             return ("info", "ADAPTER_DECLARED", "TRS-to-DIN adapter declared on the connection")
         return ("warning", "ADAPTER_REQUIRED", "MIDI DIN and 3.5 mm TRS need an adapter cable")
+    if pair == {"usb_a", "usb_c"}:
+        return ("info", "USB_HOST_CABLE", "USB-A host to USB-C device is a standard cable - only the roles matter")
     if pair == {"usb_b", "usb_c"}:
         return ("error", "USB_CONNECTOR_MISMATCH", "USB-B and USB-C cannot be joined without a hub/adapter and a role change")
     if pair <= {"ts_1_4", "trs_1_4"}:
@@ -476,7 +500,7 @@ def _affect_setting_ids(device: DeviceDefinition, affect: str, fallback: tuple[s
 def clock_transmits(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
     ids = _affect_setting_ids(device, AFFECT_CLOCK_TX, CLOCK_TX_FALLBACK)
     if ids:
-        return any(as_bool(resolved.get(sid)) is True for sid in ids)
+        return any(as_clock(resolved.get(sid)) is True for sid in ids)
     # No switch governs clock transmission: the capability itself is the state (e.g. Nord Modular).
     return bool(device.midi_and_sync and device.midi_and_sync.clock_tx)
 
@@ -484,7 +508,7 @@ def clock_transmits(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
 def clock_receives(device: DeviceDefinition, resolved: dict[str, Any]) -> bool:
     ids = _affect_setting_ids(device, AFFECT_CLOCK_RX, CLOCK_RX_FALLBACK)
     if ids:
-        return any(as_bool(resolved.get(sid)) is True for sid in ids)
+        return any(as_clock(resolved.get(sid)) is True for sid in ids)
     return bool(device.midi_and_sync and device.midi_and_sync.clock_rx)
 
 

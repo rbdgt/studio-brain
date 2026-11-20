@@ -1,0 +1,236 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+
+# Layer 1 - the hardware class, read from manuals/akai_mpc_one_g2.md (MPC One G2
+# chapters of the MPC 3.9 user guide plus the 3.10.1 release notes).
+# Tracks, sequences, clips, programs and samples are *project content*: the model
+# states the maximum (128 tracks, six track types) and declares no lanes.
+
+identity:
+  manufacturer: "Akai Professional"
+  model: "MPC One G2"
+  category: ["sampler", "drum_machine", "sequencer", "groovebox"]
+  manual_ref: "manuals/akai_mpc_one_g2.md"
+
+ports:
+  - id: "main_out_l"
+    label: "MAIN OUT L"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    pair_with: "main_out_r"
+    notes: "Balanced 1/4\" TRS, maximum output +9 dBu, output impedance 100 Ohm. The manual prints no nominal level, so none is claimed. Main Vol sets the level of this pair and the headphones."
+  - id: "main_out_r"
+    label: "MAIN OUT R"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    pair_with: "main_out_l"
+    notes: "See MAIN OUT L."
+
+  - id: "input_1"
+    label: "INPUT 1"
+    dir: "in"
+    signal: "audio"
+    connector: "trs_1_4"
+    pair_with: "input_2"
+    notes: "Balanced 1/4\" TRS line input, maximum input +16 dBu, sensitivity -13.5 dBu, gain range 29.5 dB. Sampler and Looper can record either channel or both. Rec Vol sets the input level."
+  - id: "input_2"
+    label: "INPUT 2"
+    dir: "in"
+    signal: "audio"
+    connector: "trs_1_4"
+    pair_with: "input_1"
+    notes: "See INPUT 1."
+
+  - id: "headphones"
+    label: "PHONES"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_3_5"
+    notes: "1/8\" stereo headphone output on the front panel. Level follows Main Vol; no output figure is printed for this model."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "5-pin DIN. Receives notes, CC (per-track filter list), program change, clock / MTC / Ableton Link and MMC according to the MIDI / Sync preferences."
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "5-pin DIN. Sends track data, program/bank changes, clock or MTC and MMC according to the MIDI / Sync preferences. There is NO MIDI THRU jack."
+
+  - id: "cv_gate_1"
+    label: "CV/GATE OUT 1"
+    dir: "out"
+    signal: "cv"
+    connector: "ts_3_5"
+    notes: "3.5 mm TRS jack. A TS cable carries one CV or Gate signal; a TRS-to-dual-mono-TS breakout (e.g. Hosa YMM-261) exposes two signals per jack, giving 8 outputs in total. A CV track's Routing tab chooses what each output carries. The manual states no voltage span or scale for these outputs."
+  - id: "cv_gate_2"
+    label: "CV/GATE OUT 2"
+    dir: "out"
+    signal: "cv"
+    connector: "ts_3_5"
+    notes: "See CV/GATE OUT 1."
+  - id: "cv_gate_3"
+    label: "CV/GATE OUT 3"
+    dir: "out"
+    signal: "cv"
+    connector: "ts_3_5"
+    notes: "See CV/GATE OUT 1."
+  - id: "cv_gate_4"
+    label: "CV/GATE OUT 4"
+    dir: "out"
+    signal: "cv"
+    connector: "ts_3_5"
+    notes: "See CV/GATE OUT 1."
+
+  - id: "usb_a"
+    label: "USB-A (HOST)"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_a"
+    level: "digital"
+    notes: "Host port in standalone mode: USB flash drives, class-compliant MIDI controllers/devices, and supported class-compliant audio interfaces. A hosted MIDI device appears to the OS as extra MIDI ports."
+  - id: "usb_c"
+    label: "USB-C"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_c"
+    level: "digital"
+    notes: "Device port: audio + MIDI to a computer, Controller Mode and Ableton control. MPC One G2 requires MPC 3.9 or greater on the desktop side and needs no Akai Network Driver."
+
+  - id: "dc_in"
+    label: "DC IN"
+    dir: "in"
+    signal: "power"
+    connector: "barrel_dc"
+    notes: "12 V / 3 A, centre-positive, from the included adapter. The barrel dimensions are not printed."
+
+power:
+  source: "external_adapter"
+  dc_voltage_v: 12
+  dc_current_ma: 3000
+  polarity: "center_positive"
+  included_psu: "Included 12 V / 3 A centre-positive adapter"
+  notes: "No battery and no USB bus power - USB-C is a device port. Rear-panel power switch and adapter restraint. Barrel size not stated in the manual."
+
+capabilities:
+  multitimbral_parts: 0
+  architecture_summary: >
+    Standalone sampler, drum machine, sequencer and CV/Gate sequencer running the MPC 3
+    operating system. A project holds up to 128 tracks of six types (Audio, Drum,
+    Keygroup, Plugin, MIDI, CV); a keygroup track holds up to 128 keygroups of up to
+    eight samples. Track count, track types, clips and programs are project content, so
+    no lanes are declared here. Four 3.5 mm CV/Gate jacks expose eight outputs with a
+    TRS breakout. USB-A is a host port (MIDI devices, class-compliant audio interfaces,
+    storage); USB-C is the computer link. 5-pin MIDI in and out, no MIDI THRU.
+  tags: ["standalone_sequencer", "sampler", "drum_machine", "cv_gate_out", "usb_host", "midi_clock_slave"]
+
+control_surface:
+  paradigm: "hybrid_knob_and_shift"
+  display: "color_screen"
+  tactile_inputs:
+    keys_or_pads: "16 velocity- and pressure-sensitive RGB pads (8 banks A-H)"
+    aftertouch: true
+    performance_controls: ["4 touch-sensitive Q-Link knobs", "data dial", "touchscreen", "transport buttons"]
+  dedicated_hands_on: ["pads", "Q-Link knobs", "transport buttons", "data dial"]
+  shift_or_menu_buried: ["track settings (Shift + Track Edit)", "MIDI filter (Menu)", "sync source (toolbar Sync field)", "preferences pages"]
+  ergonomic_notes:
+    - "7\" full-colour touchscreen plus 31 backlit buttons; most parameters are reached through the screen."
+    - "Standalone by design: no computer is needed to sequence, sample or play."
+    - "Q-Link knobs control one column of parameters at a time; the bank is chosen with the Q-Link button."
+
+midi_and_sync:
+  midi_channels: "1-16"
+  clock_rx: true
+  clock_tx: true
+  midi_thru_mode: "none"
+  program_change_rx: true
+  key_parameters: []
+
+configurable_settings:
+  - id: "sync_receive"
+    menu_path: "Preferences > MIDI / Sync > Receive (also the toolbar Sync field)"
+    kind: "enum"
+    options: ["Off", "MIDI Clock", "MIDI Time Code (MTC)", "Ableton Link"]
+    affects: ["clock_reception"]
+    source: "manual"
+    notes: "What the MPC follows. The manual prints no factory default. Audio recording is disabled while receiving MIDI Clock - use MTC to record while slaved."
+
+  - id: "sync_send"
+    menu_path: "Preferences > MIDI / Sync > Send"
+    kind: "enum"
+    options: ["Off", "MIDI Clock", "MIDI Time Code (MTC)"]
+    affects: ["clock_transmission"]
+    source: "manual"
+    notes: "What the MPC transmits as master. No factory default is printed."
+
+  - id: "ableton_start_stop_sync"
+    menu_path: "Preferences > MIDI / Sync > Ableton Start/Stop Sync"
+    kind: "bool"
+    source: "manual"
+    notes: "Shares start/stop commands between Ableton Link devices. It is a Link feature, not a MIDI-clock switch, so it carries no clock affect."
+
+  - id: "receive_mmc"
+    menu_path: "Preferences > MIDI / Sync > Receive MMC"
+    kind: "bool"
+    source: "manual"
+    notes: "MIDI Machine Control receive. No factory default is printed."
+
+  - id: "send_mmc"
+    menu_path: "Preferences > MIDI / Sync > Send MMC"
+    kind: "bool"
+    source: "manual"
+    notes: "MIDI Machine Control send. No factory default is printed."
+
+  - id: "filter_all_notes_off"
+    menu_path: "Preferences > MIDI / Sync > Filter 'All Notes Off' CC"
+    kind: "bool"
+    source: "manual"
+    notes: "When on, incoming All Notes Off (MIDI panic) messages are ignored. No factory default is printed."
+
+  - id: "program_change_target"
+    menu_path: "Preferences > MIDI / Sync > Program Change"
+    kind: "enum"
+    options: ["Sequence", "Track"]
+    source: "manual"
+    notes: "What an incoming program change selects. No factory default is printed."
+
+  - id: "enable_midi_ports_when_discovered"
+    menu_path: "Preferences > MIDI / Sync > Enable MIDI Ports When Discovered"
+    kind: "bool"
+    source: "manual"
+    notes: "When on, a newly attached MIDI device has its Track option enabled automatically, so it can be chosen as a track input/output."
+
+  - id: "usb_audio_channels"
+    menu_path: "Preferences > Audio Device > USB Audio Channel Out"
+    kind: "enum"
+    options: ["8 In / 8 Out", "24 In / 24 Out"]
+    affects: ["usb_c"]
+    source: "manual"
+    notes: "MPC One G2 and MPC Key 37 G2 only. Lowering the count can improve compatibility with some USB audio hosts. No factory default is printed."
+
+quirks_and_gotchas:
+  - "There is NO MIDI THRU jack. The MPC cannot forward incoming MIDI, so it can never be a link in a MIDI chain - feed every downstream device from the source or a router."
+  - "Audio recording is disabled while receiving MIDI Clock. A clock-slaved MPC must use MTC if it has to record from its inputs (Preferences > MIDI / Sync)."
+  - "There is no factory CC parameter map and no NRPN table. The only documented CCs are the per-track MIDI CC *filter* list (CC1-5, 7, 10, 11, 64-68) plus pitchbend/channel-pressure/program-change; parameter control is MIDI Learn, so any CC number belongs to a project or a rig."
+  - "Tracks, sequences, clips, programs and samples are project content: the project defines up to 128 tracks of six types, and a keygroup track up to 128 keygroups. No lanes are declared in this class, so per-track channels belong to the project, not a setup."
+  - "The four CV/Gate jacks carry CV *or* Gate per output. A TS cable gives one signal per jack; a TRS-to-dual-mono-TS breakout gives two, for eight outputs. The manual prints no voltage span, scale or V/oct setting, and warns that a mismatched external scale re-scales the octaves - the owner expects standard Eurorack-level CV (~10 Vpp), but that is UNCONFIRMED and not modelled."
+  - "USB-A is a host port and USB-C is a device port. Hosting a class-compliant interface forces 44.1 kHz / 128 samples; the 8 vs 24 channel USB audio switch exists only on the G2 models."
+  - "The MPC One G2 has Wi-Fi and Bluetooth 5 but no Ethernet jack; Ableton Link therefore runs over Wi-Fi or the USB-C computer link."
+  - "The converters run at 44.1 / 48 / 96 kHz, but an external class-compliant audio interface is required to run at 44.1 kHz / 128 samples."
+  - "MPC2 projects do not import into MPC3 with identical behaviour: tracks sharing a program become one primary track plus MIDI tracks that send to it."
+  - "Firmware 3.10.1 Enhancements are opt-in; projects saved above the standard track/plugin limits lose the extras if reopened with the enhancement disabled."
+  - "The 3.9 guide covers every MPC model - only the One G2 chapters apply here. Panel photos in the transcript carry no spec value."
+
+economics:
+  solves_problems: ["standalone_sequencing", "sampling", "drum_programming", "cv_gate_sequencing", "midi_clock_slave", "audio_recording"]
+  market_status: "in_production"
+
+
