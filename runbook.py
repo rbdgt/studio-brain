@@ -493,34 +493,50 @@ def _port_label(device: DeviceDefinition, port_id: str) -> str:
     return port_id
 
 
-def _matrix_title(device: DeviceDefinition) -> str:
-    """Name the matrix after its lanes; effect lanes never name a track list."""
-    lanes = [part for part in device.parts if part.kind != "fx_part"]
-    words = {(part.label or part.id).split(" ")[0].lower() for part in lanes}
+LANE_TITLES = {
+    "audio_track": "Audio tracks",
+    "midi_track": "MIDI tracks",
+    "midi_part": "Parts",
+    "mixer_channel": "Channels",
+    "fx_part": "Effects",
+}
+
+
+def _shared_title(members: list[Any]) -> str:
+    """`Slot A`/`Slot B` -> "Slots"; falls back to the lane kind's name."""
+    word_sets = [set((part.label or part.id).replace("(", " ").split()) for part in members]
+    shared = set.intersection(*word_sets) if word_sets else set()
+    words = sorted(word for word in shared if word[:1].isalpha() or word[:1].isdigit())
     if len(words) == 1:
-        word = words.pop()
-        if word in ("track", "channel", "slot", "part"):
-            return {"track": "Tracks", "channel": "Channels", "slot": "Slots", "part": "Parts"}[word]
-    kinds = {part.kind for part in lanes}
-    if kinds and kinds <= {"audio_track", "midi_track"}:
-        return "Tracks"
-    if kinds == {"mixer_channel"}:
-        return "Channels"
-    if kinds == {"midi_part"}:
-        return "Parts"
-    return "Per-lane settings"
+        word = words[0]
+        return word if word.endswith("s") else word + "s"
+    return LANE_TITLES.get(members[0].kind, "Lanes") if members else "Lanes"
+
+
+def _lane_groups(device: DeviceDefinition) -> list[tuple[str, list[Any]]]:
+    """Lanes grouped by kind, in declaration order - audio and MIDI tracks are different tables."""
+    kinds: list[str] = []
+    for part in device.parts:
+        if part.kind != "fx_part" and part.kind not in kinds:
+            kinds.append(part.kind)
+    groups: list[tuple[str, list[Any]]] = []
+    for kind in kinds:
+        members = [part for part in device.parts if part.kind == kind]
+        title = LANE_TITLES.get(kind, "Lanes") if len(kinds) > 1 else _shared_title(members)
+        groups.append((title, members))
+    return groups
 
 
 def _part_matrix(
-    device: DeviceDefinition, resolved: dict[str, Any], set_ids: set[str]
+    device: DeviceDefinition, members: list[Any], resolved: dict[str, Any], set_ids: set[str]
 ) -> Optional[Matrix]:
-    """Only lanes this rig sets; a cell left at its default is a dot."""
-    if not device.part_settings or not device.parts:
+    """Only lanes this rig sets; a cell left at its default stays empty."""
+    if not device.part_settings or not members:
         return None
     cells: dict[str, dict[str, str]] = {}
     columns: list[tuple[str, str]] = []
     for part_setting in device.part_settings:
-        for part in device.parts:
+        for part in members:
             if part_setting.parts and part.id not in part_setting.parts:
                 continue
             key = f"{part.id}.{part_setting.id}"
@@ -532,10 +548,12 @@ def _part_matrix(
     if not columns:
         return None
     rows = [
-        (part.label or part.id, [cells[part.id].get(setting_id, "·") for setting_id, _ in columns])
-        for part in device.parts
+        (part.label or part.id, [cells[part.id].get(setting_id, "") for setting_id, _ in columns])
+        for part in members
         if part.id in cells
     ]
+    if not rows:
+        return None
     return Matrix([label for _, label in columns], rows)
 
 
@@ -547,21 +565,24 @@ def _ordered_groups(groups: dict[str, CardGroup]) -> list[CardGroup]:
     return head + list(groups.values())
 
 
-def _unique_labels(settings: list[ConfigurableSetting]) -> dict[str, str]:
-    """Disambiguate settings that share a label (two "PCH IN" rows)."""
+def _unique_labels(
+    settings: list[ConfigurableSetting], reserved: Optional[set[str]] = None
+) -> dict[str, str]:
+    """Disambiguate settings that share a label, or collide with a per-lane label."""
+    reserved = reserved or set()
     base = {setting.id: _label(setting) for setting in settings}
     counts = Counter(base.values())
     parents: dict[str, Counter] = {}
     for setting in settings:
         label = base[setting.id]
-        if counts[label] > 1:
+        if counts[label] > 1 or label in reserved:
             parts = (setting.menu_path or "").split(" > ")
             parent = parts[-2].strip() if len(parts) > 1 else ""
             parents.setdefault(label, Counter())[parent or humanize(setting.id)] += 1
     labels: dict[str, str] = {}
     for setting in settings:
         label = base[setting.id]
-        if counts[label] > 1:
+        if counts[label] > 1 or label in reserved:
             parts = (setting.menu_path or "").split(" > ")
             parent = parts[-2].strip() if len(parts) > 1 else ""
             if not parent or parent == label or parents[label][parent] > 1:
@@ -578,7 +599,10 @@ def _card(participant: Any, device: DeviceDefinition, names: Names) -> Card:
     leave: list[str] = []
     floating: list[str] = []
     notes: list[str] = []
-    labels = _unique_labels(device.configurable_settings)
+    labels = _unique_labels(
+        device.configurable_settings,
+        reserved={setting.label for setting in device.part_settings if setting.label},
+    )
 
     for setting in device.configurable_settings:
         label = labels[setting.id]
@@ -591,12 +615,20 @@ def _card(participant: Any, device: DeviceDefinition, names: Names) -> Card:
         else:
             leave.append(label)
 
-    matrix = _part_matrix(device, resolved, set_ids)
-    if matrix is not None:
-        title = _matrix_title(device)
+    has_matrix = False
+    midi_matrix = False
+    for title, members in _lane_groups(device):
+        matrix = _part_matrix(device, members, resolved, set_ids)
+        if matrix is None:
+            continue
+        has_matrix = True
         groups.setdefault(title, CardGroup(title, matrix=matrix))
-        if any(setting.id == "machine" for setting in device.part_settings):
-            notes.append("Machine and input values are stored per lane - they apply to the part used live.")
+        if members and members[0].kind == "midi_track":
+            midi_matrix = True
+    if has_matrix and any(setting.id == "machine" for setting in device.part_settings):
+        notes.append("Machine and input values are stored per lane - they apply to the part used live.")
+    if midi_matrix:
+        notes.append("MIDI tracks send on their channel; they do not answer it.")
 
     if participant.routing_preset is not None:
         presets = device.routing.presets if device.routing is not None else None
@@ -657,6 +689,11 @@ def _cards(
     return [_card(participant, device, names) for participant, device in entries]
 
 
+def _battery(text: str) -> str:
+    """`4 x AA (alkaline / lithium / NiMH)` -> "4 x AA": the chemistry stays in the class."""
+    return text.split("(")[0].strip() or text
+
+
 def _power_text(device: Optional[DeviceDefinition]) -> tuple[str, str]:
     """One notation for every supply: volts/amps first, the model name in brackets."""
     if device is None or device.power is None:
@@ -677,13 +714,13 @@ def _power_text(device: Optional[DeviceDefinition]) -> tuple[str, str]:
     if power.source == "usb_bus":
         return ("USB bus power", polarity)
     if power.source == "batteries":
-        text = "batteries" + (f" ({power.battery})" if power.battery else "")
+        text = "batteries" + (f" ({_battery(power.battery)})" if power.battery else "")
         return (text + (" or USB bus power" if power.usb_bus_power else ""), polarity)
     parts: list[str] = []
     if spec:
         parts.append(spec)
     if power.battery:
-        parts.append(f"batteries ({power.battery})")
+        parts.append(f"batteries ({_battery(power.battery)})")
     if power.usb_bus_power:
         parts.append("USB bus power")
     text = " or ".join(parts) if parts else "see the device class"
@@ -961,6 +998,47 @@ def _inline_html(text: str) -> str:
     return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(text))
 
 
+# One grid per column count: two tables with four columns share their column boundaries.
+COLUMN_WIDTHS = {
+    2: (40, 60),
+    3: (44, 38, 18),
+    4: (24, 36, 18, 22),
+    5: (28, 16, 24, 16, 16),
+    7: (22, 13, 13, 13, 13, 13, 13),
+    8: (12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5),
+}
+
+
+def _colgroup(count: int, widths: Optional[tuple[float, ...]] = None) -> str:
+    chosen = widths or COLUMN_WIDTHS.get(count) or tuple(round(100 / count, 2) for _ in range(count))
+    return "<colgroup>" + "".join(f'<col style="width:{width:g}%">' for width in chosen) + "</colgroup>"
+
+
+def _html_table(
+    headers: list[str],
+    rows: list[list[str]],
+    numeric: tuple[int, ...] = (),
+    css: str = "",
+    widths: Optional[tuple[float, ...]] = None,
+) -> list[str]:
+    """Headers and cells arrive as escaped HTML; the helper adds the shared grid."""
+    numeric_indices = set(numeric)
+    head = "".join(
+        f'<th class="n">{header}</th>' if index in numeric_indices else f"<th>{header}</th>"
+        for index, header in enumerate(headers)
+    )
+    classes = "grid" + (f" {css}" if css else "")
+    out = [f'<table class="{classes}">{_colgroup(len(headers), widths)}<tr>{head}</tr>']
+    for row in rows:
+        cells = "".join(
+            f'<td class="n">{cell}</td>' if index in numeric_indices else f"<td>{cell}</td>"
+            for index, cell in enumerate(row)
+        )
+        out.append(f"<tr>{cells}</tr>")
+    out.append("</table>")
+    return out
+
+
 def _banks(lines: list[ControlLine]) -> list[tuple[tuple[str, int], list[ControlLine]]]:
     """Control lines grouped per (unit, bank), in the order the rig lists them."""
     banks: list[tuple[tuple[str, int], list[ControlLine]]] = []
@@ -1037,7 +1115,7 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
                 add(f"| {_lane_header(group.title)} | " + " | ".join(columns) + " |")
                 add("| :--- |" + " :--- |" * len(columns))
                 for lane, cells in group.matrix.rows:
-                    values = [f"`{cell}`" if cell != "·" else "·" for cell in cells]
+                    values = [f"`{cell}`" if cell else "" for cell in cells]
                     add(f"| {lane} | " + " | ".join(values) + " |")
                 add("")
         if card.leave:
@@ -1070,8 +1148,9 @@ _CSS = """
   th { background:#f4f6f8; font-size:8.4pt; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   td.n, th.n { text-align:center; white-space:nowrap; }
   td.v { white-space:nowrap; }
-  table.costs { table-layout:fixed; }
-  td.k { width:42%; color:var(--muted); }
+  table.grid { table-layout:fixed; }
+  .costs td, .costs th { white-space:nowrap; }
+  .keys td:first-child { color:var(--muted); }
   code { font-family:Consolas, monospace; font-size:9pt; background:#f4f6f8; padding:0 1mm; border-radius:1mm; }
   .status { display:flex; flex-wrap:wrap; gap:2mm; margin:2mm 0 3mm; }
   .chip { border:1px solid var(--line); border-radius:99px; padding:.6mm 3mm; font-size:8.6pt; }
@@ -1105,19 +1184,15 @@ def _html_appendices(book: Runbook) -> list[str]:
     add = out.append
     add('<div class="page-break"></div>')
     add("<h2>Appendix A — Power &amp; adapters</h2>")
-    add("<table><tr><th>Machine</th><th>Power</th><th>Polarity</th><th>As in YAML</th></tr>")
-    for name, power, polarity, unit_id in book.power:
-        add(f"<tr><td>{esc(name)}</td><td>{esc(power)}</td><td>{esc(polarity or '—')}</td><td><code>{esc(unit_id)}</code></td></tr>")
-    add("</table>")
+    power_rows = [[esc(name), esc(power), esc(polarity or "—"), f"<code>{esc(unit_id)}</code>"] for name, power, polarity, unit_id in book.power]
+    out.extend(_html_table(["Machine", "Power", "Polarity", "As in YAML"], power_rows))
     add("<h2>Appendix B — Channel plan</h2>")
     if book.channel_plan:
-        add('<table><tr><th class="n">Channel</th><th>Answers</th><th>Sends</th><th>Note</th></tr>')
-        for channel, answering, sending, note in book.channel_plan:
-            add(
-                f'<tr><td class="n">{esc(channel)}</td><td>{esc(answering)}</td>'
-                f"<td>{esc(sending)}</td><td>{esc(note)}</td></tr>"
-            )
-        add("</table>")
+        plan_rows = [
+            [esc(channel), esc(answering), esc(sending), esc(note)]
+            for channel, answering, sending, note in book.channel_plan
+        ]
+        out.extend(_html_table(["Channel", "Answers", "Sends", "Note"], plan_rows, numeric=(0,)))
     else:
         add('<p class="small">No channel-carrying lane is set in this rig.</p>')
     if book.controls:
@@ -1130,13 +1205,15 @@ def _html_appendices(book: Runbook) -> list[str]:
             for column in (rows[:half], rows[half:]):
                 if not column:
                     continue
-                add('<table><tr><th class="n">Knob</th><th class="n">Channel</th><th class="n">CC</th><th>Controls</th></tr>')
-                for line in column:
-                    add(
-                        f'<tr><td class="n">{line.knob}</td><td class="n">{line.channel}</td>'
-                        f'<td class="n">{line.cc}</td><td>{esc(line.label)}</td></tr>'
+                table = [[str(line.knob), str(line.channel), str(line.cc), esc(line.label)] for line in column]
+                out.extend(
+                    _html_table(
+                        ["Knob", "Channel", "CC", "Controls"],
+                        table,
+                        numeric=(0, 1, 2),
+                        widths=(14, 14, 12, 60),
                     )
-                add("</table>")
+                )
             add("</div>")
     add('<div class="page-break"></div>')
     add("<h2>Appendix D — Troubleshooting</h2>")
@@ -1147,18 +1224,22 @@ def _html_appendices(book: Runbook) -> list[str]:
         add("</ul>")
     add("<h4>Fix first</h4>")
     if book.faults:
-        add("<table><tr><th>Symptom</th><th>Check</th></tr>")
-        for symptom, check in book.faults:
-            add(f"<tr><td>{esc(symptom)}</td><td>{esc(check)}</td></tr>")
-        add("</table>")
+        out.extend(
+            _html_table(
+                ["Symptom", "Check"],
+                [[esc(symptom), esc(check)] for symptom, check in book.faults],
+            )
+        )
     else:
         add('<p class="small">Nothing: the validator reports no fault for this rig.</p>')
     if book.deliberate:
         add("<h4>Legal, deliberate (nothing to do)</h4>")
-        add("<table><tr><th>Finding</th><th>Where</th></tr>")
-        for label, where in book.deliberate:
-            add(f"<tr><td>{esc(label)}</td><td>{esc(where)}</td></tr>")
-        add("</table>")
+        out.extend(
+            _html_table(
+                ["Finding", "Where"],
+                [[esc(label), esc(where)] for label, where in book.deliberate],
+            )
+        )
     add('<div class="page-break"></div>')
     add("<h2>Appendix E — Notes &amp; provenance</h2>")
     if book.notes_text:
@@ -1201,18 +1282,15 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
     add("</div>")
 
     add("<h2>1. What you need</h2>")
-    columns = '<colgroup><col style="width:44%"><col style="width:38%"><col style="width:18%"></colgroup>'
-    add(f'<table class="costs">{columns}<tr><th>Machine</th><th>Role</th><th>Price</th></tr>')
+    machine_rows: list[list[str]] = []
     for machine in book.machines:
         role = esc(machine.role or "—")
         if not machine.owned:
             role += " · not owned yet"
-        add(f"<tr><td>{esc(machine.name)}</td><td>{role}</td><td>{esc(machine.price)}</td></tr>")
-    add("</table>")
-    add(f'<table class="costs">{columns}<tr><th>Cable</th><th>Qty × price</th><th>Total</th></tr>')
-    for cable, quantity, total in book.cable_rows:
-        add(f"<tr><td>{esc(cable)}</td><td>{esc(quantity)}</td><td>{esc(total)}</td></tr>")
-    add("</table>")
+        machine_rows.append([esc(machine.name), role, esc(machine.price)])
+    out.extend(_html_table(["Machine", "Role", "Price"], machine_rows, css="costs"))
+    cable_rows = [[esc(cable), esc(quantity), esc(total)] for cable, quantity, total in book.cable_rows]
+    out.extend(_html_table(["Cable", "Qty × price", "Total"], cable_rows, css="costs"))
     if book.cost_line:
         add(f'<p>{_inline_html(book.cost_line)}</p>')
     if book.acquisitions:
@@ -1241,20 +1319,15 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
         for group in card.groups:
             add(f"<h4>{esc(group.title)}</h4>")
             if group.rows:
-                add("<table>")
-                for row in group.rows:
-                    add(f'<tr><td class="k">{esc(row.label)}</td><td><code>{esc(row.value)}</code></td></tr>')
-                add("</table>")
+                rows = [[esc(row.label), f"<code>{esc(row.value)}</code>"] for row in group.rows]
+                out.extend(_html_table(["Setting", "Value"], rows, css="keys"))
             if group.matrix is not None:
                 columns = group.matrix.columns
-                head = "".join(f"<th>{esc(column)}</th>" for column in columns)
-                add(f'<table><tr><th>{esc(_lane_header(group.title))}</th>{head}</tr>')
+                rows = []
                 for lane, cells in group.matrix.rows:
-                    rendered = []
-                    for cell in cells:
-                        rendered.append("·" if cell == "·" else f"<code>{esc(cell)}</code>")
-                    add(f'<tr><td>{esc(lane)}</td>' + "".join(f'<td class="v">{cell}</td>' for cell in rendered) + "</tr>")
-                add("</table>")
+                    rows.append([esc(lane)] + [f"<code>{esc(cell)}</code>" if cell else "" for cell in cells])
+                headers = [esc(_lane_header(group.title))] + [esc(column) for column in columns]
+                out.extend(_html_table(headers, rows, css="matrix"))
         if card.leave:
             add(f'<p class="muted">Leave as is: {esc(", ".join(card.leave))}</p>')
         if card.floating:

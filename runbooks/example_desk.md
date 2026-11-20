@@ -8,10 +8,10 @@ Format sample - four units, one clock master, audio into a mixer.
 
 | Machine | Role | Price |
 | :--- | :--- | :--- |
-| Nord Modular (rack) | clock master and lead synth | — |
-| Model:Cycles | drums and percussion | — |
-| Model:Samples | samples and one-shots | — |
-| ZOOM L6max | mixer and monitor feed | — |
+| Nord Modular (rack) | clock master / lead synth | — |
+| Model:Cycles | drums & percussion | — |
+| Model:Samples | samples & one-shots | — |
+| ZOOM L6max | mixer / monitor feed | — |
 
 | Cable | Qty × price | Total |
 | :--- | :--- | :--- |
@@ -37,7 +37,7 @@ Format sample - four units, one clock master, audio into a mixer.
 
 ## 3. Set these machines
 
-### Nord Modular (rack) — clock master and lead synth
+### Nord Modular (rack) — clock master / lead synth
 
 #### SYSTEM › SYNTH
 
@@ -59,7 +59,7 @@ Format sample - four units, one clock master, audio into a mixer.
 
 _Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL POLARITY, PEDAL MODE, MASTER TUNE, MEMORY PROTECT, KNOB MODE._
 
-### Model:Cycles — drums and percussion
+### Model:Cycles — drums & percussion
 
 #### SETTINGS › MIDI › SYNC
 
@@ -78,7 +78,7 @@ _Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL 
 
 _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV NOTE, RCV CC, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
 
-### Model:Samples — samples and one-shots
+### Model:Samples — samples & one-shots
 
 #### SETTINGS › MIDI › SYNC
 
@@ -109,7 +109,7 @@ _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV 
 
 _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, RCV CC ON, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
 
-### ZOOM L6max — mixer and monitor feed
+### ZOOM L6max — mixer / monitor feed
 
 #### MENU › MIXER
 
@@ -129,12 +129,12 @@ _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, 
 
 | Channel | 48V | -20 dB | MONO | USB 1/2 | USB 3/4 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Channel 1 (mono) | `off` | `on` | · | · | · |
-| Channel 2 (mono) | `off` | `on` | · | · | · |
-| Channel 5 (stereo, 5L/5R) | · | `on` | `off` | · | · |
-| Channel 6 (stereo, 6L/6R) | · | `on` | `off` | · | · |
-| Channel 7 (stereo, 7L=MONO) | · | `on` | · | `off` | · |
-| Channel 8 (stereo, 8L=MONO) | · | `on` | · | · | `off` |
+| Channel 1 (mono) | `off` | `on` |  |  |  |
+| Channel 2 (mono) | `off` | `on` |  |  |  |
+| Channel 5 (stereo, 5L/5R) |  | `on` | `off` |  |  |
+| Channel 6 (stereo, 6L/6R) |  | `on` | `off` |  |  |
+| Channel 7 (stereo, 7L=MONO) |  | `on` |  | `off` |  |
+| Channel 8 (stereo, 8L=MONO) |  | `on` |  |  | `off` |
 
 _Not set and no documented default: MIDI Clock Sync._
 
@@ -145,7 +145,7 @@ _Not set and no documented default: MIDI Clock Sync._
 | Nord Modular (rack) | mains lead (230 V AC) | — | `nord_modular_rack_1` |
 | Model:Cycles | 5 V DC / 1 A (Elektron PSU-4/b) | center positive | `cycles_1` |
 | Model:Samples | 5 V DC / 1 A (Elektron PSU-4) | center positive | `samples_1` |
-| ZOOM L6max | 5 V DC / 1 A or batteries (4 x AA (alkaline / lithium / NiMH)) or USB bus power | — | `l6max_1` |
+| ZOOM L6max | 5 V DC / 1 A or batteries (4 x AA) or USB bus power | — | `l6max_1` |
 
 ## Appendix B — Channel plan
 

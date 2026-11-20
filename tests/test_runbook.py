@@ -496,13 +496,34 @@ class RouterCardTests(unittest.TestCase):
 
     def test_the_octatrack_card_names_the_channel_and_covers_all_tracks(self):
         section = self.markdown.split("### Octatrack MKII", 1)[1].split("\n### ", 1)[0]
-        self.assertIn("| Track | CHANNEL | MIDI Channel | Machine | AB | CD |", section)
-        rows = [line for line in section.splitlines() if line.startswith("| Audio Track ")]
-        self.assertEqual(len(rows), 8)
-        channels = [row.strip("|").split("|")[1].strip() for row in rows]
-        self.assertEqual(channels, [f"`{number}`" for number in range(1, 9)])
+        self.assertIn("#### Audio tracks", section)
+        self.assertIn("#### MIDI tracks", section)
+        self.assertIn("| Audio track | CHANNEL | Machine | AB | CD |", section)
+        self.assertIn("| MIDI track | CHANNEL |", section)
+        audio_rows = [line for line in section.splitlines() if line.startswith("| Audio Track ")]
+        self.assertEqual(len(audio_rows), 8)
+        self.assertEqual(
+            [row.strip("|").split("|")[1].strip() for row in audio_rows],
+            [f"`{number}`" for number in range(1, 9)],
+        )
         self.assertIn("`FLEX`", section)
         self.assertIn("`MASTER`", section)
+        self.assertIn("MIDI tracks send on their channel; they do not answer it.", section)
+
+    def test_an_empty_cell_is_empty_not_a_dot(self):
+        # The status line uses a middle dot as a separator; table cells must stay empty.
+        self.assertNotIn("| · |", self.markdown)
+        self.assertNotIn("<td>·</td>", render_html(self.book))
+
+    def test_tables_with_the_same_column_count_share_a_grid(self):
+        grid3 = '<colgroup><col style="width:44%"><col style="width:38%"><col style="width:18%">'
+        self.assertGreaterEqual(render_html(self.book).count(grid3), 2, "machine and cable tables share their widths")
+
+    def test_roles_are_short_enough_to_stay_on_one_line(self):
+        for setup_id in ("fsh_live", "fsh_live_2"):
+            book = build_runbook(setup_id, root=ROOT)
+            for machine in book.machines:
+                self.assertLessEqual(len(machine.role), 32, f"{setup_id}/{machine.name}: {machine.role!r}")
 
     def test_the_power_appendix_uses_one_notation(self):
         power = self.markdown.split("## Appendix A — Power & adapters", 1)[1].split("## Appendix B", 1)[0]

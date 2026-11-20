@@ -12,7 +12,7 @@ timebase:
 
 participants:
   - unit_id: "octatrack_1"
-    role: "master sequencer / live sampler"
+    role: "master sequencer"
     settings:
       clock_send: "on"
       transport_send: "on"
@@ -52,7 +52,7 @@ participants:
       m8.midi_channel: "OFF"
 
   - unit_id: "samples_1"
-    role: "sampler - rhythm, percussion, some melodic parts"
+    role: "drums & percussion"
     settings:
       clk_in: "on"
       clk_out: "off"
@@ -76,7 +76,7 @@ participants:
       slot_d.channel: 12
 
   - unit_id: "l6max_1"
-    role: "mixer / recorder (no MIDI in this rig)"
+    role: "mixer / recorder"
     settings:
       ch1.pad_minus_20: "off"
       ch2.pad_minus_20: "off"
@@ -116,7 +116,7 @@ participants:
       - { port: "din_out_2", channels: [16], messages: [], enabled: false }
 
   - unit_id: "drehbank_1"
-    role: "knob controller (custom preset, mostly Model:Samples)"
+    role: "knob controller"
     controls:
       - { bank: 1, knob: 1, channel: 1, cc: 95, range: [0, 127], label: "M:Samples CH1 Level" }
       - { bank: 1, knob: 2, channel: 1, cc: 80, range: [0, 127], label: "M:Samples CH1 Decay Time" }

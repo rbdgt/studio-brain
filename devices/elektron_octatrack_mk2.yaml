@@ -257,6 +257,7 @@ part_settings:
     notes: "PROJECT > MIDI > CHANNELS, per audio track: the channel the track responds to (notes and CC, which is also how its FX are controlled) and sends on. OFF = the track neither responds to nor sends MIDI. Factory default not stated."
 
   - id: "midi_channel"
+    label: "CHANNEL"
     kind: "channel"
     parts: ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8"]
     off_allowed: true

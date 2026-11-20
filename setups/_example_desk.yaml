@@ -12,7 +12,7 @@ timebase:
   bpm: 118
 participants:
 - unit_id: nord_modular_rack_1
-  role: clock master and lead synth
+  role: clock master / lead synth
   settings:
     clk_source: INT
     global_sync: 4
@@ -23,7 +23,7 @@ participants:
     slot_c.channel: 3
     slot_d.channel: 4
 - unit_id: cycles_1
-  role: drums and percussion
+  role: drums & percussion
   settings:
     clk_in: 'on'
     clk_out: 'off'
@@ -31,7 +31,7 @@ participants:
     out_to: MID
     out_thru: THRU
 - unit_id: samples_1
-  role: samples and one-shots
+  role: samples & one-shots
   settings:
     clk_in: 'on'
     clk_out: 'off'
@@ -46,7 +46,7 @@ participants:
     t5.in_channel: 11
     t6.in_channel: 12
 - unit_id: l6max_1
-  role: mixer and monitor feed
+  role: mixer / monitor feed
   settings:
     midi_channel: 16
     midi_clock_source: MIDI IN

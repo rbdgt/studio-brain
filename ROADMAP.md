@@ -18,7 +18,7 @@ Both read the same three layers and are judged by the same validator, so a human
 - `validation.py`: one read-only cross-layer validator (CLI + JSON), with a channel map and acquisitions.
 - `server.py`: 7 read-only MCP tools on top of the same functions.
 - `builder.py` + `app.py`: a device-class builder that is round-trip safe.
-- `tests/`: 225 stdlib tests (part filters, port lanes, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, the field-guide contract, price rules, class hygiene, schema freshness + schema links).
+- `tests/`: 228 stdlib tests (part filters, port lanes, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, the field-guide contract, price rules, class hygiene, schema freshness + schema links).
 - Generated schemas in `schemas/`; every YAML points at one on line 1.
 - A generated sample setup guide in `runbooks/example_desk.{md,html}` - the format reference, regenerated rather than hand-edited.
 
@@ -73,7 +73,7 @@ roles and prices, then cable quantities with unit and line totals), 2. Connect i
 route is written, in human names, one checkbox per cable), 3. Set these machines (one card per device, the router
 included, panel-text labels, grouped rows + per-lane matrices, factory values folded), then appendices A-E (power,
 channels, controller maps in two columns per bank, troubleshooting, notes). Prices are two-tier: paid on the unit,
-MSRP/used on the class, cables on the rig. `--no-appendices` prints the one-page body; 39 tests pin the contract
+MSRP/used on the class, cables on the rig. `--no-appendices` prints the one-page body; 42 tests pin the contract
 (`tests/test_runbook.py`).
 
 ### Phase 3 - Canvas, read-only

@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 225 tests
+python -m unittest discover -s tests -v          # 228 tests
 ```
 
 ## 1. Quick reference
@@ -189,12 +189,17 @@ The sheet is a **field guide**, not a state dump: assume the person knows the ge
    MIDI IN 1`), clock chain master-first, cable type inline, one checkbox per cable. Only faults earn an
    `attention:` line.
 3. **Set these machines** - one full-width card per device, last. Device-global values are grouped by menu path;
-   per-track/per-channel values become a matrix (lanes as rows, settings as columns, `·` = left at its default).
-   Only what the rig sets is printed; documented defaults fold into "leave as is" and undocumented ones into
-   "not set and no documented default". A programmable router is just another card (preset, routes, port names,
-   inactive filters in the leave-as-is line) and sorts first, because nothing passes until its preset is right.
-   Names come from the setting's optional `label:` (panel text: `48V`, `-20 dB`, `USB 1/2`, `AB`, `CD`), then the
-   last menu segment, then the id.
+   per-track/per-channel values become a matrix, **one table per lane kind** (audio tracks and MIDI tracks are
+   separate), so both channel columns are simply `CHANNEL` and the lane names carry the direction. An empty cell
+   means "left at its default". Only what the rig sets is printed; documented defaults fold into "leave as is" and
+   undocumented ones into "not set and no documented default". A programmable router is just another card (preset,
+   routes, port names, inactive filters in the leave-as-is line) and sorts first, because nothing passes until its
+   preset is right. Names come from the setting's optional `label:` (panel text: `48V`, `-20 dB`, `USB 1/2`, `AB`,
+   `CD`), then the last menu segment, then the id.
+
+Every HTML table gets a column grid keyed by its column count, so two tables with the same number of columns share
+their column boundaries across the document (`Total` under `Price`, Appendix A aligned with Appendix B). Roles in the
+setups are kept short on purpose so a row stays on one line.
 
 Prices are **two-tier** and never invented:
 
