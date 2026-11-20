@@ -391,6 +391,26 @@ class AkaiMpcOneG2ClassTests(unittest.TestCase):
         self.assertEqual(self.device.power.polarity, "center_positive")
 
 
+class PanelLabelTests(unittest.TestCase):
+    """A setting's label is the text printed on the panel, never a guessed id."""
+
+    def test_the_mixer_matrix_uses_panel_text(self):
+        device = DeviceDefinition.model_validate(load_raw(ROOT / "devices" / "zoom_l6max.yaml"))
+        labels = {setting.id: setting.label for setting in device.part_settings}
+        self.assertEqual(labels["phantom"], "48V")
+        self.assertEqual(labels["pad_minus_20"], "-20 dB")
+        self.assertEqual(labels["hi_z"], "HI-Z")
+        self.assertEqual(labels["mono"], "MONO")
+        self.assertEqual(labels["usb_1_2_source"], "USB 1/2")
+        self.assertEqual(labels["usb_3_4_source"], "USB 3/4")
+
+    def test_the_octatrack_source_selectors_use_panel_text(self):
+        device = DeviceDefinition.model_validate(load_raw(ROOT / "devices" / "elektron_octatrack_mk2.yaml"))
+        labels = {setting.id: setting.label for setting in device.part_settings}
+        self.assertEqual(labels["in_ab_source"], "AB")
+        self.assertEqual(labels["in_cd_source"], "CD")
+
+
 class RepositoryDataTests(unittest.TestCase):
     def test_inventory_validates_and_points_at_a_real_setup(self):
         inventory = Inventory.model_validate(load_raw(ROOT / "inventory.yaml"))

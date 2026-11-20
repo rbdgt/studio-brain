@@ -125,7 +125,7 @@ regenerate. Details in `.clinerules` rule 8 and `docs/GENERATION.md` §8.
 ```powershell
 python schema.py                          # regenerate the three JSON schemas after any model edit
 python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
-python -m unittest discover -s tests -v   # 208 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, handoff, live seam, validator rules, clock tokens, USB host cable, class hygiene, schema freshness + links
+python -m unittest discover -s tests -v   # 221 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, handoff, live seam, validator rules, clock tokens, USB host cable, panel labels, class hygiene, schema freshness + links
 python runbook.py --setup current_studio --format html   # writes runbooks/current_studio.html
 python handoff.py --format md --out docs/HANDOFF.md   # checkpoint before a break or a handover
 ```

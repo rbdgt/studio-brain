@@ -18,7 +18,7 @@ Both read the same three layers and are judged by the same validator, so a human
 - `validation.py`: one read-only cross-layer validator (CLI + JSON), with a channel map and acquisitions.
 - `server.py`: 7 read-only MCP tools on top of the same functions.
 - `builder.py` + `app.py`: a device-class builder that is round-trip safe.
-- `tests/`: 208 stdlib tests (part filters, port lanes, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, the field-guide contract, class hygiene, schema freshness + schema links).
+- `tests/`: 221 stdlib tests (part filters, port lanes, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, the field-guide contract, price rules, class hygiene, schema freshness + schema links).
 - Generated schemas in `schemas/`; every YAML points at one on line 1.
 - A generated sample setup guide in `runbooks/example_desk.{md,html}` - the format reference, regenerated rather than hand-edited.
 
@@ -68,11 +68,13 @@ has a resolved value exactly once.
 15 tests in `tests/test_runbook.py`. Output checked in at `runbooks/example_desk.{md,html}` (since 2026-11-19;
 every sheet goes to `runbooks/`).
 
-**REDESIGNED 2026-11-20:** the sheet is a **field guide**, not a state dump - 1. What you need (machines + cable
-quantities), 2. Connect it in this order (the only place a route is written, in human names), 3. Set these
-machines (one card per device, the router included, grouped rows + per-lane matrices, factory values folded),
-then appendices A-E (power, channels, controller maps, troubleshooting, notes). `--no-appendices` prints the
-one-page body; 28 tests pin the contract (`tests/test_runbook.py`).
+**REDESIGNED 2026-11-20:** the sheet is a **field guide**, not a state dump - 1. What you need (machines with
+roles and prices, then cable quantities with unit and line totals), 2. Connect it in this order (the only place a
+route is written, in human names, one checkbox per cable), 3. Set these machines (one card per device, the router
+included, panel-text labels, grouped rows + per-lane matrices, factory values folded), then appendices A-E (power,
+channels, controller maps in two columns per bank, troubleshooting, notes). Prices are two-tier: paid on the unit,
+MSRP/used on the class, cables on the rig. `--no-appendices` prints the one-page body; 36 tests pin the contract
+(`tests/test_runbook.py`).
 
 ### Phase 3 - Canvas, read-only
 

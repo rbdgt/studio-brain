@@ -178,6 +178,7 @@ part_settings:
 
 configurable_settings:
   - id: "out_pol"
+    label: "OUT POL"
     menu_path: "CONFIG > MIDI > OUT POLARITY"
     kind: "enum"
     options: ["STD", "INV"]
@@ -212,4 +213,5 @@ economics:
   solves_problems: ["multitimbral_polyphony", "midi_clock_distribution"]
   price_tier: "mid_300_800"          # utility_under_100 | budget_100_300 | mid_300_800 | flagship_800_plus
   market_status: "in_production"     # in_production | discontinued_used_only
+  msrp_eur: 649                      # new price, only while in production
   typical_used_range_eur: [250, 400] # estimate only, never a performance claim

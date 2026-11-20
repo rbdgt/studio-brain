@@ -21,7 +21,19 @@ from pathlib import Path
 
 import yaml
 
-from runbook import RUNBOOKS_DIR, RunbookError, build_runbook, main, output_path, render_html, render_markdown
+from runbook import (
+    RUNBOOKS_DIR,
+    Machine,
+    RunbookError,
+    _costs,
+    _unit_price,
+    build_runbook,
+    main,
+    output_path,
+    render_html,
+    render_markdown,
+)
+from schema import DeviceDefinition, InventoryUnit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -110,7 +122,7 @@ class SampleRoot:
             "active_setup": "sample_desk",
             "units": [
                 {"unit_id": "nord_modular_rack_1", "device_id": "clavia_nord_modular", "owned": True, "label": "Nord Modular (rack)"},
-                {"unit_id": "cycles_1", "device_id": "elektron_model_cycles", "owned": True, "label": "Model:Cycles"},
+                {"unit_id": "cycles_1", "device_id": "elektron_model_cycles", "owned": True, "label": "Model:Cycles", "price_paid_eur": 300},
                 {"unit_id": "samples_1", "device_id": "elektron_model_samples", "owned": True, "label": "Model:Samples"},
                 {"unit_id": "l6max_1", "device_id": "zoom_l6max", "owned": True, "label": "ZOOM L6max"},
                 {"unit_id": "spare_l6max_1", "device_id": "zoom_l6max", "owned": False, "label": "Spare L6max"},
@@ -124,6 +136,7 @@ class SampleRoot:
             "mode": "hybrid",
             "require_owned": True,
             "timebase": {"master": "nord_modular_rack_1", "bpm": 118},
+            "costs": {"currency": "EUR", "cables": {"TRS 1/4 (balanced) 3 m": 8}},
             "participants": _participants(["nord_modular_rack_1", "cycles_1", "samples_1", "l6max_1"]),
             "connections": CONNECTIONS,
         }
@@ -208,11 +221,25 @@ class RunbookTests(unittest.TestCase):
             self.assertIn(f"| {name} |", self.markdown)
 
     def test_cable_list_has_quantities_and_no_routes(self):
-        self.assertIn("| 4 | TRS 1/4 (balanced) 3 m |", self.markdown)
-        self.assertIn("| 2 | TS 1/4 5 m |", self.markdown)
+        self.assertIn("| Cable | Qty | Unit | Total |", self.markdown)
+        self.assertIn("| TRS 1/4 (balanced) 3 m | 4 | EUR 8 | EUR 32 |", self.markdown)
+        self.assertIn("| TS 1/4 5 m | 2 | — | — |", self.markdown)
         body = body_of(self.markdown)
         self.assertNotIn("cycles_1.main_out_l", body)
         self.assertNotIn(" -> ", body)
+
+    def test_prices_come_from_the_unit_and_the_rig(self):
+        self.assertIn("| Model:Cycles | — | EUR 300 paid |", self.markdown)
+        self.assertIn("| Model:Samples | — | — |", self.markdown)
+        self.assertIn("**Rig total ≈ EUR 332**", self.markdown)
+        self.assertIn("EUR 300 paid · cables EUR 32 · 7 of 9 lines unpriced", self.markdown)
+        self.assertIn("· ≈ EUR 332", self.markdown)
+
+    def test_patch_steps_are_checkboxes_not_numbers(self):
+        section = self.markdown.split("## 2. Connect it in this order", 1)[1].split("## 3.", 1)[0]
+        self.assertIn("- [ ] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN", section)
+        self.assertNotIn("1. [ ]", section)
+        self.assertNotIn("\n1. ", section)
 
     def test_each_route_is_written_once_in_human_form(self):
         route = "Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN"
@@ -377,6 +404,61 @@ class RunbookTests(unittest.TestCase):
             "runbooks/example_desk.html is stale - regenerate with: "
             "python runbook.py --setup setups/_example_desk.yaml --format html",
         )
+
+
+class PriceRuleTests(unittest.TestCase):
+    """Two tiers: what the machine cost (unit) and what the model costs (class)."""
+
+    @staticmethod
+    def device(economics=None):
+        document = {"identity": {"manufacturer": "t", "model": "m"}}
+        if economics is not None:
+            document["economics"] = economics
+        return DeviceDefinition.model_validate(document)
+
+    @staticmethod
+    def unit(owned=True, paid=None):
+        return InventoryUnit.model_validate(
+            {"unit_id": "u", "device_id": "d", "owned": owned, "price_paid_eur": paid}
+        )
+
+    def test_a_paid_price_wins(self):
+        display, low, high, paid = _unit_price(self.unit(paid=1100), self.device({"msrp_eur": 999}), "EUR")
+        self.assertEqual((display, low, high, paid), ("EUR 1,100 paid", 1100.0, 1100.0, True))
+
+    def test_msrp_applies_only_while_in_production(self):
+        live = self.device({"market_status": "in_production", "msrp_eur": 899, "typical_used_range_eur": [400, 600]})
+        self.assertEqual(_unit_price(None, live, "EUR")[0], "MSRP EUR 899")
+        gone = self.device(
+            {"market_status": "discontinued_used_only", "msrp_eur": 899, "typical_used_range_eur": [400, 600]}
+        )
+        self.assertEqual(_unit_price(None, gone, "EUR")[0], "used EUR 400-600")
+
+    def test_a_tier_is_named_but_never_summed(self):
+        display, low, high, _ = _unit_price(None, self.device({"price_tier": "mid_300_800"}), "EUR")
+        self.assertEqual(display, "EUR 300-800 (tier)")
+        self.assertIsNone(low)
+
+    def test_an_unpriced_line_is_named_not_guessed(self):
+        self.assertEqual(_unit_price(None, self.device(), "EUR")[0], "—")
+
+    def test_totals_split_paid_from_acquire_and_count_unpriced(self):
+        machines = [
+            Machine("a", "A", "", True, "EUR 100 paid", 100.0, 100.0, True),
+            Machine("b", "B", "", False, "used EUR 40-60", 40.0, 60.0, False),
+            Machine("c", "C", "", True, "—"),
+        ]
+        line, chip = _costs(machines, {"currency": "EUR", "low": 10.0, "high": 10.0, "priced": 1, "lines": 2})
+        self.assertEqual(chip, "≈ EUR 150-170")
+        self.assertIn("EUR 100 paid + EUR 40-60 to acquire", line)
+        self.assertIn("2 of 5 lines unpriced", line)
+
+    def test_no_prices_is_stated_not_faked(self):
+        line, chip = _costs(
+            [Machine("c", "C", "", True, "—")],
+            {"currency": "EUR", "low": 0.0, "high": 0.0, "priced": 0, "lines": 1},
+        )
+        self.assertEqual((line, chip), ("No prices recorded yet.", ""))
 
 
 class RouterCardTests(unittest.TestCase):

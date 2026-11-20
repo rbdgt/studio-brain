@@ -62,6 +62,20 @@
           "default": null,
           "title": "Availability"
         },
+        "price_paid_eur": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What this machine cost, once it is owned. Estimates belong to the class.",
+          "title": "Price Paid Eur"
+        },
         "notes": {
           "anyOf": [
             {

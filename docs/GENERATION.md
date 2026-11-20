@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 208 tests
+python -m unittest discover -s tests -v          # 221 tests
 ```
 
 ## 1. Quick reference
@@ -181,15 +181,36 @@ the template rig's sample (below); a real sheet is one command away, so it is ne
 
 The sheet is a **field guide**, not a state dump: assume the person knows the gear.
 
-1. **What you need** - the machines with their roles (an unowned unit is marked, and its price estimate follows
-   as "To acquire"), then cable quantities only. Routes are not repeated here.
+1. **What you need** - the machines with their roles and price, then the cable table (`Cable | Qty | Unit |
+   Total`), then one total line and the "To acquire" note. Columns stay even when a price is unknown, so a printed
+   sheet has room to write; an unowned unit is marked `not owned yet`.
 2. **Connect it in this order** - the one place a route is written, in human names (`Octatrack MIDI OUT → H4MIDI
-   MIDI IN 1`), clock chain master-first, cable type inline. Only faults earn an `attention:` line.
+   MIDI IN 1`), clock chain master-first, cable type inline, one checkbox per cable. Only faults earn an
+   `attention:` line.
 3. **Set these machines** - one full-width card per device, last. Device-global values are grouped by menu path;
    per-track/per-channel values become a matrix (lanes as rows, settings as columns, `·` = left at its default).
    Only what the rig sets is printed; documented defaults fold into "leave as is" and undocumented ones into
    "not set and no documented default". A programmable router is just another card (preset, routes, port names,
    inactive filters in the leave-as-is line) and sorts first, because nothing passes until its preset is right.
+   Names come from the setting's optional `label:` (panel text: `48V`, `-20 dB`, `USB 1/2`, `AB`, `CD`), then the
+   last menu segment, then the id.
+
+Prices are **two-tier** and never invented:
+
+```yaml
+# devices/<class>.yaml - an estimate, only for gear you do not own
+economics: {market_status: in_production, msrp_eur: 899, typical_used_range_eur: [400, 600]}
+
+# inventory.yaml - what this machine actually cost
+- {unit_id: octatrack_1, device_id: elektron_octatrack_mk2, owned: true, price_paid_eur: 1100}
+
+# setups/<setup_id>.yaml - cables have no device, so their prices live with the rig
+costs: {currency: EUR, cables: {"TRS 1/4": 6, "5-pin DIN": 4}}
+```
+
+A paid price wins; otherwise an in-production model shows its MSRP, a discontinued one its used range (a coarse
+`price_tier` is named but never summed). The total splits `paid` from `to acquire`, adds the cables, and says how
+many lines are still unpriced; with no prices at all it prints "No prices recorded yet."
 
 Appendices carry the reference load: **A** power and adapters (voltage, polarity, the `unit_id` for YAML
 cross-reference), **B** channel plan, **C** controller maps, **D** troubleshooting (a two-minute check, then

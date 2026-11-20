@@ -121,6 +121,17 @@ class ControllerRunbookTests(unittest.TestCase):
         self.assertIn("### Drehbank — bank 2", markdown)
         self.assertIn("| 1 | 1 | 95 | M:Samples CH1 Level |", markdown)
 
+    def test_each_bank_is_printed_in_two_columns(self):
+        markdown = render_markdown(self.book)
+        self.assertIn("| Knob | Channel | CC | Controls | Knob | Channel | CC | Controls |", markdown)
+        bank_one = [control for control in self.book.controls if control.bank == 1]
+        left, right = bank_one[0], bank_one[(len(bank_one) + 1) // 2]
+        self.assertIn(
+            f"| {left.knob} | {left.channel} | {left.cc} | {left.label} | "
+            f"{right.knob} | {right.channel} | {right.cc} | {right.label} |",
+            markdown,
+        )
+
     def test_html_has_the_same_map(self):
         html = render_html(self.book)
         self.assertIn("Appendix C — Controller maps", html)

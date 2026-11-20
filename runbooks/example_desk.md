@@ -2,40 +2,42 @@
 
 Format sample - four units, one clock master, audio into a mixer.
 
-**Status:** 0 errors · 0 warnings · 11 notes
+**Status:** 0 errors · 0 warnings · 11 notes · ≈ EUR 56
 
 ## 1. What you need
 
-| Machine | Role |
-| :--- | :--- |
-| Nord Modular (rack) | — |
-| Model:Cycles | — |
-| Model:Samples | — |
-| ZOOM L6max | — |
+| Machine | Role | Price |
+| :--- | :--- | :--- |
+| Nord Modular (rack) | clock master and lead synth | — |
+| Model:Cycles | drums and percussion | — |
+| Model:Samples | samples and one-shots | — |
+| ZOOM L6max | mixer and monitor feed | — |
 
-| Qty | Cable |
-| ---: | :--- |
-| 4 | TRS 1/4 (balanced) 3 m |
-| 2 | TS 1/4 5 m |
-| 1 | 3.5 mm TRS stereo 1 m |
-| 1 | 3.5 mm TRS stereo 2 m |
-| 1 | DIN-5 to 3.5 mm TRS Type A adapter |
+| Cable | Qty | Unit | Total |
+| :--- | :---: | :--- | :--- |
+| TRS 1/4 (balanced) 3 m | 4 | EUR 8 | EUR 32 |
+| TS 1/4 5 m | 2 | EUR 6 | EUR 12 |
+| 3.5 mm TRS stereo 1 m | 1 | — | — |
+| 3.5 mm TRS stereo 2 m | 1 | — | — |
+| DIN-5 to 3.5 mm TRS Type A adapter | 1 | EUR 12 | EUR 12 |
+
+**Rig total ≈ EUR 56** — cables EUR 56 · 6 of 9 lines unpriced
 
 ## 2. Connect it in this order
 
-1. [ ] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN — DIN-5 to 3.5 mm TRS Type A adapter
-2. [ ] Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN — 3.5 mm TRS stereo 1 m
-3. [ ] Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN — 3.5 mm TRS stereo 2 m
-4. [ ] Nord Modular (rack) OUT 1 → ZOOM L6max INPUT 1 (XLR/TRS combo) — TS 1/4 5 m
-5. [ ] Nord Modular (rack) OUT 2 → ZOOM L6max INPUT 2 (XLR/TRS combo) — TS 1/4 5 m
-6. [ ] Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L — TRS 1/4 (balanced) 3 m
-7. [ ] Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R — TRS 1/4 (balanced) 3 m
-8. [ ] Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO) — TRS 1/4 (balanced) 3 m
-9. [ ] Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R — TRS 1/4 (balanced) 3 m
+- [ ] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN — DIN-5 to 3.5 mm TRS Type A adapter
+- [ ] Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN — 3.5 mm TRS stereo 1 m
+- [ ] Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN — 3.5 mm TRS stereo 2 m
+- [ ] Nord Modular (rack) OUT 1 → ZOOM L6max INPUT 1 (XLR/TRS combo) — TS 1/4 5 m
+- [ ] Nord Modular (rack) OUT 2 → ZOOM L6max INPUT 2 (XLR/TRS combo) — TS 1/4 5 m
+- [ ] Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L — TRS 1/4 (balanced) 3 m
+- [ ] Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R — TRS 1/4 (balanced) 3 m
+- [ ] Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO) — TRS 1/4 (balanced) 3 m
+- [ ] Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R — TRS 1/4 (balanced) 3 m
 
 ## 3. Set these machines
 
-### Nord Modular (rack)
+### Nord Modular (rack) — clock master and lead synth
 
 #### SYSTEM › SYNTH
 
@@ -57,7 +59,7 @@ Format sample - four units, one clock master, audio into a mixer.
 
 _Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL POLARITY, PEDAL MODE, MASTER TUNE, MEMORY PROTECT, KNOB MODE._
 
-### Model:Cycles
+### Model:Cycles — drums and percussion
 
 #### SETTINGS › MIDI › SYNC
 
@@ -76,7 +78,7 @@ _Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL 
 
 _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV NOTE, RCV CC, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
 
-### Model:Samples
+### Model:Samples — samples and one-shots
 
 #### SETTINGS › MIDI › SYNC
 
@@ -107,7 +109,7 @@ _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV 
 
 _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, RCV CC ON, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
 
-### ZOOM L6max
+### ZOOM L6max — mixer and monitor feed
 
 #### MENU › MIXER
 
@@ -125,7 +127,7 @@ _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, 
 
 #### Channels
 
-| Channel | Phantom | Pad Minus 20 | Mono | USB 1 2 Source | USB 3 4 Source |
+| Channel | 48V | -20 dB | MONO | USB 1/2 | USB 3/4 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Channel 1 (mono) | `off` | `on` | · | · | · |
 | Channel 2 (mono) | `off` | `on` | · | · | · |

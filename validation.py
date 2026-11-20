@@ -690,7 +690,9 @@ def acquisition_entry(unit: InventoryUnit, device: DeviceDefinition) -> dict:
     estimate = "unknown"
     economics = device.economics
     if economics is not None:
-        if economics.typical_used_range_eur:
+        if economics.market_status == "in_production" and economics.msrp_eur is not None:
+            estimate = f"EUR {economics.msrp_eur} (new, estimate)"
+        elif economics.typical_used_range_eur:
             low, high = economics.typical_used_range_eur
             estimate = f"EUR {low}-{high} (used, estimate)"
         elif economics.price_tier:

@@ -11,9 +11,13 @@ python runbook.py --setup fsh_live --no-appendices  # sections 1-3 only (one-pag
 python runbook.py --setup fsh_live --out D:\print   # another directory, same file name
 ```
 
-- **It is a field guide, not a state dump.** Sections 1-3 are the work: machines + cable quantities, the patch
-  order in human names, then one configuration card per device (the router is a card too). Appendices A-E carry
-  the reference: power and adapters, channel plan, controller maps, troubleshooting, rig notes.
+- **It is a field guide, not a state dump.** Sections 1-3 are the work: machines with roles and prices, the cable
+  list with unit and line totals, the patch order in human names (one checkbox per cable), then one configuration
+  card per device (the router is a card too). Appendices A-E carry the reference: power and adapters, channel plan,
+  controller maps (two columns per bank), troubleshooting, rig notes.
+- **Prices are two-tier.** What a machine cost is `price_paid_eur` on its inventory unit; a model you do not own
+  shows `economics.msrp_eur` (in production) or `typical_used_range_eur` (discontinued); cable prices live in the
+  rig's `costs:` block. Unknown lines print `—` and are counted as unpriced - never guessed.
 
 - **Derived, never stored.** A sheet is one command away from `setups/<setup_id>.yaml`, so git ignores the real
   rigs' sheets. Regenerate instead of committing them; if you need something durable, print the HTML to PDF.

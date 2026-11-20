@@ -421,6 +421,40 @@ class ReferenceAndOwnershipTests(FixtureCase):
         self.assertTrue(report.ok, "an acquisition candidate never blocks a planning rig")
         self.assertIn("EUR 100-300", report.acquisitions[0]["price_estimate"])
 
+    def test_an_in_production_acquisition_quotes_msrp_not_used(self):
+        self.fx.device(
+            "box",
+            device(
+                "Wanted",
+                economics={
+                    "market_status": "in_production",
+                    "msrp_eur": 899,
+                    "typical_used_range_eur": [400, 600],
+                },
+            ),
+        )
+        self.fx.inventory([unit("a_1", "box", owned=False)])
+        self.fx.setup([{"unit_id": "a_1"}], require_owned=False)
+        report = self.fx.validate()
+        self.assertIn("EUR 899 (new", report.acquisitions[0]["price_estimate"])
+
+    def test_a_discontinued_acquisition_falls_back_to_the_used_range(self):
+        self.fx.device(
+            "box",
+            device(
+                "Wanted",
+                economics={
+                    "market_status": "discontinued_used_only",
+                    "msrp_eur": 899,
+                    "typical_used_range_eur": [400, 600],
+                },
+            ),
+        )
+        self.fx.inventory([unit("a_1", "box", owned=False)])
+        self.fx.setup([{"unit_id": "a_1"}], require_owned=False)
+        report = self.fx.validate()
+        self.assertIn("EUR 400-600 (used", report.acquisitions[0]["price_estimate"])
+
     def test_missing_inventory_is_an_error(self):
         self.fx.device("box", device())
         self.fx.setup([{"unit_id": "a_1"}])

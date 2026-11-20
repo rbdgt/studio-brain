@@ -12,6 +12,7 @@ timebase:
   bpm: 118
 participants:
 - unit_id: nord_modular_rack_1
+  role: clock master and lead synth
   settings:
     clk_source: INT
     global_sync: 4
@@ -22,6 +23,7 @@ participants:
     slot_c.channel: 3
     slot_d.channel: 4
 - unit_id: cycles_1
+  role: drums and percussion
   settings:
     clk_in: 'on'
     clk_out: 'off'
@@ -29,6 +31,7 @@ participants:
     out_to: MID
     out_thru: THRU
 - unit_id: samples_1
+  role: samples and one-shots
   settings:
     clk_in: 'on'
     clk_out: 'off'
@@ -43,6 +46,7 @@ participants:
     t5.in_channel: 11
     t6.in_channel: 12
 - unit_id: l6max_1
+  role: mixer and monitor feed
   settings:
     midi_channel: 16
     midi_clock_source: MIDI IN
@@ -60,6 +64,13 @@ participants:
     ch6.mono: 'off'
     ch7.usb_1_2_source: 'off'
     ch8.usb_3_4_source: 'off'
+# Cables only: device prices live in the inventory (paid) or the device class (estimate).
+costs:
+  currency: "EUR"
+  cables:
+    "TRS 1/4 (balanced) 3 m": 8
+    "TS 1/4 5 m": 6
+    "DIN-5 to 3.5 mm TRS Type A adapter": 12
 connections:
 - id: audio_1
   signal: audio

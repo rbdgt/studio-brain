@@ -220,6 +220,28 @@
       "title": "SetupConnection",
       "type": "object"
     },
+    "SetupCosts": {
+      "additionalProperties": true,
+      "description": "What the rig's cables and accessories cost. Devices are priced on their unit or class.",
+      "properties": {
+        "currency": {
+          "default": "EUR",
+          "description": "ISO code or symbol; printed as-is",
+          "title": "Currency",
+          "type": "string"
+        },
+        "cables": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Unit price per cable string used in `connections`, e.g. {\"TRS 1/4\": 6}. Matching ignores case and spaces.",
+          "title": "Cables",
+          "type": "object"
+        }
+      },
+      "title": "SetupCosts",
+      "type": "object"
+    },
     "SetupParticipant": {
       "additionalProperties": true,
       "description": "One unit inside a setup, with only the settings this rig constrains.",
@@ -474,6 +496,18 @@
         }
       ],
       "default": null
+    },
+    "costs": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SetupCosts"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Cable and accessory prices for this rig; device prices live on the unit or class."
     },
     "participants": {
       "items": {

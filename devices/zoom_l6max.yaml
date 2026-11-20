@@ -257,36 +257,42 @@ parts:
 
 part_settings:
   - id: "phantom"
+    label: "48V"
     kind: "bool"
     parts: ["ch1", "ch2", "ch3", "ch4"]
     source: "manual"
     notes: "+48 V phantom power is available on INPUT 1-4 only, channel total <= 20 mA. Factory default not stated."
 
   - id: "pad_minus_20"
+    label: "-20 dB"
     kind: "bool"
     parts: ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8"]
     source: "manual"
     notes: "PAD -20 dB attenuates the channel input: max input is +4 dBu at PAD 0 dB and +24 dBu at PAD -20 dB. Factory default not stated."
 
   - id: "hi_z"
+    label: "HI-Z"
     kind: "bool"
     parts: ["ch1", "ch2", "ch3", "ch4"]
     source: "manual"
     notes: "Hi-Z raises the TRS input impedance from >= 18 kOhm to >= 1 MOhm for instruments. Phantom, Hi-Z and the combo jack exist on INPUT 1-4 only. Factory default not stated."
 
   - id: "mono"
+    label: "MONO"
     kind: "bool"
     parts: ["ch5", "ch6"]
     source: "manual"
     notes: "Channels 5 and 6 each have their own MONO button: it turns that stereo channel into a mono input. The two buttons are independent. Factory default not stated."
 
   - id: "usb_1_2_source"
+    label: "USB 1/2"
     kind: "bool"
     parts: ["ch7"]
     source: "manual"
     notes: "Channel 7 can instead take USB 1/2 from a host. Modelled separately from usb_3_4_source because the manual ties one USB pair to one lane. Factory default not stated."
 
   - id: "usb_3_4_source"
+    label: "USB 3/4"
     kind: "bool"
     parts: ["ch8"]
     source: "manual"

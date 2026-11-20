@@ -270,6 +270,7 @@ part_settings:
     notes: "Machine assigned to the audio track. Stored in the PART (4 parts per bank), so the value describes the part used live. MASTER exists only on track 8 and NEIGHBOR only makes sense after a non-empty track. Factory default not stated."
 
   - id: "in_ab_source"
+    label: "AB"
     kind: "enum"
     parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
     options: ["-", "AB", "A", "B", "A+B"]
@@ -277,6 +278,7 @@ part_settings:
     notes: "SRC screen input selection for the A/B pair, in the order the screen lists it (owner read from the unit). Only meaningful on tracks that ingest audio (THRU, Pickup). Factory default not stated."
 
   - id: "in_cd_source"
+    label: "CD"
     kind: "enum"
     parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
     options: ["-", "CD", "C", "D", "C+D"]

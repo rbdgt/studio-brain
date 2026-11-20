@@ -16,7 +16,7 @@
   table { width:100%; border-collapse:collapse; font-size:9.4pt; margin:0 0 3mm; }
   th, td { text-align:left; padding:1.1mm 2mm; border-bottom:1px solid var(--line); vertical-align:top; }
   th { background:#f4f6f8; font-size:8.4pt; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-  td.num, th.num { text-align:right; white-space:nowrap; }
+  td.n, th.n { text-align:center; white-space:nowrap; }
   td.v { white-space:nowrap; }
   td.k { width:42%; color:var(--muted); }
   code { font-family:Consolas, monospace; font-size:9pt; background:#f4f6f8; padding:0 1mm; border-radius:1mm; }
@@ -24,13 +24,16 @@
   .chip { border:1px solid var(--line); border-radius:99px; padding:.6mm 3mm; font-size:8.6pt; }
   .chip.ok { color:#1f7a44; border-color:#bfe0cb; background:#f0f7f2; }
   .chip.bad { color:var(--warn); border-color:#e6c3c3; background:#faf1f1; font-weight:600; }
-  ol.steps { margin:0 0 3mm; padding-left:7mm; }
-  ol.steps li { margin:0 0 1.6mm; break-inside:avoid; }
+  .steps { list-style:none; margin:0 0 3mm; padding-left:0; }
+  .steps li { display:grid; grid-template-columns:6mm 1fr; gap:1mm 2mm; padding:1.4mm 0; border-bottom:1px dotted var(--line); break-inside:avoid; }
+  .box { width:4.5mm; height:4.5mm; border:1.2px solid #444; border-radius:1mm; margin-top:.6mm; }
   .cable { color:var(--muted); }
-  .attention { display:block; color:var(--warn); font-size:8.8pt; }
+  .attention { grid-column:2; color:var(--warn); font-size:8.8pt; }
   .card { border:1px solid var(--line); border-radius:2mm; padding:2.5mm 3mm 1mm; margin:0 0 4mm; break-inside:avoid; }
   .card h3 { margin:0 0 1mm; color:var(--ink); }
   .card h3 .sub { color:var(--muted); font-weight:400; font-size:9pt; }
+  .bank { display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start; }
+  .bank table { font-size:8.8pt; margin-top:0; }
   .muted { font-size:8.8pt; color:var(--muted); margin:0 0 1.5mm; }
   .small { font-size:9pt; color:var(--muted); }
   ul { margin:0 0 3mm; padding-left:5mm; }
@@ -50,45 +53,47 @@
 <span class="chip ok">0 errors</span>
 <span class="chip ok">0 warnings</span>
 <span class="chip">11 notes</span>
+<span class="chip">≈ EUR 56</span>
 </div>
 <h2>1. What you need</h2>
-<table><tr><th>Machine</th><th>Role</th></tr>
-<tr><td>Nord Modular (rack)</td><td>—</td></tr>
-<tr><td>Model:Cycles</td><td>—</td></tr>
-<tr><td>Model:Samples</td><td>—</td></tr>
-<tr><td>ZOOM L6max</td><td>—</td></tr>
+<table><tr><th>Machine</th><th>Role</th><th>Price</th></tr>
+<tr><td>Nord Modular (rack)</td><td>clock master and lead synth</td><td>—</td></tr>
+<tr><td>Model:Cycles</td><td>drums and percussion</td><td>—</td></tr>
+<tr><td>Model:Samples</td><td>samples and one-shots</td><td>—</td></tr>
+<tr><td>ZOOM L6max</td><td>mixer and monitor feed</td><td>—</td></tr>
 </table>
-<table><tr><th class="num" style="width:16mm">Qty</th><th>Cable</th></tr>
-<tr><td class="num">4</td><td>TRS 1/4 (balanced) 3 m</td></tr>
-<tr><td class="num">2</td><td>TS 1/4 5 m</td></tr>
-<tr><td class="num">1</td><td>3.5 mm TRS stereo 1 m</td></tr>
-<tr><td class="num">1</td><td>3.5 mm TRS stereo 2 m</td></tr>
-<tr><td class="num">1</td><td>DIN-5 to 3.5 mm TRS Type A adapter</td></tr>
+<table><tr><th>Cable</th><th class="n" style="width:14mm">Qty</th><th>Unit</th><th>Total</th></tr>
+<tr><td>TRS 1/4 (balanced) 3 m</td><td class="n">4</td><td>EUR 8</td><td>EUR 32</td></tr>
+<tr><td>TS 1/4 5 m</td><td class="n">2</td><td>EUR 6</td><td>EUR 12</td></tr>
+<tr><td>3.5 mm TRS stereo 1 m</td><td class="n">1</td><td>—</td><td>—</td></tr>
+<tr><td>3.5 mm TRS stereo 2 m</td><td class="n">1</td><td>—</td><td>—</td></tr>
+<tr><td>DIN-5 to 3.5 mm TRS Type A adapter</td><td class="n">1</td><td>EUR 12</td><td>EUR 12</td></tr>
 </table>
+<p><strong>Rig total ≈ EUR 56</strong> — cables EUR 56 · 6 of 9 lines unpriced</p>
 <h2>2. Connect it in this order</h2>
-<ol class="steps">
-<li>Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN <span class="cable">— DIN-5 to 3.5 mm TRS Type A adapter</span>
+<ul class="steps">
+<li><span class="box"></span><span>Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN <span class="cable">— DIN-5 to 3.5 mm TRS Type A adapter</span></span>
 </li>
-<li>Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN <span class="cable">— 3.5 mm TRS stereo 1 m</span>
+<li><span class="box"></span><span>Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN <span class="cable">— 3.5 mm TRS stereo 1 m</span></span>
 </li>
-<li>Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN <span class="cable">— 3.5 mm TRS stereo 2 m</span>
+<li><span class="box"></span><span>Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN <span class="cable">— 3.5 mm TRS stereo 2 m</span></span>
 </li>
-<li>Nord Modular (rack) OUT 1 → ZOOM L6max INPUT 1 (XLR/TRS combo) <span class="cable">— TS 1/4 5 m</span>
+<li><span class="box"></span><span>Nord Modular (rack) OUT 1 → ZOOM L6max INPUT 1 (XLR/TRS combo) <span class="cable">— TS 1/4 5 m</span></span>
 </li>
-<li>Nord Modular (rack) OUT 2 → ZOOM L6max INPUT 2 (XLR/TRS combo) <span class="cable">— TS 1/4 5 m</span>
+<li><span class="box"></span><span>Nord Modular (rack) OUT 2 → ZOOM L6max INPUT 2 (XLR/TRS combo) <span class="cable">— TS 1/4 5 m</span></span>
 </li>
-<li>Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L <span class="cable">— TRS 1/4 (balanced) 3 m</span>
+<li><span class="box"></span><span>Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L <span class="cable">— TRS 1/4 (balanced) 3 m</span></span>
 </li>
-<li>Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R <span class="cable">— TRS 1/4 (balanced) 3 m</span>
+<li><span class="box"></span><span>Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R <span class="cable">— TRS 1/4 (balanced) 3 m</span></span>
 </li>
-<li>Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO) <span class="cable">— TRS 1/4 (balanced) 3 m</span>
+<li><span class="box"></span><span>Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO) <span class="cable">— TRS 1/4 (balanced) 3 m</span></span>
 </li>
-<li>Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R <span class="cable">— TRS 1/4 (balanced) 3 m</span>
+<li><span class="box"></span><span>Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R <span class="cable">— TRS 1/4 (balanced) 3 m</span></span>
 </li>
-</ol>
+</ul>
 <h2>3. Set these machines</h2>
 <div class="card">
-<h3>Nord Modular (rack)</h3>
+<h3>Nord Modular (rack) <span class="sub">clock master and lead synth</span></h3>
 <h4>SYSTEM › SYNTH</h4>
 <table>
 <tr><td class="k">MIDI CLOCK</td><td><code>INT</code></td></tr>
@@ -106,7 +111,7 @@
 <p class="muted">Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL POLARITY, PEDAL MODE, MASTER TUNE, MEMORY PROTECT, KNOB MODE</p>
 </div>
 <div class="card">
-<h3>Model:Cycles</h3>
+<h3>Model:Cycles <span class="sub">drums and percussion</span></h3>
 <h4>SETTINGS › MIDI › SYNC</h4>
 <table>
 <tr><td class="k">CLK IN</td><td><code>on</code></td></tr>
@@ -121,7 +126,7 @@
 <p class="muted">Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV NOTE, RCV CC, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)</p>
 </div>
 <div class="card">
-<h3>Model:Samples</h3>
+<h3>Model:Samples <span class="sub">samples and one-shots</span></h3>
 <h4>SETTINGS › MIDI › SYNC</h4>
 <table>
 <tr><td class="k">CLK IN</td><td><code>on</code></td></tr>
@@ -146,7 +151,7 @@
 <p class="muted">Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, RCV CC ON, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)</p>
 </div>
 <div class="card">
-<h3>ZOOM L6max</h3>
+<h3>ZOOM L6max <span class="sub">mixer and monitor feed</span></h3>
 <h4>MENU › MIXER</h4>
 <table>
 <tr><td class="k">Mixer Control via MIDI</td><td><code>off</code></td></tr>
@@ -158,7 +163,7 @@
 <tr><td class="k">MIDI Clock Source</td><td><code>MIDI IN</code></td></tr>
 </table>
 <h4>Channels</h4>
-<table><tr><th>Channel</th><th>Phantom</th><th>Pad Minus 20</th><th>Mono</th><th>USB 1 2 Source</th><th>USB 3 4 Source</th></tr>
+<table><tr><th>Channel</th><th>48V</th><th>-20 dB</th><th>MONO</th><th>USB 1/2</th><th>USB 3/4</th></tr>
 <tr><td>Channel 1 (mono)</td><td class="v"><code>off</code></td><td class="v"><code>on</code></td><td class="v">·</td><td class="v">·</td><td class="v">·</td></tr>
 <tr><td>Channel 2 (mono)</td><td class="v"><code>off</code></td><td class="v"><code>on</code></td><td class="v">·</td><td class="v">·</td><td class="v">·</td></tr>
 <tr><td>Channel 5 (stereo, 5L/5R)</td><td class="v">·</td><td class="v"><code>on</code></td><td class="v"><code>off</code></td><td class="v">·</td><td class="v">·</td></tr>
@@ -177,20 +182,20 @@
 <tr><td>ZOOM L6max</td><td>5 V DC / 1 A, USB bus power</td><td>—</td><td><code>l6max_1</code></td></tr>
 </table>
 <h2>Appendix B — Channel plan</h2>
-<table><tr><th class="num">Channel</th><th>Who answers</th><th>Note</th></tr>
-<tr><td class="num">1</td><td>Nord Modular (rack) Slot A, Model:Cycles Track 1</td><td>layering</td></tr>
-<tr><td class="num">2</td><td>Nord Modular (rack) Slot B, Model:Cycles Track 2</td><td>layering</td></tr>
-<tr><td class="num">3</td><td>Nord Modular (rack) Slot C, Model:Cycles Track 3</td><td>layering</td></tr>
-<tr><td class="num">4</td><td>Nord Modular (rack) Slot D, Model:Cycles Track 4</td><td>layering</td></tr>
-<tr><td class="num">5</td><td>Model:Cycles Track 5</td><td></td></tr>
-<tr><td class="num">6</td><td>Model:Cycles Track 6</td><td></td></tr>
-<tr><td class="num">7</td><td>Model:Samples Track 1</td><td></td></tr>
-<tr><td class="num">8</td><td>Model:Samples Track 2</td><td></td></tr>
-<tr><td class="num">9</td><td>Model:Samples Track 3</td><td></td></tr>
-<tr><td class="num">10</td><td>Model:Samples Track 4</td><td></td></tr>
-<tr><td class="num">11</td><td>Model:Samples Track 5</td><td></td></tr>
-<tr><td class="num">12</td><td>Model:Samples Track 6</td><td></td></tr>
-<tr><td class="num">16</td><td>ZOOM L6max (MIDI Channel)</td><td></td></tr>
+<table><tr><th class="n">Channel</th><th>Who answers</th><th>Note</th></tr>
+<tr><td class="n">1</td><td>Nord Modular (rack) Slot A, Model:Cycles Track 1</td><td>layering</td></tr>
+<tr><td class="n">2</td><td>Nord Modular (rack) Slot B, Model:Cycles Track 2</td><td>layering</td></tr>
+<tr><td class="n">3</td><td>Nord Modular (rack) Slot C, Model:Cycles Track 3</td><td>layering</td></tr>
+<tr><td class="n">4</td><td>Nord Modular (rack) Slot D, Model:Cycles Track 4</td><td>layering</td></tr>
+<tr><td class="n">5</td><td>Model:Cycles Track 5</td><td></td></tr>
+<tr><td class="n">6</td><td>Model:Cycles Track 6</td><td></td></tr>
+<tr><td class="n">7</td><td>Model:Samples Track 1</td><td></td></tr>
+<tr><td class="n">8</td><td>Model:Samples Track 2</td><td></td></tr>
+<tr><td class="n">9</td><td>Model:Samples Track 3</td><td></td></tr>
+<tr><td class="n">10</td><td>Model:Samples Track 4</td><td></td></tr>
+<tr><td class="n">11</td><td>Model:Samples Track 5</td><td></td></tr>
+<tr><td class="n">12</td><td>Model:Samples Track 6</td><td></td></tr>
+<tr><td class="n">16</td><td>ZOOM L6max (MIDI Channel)</td><td></td></tr>
 </table>
 <div class="page-break"></div>
 <h2>Appendix D — Troubleshooting</h2>

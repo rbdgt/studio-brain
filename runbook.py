@@ -41,6 +41,7 @@ from schema import (
     SetupConnection,
 )
 from validation import (
+    PRICE_BANDS,
     Report,
     load_device_classes,
     load_inventory,
@@ -105,6 +106,10 @@ class Machine:
     name: str
     role: str
     owned: bool
+    price: str = "—"
+    price_low: Optional[float] = None
+    price_high: Optional[float] = None
+    price_paid: bool = False
 
 
 @dataclass
@@ -162,7 +167,9 @@ class Runbook:
     warnings: int
     notes: int
     machines: list[Machine]
-    cable_totals: list[tuple[int, str]]
+    cable_rows: list[tuple[str, int, str, str]]
+    cost_line: str
+    header_total: str
     patch: list[PatchStep]
     cards: list[Card]
     channel_plan: list[tuple[str, str, str]]
@@ -202,6 +209,11 @@ def _setting_label(setting: ConfigurableSetting) -> str:
     if " > " in path:
         return path.rsplit(" > ", 1)[1].strip()
     return humanize(setting.id)
+
+
+def _label(setting: ConfigurableSetting) -> str:
+    """What the sheet calls a setting: the panel's own text first."""
+    return setting.label or _setting_label(setting)
 
 
 def _group_title(setting: ConfigurableSetting) -> str:
@@ -277,6 +289,110 @@ def _bom(setup: SetupConfiguration) -> list[tuple[int, str]]:
     return [(qty, cable) for cable, qty in sorted(totals.items(), key=lambda item: (-item[1], item[0].lower()))]
 
 
+def _normalise(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def _money(value: float, currency: str) -> str:
+    if float(value).is_integer():
+        return f"{currency} {value:,.0f}"
+    return f"{currency} {value:,.2f}"
+
+
+def _money_range(low: float, high: float, currency: str) -> str:
+    if round(low, 2) == round(high, 2):
+        return _money(low, currency)
+    return f"{currency} {low:,.0f}-{high:,.0f}"
+
+
+def _cable_rows(setup: SetupConfiguration) -> tuple[list[tuple[str, int, str, str]], dict[str, Any]]:
+    """Rows for the cable table plus the numbers behind them."""
+    currency = setup.costs.currency if setup.costs is not None and setup.costs.currency else "EUR"
+    prices = (
+        {_normalise(name): float(value) for name, value in setup.costs.cables.items()}
+        if setup.costs is not None
+        else {}
+    )
+    summary: dict[str, Any] = {"currency": currency, "low": 0.0, "high": 0.0, "priced": 0, "lines": 0}
+    rows: list[tuple[str, int, str, str]] = []
+    for qty, cable in _bom(setup):
+        summary["lines"] += 1
+        unit = prices.get(_normalise(cable))
+        if unit is None:
+            rows.append((cable, qty, "—", "—"))
+            continue
+        total = unit * qty
+        summary["priced"] += 1
+        summary["low"] += total
+        summary["high"] += total
+        rows.append((cable, qty, _money(unit, currency), _money(total, currency)))
+    return rows, summary
+
+
+def _unit_price(
+    unit: Optional[InventoryUnit], device: Optional[DeviceDefinition], currency: str
+) -> tuple[str, Optional[float], Optional[float], bool]:
+    """(display, low, high, was_paid). Paid beats MSRP; a used range only applies once discontinued."""
+    if unit is not None and unit.owned and unit.price_paid_eur is not None:
+        price = float(unit.price_paid_eur)
+        return (f"{_money(price, currency)} paid", price, price, True)
+    economics = device.economics if device is not None else None
+    if economics is not None:
+        if economics.market_status == "in_production" and economics.msrp_eur is not None:
+            price = float(economics.msrp_eur)
+            return (f"MSRP {_money(price, currency)}", price, price, False)
+        used = economics.typical_used_range_eur
+        if used and len(used) == 2:
+            low, high = float(used[0]), float(used[1])
+            return (f"used {_money_range(low, high, currency)}", low, high, False)
+        if economics.price_tier:
+            band = PRICE_BANDS.get(economics.price_tier, economics.price_tier)
+            return (f"{band} (tier)", None, None, False)
+    return ("—", None, None, False)
+
+
+def _costs(machines: list[Machine], cable_summary: dict[str, Any]) -> tuple[str, str]:
+    """The total line and the header chip; unpriced lines are counted, never guessed."""
+    currency = cable_summary["currency"]
+    paid_any = acquire_any = False
+    paid_low = paid_high = acquire_low = acquire_high = 0.0
+    unpriced = 0
+    for machine in machines:
+        if machine.price_low is None or machine.price_high is None:
+            unpriced += 1
+        elif machine.price_paid:
+            paid_any = True
+            paid_low += machine.price_low
+            paid_high += machine.price_high
+        else:
+            acquire_any = True
+            acquire_low += machine.price_low
+            acquire_high += machine.price_high
+    cables_any = bool(cable_summary["priced"])
+    unpriced += cable_summary["lines"] - cable_summary["priced"]
+    lines = len(machines) + cable_summary["lines"]
+    if not (paid_any or acquire_any or cables_any):
+        return ("No prices recorded yet.", "")
+    total_low = paid_low + acquire_low + cable_summary["low"]
+    total_high = paid_high + acquire_high + cable_summary["high"]
+    bits: list[str] = []
+    if paid_any:
+        bits.append(f"{_money_range(paid_low, paid_high, currency)} paid")
+    if acquire_any:
+        bits.append(f"{_money_range(acquire_low, acquire_high, currency)} to acquire")
+    detail = " + ".join(bits)
+    if cables_any:
+        cable_text = f"cables {_money_range(cable_summary['low'], cable_summary['high'], currency)}"
+        detail = f"{detail} · {cable_text}" if detail else cable_text
+    if unpriced:
+        detail += (" · " if detail else "") + f"{unpriced} of {lines} lines unpriced"
+    total = _money_range(total_low, total_high, currency)
+    line = f"**Rig total ≈ {total}**"
+    if detail:
+        line += f" — {detail}"
+    return (line, f"≈ {total}")
+
+
 def _order_midi(connections: list[SetupConnection], start: Optional[str]) -> list[SetupConnection]:
     """Breadth-first from the clock master, so the chain is built master-first."""
     outgoing: dict[str, list[SetupConnection]] = {}
@@ -344,17 +460,27 @@ def _patch(setup: SetupConfiguration, report: Report, names: Names) -> list[Patc
 
 
 def _machine_rows(
-    setup: SetupConfiguration, units: dict[str, InventoryUnit], names: Names
+    setup: SetupConfiguration,
+    units: dict[str, InventoryUnit],
+    devices: dict[str, DeviceDefinition],
+    names: Names,
+    currency: str,
 ) -> list[Machine]:
     machines: list[Machine] = []
     for participant in setup.participants:
         unit = units.get(participant.unit_id)
+        device = devices.get(unit.device_id) if unit is not None else None
+        price, low, high, paid = _unit_price(unit, device, currency)
         machines.append(
             Machine(
                 unit_id=participant.unit_id,
                 name=names.unit(participant.unit_id),
                 role=participant.role or "",
                 owned=bool(unit.owned) if unit is not None else False,
+                price=price,
+                price_low=low,
+                price_high=high,
+                price_paid=paid,
             )
         )
     return machines
@@ -392,7 +518,7 @@ def _part_matrix(
     if not device.part_settings or not device.parts:
         return None
     cells: dict[str, dict[str, str]] = {}
-    columns: list[str] = []
+    columns: list[tuple[str, str]] = []
     for part_setting in device.part_settings:
         for part in device.parts:
             if part_setting.parts and part.id not in part_setting.parts:
@@ -401,16 +527,16 @@ def _part_matrix(
             if key not in set_ids:
                 continue
             cells.setdefault(part.id, {})[part_setting.id] = str(resolved.get(key, ""))
-            if part_setting.id not in columns:
-                columns.append(part_setting.id)
+            if part_setting.id not in [column[0] for column in columns]:
+                columns.append((part_setting.id, part_setting.label or humanize(part_setting.id)))
     if not columns:
         return None
     rows = [
-        (part.label or part.id, [cells[part.id].get(setting_id, "·") for setting_id in columns])
+        (part.label or part.id, [cells[part.id].get(setting_id, "·") for setting_id, _ in columns])
         for part in device.parts
         if part.id in cells
     ]
-    return Matrix([humanize(setting_id) for setting_id in columns], rows)
+    return Matrix([label for _, label in columns], rows)
 
 
 GROUP_ORDER = ("Preset", "Routes", "Port names", "Filters")
@@ -422,8 +548,8 @@ def _ordered_groups(groups: dict[str, CardGroup]) -> list[CardGroup]:
 
 
 def _unique_labels(settings: list[ConfigurableSetting]) -> dict[str, str]:
-    """Disambiguate settings that share a last menu segment (two "PCH IN" rows)."""
-    base = {setting.id: _setting_label(setting) for setting in settings}
+    """Disambiguate settings that share a label (two "PCH IN" rows)."""
+    base = {setting.id: _label(setting) for setting in settings}
     counts = Counter(base.values())
     parents: dict[str, Counter] = {}
     for setting in settings:
@@ -595,7 +721,7 @@ def _channel_rows(
             token = str(resolved.get(setting.id, "")).strip()
             if token.isdigit():
                 device_owners.setdefault(token, []).append(
-                    f"{names.unit(participant.unit_id)} ({_setting_label(setting)})"
+                    f"{names.unit(participant.unit_id)} ({_label(setting)})"
                 )
     rows: list[tuple[str, str, str]] = []
     for channel in sorted(set(part_owners) | set(device_owners), key=int):
@@ -676,6 +802,9 @@ def build_runbook(setup_id: str, root: Path = ROOT) -> Runbook:
     units = _units_by_id(inventory)
     report = validate_setup(setup_id, root=root)
     names = Names(setup, units, devices)
+    cable_rows, cable_summary = _cable_rows(setup)
+    machines = _machine_rows(setup, units, devices, names, cable_summary["currency"])
+    cost_line, header_total = _costs(machines, cable_summary)
     return Runbook(
         setup_id=setup.setup_id,
         name=setup.name,
@@ -683,8 +812,10 @@ def build_runbook(setup_id: str, root: Path = ROOT) -> Runbook:
         errors=len(report.errors),
         warnings=len(report.warnings),
         notes=len(report.info),
-        machines=_machine_rows(setup, units, names),
-        cable_totals=_bom(setup),
+        machines=machines,
+        cable_rows=cable_rows,
+        cost_line=cost_line,
+        header_total=header_total,
         patch=_patch(setup, report, names),
         cards=_cards(setup, units, devices, names),
         channel_plan=_channel_rows(setup, units, devices, names),
@@ -715,6 +846,8 @@ def _status_line(book: Runbook) -> str:
         f"**Status:** {plural(book.errors, 'error')} · {plural(book.warnings, 'warning')} · "
         f"{plural(book.notes, 'note')}"
     )
+    if book.header_total:
+        line += f" · {book.header_total}"
     if book.errors:
         line += " - fix the faults before playing."
     return line
@@ -743,16 +876,23 @@ def _markdown_appendices(book: Runbook) -> list[str]:
     if book.controls:
         add("## Appendix C — Controller maps")
         add("")
-        current: Optional[tuple[str, int]] = None
-        for line in book.controls:
-            if (line.unit, line.bank) != current:
-                current = (line.unit, line.bank)
-                add(f"### {line.unit} — bank {line.bank}")
-                add("")
-                add("| Knob | Channel | CC | Controls |")
-                add("| ---: | ---: | ---: | :--- |")
-            add(f"| {line.knob} | {line.channel} | {line.cc} | {line.label} |")
-        add("")
+        for (unit, bank), rows in _banks(book.controls):
+            add(f"### {unit} — bank {bank}")
+            add("")
+            half = (len(rows) + 1) // 2
+            left, right = rows[:half], rows[half:]
+            add("| Knob | Channel | CC | Controls | Knob | Channel | CC | Controls |")
+            add("| :---: | :---: | :---: | :--- | :---: | :---: | :---: | :--- |")
+            for index in range(half):
+                cells: list[str] = []
+                for column in (left, right):
+                    if index < len(column):
+                        item = column[index]
+                        cells.extend([str(item.knob), str(item.channel), str(item.cc), item.label])
+                    else:
+                        cells.extend(["", "", "", ""])
+                add("| " + " | ".join(cells) + " |")
+            add("")
     add("## Appendix D — Troubleshooting")
     add("")
     if book.quick_check:
@@ -799,6 +939,22 @@ def _lane_header(title: str) -> str:
     return title[:-1] if title.endswith("s") else title
 
 
+def _inline_html(text: str) -> str:
+    """Escape, then honour **bold** - the only inline markup the sheet emits."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(text))
+
+
+def _banks(lines: list[ControlLine]) -> list[tuple[tuple[str, int], list[ControlLine]]]:
+    """Control lines grouped per (unit, bank), in the order the rig lists them."""
+    banks: list[tuple[tuple[str, int], list[ControlLine]]] = []
+    for line in lines:
+        key = (line.unit, line.bank)
+        if not banks or banks[-1][0] != key:
+            banks.append((key, []))
+        banks[-1][1].append(line)
+    return banks
+
+
 def render_markdown(book: Runbook, appendices: bool = True) -> str:
     out: list[str] = []
     add = out.append
@@ -811,28 +967,31 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
     add("")
     add("## 1. What you need")
     add("")
-    add("| Machine | Role |")
-    add("| :--- | :--- |")
+    add("| Machine | Role | Price |")
+    add("| :--- | :--- | :--- |")
     for machine in book.machines:
         role = machine.role or "—"
         if not machine.owned:
             role += " · not owned yet"
-        add(f"| {machine.name} | {role} |")
+        add(f"| {machine.name} | {role} | {machine.price} |")
     add("")
-    add("| Qty | Cable |")
-    add("| ---: | :--- |")
-    for qty, cable in book.cable_totals:
-        add(f"| {qty} | {cable} |")
+    add("| Cable | Qty | Unit | Total |")
+    add("| :--- | :---: | :--- | :--- |")
+    for cable, qty, unit, total in book.cable_rows:
+        add(f"| {cable} | {qty} | {unit} | {total} |")
     add("")
+    if book.cost_line:
+        add(book.cost_line)
+        add("")
     if book.acquisitions:
         add("To acquire: " + "; ".join(book.acquisitions))
         add("")
     add("## 2. Connect it in this order")
     add("")
     if book.patch:
-        for number, step in enumerate(book.patch, start=1):
+        for step in book.patch:
             cable = f" — {step.cable}" if step.cable else ""
-            add(f"{number}. [ ] {step.text}{cable}")
+            add(f"- [ ] {step.text}{cable}")
             if step.attention:
                 add(f"   - **attention:** {step.attention}")
     else:
@@ -892,7 +1051,7 @@ _CSS = """
   table { width:100%; border-collapse:collapse; font-size:9.4pt; margin:0 0 3mm; }
   th, td { text-align:left; padding:1.1mm 2mm; border-bottom:1px solid var(--line); vertical-align:top; }
   th { background:#f4f6f8; font-size:8.4pt; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-  td.num, th.num { text-align:right; white-space:nowrap; }
+  td.n, th.n { text-align:center; white-space:nowrap; }
   td.v { white-space:nowrap; }
   td.k { width:42%; color:var(--muted); }
   code { font-family:Consolas, monospace; font-size:9pt; background:#f4f6f8; padding:0 1mm; border-radius:1mm; }
@@ -900,13 +1059,16 @@ _CSS = """
   .chip { border:1px solid var(--line); border-radius:99px; padding:.6mm 3mm; font-size:8.6pt; }
   .chip.ok { color:#1f7a44; border-color:#bfe0cb; background:#f0f7f2; }
   .chip.bad { color:var(--warn); border-color:#e6c3c3; background:#faf1f1; font-weight:600; }
-  ol.steps { margin:0 0 3mm; padding-left:7mm; }
-  ol.steps li { margin:0 0 1.6mm; break-inside:avoid; }
+  .steps { list-style:none; margin:0 0 3mm; padding-left:0; }
+  .steps li { display:grid; grid-template-columns:6mm 1fr; gap:1mm 2mm; padding:1.4mm 0; border-bottom:1px dotted var(--line); break-inside:avoid; }
+  .box { width:4.5mm; height:4.5mm; border:1.2px solid #444; border-radius:1mm; margin-top:.6mm; }
   .cable { color:var(--muted); }
-  .attention { display:block; color:var(--warn); font-size:8.8pt; }
+  .attention { grid-column:2; color:var(--warn); font-size:8.8pt; }
   .card { border:1px solid var(--line); border-radius:2mm; padding:2.5mm 3mm 1mm; margin:0 0 4mm; break-inside:avoid; }
   .card h3 { margin:0 0 1mm; color:var(--ink); }
   .card h3 .sub { color:var(--muted); font-weight:400; font-size:9pt; }
+  .bank { display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start; }
+  .bank table { font-size:8.8pt; margin-top:0; }
   .muted { font-size:8.8pt; color:var(--muted); margin:0 0 1.5mm; }
   .small { font-size:9pt; color:var(--muted); }
   ul { margin:0 0 3mm; padding-left:5mm; }
@@ -931,28 +1093,30 @@ def _html_appendices(book: Runbook) -> list[str]:
     add("</table>")
     add("<h2>Appendix B — Channel plan</h2>")
     if book.channel_plan:
-        add('<table><tr><th class="num">Channel</th><th>Who answers</th><th>Note</th></tr>')
+        add('<table><tr><th class="n">Channel</th><th>Who answers</th><th>Note</th></tr>')
         for channel, who, note in book.channel_plan:
-            add(f'<tr><td class="num">{esc(channel)}</td><td>{esc(who)}</td><td>{esc(note)}</td></tr>')
+            add(f'<tr><td class="n">{esc(channel)}</td><td>{esc(who)}</td><td>{esc(note)}</td></tr>')
         add("</table>")
     else:
         add('<p class="small">No channel-carrying lane is set in this rig.</p>')
     if book.controls:
         add('<div class="page-break"></div>')
         add("<h2>Appendix C — Controller maps</h2>")
-        current: Optional[tuple[str, int]] = None
-        for line in book.controls:
-            if (line.unit, line.bank) != current:
-                if current is not None:
-                    add("</table>")
-                current = (line.unit, line.bank)
-                add(f"<h3>{esc(line.unit)} — bank {line.bank}</h3>")
-                add('<table><tr><th class="num">Knob</th><th class="num">Channel</th><th class="num">CC</th><th>Controls</th></tr>')
-            add(
-                f'<tr><td class="num">{line.knob}</td><td class="num">{line.channel}</td>'
-                f'<td class="num">{line.cc}</td><td>{esc(line.label)}</td></tr>'
-            )
-        add("</table>")
+        for (unit, bank), rows in _banks(book.controls):
+            add(f"<h3>{esc(unit)} — bank {bank}</h3>")
+            half = (len(rows) + 1) // 2
+            add('<div class="bank">')
+            for column in (rows[:half], rows[half:]):
+                if not column:
+                    continue
+                add('<table><tr><th class="n">Knob</th><th class="n">Channel</th><th class="n">CC</th><th>Controls</th></tr>')
+                for line in column:
+                    add(
+                        f'<tr><td class="n">{line.knob}</td><td class="n">{line.channel}</td>'
+                        f'<td class="n">{line.cc}</td><td>{esc(line.label)}</td></tr>'
+                    )
+                add("</table>")
+            add("</div>")
     add('<div class="page-break"></div>')
     add("<h2>Appendix D — Troubleshooting</h2>")
     if book.quick_check:
@@ -1009,35 +1173,39 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
     add(f'<span class="chip {error}">{book.errors} errors</span>')
     add(f'<span class="chip {warning}">{book.warnings} warnings</span>')
     add(f'<span class="chip">{book.notes} notes</span>')
+    if book.header_total:
+        add(f'<span class="chip">{esc(book.header_total)}</span>')
     if book.errors:
         add('<span class="chip bad">fix the faults before playing</span>')
     add("</div>")
 
     add("<h2>1. What you need</h2>")
-    add("<table><tr><th>Machine</th><th>Role</th></tr>")
+    add("<table><tr><th>Machine</th><th>Role</th><th>Price</th></tr>")
     for machine in book.machines:
         role = esc(machine.role or "—")
         if not machine.owned:
             role += " · not owned yet"
-        add(f"<tr><td>{esc(machine.name)}</td><td>{role}</td></tr>")
+        add(f"<tr><td>{esc(machine.name)}</td><td>{role}</td><td>{esc(machine.price)}</td></tr>")
     add("</table>")
-    add('<table><tr><th class="num" style="width:16mm">Qty</th><th>Cable</th></tr>')
-    for qty, cable in book.cable_totals:
-        add(f'<tr><td class="num">{qty}</td><td>{esc(cable)}</td></tr>')
+    add('<table><tr><th>Cable</th><th class="n" style="width:14mm">Qty</th><th>Unit</th><th>Total</th></tr>')
+    for cable, qty, unit, total in book.cable_rows:
+        add(f'<tr><td>{esc(cable)}</td><td class="n">{qty}</td><td>{esc(unit)}</td><td>{esc(total)}</td></tr>')
     add("</table>")
+    if book.cost_line:
+        add(f'<p>{_inline_html(book.cost_line)}</p>')
     if book.acquisitions:
         add(f'<p class="small">To acquire: {esc("; ".join(book.acquisitions))}</p>')
 
     add("<h2>2. Connect it in this order</h2>")
     if book.patch:
-        add('<ol class="steps">')
+        add('<ul class="steps">')
         for step in book.patch:
             cable = f' <span class="cable">— {esc(step.cable)}</span>' if step.cable else ""
-            add(f"<li>{esc(step.text)}{cable}")
+            add(f'<li><span class="box"></span><span>{esc(step.text)}{cable}</span>')
             if step.attention:
                 add(f'<span class="attention">attention: {esc(step.attention)}</span>')
             add("</li>")
-        add("</ol>")
+        add("</ul>")
     else:
         add('<p class="small">No cables in this rig.</p>')
 

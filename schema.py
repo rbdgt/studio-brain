@@ -209,6 +209,10 @@ class PartSetting(FlexModel):
     """A setting schema instantiated once per part (see ARCHITECTURE.md §7)."""
 
     id: str = Field(..., description='e.g. "in_channel", "out_channel", "output"')
+    label: Optional[str] = Field(
+        default=None,
+        description='Text printed on the panel for this setting, e.g. "AB", "48V". Used instead of the id in a sheet.',
+    )
     parts: list[str] = Field(
         default_factory=list,
         description="Applicability filter: the Part ids this setting exists on. Empty = every declared part.",
@@ -271,6 +275,10 @@ class ConfigurableSetting(FlexModel):
     """A hardware/menu option on the device class; the active value belongs in a setup."""
 
     id: str = Field(..., description="Unique snake_case key, e.g., output_polarity")
+    label: Optional[str] = Field(
+        default=None,
+        description='Text printed on the panel for this setting, e.g. "48V", "USB 1/2". Used instead of the id in a sheet.',
+    )
     menu_path: Optional[str] = Field(default=None, description='e.g., "CONFIG > AUDIO > POLARITY"')
     kind: Literal["enum", "bool", "int", "channel"] = "enum"
     options: Optional[list[str]] = Field(default=None, description='Discrete states for kind=enum, e.g., ["STD", "INV"]')
@@ -320,6 +328,10 @@ class PortSetting(FlexModel):
     """
 
     id: str = Field(..., description='e.g. "trs_type"')
+    label: Optional[str] = Field(
+        default=None,
+        description="Text printed on the panel for this per-port setting; used instead of the id in a sheet.",
+    )
     ports: list[str] = Field(
         default_factory=list,
         description="Applicability filter: the Port ids this setting exists on. Empty = every declared port.",
@@ -354,10 +366,17 @@ class PortSetting(FlexModel):
 
 
 class Economics(FlexModel):
+    """Estimates for gear you do *not* own. A price actually paid belongs to the inventory unit."""
+
     solves_problems: list[str] = Field(default_factory=list)
     price_tier: Optional[Literal["utility_under_100", "budget_100_300", "mid_300_800", "flagship_800_plus"]] = None
     market_status: Literal["in_production", "discontinued_used_only"] = "in_production"
-    typical_used_range_eur: Optional[list[int]] = None
+    msrp_eur: Optional[int] = Field(
+        default=None, ge=0, description="New price, only meaningful while the model is in production"
+    )
+    typical_used_range_eur: Optional[list[int]] = Field(
+        default=None, description="Second-hand range [low, high]; the figure to use once a model is discontinued"
+    )
 
 
 class PowerSpec(FlexModel):
@@ -522,6 +541,9 @@ class InventoryUnit(FlexModel):
     label: Optional[str] = None
     firmware: Optional[str] = None
     availability: Optional[Literal["present", "loaned", "broken", "other_location"]] = None
+    price_paid_eur: Optional[int] = Field(
+        default=None, ge=0, description="What this machine cost, once it is owned. Estimates belong to the class."
+    )
     notes: Optional[str] = None
 
 
@@ -660,6 +682,16 @@ def _unique_controls(participant: "SetupParticipant") -> None:
         raise ValueError(f"{participant.unit_id}: duplicate control assignments {dupes}")
 
 
+class SetupCosts(FlexModel):
+    """What the rig's cables and accessories cost. Devices are priced on their unit or class."""
+
+    currency: str = Field(default="EUR", description="ISO code or symbol; printed as-is")
+    cables: dict[str, float] = Field(
+        default_factory=dict,
+        description='Unit price per cable string used in `connections`, e.g. {"TRS 1/4": 6}. Matching ignores case and spaces.',
+    )
+
+
 class SetupConfiguration(FlexModel):
     """Layer 3: one concrete rig. Configuration lives on the participants, per setup."""
 
@@ -675,6 +707,9 @@ class SetupConfiguration(FlexModel):
         default=None, description="null when the rig's relationship to a computer is not stated"
     )
     timebase: Optional[GlobalClock] = None
+    costs: Optional[SetupCosts] = Field(
+        default=None, description="Cable and accessory prices for this rig; device prices live on the unit or class."
+    )
     participants: list[SetupParticipant] = Field(default_factory=list)
     connections: list[SetupConnection] = Field(default_factory=list)
     notes: Optional[str] = None

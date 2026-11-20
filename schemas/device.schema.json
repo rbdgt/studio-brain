@@ -52,6 +52,19 @@
           "title": "Id",
           "type": "string"
         },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Text printed on the panel for this setting, e.g. \"48V\", \"USB 1/2\". Used instead of the id in a sheet.",
+          "title": "Label"
+        },
         "menu_path": {
           "anyOf": [
             {
@@ -288,6 +301,7 @@
     },
     "Economics": {
       "additionalProperties": true,
+      "description": "Estimates for gear you do *not* own. A price actually paid belongs to the inventory unit.",
       "properties": {
         "solves_problems": {
           "items": {
@@ -323,6 +337,20 @@
           "title": "Market Status",
           "type": "string"
         },
+        "msrp_eur": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "New price, only meaningful while the model is in production",
+          "title": "Msrp Eur"
+        },
         "typical_used_range_eur": {
           "anyOf": [
             {
@@ -336,6 +364,7 @@
             }
           ],
           "default": null,
+          "description": "Second-hand range [low, high]; the figure to use once a model is discontinued",
           "title": "Typical Used Range Eur"
         }
       },
@@ -545,6 +574,19 @@
           "description": "e.g. \"in_channel\", \"out_channel\", \"output\"",
           "title": "Id",
           "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Text printed on the panel for this setting, e.g. \"AB\", \"48V\". Used instead of the id in a sheet.",
+          "title": "Label"
         },
         "parts": {
           "description": "Applicability filter: the Part ids this setting exists on. Empty = every declared part.",
@@ -852,6 +894,19 @@
           "description": "e.g. \"trs_type\"",
           "title": "Id",
           "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Text printed on the panel for this per-port setting; used instead of the id in a sheet.",
+          "title": "Label"
         },
         "ports": {
           "description": "Applicability filter: the Port ids this setting exists on. Empty = every declared port.",
