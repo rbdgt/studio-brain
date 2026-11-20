@@ -18,9 +18,9 @@ Both read the same three layers and are judged by the same validator, so a human
 - `validation.py`: one read-only cross-layer validator (CLI + JSON), with a channel map and acquisitions.
 - `server.py`: 7 read-only MCP tools on top of the same functions.
 - `builder.py` + `app.py`: a device-class builder that is round-trip safe.
-- `tests/`: 184 stdlib tests (part filters, port lanes, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, class hygiene, schema freshness + schema links).
+- `tests/`: 208 stdlib tests (part filters, port lanes, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, the field-guide contract, class hygiene, schema freshness + schema links).
 - Generated schemas in `schemas/`; every YAML points at one on line 1.
-- A print-ready sample build sheet in `docs/runbook-sample.html` - the target format for phase 2.
+- A generated sample setup guide in `runbooks/example_desk.{md,html}` - the format reference, regenerated rather than hand-edited.
 
 Green bar for every phase: `python validation.py --all --strict` OK **and** `python -m unittest discover -s tests` OK.
 
@@ -58,7 +58,7 @@ Green bar for every phase: `python validation.py --all --strict` OK **and** `pyt
   steps (clock chain master-first, then audio, then menus), per-unit setting cards with provenance
   (RIG / FACTORY / UNSET), the channel plan, and troubleshooting drawn from the real findings and quirks.
 - Expose the same generator as an MCP tool (`get_setup_runbook`) so the agent prints exactly what the GUI prints.
-- Reference format: `docs/runbook-sample.html` (a hand-built sample, validated at 0 errors / 0 warnings / 11 notes).
+- Reference format: `runbooks/example_desk.{md,html}`, generated from the template rig.
 
 **Done when:** `python runbook.py --setup <setup_id>` writes a sheet whose cable list, setting cards and channel
 plan match the validator report, and a test proves the document mentions every connection and every setting that
@@ -66,7 +66,13 @@ has a resolved value exactly once.
 
 **DONE 2026-11-17:** shipped as `runbook.py` plus the MCP tool `get_setup_runbook`;
 15 tests in `tests/test_runbook.py`. Output checked in at `runbooks/example_desk.{md,html}` (since 2026-11-19;
-every sheet goes to `runbooks/`); the hand-built `docs/runbook-sample.html` remains the visual target.
+every sheet goes to `runbooks/`).
+
+**REDESIGNED 2026-11-20:** the sheet is a **field guide**, not a state dump - 1. What you need (machines + cable
+quantities), 2. Connect it in this order (the only place a route is written, in human names), 3. Set these
+machines (one card per device, the router included, grouped rows + per-lane matrices, factory values folded),
+then appendices A-E (power, channels, controller maps, troubleshooting, notes). `--no-appendices` prints the
+one-page body; 28 tests pin the contract (`tests/test_runbook.py`).
 
 ### Phase 3 - Canvas, read-only
 

@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 199 tests
+python -m unittest discover -s tests -v          # 208 tests
 ```
 
 ## 1. Quick reference
@@ -171,6 +171,7 @@ Every sheet is written to **`runbooks/`**, named after its setup - one file per 
 python runbook.py --setup current_studio                 # -> runbooks/current_studio.md
 python runbook.py --setup current_studio --format html    # -> runbooks/current_studio.html
 python runbook.py --setup fsh_live --stdout               # print it, write nothing
+python runbook.py --setup fsh_live --no-appendices        # body only - a one-page field guide
 python runbook.py --setup fsh_live --out D:\print         # another directory, same file name
 ```
 
@@ -178,11 +179,24 @@ python runbook.py --setup fsh_live --out D:\print         # another directory, s
 `build-sheet-final-2.html` and a rig's sheet is always in the same place. The folder is gitignored except for
 the template rig's sample (below); a real sheet is one command away, so it is never committed.
 
-Content: status from the validator, pre-flight checklist, cable BOM grouped by type plus a per-link table,
-ordered steps (clock chain master-first), setting cards with provenance (rig / factory / floating), channel plan,
-controller maps (one table per controller bank, from `participants[].controls`), troubleshooting and acquisitions.
-Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF
-library is involved.
+The sheet is a **field guide**, not a state dump: assume the person knows the gear.
+
+1. **What you need** - the machines with their roles (an unowned unit is marked, and its price estimate follows
+   as "To acquire"), then cable quantities only. Routes are not repeated here.
+2. **Connect it in this order** - the one place a route is written, in human names (`Octatrack MIDI OUT → H4MIDI
+   MIDI IN 1`), clock chain master-first, cable type inline. Only faults earn an `attention:` line.
+3. **Set these machines** - one full-width card per device, last. Device-global values are grouped by menu path;
+   per-track/per-channel values become a matrix (lanes as rows, settings as columns, `·` = left at its default).
+   Only what the rig sets is printed; documented defaults fold into "leave as is" and undocumented ones into
+   "not set and no documented default". A programmable router is just another card (preset, routes, port names,
+   inactive filters in the leave-as-is line) and sorts first, because nothing passes until its preset is right.
+
+Appendices carry the reference load: **A** power and adapters (voltage, polarity, the `unit_id` for YAML
+cross-reference), **B** channel plan, **C** controller maps, **D** troubleshooting (a two-minute check, then
+faults, then a separate "legal, deliberate" block for info findings), **E** setup notes and provenance.
+`--no-appendices` prints sections 1-3 only.
+
+Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF library is involved.
 
 Over MCP: `get_setup_runbook(setup_id, format="markdown")` returns the same text without writing anything.
 A code change needs a server restart before the tool list changes.
@@ -195,7 +209,7 @@ python runbook.py --setup setups/_example_desk.yaml --format html
 ```
 
 `tests/test_runbook.py` compares `runbooks/example_desk.{md,html}` with a fresh render, so the format cannot
-drift silently. `docs/runbook-sample.html` is the hand-built visual target, not generated.
+drift silently - the committed generated pair *is* the format reference.
 
 ## 8. Session handoff (`handoff.py`)
 

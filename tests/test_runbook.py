@@ -1,8 +1,9 @@
-"""The build sheet must describe the rig exactly, and never invent anything.
+"""The setup guide must describe the rig exactly, and never invent anything.
 
 Fixture: a four-unit sample rig written into a throwaway root (real device
 classes, fake inventory). Every assertion compares the rendered sheet with the
-layers, not with a golden file.
+layers, not with a golden file; the one golden comparison is the committed
+`runbooks/example_desk.*` pair, which is regenerated, never edited.
 
 Run from the repository root:
 
@@ -19,7 +20,6 @@ import unittest
 from pathlib import Path
 
 import yaml
-from html import escape
 
 from runbook import RUNBOOKS_DIR, RunbookError, build_runbook, main, output_path, render_html, render_markdown
 
@@ -83,9 +83,17 @@ CONNECTIONS = [
     {"id": "midi_3", "signal": "midi", "from": "samples_1.midi_out_thru", "to": "l6max_1.midi_in", "cable": "3.5 mm TRS stereo 2 m"},
 ]
 
+CONTROLS = [{"bank": 1, "knob": 1, "channel": 5, "cc": 74, "label": "Track 1 cutoff"}]
+
 
 def _participants(unit_ids):
-    return [{"unit_id": unit_id, "settings": SETTINGS.get(unit_id, {})} for unit_id in unit_ids]
+    participants = []
+    for unit_id in unit_ids:
+        participant = {"unit_id": unit_id, "settings": SETTINGS.get(unit_id, {})}
+        if unit_id == "cycles_1":
+            participant["controls"] = CONTROLS
+        participants.append(participant)
+    return participants
 
 
 class SampleRoot:
@@ -112,12 +120,11 @@ class SampleRoot:
             "schema_version": "1.0",
             "setup_id": "sample_desk",
             "name": "Sample desk",
+            "summary": "Four units, one clock master, audio into a mixer.",
             "mode": "hybrid",
             "require_owned": True,
             "timebase": {"master": "nord_modular_rack_1", "bpm": 118},
-            "participants": _participants(
-                ["nord_modular_rack_1", "cycles_1", "samples_1", "l6max_1"]
-            ),
+            "participants": _participants(["nord_modular_rack_1", "cycles_1", "samples_1", "l6max_1"]),
             "connections": CONNECTIONS,
         }
         planning = {
@@ -163,6 +170,11 @@ def unclosed_tags(markup):
     return parser.stack
 
 
+def body_of(markdown: str) -> str:
+    """Everything before the first appendix - the printed field-guide part."""
+    return markdown.split("## Appendix", 1)[0]
+
+
 class RunbookTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -178,57 +190,124 @@ class RunbookTests(unittest.TestCase):
         self.markdown = render_markdown(self.book)
         self.html = render_html(self.book)
 
-    def test_status_matches_the_validator(self):
-        self.assertEqual((self.book.errors, self.book.warnings, self.book.notes), (0, 0, 11))
-        self.assertIn("0 errors | 0 warnings | 11 notes", self.markdown)
+    def test_header_is_name_summary_and_status(self):
+        lines = self.markdown.splitlines()
+        self.assertEqual(lines[0], "# Sample desk — setup guide")
+        self.assertEqual(lines[2], "Four units, one clock master, audio into a mixer.")
+        self.assertIn("0 errors · 0 warnings · 11 notes", self.markdown)
+        header = self.markdown.split("## 1.", 1)[0]
+        self.assertNotIn("mode:", header)
+        self.assertNotIn("BPM", header)
 
-    def test_every_connection_appears_exactly_twice(self):
-        for connection in CONNECTIONS:
-            route = connection["from"] + " -> " + connection["to"]
-            with self.subTest(connection=connection["id"]):
-                self.assertEqual(self.markdown.count(route), 2, route)
-                self.assertEqual(self.html.count(escape(route)), 2, route)
+    def test_machine_list_matches_the_participants(self):
+        self.assertEqual(
+            [machine.name for machine in self.book.machines],
+            ["Nord Modular (rack)", "Model:Cycles", "Model:Samples", "ZOOM L6max"],
+        )
+        for name in ("Nord Modular (rack)", "Model:Cycles", "Model:Samples", "ZOOM L6max"):
+            self.assertIn(f"| {name} |", self.markdown)
 
-    def test_setting_rows_carry_the_right_provenance(self):
-        self.assertEqual(self.markdown.count("| SYSTEM > SYNTH > GLOBAL SYNC | `4` | rig |"), 1)
-        self.assertEqual(self.markdown.count("| Track 1 - in_channel | `1` | factory |"), 1)
-        self.assertEqual(self.markdown.count("| Track 1 - in_channel | `7` | rig |"), 1)
-        self.assertEqual(self.markdown.count("| MENU > MIDI > MIDI Channel | `16` | rig |"), 1)
+    def test_cable_list_has_quantities_and_no_routes(self):
+        self.assertIn("| 4 | TRS 1/4 (balanced) 3 m |", self.markdown)
+        self.assertIn("| 2 | TS 1/4 5 m |", self.markdown)
+        body = body_of(self.markdown)
+        self.assertNotIn("cycles_1.main_out_l", body)
+        self.assertNotIn(" -> ", body)
 
-    def test_floating_settings_are_named_not_invented(self):
-        self.assertIn("No documented default (set by ear):", self.markdown)
-        self.assertIn("SYSTEM > SYNTH > MEMORY PROTECT", self.markdown)
+    def test_each_route_is_written_once_in_human_form(self):
+        route = "Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN"
+        self.assertEqual(body_of(self.markdown).count(route), 1, route)
+        body = body_of(self.markdown)
+        for raw in ("nord_modular_rack_1.midi_out", "cycles_1.midi_in", "l6max_1.input_5_l"):
+            self.assertNotIn(raw, body)
 
-    def test_clock_chain_is_ordered_master_first(self):
-        section = self.markdown.split("### Clock and MIDI (master first)", 1)[1].split("###", 1)[0]
-        first = section.index("nord_modular_rack_1.midi_out -> cycles_1.midi_in")
-        second = section.index("cycles_1.midi_out_thru -> samples_1.midi_in")
-        third = section.index("samples_1.midi_out_thru -> l6max_1.midi_in")
+    def test_patch_order_starts_at_the_clock_master(self):
+        section = self.markdown.split("## 2. Connect it in this order", 1)[1].split("## 3.", 1)[0]
+        first = section.index("Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN")
+        second = section.index("Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN")
+        third = section.index("Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN")
         self.assertLess(first, second)
         self.assertLess(second, third)
 
-    def test_channel_plan_marks_deliberate_layering(self):
-        section = self.markdown.split("## Channel plan", 1)[1].split("##", 1)[0]
-        rows = [line for line in section.splitlines() if line.startswith("| 1 |")]
-        self.assertTrue(rows)
-        self.assertIn("nord_modular_rack_1.slot_a", rows[0])
-        self.assertIn("cycles_1.t1", rows[0])
-        self.assertIn("layering", rows[0])
-
-    def test_cable_bom_aggregates_by_cable(self):
-        self.assertIn("| 4 | TRS 1/4 (balanced) 3 m |", self.markdown)
-        self.assertIn("| 2 | TS 1/4 5 m |", self.markdown)
-
-    def test_every_participant_gets_a_card(self):
+    def test_machine_cards_are_last_and_named(self):
+        sections = [line for line in self.markdown.splitlines() if line.startswith("## ")]
         self.assertEqual(
-            [card.title for card in self.book.cards],
-            ["nord_modular_rack_1", "cycles_1", "samples_1", "l6max_1"],
+            sections[:3],
+            ["## 1. What you need", "## 2. Connect it in this order", "## 3. Set these machines"],
         )
+        self.assertEqual(
+            [card.name for card in self.book.cards],
+            ["Nord Modular (rack)", "Model:Cycles", "Model:Samples", "ZOOM L6max"],
+        )
+        for card in self.book.cards:
+            self.assertIn(f"### {card.name}", self.markdown)
 
-    def test_troubleshooting_is_derived_from_the_findings(self):
-        for code in ("BALANCE_MISMATCH", "CHANNEL_SHARED", "MIDI_POLARITY_AGNOSTIC", "ADAPTER_DECLARED"):
-            with self.subTest(code=code):
-                self.assertIn("[" + code + "]", self.markdown)
+    def test_cards_show_only_rig_values_and_fold_the_rest(self):
+        section = self.markdown.split("## 3. Set these machines", 1)[1]
+        self.assertIn("| GLOBAL SYNC | `4` |", section)
+        self.assertIn("Not set and no documented default:", section)
+        self.assertNotIn("| factory |", section)
+        self.assertNotIn("| rig |", section)
+        self.assertEqual(self.markdown.count("| Setting | Value |"), len([g for c in self.book.cards for g in c.groups if g.rows]))
+
+    def test_matrix_turns_lanes_into_rows(self):
+        section = self.markdown.split("### Model:Samples", 1)[1]
+        self.assertIn("| Track | In Channel |", section)
+        self.assertIn("| Track 1 | `7` |", section)
+        self.assertIn("| Track 6 | `12` |", section)
+
+    def test_power_lives_only_in_the_appendix(self):
+        self.assertNotIn("PSU", body_of(self.markdown))
+        appendix = self.markdown.split("## Appendix A — Power & adapters", 1)[1].split("## Appendix B", 1)[0]
+        self.assertIn("| Nord Modular (rack) | mains lead (internal supply) |", appendix)
+        self.assertIn("`nord_modular_rack_1`", appendix)
+
+    def test_channel_plan_is_human_and_in_the_appendix(self):
+        self.assertNotIn("## Channel plan", body_of(self.markdown))
+        appendix = self.markdown.split("## Appendix B — Channel plan", 1)[1].split("## Appendix C", 1)[0]
+        self.assertIn("Model:Cycles Track 1", appendix)
+        self.assertIn("layering", appendix)
+
+    def test_controller_maps_are_an_appendix(self):
+        appendix = self.markdown.split("## Appendix C — Controller maps", 1)[1].split("## Appendix D", 1)[0]
+        self.assertIn("### Model:Cycles — bank 1", appendix)
+        self.assertIn("| 1 | 5 | 74 | Track 1 cutoff |", appendix)
+        self.assertNotIn("Controller maps", body_of(self.markdown))
+
+    def test_troubleshooting_splits_notes_from_faults(self):
+        appendix = self.markdown.split("## Appendix D — Troubleshooting", 1)[1].split("## Appendix E", 1)[0]
+        self.assertIn("**Two-minute check**", appendix)
+        self.assertIn("**Fix first** — nothing", appendix)
+        self.assertIn("[CHANNEL_SHARED]", appendix)
+        self.assertIn("[BALANCE_MISMATCH]", appendix)
+        self.assertNotIn("[CHANNEL_SHARED]", body_of(self.markdown))
+
+    def test_rig_notes_and_provenance_close_the_sheet(self):
+        appendix = self.markdown.split("## Appendix E — Notes & provenance", 1)[1]
+        self.assertIn("Derived from `setups/sample_desk.yaml`", appendix)
+        self.assertIn("documented factory default", appendix)
+
+    def test_planning_rig_flags_the_acquisition_in_section_one(self):
+        book = build_runbook("planning", root=self.root)
+        markdown = render_markdown(book)
+        section = markdown.split("## 1. What you need", 1)[1].split("## 2.", 1)[0]
+        self.assertIn("Spare L6max", section)
+        self.assertIn("not owned yet", section)
+        self.assertIn("To acquire:", section)
+        self.assertIn("[UNIT_UNOWNED]", markdown)
+
+    def test_no_appendices_gives_the_body_only(self):
+        compact = render_markdown(self.book, appendices=False)
+        self.assertNotIn("Appendix", compact)
+        self.assertIn("## 3. Set these machines", compact)
+        self.assertIn("## 2. Connect it in this order", compact)
+
+    def test_cli_no_appendices_writes_a_body_only_file(self):
+        code = main(["--setup", "sample_desk", "--no-appendices", "--root", str(self.root)])
+        self.assertEqual(code, 0)
+        written = (self.root / "runbooks" / "sample_desk.md").read_text(encoding="utf-8")
+        self.assertNotIn("Appendix A", written)
+        self.assertIn("## 3. Set these machines", written)
 
     def test_html_is_well_formed_printable_and_has_no_placeholders(self):
         self.assertTrue(self.html.startswith("<!DOCTYPE html>"))
@@ -236,17 +315,20 @@ class RunbookTests(unittest.TestCase):
         self.assertEqual(unclosed_tags(self.html), [])
         for leftover in ("{esc(", "{book.", "{line.", "{card."):
             self.assertNotIn(leftover, self.html)
+        self.assertIn("3. Set these machines", self.html)
+        self.assertIn("Appendix A — Power &amp; adapters", self.html)
 
     def test_rendering_is_deterministic(self):
         again = build_runbook("sample_desk", root=self.root)
         self.assertEqual(render_markdown(again), self.markdown)
         self.assertEqual(render_html(again), self.html)
 
-    def test_a_planning_rig_lists_acquisitions(self):
-        book = build_runbook("planning", root=self.root)
-        self.assertTrue(book.acquisitions)
-        self.assertIn("spare_l6max_1", " ".join(book.acquisitions))
-        self.assertIn("Required acquisitions", render_markdown(book))
+    def test_building_never_writes(self):
+        paths = [self.root / "setups" / "sample_desk.yaml", self.root / "inventory.yaml"]
+        before = [path.read_text(encoding="utf-8") for path in paths]
+        build_runbook("sample_desk", root=self.root)
+        after = [path.read_text(encoding="utf-8") for path in paths]
+        self.assertEqual(before, after)
 
     def test_cli_writes_a_printable_file_into_the_runbooks_folder(self):
         code = main(["--setup", "sample_desk", "--format", "html", "--root", str(self.root)])
@@ -257,9 +339,7 @@ class RunbookTests(unittest.TestCase):
 
     def test_out_names_a_directory_and_keeps_the_setup_name(self):
         elsewhere = self.root / "print"
-        code = main(
-            ["--setup", "sample_desk", "--format", "md", "--out", str(elsewhere), "--root", str(self.root)]
-        )
+        code = main(["--setup", "sample_desk", "--format", "md", "--out", str(elsewhere), "--root", str(self.root)])
         self.assertEqual(code, 0)
         self.assertTrue((elsewhere / "sample_desk.md").exists())
 
@@ -270,7 +350,7 @@ class RunbookTests(unittest.TestCase):
         with contextlib.redirect_stdout(buffer):
             code = main(["--setup", "sample_desk", "--stdout", "--root", str(self.root)])
         self.assertEqual(code, 0)
-        self.assertIn("# Build sheet", buffer.getvalue())
+        self.assertIn("# Sample desk — setup guide", buffer.getvalue())
         after = sorted(path.name for path in folder.glob("*")) if folder.exists() else []
         self.assertEqual(before, after, "--stdout leaves no file behind")
 
@@ -281,14 +361,6 @@ class RunbookTests(unittest.TestCase):
     def test_unknown_setup_raises(self):
         with self.assertRaises(RunbookError):
             build_runbook("does_not_exist", root=self.root)
-
-    def test_building_never_writes(self):
-        paths = [self.root / "setups" / "sample_desk.yaml", self.root / "inventory.yaml"]
-        before = [path.read_text(encoding="utf-8") for path in paths]
-        build_runbook("sample_desk", root=self.root)
-        after = [path.read_text(encoding="utf-8") for path in paths]
-        self.assertEqual(before, after)
-
 
     def test_committed_example_matches_the_generator(self):
         book = build_runbook("setups/_example_desk.yaml", root=ROOT)
@@ -307,5 +379,33 @@ class RunbookTests(unittest.TestCase):
         )
 
 
+class RouterCardTests(unittest.TestCase):
+    """The H4MIDI is a machine like any other: its preset is a card, not a chapter."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.book = build_runbook("fsh_live", root=ROOT)
+        cls.markdown = render_markdown(cls.book)
+        cls.section = cls.markdown.split("### CME H4MIDI WC", 1)[1].split("\n### ", 1)[0]
+
+    def test_the_router_comes_first_and_is_a_card(self):
+        self.assertEqual(self.book.cards[0].name, "CME H4MIDI WC")
+        self.assertIn("### CME H4MIDI WC — MIDI router", self.markdown)
+        self.assertNotIn("## Router", self.markdown)
+
+    def test_preset_routes_and_port_names_are_the_card(self):
+        self.assertIn("| Preset | `1 of 4 stored in the unit` |", self.section)
+        self.assertIn('| Route 1 | `MIDI IN 1 "Octatrack" → MIDI OUT 1 "Model:Samples"` |', self.section)
+        self.assertIn('| MIDI OUT 2 | `"Octatrack"` |', self.section)
+        self.assertIn("Match these routes exactly", self.section)
+
+    def test_inactive_filters_are_not_work(self):
+        self.assertIn("Leave as is: filter on MIDI OUT 1", self.section)
+        self.assertNotIn("#### Filters", self.section)
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+

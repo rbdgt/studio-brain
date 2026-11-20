@@ -2,278 +2,214 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Build sheet - Sample desk</title>
+<title>Sample desk - setup guide</title>
 <style>
-  :root { --ink:#1d1d1f; --muted:#5a5f66; --line:#d6d9dd; --accent:#1f5f8b; }
+  :root { --ink:#1d1d1f; --muted:#5a5f66; --line:#d6d9dd; --accent:#1f5f8b; --warn:#8a1f1f; }
   * { box-sizing: border-box; }
-  body { margin:0; background:#eceef0; color:var(--ink); font:11pt/1.45 "Segoe UI", system-ui, sans-serif; }
-  .sheet { width:210mm; min-height:297mm; margin:0 auto 10mm; padding:15mm 14mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.15); }
-  h1 { font-size:19pt; margin:0 0 2mm; }
-  h2 { font-size:13pt; margin:8mm 0 2mm; padding-bottom:1mm; border-bottom:2px solid var(--ink); }
-  h3 { font-size:10pt; margin:5mm 0 1mm; color:var(--accent); text-transform:uppercase; letter-spacing:.06em; }
-  table { width:100%; border-collapse:collapse; font-size:9.5pt; margin:2mm 0 3mm; }
-  th, td { text-align:left; padding:1.3mm 2mm; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { background:#f4f6f8; font-size:8.5pt; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  body { margin:0; background:#eceef0; color:var(--ink); font:10.5pt/1.4 "Segoe UI", system-ui, sans-serif; }
+  .sheet { width:210mm; min-height:297mm; margin:0 auto 10mm; padding:14mm 13mm; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.15); }
+  h1 { font-size:18pt; margin:0 0 1mm; }
+  .lede { margin:0 0 2mm; color:var(--muted); font-size:10.5pt; }
+  h2 { font-size:12.5pt; margin:7mm 0 2mm; padding-bottom:1mm; border-bottom:2px solid var(--ink); break-after:avoid; }
+  h3 { font-size:10.5pt; margin:5mm 0 1.5mm; color:var(--accent); }
+  h4 { font-size:8.6pt; margin:3mm 0 1mm; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; break-after:avoid; }
+  table { width:100%; border-collapse:collapse; font-size:9.4pt; margin:0 0 3mm; }
+  th, td { text-align:left; padding:1.1mm 2mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f4f6f8; font-size:8.4pt; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  td.num, th.num { text-align:right; white-space:nowrap; }
+  td.v { white-space:nowrap; }
+  td.k { width:42%; color:var(--muted); }
   code { font-family:Consolas, monospace; font-size:9pt; background:#f4f6f8; padding:0 1mm; border-radius:1mm; }
-  .meta { color:var(--muted); font-size:9.5pt; margin-bottom:2mm; }
-  .status { display:flex; flex-wrap:wrap; gap:2mm; margin:3mm 0; }
-  .chip { border:1px solid var(--line); border-radius:99px; padding:.8mm 3mm; font-size:9pt; }
-  .chip.ok { color:#1f7a44; border-color:#bfe0cb; background:#f0f7f2; font-weight:600; }
-  .chip.bad { color:#8a1f1f; border-color:#e6c3c3; background:#faf1f1; font-weight:600; }
-  .step { display:grid; grid-template-columns:7mm 1fr; gap:1mm 3mm; padding:1.6mm 0; border-bottom:1px dotted var(--line); break-inside:avoid; }
-  .box { width:5mm; height:5mm; border:1.2px solid #444; border-radius:1mm; margin-top:.5mm; }
-  .look { display:block; color:var(--muted); font-size:9pt; }
-  .cards { display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
-  .card { border:1px solid var(--line); border-radius:2mm; padding:2.5mm 3mm; break-inside:avoid; }
-  .card h4 { margin:0 0 .5mm; font-size:10pt; }
-  .card .sub { color:var(--muted); font-size:8.5pt; margin-bottom:2mm; }
-  .card table { margin:0; font-size:8.4pt; }
-  .rig { background:#e6f0f7; color:#1f5f8b; }
-  .fact { background:#eef1f4; color:#4a5057; }
-  .badge { display:inline-block; padding:0 1.6mm; border-radius:2mm; font-size:8pt; font-weight:600; }
-  .floating { font-size:8.6pt; color:var(--muted); margin-top:1.5mm; }
-  .small { font-size:8.8pt; color:var(--muted); }
-  ul { margin:0 0 2mm; padding-left:5mm; }
+  .status { display:flex; flex-wrap:wrap; gap:2mm; margin:2mm 0 3mm; }
+  .chip { border:1px solid var(--line); border-radius:99px; padding:.6mm 3mm; font-size:8.6pt; }
+  .chip.ok { color:#1f7a44; border-color:#bfe0cb; background:#f0f7f2; }
+  .chip.bad { color:var(--warn); border-color:#e6c3c3; background:#faf1f1; font-weight:600; }
+  ol.steps { margin:0 0 3mm; padding-left:7mm; }
+  ol.steps li { margin:0 0 1.6mm; break-inside:avoid; }
+  .cable { color:var(--muted); }
+  .attention { display:block; color:var(--warn); font-size:8.8pt; }
+  .card { border:1px solid var(--line); border-radius:2mm; padding:2.5mm 3mm 1mm; margin:0 0 4mm; break-inside:avoid; }
+  .card h3 { margin:0 0 1mm; color:var(--ink); }
+  .card h3 .sub { color:var(--muted); font-weight:400; font-size:9pt; }
+  .muted { font-size:8.8pt; color:var(--muted); margin:0 0 1.5mm; }
+  .small { font-size:9pt; color:var(--muted); }
+  ul { margin:0 0 3mm; padding-left:5mm; }
   @page { size:A4; margin:13mm 12mm; }
   @media print {
     body { background:#fff; }
     .sheet { width:auto; min-height:0; margin:0; padding:0; box-shadow:none; }
     .page-break { page-break-before:always; }
-    h2 { break-after:avoid; }
   }
 </style>
 </head>
 <body>
 <div class="sheet">
 <h1>Sample desk</h1>
-<div class="meta"><code>example_desk</code> &middot; mode: hybrid &middot; clock master: nord_modular_rack_1 &middot; 118 BPM</div>
+<p class="lede">Format sample - four units, one clock master, audio into a mixer.</p>
 <div class="status">
 <span class="chip ok">0 errors</span>
 <span class="chip ok">0 warnings</span>
 <span class="chip">11 notes</span>
 </div>
-<h2>Before you touch a cable</h2>
-<ul>
-<li>Power everything off, monitors down.</li>
-<li>Phantom off on every input you will patch (unless a mic needs it).</li>
-<li>Build the clock chain master-first; audio order is free.</li>
-<li>Label both ends of every cable.</li>
-</ul>
-<h2>What you need</h2>
-<table><tr><th style="width:14mm">Qty</th><th>Cable</th></tr>
-<tr><td>4</td><td>TRS 1/4 (balanced) 3 m</td></tr>
-<tr><td>2</td><td>TS 1/4 5 m</td></tr>
-<tr><td>1</td><td>3.5 mm TRS stereo 1 m</td></tr>
-<tr><td>1</td><td>3.5 mm TRS stereo 2 m</td></tr>
-<tr><td>1</td><td>DIN-5 to 3.5 mm TRS Type A adapter</td></tr>
+<h2>1. What you need</h2>
+<table><tr><th>Machine</th><th>Role</th></tr>
+<tr><td>Nord Modular (rack)</td><td>—</td></tr>
+<tr><td>Model:Cycles</td><td>—</td></tr>
+<tr><td>Model:Samples</td><td>—</td></tr>
+<tr><td>ZOOM L6max</td><td>—</td></tr>
 </table>
-<table><tr><th style="width:20mm">Signal</th><th>Route</th><th>Notes</th></tr>
-<tr><td>midi</td><td><code>cycles_1.midi_out_thru -&gt; samples_1.midi_in</code></td><td>info: at least one end is polarity-agnostic or unset - no polarity requirement enforced</td></tr>
-<tr><td>midi</td><td><code>nord_modular_rack_1.midi_out -&gt; cycles_1.midi_in</code></td><td>info: TRS-to-DIN adapter declared on the connection; info: at least one end is polarity-agnostic or unset - no polarity requirement enforced</td></tr>
-<tr><td>midi</td><td><code>samples_1.midi_out_thru -&gt; l6max_1.midi_in</code></td><td></td></tr>
-<tr><td>audio</td><td><code>cycles_1.main_out_l -&gt; l6max_1.input_5_l</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
-<tr><td>audio</td><td><code>cycles_1.main_out_r -&gt; l6max_1.input_5_r</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
-<tr><td>audio</td><td><code>nord_modular_rack_1.out_1 -&gt; l6max_1.input_1</code></td><td></td></tr>
-<tr><td>audio</td><td><code>nord_modular_rack_1.out_2 -&gt; l6max_1.input_2</code></td><td></td></tr>
-<tr><td>audio</td><td><code>samples_1.main_out_l -&gt; l6max_1.input_7_l</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
-<tr><td>audio</td><td><code>samples_1.main_out_r -&gt; l6max_1.input_7_r</code></td><td>info: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</td></tr>
+<table><tr><th class="num" style="width:16mm">Qty</th><th>Cable</th></tr>
+<tr><td class="num">4</td><td>TRS 1/4 (balanced) 3 m</td></tr>
+<tr><td class="num">2</td><td>TS 1/4 5 m</td></tr>
+<tr><td class="num">1</td><td>3.5 mm TRS stereo 1 m</td></tr>
+<tr><td class="num">1</td><td>3.5 mm TRS stereo 2 m</td></tr>
+<tr><td class="num">1</td><td>DIN-5 to 3.5 mm TRS Type A adapter</td></tr>
 </table>
-<h2>Build order</h2>
-<h3>Place and power</h3>
-<div class="step"><div class="box"></div><div>
-<b>1. Place Nord Modular (rack) - Clavia DMI Nord Modular (rack version)</b>
-<span class="look">look for: mains lead (230 V AC)</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>2. Place Model:Cycles - Elektron Music Machines MAV AB Model:Cycles</b>
-<span class="look">look for: PSU: Elektron PSU-4/b (5 V DC, 1.2 A), center positive</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>3. Place Model:Samples - Elektron Music Machines MAV AB Model:Samples</b>
-<span class="look">look for: PSU: Elektron PSU-4 (5 V DC), center positive</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>4. Place ZOOM L6max - ZOOM CORPORATION L6max</b>
-<span class="look">look for: any of: 5 V DC, batteries (4 x AA (alkaline / lithium / NiMH)), USB bus power</span>
-</div></div>
-<h3>Clock and MIDI (master first)</h3>
-<div class="step"><div class="box"></div><div>
-<b>5. Connect nord_modular_rack_1.midi_out -&gt; cycles_1.midi_in with DIN-5 to 3.5 mm TRS Type A adapter</b>
-<span class="look">look for: TRS-to-DIN adapter declared on the connection; at least one end is polarity-agnostic or unset - no polarity requirement enforced</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>6. Connect cycles_1.midi_out_thru -&gt; samples_1.midi_in with 3.5 mm TRS stereo 1 m</b>
-<span class="look">look for: at least one end is polarity-agnostic or unset - no polarity requirement enforced</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>7. Connect samples_1.midi_out_thru -&gt; l6max_1.midi_in with 3.5 mm TRS stereo 2 m</b>
-</div></div>
-<h3>Audio</h3>
-<div class="step"><div class="box"></div><div>
-<b>8. Connect nord_modular_rack_1.out_1 -&gt; l6max_1.input_1 with TS 1/4 5 m</b>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>9. Connect nord_modular_rack_1.out_2 -&gt; l6max_1.input_2 with TS 1/4 5 m</b>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>10. Connect cycles_1.main_out_l -&gt; l6max_1.input_5_l with TRS 1/4 (balanced) 3 m</b>
-<span class="look">look for: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>11. Connect cycles_1.main_out_r -&gt; l6max_1.input_5_r with TRS 1/4 (balanced) 3 m</b>
-<span class="look">look for: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>12. Connect samples_1.main_out_l -&gt; l6max_1.input_7_l with TRS 1/4 (balanced) 3 m</b>
-<span class="look">look for: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>13. Connect samples_1.main_out_r -&gt; l6max_1.input_7_r with TRS 1/4 (balanced) 3 m</b>
-<span class="look">look for: balanced/unbalanced 1/4&quot; pair - correct cabling, level may differ</span>
-</div></div>
-<h3>Menus</h3>
-<div class="step"><div class="box"></div><div>
-<b>14. Work through the 4 setting cards</b>
-<span class="look">look for: tick every row, including the ones you leave alone</span>
-</div></div>
-<h3>Verify</h3>
-<div class="step"><div class="box"></div><div>
-<b>15. Change the tempo on nord_modular_rack_1 and confirm the slaves follow</b>
-<span class="look">look for: no follow: check OUT/THRU = THRU along the chain</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>16. Play nord_modular_rack_1.out_1 and expect l6max_1.input_1</b>
-<span class="look">look for: meter moves, nothing else does</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>17. Play nord_modular_rack_1.out_2 and expect l6max_1.input_2</b>
-<span class="look">look for: meter moves, nothing else does</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>18. Play cycles_1.main_out_l and expect l6max_1.input_5_l</b>
-<span class="look">look for: meter moves, nothing else does</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>19. Play cycles_1.main_out_r and expect l6max_1.input_5_r</b>
-<span class="look">look for: meter moves, nothing else does</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>20. Play samples_1.main_out_l and expect l6max_1.input_7_l</b>
-<span class="look">look for: meter moves, nothing else does</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>21. Play samples_1.main_out_r and expect l6max_1.input_7_r</b>
-<span class="look">look for: meter moves, nothing else does</span>
-</div></div>
-<div class="step"><div class="box"></div><div>
-<b>22. Channels 1, 2, 3, 4 answer two units</b>
-<span class="look">look for: layering on purpose - not a mistake</span>
-</div></div>
+<h2>2. Connect it in this order</h2>
+<ol class="steps">
+<li>Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN <span class="cable">— DIN-5 to 3.5 mm TRS Type A adapter</span>
+</li>
+<li>Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN <span class="cable">— 3.5 mm TRS stereo 1 m</span>
+</li>
+<li>Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN <span class="cable">— 3.5 mm TRS stereo 2 m</span>
+</li>
+<li>Nord Modular (rack) OUT 1 → ZOOM L6max INPUT 1 (XLR/TRS combo) <span class="cable">— TS 1/4 5 m</span>
+</li>
+<li>Nord Modular (rack) OUT 2 → ZOOM L6max INPUT 2 (XLR/TRS combo) <span class="cable">— TS 1/4 5 m</span>
+</li>
+<li>Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L <span class="cable">— TRS 1/4 (balanced) 3 m</span>
+</li>
+<li>Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R <span class="cable">— TRS 1/4 (balanced) 3 m</span>
+</li>
+<li>Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO) <span class="cable">— TRS 1/4 (balanced) 3 m</span>
+</li>
+<li>Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R <span class="cable">— TRS 1/4 (balanced) 3 m</span>
+</li>
+</ol>
+<h2>3. Set these machines</h2>
+<div class="card">
+<h3>Nord Modular (rack)</h3>
+<h4>SYSTEM › SYNTH</h4>
+<table>
+<tr><td class="k">MIDI CLOCK</td><td><code>INT</code></td></tr>
+<tr><td class="k">GLOBAL SYNC</td><td><code>4</code></td></tr>
+<tr><td class="k">MIDI VEL SCALE (Vel Scale Min)</td><td><code>1</code></td></tr>
+<tr><td class="k">MIDI VEL SCALE (Vel Scale Max)</td><td><code>112</code></td></tr>
+</table>
+<h4>Slots</h4>
+<table><tr><th>Slot</th><th>Channel</th></tr>
+<tr><td>Slot A</td><td class="v"><code>1</code></td></tr>
+<tr><td>Slot B</td><td class="v"><code>2</code></td></tr>
+<tr><td>Slot C</td><td class="v"><code>3</code></td></tr>
+<tr><td>Slot D</td><td class="v"><code>4</code></td></tr>
+</table>
+<p class="muted">Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL POLARITY, PEDAL MODE, MASTER TUNE, MEMORY PROTECT, KNOB MODE</p>
+</div>
+<div class="card">
+<h3>Model:Cycles</h3>
+<h4>SETTINGS › MIDI › SYNC</h4>
+<table>
+<tr><td class="k">CLK IN</td><td><code>on</code></td></tr>
+<tr><td class="k">CLK OUT</td><td><code>off</code></td></tr>
+</table>
+<h4>SETTINGS › MIDI › PORTS</h4>
+<table>
+<tr><td class="k">INP FROM</td><td><code>MID</code></td></tr>
+<tr><td class="k">OUT TO</td><td><code>MID</code></td></tr>
+<tr><td class="k">OUT/THRU</td><td><code>THRU</code></td></tr>
+</table>
+<p class="muted">Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV NOTE, RCV CC, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)</p>
+</div>
+<div class="card">
+<h3>Model:Samples</h3>
+<h4>SETTINGS › MIDI › SYNC</h4>
+<table>
+<tr><td class="k">CLK IN</td><td><code>on</code></td></tr>
+<tr><td class="k">CLK OUT</td><td><code>off</code></td></tr>
+</table>
+<h4>SETTINGS › MIDI › PORTS</h4>
+<table>
+<tr><td class="k">INP FROM</td><td><code>MID</code></td></tr>
+<tr><td class="k">OUT TO</td><td><code>MID</code></td></tr>
+<tr><td class="k">OUT POL</td><td><code>STD</code></td></tr>
+<tr><td class="k">OUT/THRU</td><td><code>THRU</code></td></tr>
+</table>
+<h4>Tracks</h4>
+<table><tr><th>Track</th><th>In Channel</th></tr>
+<tr><td>Track 1</td><td class="v"><code>7</code></td></tr>
+<tr><td>Track 2</td><td class="v"><code>8</code></td></tr>
+<tr><td>Track 3</td><td class="v"><code>9</code></td></tr>
+<tr><td>Track 4</td><td class="v"><code>10</code></td></tr>
+<tr><td>Track 5</td><td class="v"><code>11</code></td></tr>
+<tr><td>Track 6</td><td class="v"><code>12</code></td></tr>
+</table>
+<p class="muted">Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, RCV CC ON, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)</p>
+</div>
+<div class="card">
+<h3>ZOOM L6max</h3>
+<h4>MENU › MIXER</h4>
+<table>
+<tr><td class="k">Mixer Control via MIDI</td><td><code>off</code></td></tr>
+</table>
+<h4>MENU › MIDI</h4>
+<table>
+<tr><td class="k">MIDI Out Mode</td><td><code>Out</code></td></tr>
+<tr><td class="k">MIDI Channel</td><td><code>16</code></td></tr>
+<tr><td class="k">MIDI Clock Source</td><td><code>MIDI IN</code></td></tr>
+</table>
+<h4>Channels</h4>
+<table><tr><th>Channel</th><th>Phantom</th><th>Pad Minus 20</th><th>Mono</th><th>USB 1 2 Source</th><th>USB 3 4 Source</th></tr>
+<tr><td>Channel 1 (mono)</td><td class="v"><code>off</code></td><td class="v"><code>on</code></td><td class="v">·</td><td class="v">·</td><td class="v">·</td></tr>
+<tr><td>Channel 2 (mono)</td><td class="v"><code>off</code></td><td class="v"><code>on</code></td><td class="v">·</td><td class="v">·</td><td class="v">·</td></tr>
+<tr><td>Channel 5 (stereo, 5L/5R)</td><td class="v">·</td><td class="v"><code>on</code></td><td class="v"><code>off</code></td><td class="v">·</td><td class="v">·</td></tr>
+<tr><td>Channel 6 (stereo, 6L/6R)</td><td class="v">·</td><td class="v"><code>on</code></td><td class="v"><code>off</code></td><td class="v">·</td><td class="v">·</td></tr>
+<tr><td>Channel 7 (stereo, 7L=MONO)</td><td class="v">·</td><td class="v"><code>on</code></td><td class="v">·</td><td class="v"><code>off</code></td><td class="v">·</td></tr>
+<tr><td>Channel 8 (stereo, 8L=MONO)</td><td class="v">·</td><td class="v"><code>on</code></td><td class="v">·</td><td class="v">·</td><td class="v"><code>off</code></td></tr>
+</table>
+<p class="muted">Not set and no documented default: MIDI Clock Sync</p>
+</div>
 <div class="page-break"></div>
-<h2>Setting cards</h2>
-<p class="small"><span class="badge rig">rig</span> set by this setup &nbsp; <span class="badge fact">factory</span> documented class default</p>
-<div class="cards">
-<div class="card">
-<h4>nord_modular_rack_1</h4>
-<div class="sub">Clavia DMI Nord Modular (rack version)</div>
-<table>
-<tr><td>SYSTEM &gt; SYNTH &gt; MIDI CLOCK</td><td><code>INT</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SYSTEM &gt; SYNTH &gt; GLOBAL SYNC</td><td><code>4</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SYSTEM &gt; SYNTH &gt; MIDI VEL SCALE (vel_scale_min)</td><td><code>1</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SYSTEM &gt; SYNTH &gt; MIDI VEL SCALE (vel_scale_max)</td><td><code>112</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Slot A - channel</td><td><code>1</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Slot B - channel</td><td><code>2</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Slot C - channel</td><td><code>3</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Slot D - channel</td><td><code>4</code></td><td><span class="badge rig">rig</span></td></tr>
+<h2>Appendix A — Power &amp; adapters</h2>
+<table><tr><th>Machine</th><th>Power</th><th>Polarity</th><th>As in YAML</th></tr>
+<tr><td>Nord Modular (rack)</td><td>mains lead (internal supply)</td><td>—</td><td><code>nord_modular_rack_1</code></td></tr>
+<tr><td>Model:Cycles</td><td>Elektron PSU-4/b (5 V DC, 1.2 A)</td><td>center positive</td><td><code>cycles_1</code></td></tr>
+<tr><td>Model:Samples</td><td>Elektron PSU-4 (5 V DC)</td><td>center positive</td><td><code>samples_1</code></td></tr>
+<tr><td>ZOOM L6max</td><td>5 V DC / 1 A, USB bus power</td><td>—</td><td><code>l6max_1</code></td></tr>
 </table>
-<div class="floating">No documented default: SYSTEM &gt; SYNTH &gt; LOCAL, SYSTEM &gt; SYNTH &gt; PROGRAM CHANGE, SYSTEM &gt; SYNTH &gt; KEYBOARD MODE, SYSTEM &gt; SYNTH &gt; PEDAL POLARITY, PATCH/LOAD &gt; PATCH SETTINGS &gt; PEDAL MODE, SYSTEM &gt; SYNTH &gt; MASTER TUNE, SYSTEM &gt; SYNTH &gt; MEMORY PROTECT, SYSTEM &gt; SYNTH &gt; KNOB MODE</div>
-</div>
-<div class="card">
-<h4>cycles_1</h4>
-<div class="sub">Elektron Music Machines MAV AB Model:Cycles</div>
-<table>
-<tr><td>SETTINGS &gt; MIDI &gt; SYNC &gt; CLK IN</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SETTINGS &gt; MIDI &gt; SYNC &gt; CLK OUT</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SETTINGS &gt; MIDI &gt; PORTS &gt; INP FROM</td><td><code>MID</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SETTINGS &gt; MIDI &gt; PORTS &gt; OUT TO</td><td><code>MID</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SETTINGS &gt; MIDI &gt; PORTS &gt; OUT/THRU</td><td><code>THRU</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Track 1 - in_channel</td><td><code>1</code></td><td><span class="badge fact">factory</span></td></tr>
-<tr><td>Track 2 - in_channel</td><td><code>2</code></td><td><span class="badge fact">factory</span></td></tr>
-<tr><td>Track 3 - in_channel</td><td><code>3</code></td><td><span class="badge fact">factory</span></td></tr>
-<tr><td>Track 4 - in_channel</td><td><code>4</code></td><td><span class="badge fact">factory</span></td></tr>
-<tr><td>Track 5 - in_channel</td><td><code>5</code></td><td><span class="badge fact">factory</span></td></tr>
-<tr><td>Track 6 - in_channel</td><td><code>6</code></td><td><span class="badge fact">factory</span></td></tr>
+<h2>Appendix B — Channel plan</h2>
+<table><tr><th class="num">Channel</th><th>Who answers</th><th>Note</th></tr>
+<tr><td class="num">1</td><td>Nord Modular (rack) Slot A, Model:Cycles Track 1</td><td>layering</td></tr>
+<tr><td class="num">2</td><td>Nord Modular (rack) Slot B, Model:Cycles Track 2</td><td>layering</td></tr>
+<tr><td class="num">3</td><td>Nord Modular (rack) Slot C, Model:Cycles Track 3</td><td>layering</td></tr>
+<tr><td class="num">4</td><td>Nord Modular (rack) Slot D, Model:Cycles Track 4</td><td>layering</td></tr>
+<tr><td class="num">5</td><td>Model:Cycles Track 5</td><td></td></tr>
+<tr><td class="num">6</td><td>Model:Cycles Track 6</td><td></td></tr>
+<tr><td class="num">7</td><td>Model:Samples Track 1</td><td></td></tr>
+<tr><td class="num">8</td><td>Model:Samples Track 2</td><td></td></tr>
+<tr><td class="num">9</td><td>Model:Samples Track 3</td><td></td></tr>
+<tr><td class="num">10</td><td>Model:Samples Track 4</td><td></td></tr>
+<tr><td class="num">11</td><td>Model:Samples Track 5</td><td></td></tr>
+<tr><td class="num">12</td><td>Model:Samples Track 6</td><td></td></tr>
+<tr><td class="num">16</td><td>ZOOM L6max (MIDI Channel)</td><td></td></tr>
 </table>
-<div class="floating">No documented default: SETTINGS &gt; MIDI &gt; SYNC &gt; PCH IN, SETTINGS &gt; MIDI &gt; SYNC &gt; PCH OUT, SETTINGS &gt; MIDI &gt; PORTS &gt; OUT POL, SETTINGS &gt; MIDI &gt; FILTER &gt; RCV NOTE, SETTINGS &gt; MIDI &gt; FILTER &gt; RCV CC, SETTINGS &gt; MIDI &gt; FILTER &gt; ENCS, SETTINGS &gt; MIDI &gt; IN CHAN &gt; AUTO IN, SETTINGS &gt; MIDI &gt; IN CHAN &gt; PCH IN, SETTINGS &gt; MIDI &gt; OUT CHAN &gt; PCH OUT</div>
-</div>
-<div class="card">
-<h4>samples_1</h4>
-<div class="sub">Elektron Music Machines MAV AB Model:Samples</div>
-<table>
-<tr><td>SETTINGS &gt; MIDI &gt; SYNC &gt; CLK IN</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SETTINGS &gt; MIDI &gt; SYNC &gt; CLK OUT</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SETTINGS &gt; MIDI &gt; PORTS &gt; INP FROM</td><td><code>MID</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SETTINGS &gt; MIDI &gt; PORTS &gt; OUT TO</td><td><code>MID</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SETTINGS &gt; MIDI &gt; PORTS &gt; OUT POL</td><td><code>STD</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>SETTINGS &gt; MIDI &gt; PORTS &gt; OUT/THRU</td><td><code>THRU</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Track 1 - in_channel</td><td><code>7</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Track 2 - in_channel</td><td><code>8</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Track 3 - in_channel</td><td><code>9</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Track 4 - in_channel</td><td><code>10</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Track 5 - in_channel</td><td><code>11</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Track 6 - in_channel</td><td><code>12</code></td><td><span class="badge rig">rig</span></td></tr>
+<div class="page-break"></div>
+<h2>Appendix D — Troubleshooting</h2>
+<h4>Two-minute check</h4><ul>
+<li>Change the tempo on Nord Modular (rack) - every slaved unit should follow.</li>
+<li>Play each source and watch its mixer channel move.</li>
+</ul>
+<h4>Fix first</h4>
+<p class="small">Nothing: the validator reports no fault for this rig.</p>
+<h4>Legal, deliberate (nothing to do)</h4>
+<table><tr><th>Finding</th><th>Where</th></tr>
+<tr><td>Balanced into unbalanced</td><td>[BALANCE_MISMATCH] Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L, Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R, Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO), Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R</td></tr>
+<tr><td>Adapter in use</td><td>[ADAPTER_DECLARED] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN</td></tr>
+<tr><td>MIDI polarity not promised</td><td>[MIDI_POLARITY_AGNOSTIC] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN, Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN</td></tr>
+<tr><td>Channel shared</td><td>[CHANNEL_SHARED] channel 1, channel 2, channel 3, channel 4</td></tr>
 </table>
-<div class="floating">No documented default: SETTINGS &gt; MIDI &gt; SYNC &gt; PCH IN, SETTINGS &gt; MIDI &gt; SYNC &gt; PCH OUT, SETTINGS &gt; MIDI &gt; FILTER &gt; RCV NOTE ON, SETTINGS &gt; MIDI &gt; FILTER &gt; RCV CC ON, SETTINGS &gt; MIDI &gt; FILTER &gt; ENCS, SETTINGS &gt; MIDI &gt; IN CHAN &gt; AUTO IN, SETTINGS &gt; MIDI &gt; IN CHAN &gt; PCH IN, SETTINGS &gt; MIDI &gt; OUT CHAN &gt; PCH OUT</div>
-</div>
-<div class="card">
-<h4>l6max_1</h4>
-<div class="sub">ZOOM CORPORATION L6max</div>
-<table>
-<tr><td>MENU &gt; MIXER &gt; Mixer Control via MIDI</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>MENU &gt; MIDI &gt; MIDI Out Mode</td><td><code>Out</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>MENU &gt; MIDI &gt; MIDI Channel</td><td><code>16</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>MENU &gt; MIDI &gt; MIDI Clock Source</td><td><code>MIDI IN</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 1 (mono) - phantom</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 2 (mono) - phantom</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 1 (mono) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 2 (mono) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 5 (stereo, 5L/5R) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 6 (stereo, 6L/6R) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 7 (stereo, 7L=MONO) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 8 (stereo, 8L=MONO) - pad_minus_20</td><td><code>on</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 5 (stereo, 5L/5R) - mono</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 6 (stereo, 6L/6R) - mono</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 7 (stereo, 7L=MONO) - usb_1_2_source</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-<tr><td>Channel 8 (stereo, 8L=MONO) - usb_3_4_source</td><td><code>off</code></td><td><span class="badge rig">rig</span></td></tr>
-</table>
-<div class="floating">No documented default: MENU &gt; MIDI &gt; MIDI Clock Sync</div>
-</div>
-</div>
-<h2>Channel plan</h2>
-<table><tr><th style="width:16mm">Ch</th><th>Who answers</th><th>Note</th></tr>
-<tr><td>1</td><td>nord_modular_rack_1.slot_a, cycles_1.t1</td><td>layering</td></tr>
-<tr><td>2</td><td>nord_modular_rack_1.slot_b, cycles_1.t2</td><td>layering</td></tr>
-<tr><td>3</td><td>nord_modular_rack_1.slot_c, cycles_1.t3</td><td>layering</td></tr>
-<tr><td>4</td><td>nord_modular_rack_1.slot_d, cycles_1.t4</td><td>layering</td></tr>
-<tr><td>5</td><td>cycles_1.t5</td><td></td></tr>
-<tr><td>6</td><td>cycles_1.t6</td><td></td></tr>
-<tr><td>7</td><td>samples_1.t1</td><td></td></tr>
-<tr><td>8</td><td>samples_1.t2</td><td></td></tr>
-<tr><td>9</td><td>samples_1.t3</td><td></td></tr>
-<tr><td>10</td><td>samples_1.t4</td><td></td></tr>
-<tr><td>11</td><td>samples_1.t5</td><td></td></tr>
-<tr><td>12</td><td>samples_1.t6</td><td></td></tr>
-<tr><td>16</td><td>l6max_1 (midi_channel)</td><td></td></tr>
-</table>
-<h2>If something is wrong</h2>
-<table><tr><th style="width:60mm">Symptom</th><th>Check</th></tr>
-<tr><td>Level may differ</td><td>[BALANCE_MISMATCH] balanced into unbalanced - correct cabling, level may differ (audio_1, audio_2, audio_3, audio_4)</td></tr>
-<tr><td>Adapter in use</td><td>[ADAPTER_DECLARED] keep the declared adapter on this link (midi_1)</td></tr>
-<tr><td>A MIDI link is silent</td><td>[MIDI_POLARITY_AGNOSTIC] the model cannot promise this polarity - try INV on the transmitter (midi_1, midi_2)</td></tr>
-<tr><td>Two units answer the same channel</td><td>[CHANNEL_SHARED] layering by design - disable one to separate them (channel 1, channel 2, channel 3, channel 4)</td></tr>
-</table>
-<h2>Where this sheet comes from</h2>
-<p class="small">Derived from <code>setups/example_desk.yaml</code> plus the device classes, then checked by <code>validation.py</code>: 0 errors, 0 warnings, 11 notes. Values marked rig are set by the setup; factory values are documented class defaults; anything listed as floating has no documented default and must be set by ear.</p>
+<div class="page-break"></div>
+<h2>Appendix E — Notes &amp; provenance</h2>
+<p class="small">Derived from <code>setups/example_desk.yaml</code> plus the device classes, then checked by <code>validation.py</code>: 0 errors, 0 warnings, 11 notes. Only the values this rig sets are printed on the cards; everything else is a documented factory default (&quot;leave as is&quot;) or is not set and has no documented default.</p>
 </div>
 </body>
 </html>

@@ -197,7 +197,7 @@ Read §1–§6, write the class from documented facts, model every menu switch i
 
 **E. Acquire / retire** — flip `owned` when gear arrives or leaves; adjust `availability` for loans and faults. Setups that reference the unit keep working; `require_owned` rigs start/stop passing.
 
-**F. Print the build sheet** - `runbook.py --setup <id> [--format html]` derives an ordered document from the same layers: cable BOM, clock-first steps, setting cards with provenance, channel plan and troubleshooting. It never invents a cable or a value, and it writes exactly one file, `runbooks/<setup_id>.<md|html>` - `--out` names a directory, `--stdout` prints instead.
+**F. Print the setup guide** - `runbook.py --setup <id> [--format html] [--no-appendices]` derives a field guide from the same layers: what you need (machines and cable quantities), the patch list in human names with the clock chain master-first, one configuration card per device (the router included, its preset and routes treated as that machine's settings), then appendices for power, channel plan, controller maps, troubleshooting and provenance. It never invents a cable or a value, it prints only what the rig sets, and it writes exactly one file, `runbooks/<setup_id>.<md|html>` - `--out` names a directory, `--stdout` prints instead.
 
 **G. Hand a session over** - `handoff.py` derives a resume brief (and, with `--format md`, a checkpoint) from section 7 status items, section 9, git and the same three layers. It is derived data: the source is `PROJECT_STATE.md`, so edit that first and regenerate. The ladder - 50% check fit, 70% write the checkpoint, 85% stop coding - lives in `.clinerules` rule 8, and it never writes studio data.
 

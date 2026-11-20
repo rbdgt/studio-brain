@@ -73,7 +73,6 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `ARCHITECTURE.md` | The binding 3-layer contract |
 | `ROADMAP.md` | Intent and sequence: phases, done-criteria, open decisions |
 | `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP config |
-| `docs/runbook-sample.html` | Hand-built print-ready sample build sheet (format reference for roadmap phase 2) |
 | `docs/GENERATION.md` | **Every generator command**: schemas, raw manuals, normalized manuals, device classes, rigs, build sheets, MCP |
 | `docs/h4midi/` | H4MIDI WC evidence + decoded format: preset exports, HxMIDI Tools screenshots, `ROUTER-BITS.md`, `FILTER-BITS.md`, `PROBES.md` |
 | `runbooks/` | **Every generated build sheet**, `runbooks/<setup_id>.{md,html}`; `example_desk.*` is the committed sample, real rigs are gitignored |
@@ -126,7 +125,7 @@ regenerate. Details in `.clinerules` rule 8 and `docs/GENERATION.md` §8.
 ```powershell
 python schema.py                          # regenerate the three JSON schemas after any model edit
 python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
-python -m unittest discover -s tests -v   # 199 tests: parts/relations, port lanes, routing, controls, builder, runbook, handoff, live seam, validator rules, clock tokens, USB host cable, class hygiene, schema freshness + links
+python -m unittest discover -s tests -v   # 208 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, handoff, live seam, validator rules, clock tokens, USB host cable, class hygiene, schema freshness + links
 python runbook.py --setup current_studio --format html   # writes runbooks/current_studio.html
 python handoff.py --format md --out docs/HANDOFF.md   # checkpoint before a break or a handover
 ```

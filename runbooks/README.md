@@ -7,8 +7,13 @@ for reading) and `runbooks/<setup_id>.html` (the A4 print sheet - open it and us
 python runbook.py --setup fsh_live                  # -> runbooks/fsh_live.md
 python runbook.py --setup fsh_live --format html    # -> runbooks/fsh_live.html
 python runbook.py --setup fsh_live --stdout         # print it, write nothing
+python runbook.py --setup fsh_live --no-appendices  # sections 1-3 only (one-page field guide)
 python runbook.py --setup fsh_live --out D:\print   # another directory, same file name
 ```
+
+- **It is a field guide, not a state dump.** Sections 1-3 are the work: machines + cable quantities, the patch
+  order in human names, then one configuration card per device (the router is a card too). Appendices A-E carry
+  the reference: power and adapters, channel plan, controller maps, troubleshooting, rig notes.
 
 - **Derived, never stored.** A sheet is one command away from `setups/<setup_id>.yaml`, so git ignores the real
   rigs' sheets. Regenerate instead of committing them; if you need something durable, print the HTML to PDF.

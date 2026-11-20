@@ -165,10 +165,12 @@ def validate_setup(setup_id: str, strict: bool = False, allow_new_gear: bool = F
 
 @mcp.tool()
 def get_setup_runbook(setup_id: str, format: str = "markdown") -> dict:
-    """Printable build sheet for one setup (read-only).
+    """Printable setup guide for one rig (read-only).
 
-    format="markdown" returns the sheet an agent can quote; format="html"
-    returns an A4 page that a browser prints to PDF.
+    format="markdown" returns the field guide an agent can quote; format="html"
+    returns an A4 page that a browser prints to PDF. Sections 1-3 are the work
+    (machines, patch order, machine cards); appendices A-E carry power, channels,
+    controller maps, troubleshooting and the rig notes.
     """
     try:
         book = build_runbook(setup_id, root=ROOT)

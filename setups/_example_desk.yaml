@@ -4,6 +4,7 @@
 schema_version: '1.0'
 setup_id: example_desk
 name: Sample desk
+summary: Format sample - four units, one clock master, audio into a mixer.
 mode: hybrid
 require_owned: true
 timebase:

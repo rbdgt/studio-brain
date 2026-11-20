@@ -164,16 +164,18 @@ class RoutingRigTests(unittest.TestCase):
         self.assertIn("MIDI_CYCLE_INERT", codes(report, "warning"))
         self.assertNotIn("MIDI_FEEDBACK_LOOP", codes(report))
 
-    def test_the_runbook_prints_router_and_filter_steps(self):
+    def test_the_runbook_prints_the_router_as_a_machine_card(self):
         self.fx.write(self.participants(), LINKS)
         markdown = render_markdown(build_runbook("rig", root=self.fx.root))
-        self.assertIn("### Program the router", markdown)
-        self.assertIn('h4midi_1 preset 1: din_in_1 ("Octatrack") -> din_out_1 ("Samples")', markdown)
-        self.assertIn('h4midi_1 preset 1: din_in_1 ("Octatrack") -> din_out_2', markdown)
-        self.assertIn("### Set the filters", markdown)
-        self.assertIn('h4midi_1 din_out_1 ("Samples"): Clock, Start on channels 14, 15 (disabled)', markdown)
-        self.assertIn("| port label din_in_1 | `Octatrack` | rig |", markdown)
-        self.assertIn("| routing preset | `1` | rig |", markdown)
+        section = markdown.split("### H4MIDI WC", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("| Preset | `1 of 4 stored in the unit` |", section)
+        self.assertIn('| Route 1 | `MIDI IN 1 "Octatrack" → MIDI OUT 1 "Samples"` |', section)
+        self.assertIn('| Route 2 | `MIDI IN 1 "Octatrack" → MIDI OUT 2` |', section)
+        self.assertIn('| MIDI IN 1 | `"Octatrack"` |', section)
+        self.assertIn('| MIDI OUT 1 | `"Samples"` |', section)
+        self.assertIn('Leave as is: filter on MIDI OUT 1 "Samples" inactive (channels 14, 15)', section)
+        self.assertNotIn("Program the router", markdown)
+        self.assertNotIn("Set the filters", markdown)
 
 
 class RoutingSchemaTests(unittest.TestCase):

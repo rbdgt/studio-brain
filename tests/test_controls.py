@@ -116,14 +116,14 @@ class ControllerRunbookTests(unittest.TestCase):
 
     def test_markdown_has_a_controller_map_per_bank(self):
         markdown = render_markdown(self.book)
-        self.assertIn("## Controller maps", markdown)
-        self.assertIn("### drehbank_1 - bank 1", markdown)
-        self.assertIn("### drehbank_1 - bank 2", markdown)
+        self.assertIn("## Appendix C — Controller maps", markdown)
+        self.assertIn("### Drehbank — bank 1", markdown)
+        self.assertIn("### Drehbank — bank 2", markdown)
         self.assertIn("| 1 | 1 | 95 | M:Samples CH1 Level |", markdown)
 
     def test_html_has_the_same_map(self):
         html = render_html(self.book)
-        self.assertIn("Controller maps", html)
+        self.assertIn("Appendix C — Controller maps", html)
         self.assertIn("NordModular CH12 Param 16", html)
 
 

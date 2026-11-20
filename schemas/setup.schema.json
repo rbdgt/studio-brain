@@ -427,6 +427,19 @@
       "title": "Name",
       "type": "string"
     },
+    "summary": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Free-text header line for the build sheet (what the rig is for); derived data is never duplicated here.",
+      "title": "Summary"
+    },
     "require_owned": {
       "default": false,
       "description": "True = every participant must be owned",
