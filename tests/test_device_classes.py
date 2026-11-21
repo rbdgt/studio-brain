@@ -417,6 +417,17 @@ class PanelLabelTests(unittest.TestCase):
         self.assertEqual(labels["in_ab_source"], "AB")
         self.assertEqual(labels["in_cd_source"], "CD")
 
+    def test_the_model_series_out_polarity_is_a_panel_switch(self):
+        for name in ("elektron_model_samples.yaml", "elektron_model_cycles.yaml"):
+            with self.subTest(device=name):
+                device = DeviceDefinition.model_validate(load_raw(ROOT / "devices" / name))
+                setting = {s.id: s for s in device.configurable_settings}["out_pol"]
+                self.assertEqual(setting.label, "OUT POL")
+                self.assertEqual(setting.options, ["STD", "INV"])
+                self.assertEqual(setting.affects, ["midi_out_thru"])
+                self.assertIn("Type A", setting.notes)
+                self.assertIn("Type B", setting.notes)
+
 
 class RepositoryDataTests(unittest.TestCase):
     def test_inventory_validates_and_points_at_a_real_setup(self):

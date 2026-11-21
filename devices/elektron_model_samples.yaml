@@ -35,7 +35,7 @@ ports:
     signal: "midi"
     connector: "trs_3_5"
     level: "midi_current_loop"
-    notes: "One 3.5 mm TRS jack whose job is a MENU SETTING, not a fixed hardware thru: OUT/THRU selects OUT or THRU (THRU duplicates what arrives at MIDI IN for chaining), and OUT POL selects STD (Type A) or INV (Type B). Both are declared as configurable settings - the active choice belongs in studio_state.yaml. Sending is gated by OUT TO (OFF / MID / USB / M+U)."
+    notes: "One 3.5 mm TRS jack whose job is a MENU SETTING, not a fixed hardware thru: OUT/THRU selects OUT or THRU (THRU duplicates what arrives at MIDI IN for chaining), and OUT POL selects STD (Type A) or INV (Type B). Both are declared as configurable settings - the active choice belongs in the setup. Sending is gated by OUT TO (OFF / MID / USB / M+U)."
 
   - id: "main_out_l"
     label: "MAIN OUT L"
@@ -242,6 +242,7 @@ configurable_settings:
     notes: "Send destination. M+U slows USB transfer down to the maximum MIDI DIN speed, which makes large SDS/SysEx transfers crawl. Factory default not stated."
 
   - id: "out_pol"
+    label: "OUT POL"
     menu_path: "SETTINGS > MIDI > PORTS > OUT POL"
     kind: "enum"
     options: ["STD", "INV"]

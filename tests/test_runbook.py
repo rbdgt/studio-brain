@@ -90,7 +90,7 @@ CONNECTIONS = [
     {"id": "audio_4", "signal": "audio", "from": "samples_1.main_out_r", "to": "l6max_1.input_7_r", "cable": "TRS 1/4 (balanced) 3 m"},
     {"id": "audio_5", "signal": "audio", "from": "nord_modular_rack_1.out_1", "to": "l6max_1.input_1", "cable": "TS 1/4 5 m"},
     {"id": "audio_6", "signal": "audio", "from": "nord_modular_rack_1.out_2", "to": "l6max_1.input_2", "cable": "TS 1/4 5 m"},
-    {"id": "midi_1", "signal": "midi", "from": "nord_modular_rack_1.midi_out", "to": "cycles_1.midi_in", "cable": "5-pin DIN ↔ 3.5 mm TRS Type A adapter"},
+    {"id": "midi_1", "signal": "midi", "from": "nord_modular_rack_1.midi_out", "to": "cycles_1.midi_in", "cable": "MIDI Type A adapter"},
     {"id": "midi_2", "signal": "midi", "from": "cycles_1.midi_out_thru", "to": "samples_1.midi_in", "cable": "3.5 mm TRS stereo 1 m"},
     {"id": "midi_3", "signal": "midi", "from": "samples_1.midi_out_thru", "to": "l6max_1.midi_in", "cable": "3.5 mm TRS stereo 2 m"},
 ]
@@ -236,9 +236,9 @@ class RunbookTests(unittest.TestCase):
         self.assertIn("· ≈ EUR 332", self.markdown)
 
     def test_an_adapter_is_one_object_with_one_name(self):
-        self.assertIn("| 5-pin DIN ↔ 3.5 mm TRS Type A adapter | 1 × — | — |", self.markdown)
+        self.assertIn("| MIDI Type A adapter | 1 × — | — |", self.markdown)
         self.assertNotIn(" to 5-pin DIN", self.markdown)
-        self.assertNotIn("DIN to 3.5 mm", self.markdown)
+        self.assertNotIn("5-pin DIN", self.markdown)
 
     def test_patch_steps_are_checkboxes_not_numbers(self):
         section = self.markdown.split("## 2. Connect it in this order", 1)[1].split("## 3.", 1)[0]
@@ -495,8 +495,12 @@ class RouterCardTests(unittest.TestCase):
         self.assertNotIn("(can be Master)", render_html(self.book))
 
     def test_one_adapter_object_written_once(self):
-        self.assertIn("| 5-pin DIN ↔ 3.5 mm TRS Type A adapter | 2 × — | — |", self.markdown)
+        self.assertIn("| MIDI Type A adapter | 2 × — | — |", self.markdown)
         self.assertNotIn(" to 5-pin DIN", self.markdown)
+
+    def test_the_samples_out_polarity_is_recorded_as_std(self):
+        card = self.markdown.split("### Model:Samples", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("| OUT POL | `STD` |", card)
 
     def test_the_midi_matrix_channel_lines_up_with_the_audio_matrix(self):
         card = render_html(self.book).split("<h3>Octatrack MKII", 1)[1].split("<h3>Model:Samples", 1)[0]

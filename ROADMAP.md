@@ -18,7 +18,7 @@ Both read the same three layers and are judged by the same validator, so a human
 - `validation.py`: one read-only cross-layer validator (CLI + JSON), with a channel map and acquisitions.
 - `server.py`: 7 read-only MCP tools on top of the same functions.
 - `builder.py` + `app.py`: a device-class builder that is round-trip safe.
-- `tests/`: 232 stdlib tests (part filters, port lanes, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, the field-guide contract, price rules, class hygiene, schema freshness + schema links).
+- `tests/`: 234 stdlib tests (part filters, port lanes, paired ranges, builder round-trip, controller maps, session handoff, live seam, every validator finding, the field-guide contract, price rules, class hygiene, schema freshness + schema links).
 - Generated schemas in `schemas/`; every YAML points at one on line 1.
 - A generated sample setup guide in `runbooks/example_desk.{md,html}` - the format reference, regenerated rather than hand-edited.
 
