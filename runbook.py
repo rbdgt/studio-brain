@@ -1014,6 +1014,14 @@ def _colgroup(count: int, widths: Optional[tuple[float, ...]] = None) -> str:
     return "<colgroup>" + "".join(f'<col style="width:{width:g}%">' for width in chosen) + "</colgroup>"
 
 
+def _matrix_widths(count: int) -> tuple[float, ...]:
+    """Lane column first (28%), the rest split evenly, so a narrow matrix lines up with a wide one."""
+    if count <= 1:
+        return (100.0,)
+    share = round(72 / (count - 1), 2)
+    return (28.0,) + (share,) * (count - 1)
+
+
 def _html_table(
     headers: list[str],
     rows: list[list[str]],
@@ -1327,7 +1335,7 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
                 for lane, cells in group.matrix.rows:
                     rows.append([esc(lane)] + [f"<code>{esc(cell)}</code>" if cell else "" for cell in cells])
                 headers = [esc(_lane_header(group.title))] + [esc(column) for column in columns]
-                out.extend(_html_table(headers, rows, css="matrix"))
+                out.extend(_html_table(headers, rows, css="matrix", widths=_matrix_widths(len(headers))))
         if card.leave:
             add(f'<p class="muted">Leave as is: {esc(", ".join(card.leave))}</p>')
         if card.floating:

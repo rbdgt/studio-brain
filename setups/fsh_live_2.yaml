@@ -259,9 +259,9 @@ connections:
   # --- MIDI / clock
   - { id: "midi_1", signal: "midi", from: "octatrack_1.midi_out", to: "h4midi_1.din_in_1", cable: "5-pin DIN" }
   - { id: "midi_2", signal: "midi", from: "drehbank_1.midi_out_thru_merge", to: "h4midi_1.din_in_2", cable: "5-pin DIN" }
-  - { id: "midi_3", signal: "midi", from: "h4midi_1.din_out_1", to: "samples_1.midi_in", cable: "5-pin DIN to 3.5 mm TRS Type A adapter" }
+  - { id: "midi_3", signal: "midi", from: "h4midi_1.din_out_1", to: "samples_1.midi_in", cable: "5-pin DIN ↔ 3.5 mm TRS Type A adapter" }
   - { id: "midi_4", signal: "midi", from: "h4midi_1.din_out_2", to: "octatrack_1.midi_in", cable: "5-pin DIN" }
-  - { id: "midi_5", signal: "midi", from: "samples_1.midi_out_thru", to: "nord_modular_rack_1.midi_in", cable: "3.5 mm TRS Type A adapter to 5-pin DIN" }
+  - { id: "midi_5", signal: "midi", from: "samples_1.midi_out_thru", to: "nord_modular_rack_1.midi_in", cable: "5-pin DIN ↔ 3.5 mm TRS Type A adapter" }
 
   # --- USB: the MPC hosts the H4MIDI WC, so clock reaches it as a virtual port
   - { id: "usb_1", signal: "usb_data", from: "mpc_1.usb_a", to: "h4midi_1.usb_c", cable: "USB-C to USB-A cable", notes: "MPC is the host; the H4MIDI WC is also powered from this link (318 mW), so no PSU is needed for it." }

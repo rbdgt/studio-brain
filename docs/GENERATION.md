@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 228 tests
+python -m unittest discover -s tests -v          # 232 tests
 ```
 
 ## 1. Quick reference
@@ -198,8 +198,11 @@ The sheet is a **field guide**, not a state dump: assume the person knows the ge
    `CD`), then the last menu segment, then the id.
 
 Every HTML table gets a column grid keyed by its column count, so two tables with the same number of columns share
-their column boundaries across the document (`Total` under `Price`, Appendix A aligned with Appendix B). Roles in the
-setups are kept short on purpose so a row stays on one line.
+their column boundaries across the document (`Total` under `Price`, Appendix A aligned with Appendix B). Matrices use
+their own family - the lane column is pinned to 28% and the remaining columns split the rest - so a two-column MIDI
+matrix lines up with a five-column audio matrix. Roles in the setups are kept short on purpose so a row stays on one
+line, and a cable or adapter is named once as an object (`5-pin DIN ↔ 3.5 mm TRS Type A adapter`), never once per
+direction.
 
 Prices are **two-tier** and never invented:
 

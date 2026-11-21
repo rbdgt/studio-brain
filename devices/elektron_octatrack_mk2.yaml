@@ -235,7 +235,7 @@ parts:
   - { id: "t5", label: "Audio Track 5", kind: "audio_track" }
   - { id: "t6", label: "Audio Track 6", kind: "audio_track" }
   - { id: "t7", label: "Audio Track 7", kind: "audio_track" }
-  - { id: "t8", label: "Audio Track 8 (can be Master)", kind: "audio_track" }
+  - { id: "t8", label: "Audio Track 8", kind: "audio_track" }
   - { id: "m1", label: "MIDI Track 1", kind: "midi_track" }
   - { id: "m2", label: "MIDI Track 2", kind: "midi_track" }
   - { id: "m3", label: "MIDI Track 3", kind: "midi_track" }

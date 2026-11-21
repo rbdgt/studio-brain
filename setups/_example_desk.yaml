@@ -70,7 +70,7 @@ costs:
   cables:
     "TRS 1/4 (balanced) 3 m": 8
     "TS 1/4 5 m": 6
-    "DIN-5 to 3.5 mm TRS Type A adapter": 12
+    "5-pin DIN ↔ 3.5 mm TRS Type A adapter": 12
 connections:
 - id: audio_1
   signal: audio
@@ -106,7 +106,7 @@ connections:
   signal: midi
   from: nord_modular_rack_1.midi_out
   to: cycles_1.midi_in
-  cable: DIN-5 to 3.5 mm TRS Type A adapter
+  cable: 5-pin DIN ↔ 3.5 mm TRS Type A adapter
 - id: midi_2
   signal: midi
   from: cycles_1.midi_out_thru

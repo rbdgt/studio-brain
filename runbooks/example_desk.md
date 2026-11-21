@@ -19,13 +19,13 @@ Format sample - four units, one clock master, audio into a mixer.
 | TS 1/4 5 m | 2 × EUR 6 | EUR 12 |
 | 3.5 mm TRS stereo 1 m | 1 × — | — |
 | 3.5 mm TRS stereo 2 m | 1 × — | — |
-| DIN-5 to 3.5 mm TRS Type A adapter | 1 × EUR 12 | EUR 12 |
+| 5-pin DIN ↔ 3.5 mm TRS Type A adapter | 1 × EUR 12 | EUR 12 |
 
 **Rig total ≈ EUR 56** — cables EUR 56 · 6 of 9 lines unpriced
 
 ## 2. Connect it in this order
 
-- [ ] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN — DIN-5 to 3.5 mm TRS Type A adapter
+- [ ] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN — 5-pin DIN ↔ 3.5 mm TRS Type A adapter
 - [ ] Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN — 3.5 mm TRS stereo 1 m
 - [ ] Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN — 3.5 mm TRS stereo 2 m
 - [ ] Nord Modular (rack) OUT 1 → ZOOM L6max INPUT 1 (XLR/TRS combo) — TS 1/4 5 m
