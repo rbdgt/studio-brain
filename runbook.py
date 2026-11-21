@@ -172,7 +172,7 @@ class Runbook:
     header_total: str
     patch: list[PatchStep]
     cards: list[Card]
-    channel_plan: list[tuple[str, str, str, str]]
+    channel_plan: list[tuple[str, str, str]]
     controls: list[ControlLine]
     power: list[tuple[str, str, str, str]]
     quick_check: list[str]
@@ -743,10 +743,10 @@ def _power_rows(
 
 def _channel_rows(
     setup: SetupConfiguration, units: dict[str, InventoryUnit], devices: dict[str, DeviceDefinition], names: Names
-) -> list[tuple[str, str, str, str]]:
-    """One row per channel: who answers it, who sends on it, and whether two units answer."""
+) -> list[tuple[str, str, str]]:
+    """Who answers each channel. Send-only settings stay on their machine card (and in appendix C
+    for controllers): a send cannot collide with anything, so it does not belong in a receive map."""
     answers: dict[str, list[str]] = {}
-    sends: dict[str, list[str]] = {}
     for participant in setup.participants:
         unit = units.get(participant.unit_id)
         device = devices.get(unit.device_id) if unit is not None else None
@@ -754,33 +754,26 @@ def _channel_rows(
             continue
         resolved = resolved_settings(device, participant)
         for part_setting in device.part_settings:
-            if part_setting.kind != "channel":
+            if part_setting.kind != "channel" or part_setting.direction == "out":
                 continue
-            bucket = sends if part_setting.direction == "out" else answers
             for part in device.parts:
                 if part_setting.parts and part.id not in part_setting.parts:
                     continue
                 token = str(resolved.get(f"{part.id}.{part_setting.id}", "")).strip()
                 if token.isdigit():
-                    bucket.setdefault(token, []).append(names.part(participant.unit_id, part))
+                    answers.setdefault(token, []).append(names.part(participant.unit_id, part))
         for setting in device.configurable_settings:
             if setting.kind != "channel" and setting.unit != "channel":
                 continue
-            bucket = sends if setting.direction == "out" else answers
+            if setting.direction == "out":
+                continue
             token = str(resolved.get(setting.id, "")).strip()
             if token.isdigit():
-                bucket.setdefault(token, []).append(f"{names.unit(participant.unit_id)} ({_label(setting)})")
-    rows: list[tuple[str, str, str, str]] = []
-    for channel in sorted(set(answers) | set(sends), key=int):
-        answering = answers.get(channel, [])
-        rows.append(
-            (
-                channel,
-                ", ".join(answering),
-                ", ".join(sends.get(channel, [])),
-                "layering" if len(answering) > 1 else "",
-            )
-        )
+                answers.setdefault(token, []).append(f"{names.unit(participant.unit_id)} ({_label(setting)})")
+    rows: list[tuple[str, str, str]] = []
+    for channel in sorted(answers, key=int):
+        answering = answers[channel]
+        rows.append((channel, ", ".join(answering), "layering" if len(answering) > 1 else ""))
     return rows
 
 
@@ -920,10 +913,12 @@ def _markdown_appendices(book: Runbook) -> list[str]:
     add("## Appendix B — Channel plan")
     add("")
     if book.channel_plan:
-        add("| Channel | Answers | Sends | Note |")
-        add("| :---: | :--- | :--- | :--- |")
-        for channel, answering, sending, note in book.channel_plan:
-            add(f"| {channel} | {answering} | {sending} | {note} |")
+        add("| Channel | Answers | Note |")
+        add("| :---: | :--- | :--- |")
+        for channel, answering, note in book.channel_plan:
+            add(f"| {channel} | {answering} | {note} |")
+        add("")
+        add("_Only channels something listens on are listed - a send cannot collide. Send-only channels sit on the machine cards; controller sends are in appendix C._")
     else:
         add("No channel-carrying lane is set in this rig.")
     add("")
@@ -1197,10 +1192,14 @@ def _html_appendices(book: Runbook) -> list[str]:
     add("<h2>Appendix B — Channel plan</h2>")
     if book.channel_plan:
         plan_rows = [
-            [esc(channel), esc(answering), esc(sending), esc(note)]
-            for channel, answering, sending, note in book.channel_plan
+            [esc(channel), esc(answering), esc(note)]
+            for channel, answering, note in book.channel_plan
         ]
-        out.extend(_html_table(["Channel", "Answers", "Sends", "Note"], plan_rows, numeric=(0,)))
+        out.extend(_html_table(["Channel", "Answers", "Note"], plan_rows, numeric=(0,), widths=(13, 63, 24)))
+        add(
+            '<p class="small">Only channels something listens on are listed - a send cannot collide. '
+            "Send-only channels sit on the machine cards; controller sends are in appendix C.</p>"
+        )
     else:
         add('<p class="small">No channel-carrying lane is set in this rig.</p>')
     if book.controls:

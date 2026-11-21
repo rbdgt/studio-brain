@@ -221,11 +221,11 @@ A paid price wins; otherwise an in-production model shows its MSRP, a discontinu
 many lines are still unpriced; with no prices at all it prints "No prices recorded yet."
 
 Appendices carry the reference load: **A** power and adapters in one notation - volts/amps first, the supply model in
-brackets (`12 V DC / 2 A (Elektron PSU-3c)`), polarity and the `unit_id` for YAML cross-reference; **B** channel plan
-split into **answers** and **sends**, because an Octatrack MIDI track sends on its channel and never answers it;
-**C** controller maps, two columns per bank; **D** troubleshooting (a two-minute check, then faults, then a separate
-"legal, deliberate" block for info findings); **E** setup notes and provenance. `--no-appendices` prints sections 1-3
-only.
+brackets (`12 V DC / 2 A (Elektron PSU-3c)`), polarity and the `unit_id` for YAML cross-reference; **B** channel plan,
+a *receive* map - who answers each channel (send-only lanes stay on their machine card, controller sends in appendix
+C, because a send cannot collide); **C** controller maps, two columns per bank; **D** troubleshooting (a two-minute
+check, then faults, then a separate "legal, deliberate" block for info findings); **E** setup notes and provenance.
+`--no-appendices` prints sections 1-3 only.
 
 Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF library is involved.
 

@@ -149,21 +149,23 @@ _Not set and no documented default: MIDI Clock Sync._
 
 ## Appendix B — Channel plan
 
-| Channel | Answers | Sends | Note |
-| :---: | :--- | :--- | :--- |
-| 1 | Nord Modular (rack) Slot A, Model:Cycles Track 1 |  | layering |
-| 2 | Nord Modular (rack) Slot B, Model:Cycles Track 2 |  | layering |
-| 3 | Nord Modular (rack) Slot C, Model:Cycles Track 3 |  | layering |
-| 4 | Nord Modular (rack) Slot D, Model:Cycles Track 4 |  | layering |
-| 5 | Model:Cycles Track 5 |  |  |
-| 6 | Model:Cycles Track 6 |  |  |
-| 7 | Model:Samples Track 1 |  |  |
-| 8 | Model:Samples Track 2 |  |  |
-| 9 | Model:Samples Track 3 |  |  |
-| 10 | Model:Samples Track 4 |  |  |
-| 11 | Model:Samples Track 5 |  |  |
-| 12 | Model:Samples Track 6 |  |  |
-| 16 | ZOOM L6max (MIDI Channel) |  |  |
+| Channel | Answers | Note |
+| :---: | :--- | :--- |
+| 1 | Nord Modular (rack) Slot A, Model:Cycles Track 1 | layering |
+| 2 | Nord Modular (rack) Slot B, Model:Cycles Track 2 | layering |
+| 3 | Nord Modular (rack) Slot C, Model:Cycles Track 3 | layering |
+| 4 | Nord Modular (rack) Slot D, Model:Cycles Track 4 | layering |
+| 5 | Model:Cycles Track 5 |  |
+| 6 | Model:Cycles Track 6 |  |
+| 7 | Model:Samples Track 1 |  |
+| 8 | Model:Samples Track 2 |  |
+| 9 | Model:Samples Track 3 |  |
+| 10 | Model:Samples Track 4 |  |
+| 11 | Model:Samples Track 5 |  |
+| 12 | Model:Samples Track 6 |  |
+| 16 | ZOOM L6max (MIDI Channel) |  |
+
+_Only channels something listens on are listed - a send cannot collide. Send-only channels sit on the machine cards; controller sends are in appendix C._
 
 ## Appendix D — Troubleshooting
 

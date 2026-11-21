@@ -506,14 +506,15 @@ class RouterCardTests(unittest.TestCase):
         card = render_html(self.book).split("<h3>Octatrack MKII", 1)[1].split("<h3>Model:Samples", 1)[0]
         self.assertGreaterEqual(card.count('<col style="width:28%">'), 2, "both matrices start their lane column at 28%")
 
-    def test_midi_track_channels_are_sends_not_answers(self):
+    def test_the_channel_plan_lists_listeners_only(self):
         plan = self.markdown.split("## Appendix B — Channel plan", 1)[1].split("## Appendix C", 1)[0]
+        self.assertIn("| Channel | Answers | Note |", plan)
         row = next(line for line in plan.splitlines() if line.startswith("| 9 |"))
         cells = [cell.strip() for cell in row.strip("|").split("|")]
         self.assertEqual(cells[0], "9")
-        self.assertNotIn("MIDI Track", cells[1], "a MIDI track does not answer its channel")
-        self.assertIn("Octatrack MKII MIDI Track 1", cells[2])
-        self.assertIn("Nord Modular (rack) Slot A", cells[1])
+        self.assertEqual(cells[1], "Nord Modular (rack) Slot A")
+        self.assertNotIn("MIDI Track", plan, "a send belongs on the machine card, not in a receive map")
+        self.assertIn("Only channels something listens on are listed", plan)
 
     def test_the_octatrack_card_names_the_channel_and_covers_all_tracks(self):
         section = self.markdown.split("### Octatrack MKII", 1)[1].split("\n### ", 1)[0]
