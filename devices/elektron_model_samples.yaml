@@ -281,7 +281,7 @@ configurable_settings:
     notes: "INT = knobs affect only the unit and send nothing; I+E = knobs also send MIDI. Factory default not stated."
 
   - id: "auto_channel"
-    menu_path: "SETTINGS > MIDI > IN CHAN > AUTO IN"
+    menu_path: "SETTINGS > MIDI > IN CHAN > AUTO"
     kind: "int"
     minimum: 1
     maximum: 16

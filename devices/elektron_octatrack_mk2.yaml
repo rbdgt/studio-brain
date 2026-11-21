@@ -291,7 +291,7 @@ part_settings:
 
 configurable_settings:
   - id: "auto_channel"
-    menu_path: "PROJECT > MIDI > CHANNELS > AUTO CHANNEL"
+    menu_path: "PROJECT > MIDI > CHANNELS > AUTO"
     kind: "channel"
     affects: ["midi_in"]
     source: "manual"
