@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "iCON ProAudio"
+  model: "QCon Pro XS"
+  category:
+    - "midi_controller"
+    - "daw_controller"
+  manual_ref: "manuals/icon_qcon_pro_xs.md"
+
+ports:
+  - id: "usb_to_computer"
+    label: "USB"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "USB connector (standard type) to the Mac/PC; also the link to the host when the XS is used as an expansion unit."
+
+  - id: "dc_in"
+    label: "DC IN"
+    dir: "in"
+    signal: "power"
+    connector: "barrel_dc"
+    level: null
+    notes: "12 V / 2.5 A adapter input; current consumption is 2 A or less."
+
+power:
+  source: "external_adapter"
+  dc_voltage_v: 12
+  dc_current_ma: 2500
+  included_psu: "12V/2.5A adapter"
+  consumption_w: "2 A or less at 12 V"
+  notes: "Manual specification: 12 V / 2.5 A, 2 A or less; 4.09 kg; 309 x 416 x 188 mm."
+
+capabilities:
+  multitimbral_parts: 1
+  tags:
+    - "daw_controller"
+    - "usb_midi"
+    - "expansion_unit"
+  architecture_summary: "USB MIDI DAW control surface and QCon Pro X expansion unit with motorized faders, encoders and buttons; Mackie Control/HUI or iMap User-Defined messages. No audio path."
+
+control_surface:
+  paradigm: "encoder_and_screen"
+  display: "small_monochrome_lcd"
+  tactile_inputs:
+    keys_or_pads: "none"
+    aftertouch: false
+    performance_controls:
+      - "motorized faders"
+      - "rotary encoders"
+      - "jog wheel"
+  dedicated_hands_on:
+    - "motorized faders"
+    - "rotary encoders"
+    - "jog wheel"
+  shift_or_menu_buried:
+    - "DAW mode"
+    - "iMap"
+  ergonomic_notes:
+    - "Adds channel strips to a QCon Pro X, or works standalone over USB."
+    - "The manual documents no pedal jacks, DIN MIDI or audio ports on the XS."
+
+configurable_settings:
+  - id: "daw_protocol"
+    label: "DAW Protocol"
+    kind: "enum"
+    options:
+      - "Mackie Control"
+      - "HUI"
+    affects:
+      - "daw_control"
+    source: "manual"
+    notes: "Selected per DAW; factory default not stated."
+
+quirks_and_gotchas:
+  - "The QCon Pro XS is the expansion unit for the QCon Pro X; it can also run standalone over USB."
+  - "It has no audio path, no 5-pin DIN MIDI, no pedal jacks and no MIDI clock documented; it cannot forward or close a MIDI loop."
+  - "The supplied 12 V / 2.5 A adapter is required; current consumption is 2 A or less."
+  - "iMap sets the DAW protocol and User-Defined MIDI messages; a power cycle is required after sending a configuration."

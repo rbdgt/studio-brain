@@ -15,9 +15,10 @@ python runbook.py --setup fsh_live --out D:\print   # another directory, same fi
   list with unit and line totals, the patch order in human names (one checkbox per cable), then one configuration
   card per device (the router is a card too). Appendices A-E carry the reference: power and adapters, channel plan,
   controller maps (two columns per bank), troubleshooting, rig notes.
-- **Prices are two-tier.** What a machine cost is `price_paid_eur` on its inventory unit; a model you do not own
-  shows `economics.msrp_eur` (in production) or `typical_used_range_eur` (discontinued); cable prices live in the
-  rig's `costs:` block. Unknown lines print `—` and are counted as unpriced - never guessed.
+- **Prices are two-tier.** What a machine cost is `price_paid_eur` (+ `price_extra_eur` for repairs, both shown on the
+  row and added to the total) on its inventory unit; a model you do not own shows `economics.msrp_eur` (in production)
+  or `typical_used_range_eur` (discontinued); cable prices live in the rig's `costs:` block. Unknown lines print `—`
+  and are counted as unpriced - never guessed.
 
 - **Derived, never stored.** A sheet is one command away from `setups/<setup_id>.yaml`, so git ignores the real
   rigs' sheets. Regenerate instead of committing them; if you need something durable, print the HTML to PDF.

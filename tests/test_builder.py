@@ -104,7 +104,12 @@ def form_from(document: dict) -> dict:
             "solves_problems": econ.get("solves_problems") or [],
             "market_status": econ.get("market_status", "in_production"),
             "price_tier": econ.get("price_tier") or None,
+            "msrp_eur": econ.get("msrp_eur"),
             "typical_used_range_eur": list(used) if used[1] else None,
+            "price_source": econ.get("price_source") or None,
+            "price_checked": econ.get("price_checked") or None,
+            "price_basis": econ.get("price_basis") or None,
+            "price_sample": econ.get("price_sample"),
         }
         if econ is not None
         else None,

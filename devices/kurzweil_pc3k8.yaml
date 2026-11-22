@@ -1,0 +1,221 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "Kurzweil"
+  model: "PC3K8"
+  category:
+    - "synthesizer"
+    - "digital"
+    - "workstation"
+  manual_ref: "manuals/kurzweil_pc3.md"
+
+ports:
+  - id: "main_out_l"
+    label: "MAIN LEFT"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Balanced 1/4-inch TRS; +21 dBu maximum, 400 ohm balanced source. Use Main Left alone for mono."
+
+  - id: "main_out_r"
+    label: "MAIN RIGHT"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Balanced 1/4-inch TRS main right."
+
+  - id: "aux_out_l"
+    label: "AUX LEFT"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Balanced 1/4-inch TRS auxiliary output; can duplicate Main in Master mode."
+
+  - id: "aux_out_r"
+    label: "AUX RIGHT"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Balanced 1/4-inch TRS auxiliary right."
+
+  - id: "phones"
+    label: "HEADPHONES"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Stereo 1/4-inch headphone jack; 8 Vrms maximum, 47 ohm source."
+
+  - id: "digital_out"
+    label: "DIGITAL OUT"
+    dir: "out"
+    signal: "spdif"
+    connector: "rca"
+    level: "digital"
+    notes: "75-ohm coaxial S/PDIF output; sample rate is set in Master mode."
+
+  - id: "sync_in"
+    label: "SYNC IN"
+    dir: "in"
+    signal: "clock"
+    connector: "rca"
+    level: "digital"
+    notes: "S/PDIF clock reference only; no audio is received. Not a word-clock input."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "5-pin DIN; basic channel power-up default is 1."
+
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Sends notes, controllers, program changes and SysEx."
+
+  - id: "midi_thru"
+    label: "MIDI THRU"
+    dir: "passive_thru"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Hardware THRU, switchable on the rear panel to act as a second MIDI OUT."
+
+  - id: "switch_pedal_1"
+    label: "SWITCH PEDAL 1"
+    dir: "in"
+    signal: "gate"
+    connector: "ts_1_4"
+    level: null
+    notes: "1/4-inch tip-sleeve switch pedal; default CC64 Sustain."
+
+  - id: "switch_pedal_2"
+    label: "SWITCH PEDAL 2"
+    dir: "in"
+    signal: "gate"
+    connector: "ts_1_4"
+    level: null
+    notes: "1/4-inch tip-sleeve switch pedal; default CC66 Sostenuto."
+
+  - id: "switch_pedal_3"
+    label: "SWITCH PEDAL 3"
+    dir: "in"
+    signal: "gate"
+    connector: "ts_1_4"
+    level: null
+    notes: "1/4-inch tip-sleeve switch pedal; default CC67 Soft."
+
+  - id: "cc_pedal_1"
+    label: "CC PEDAL 1"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: null
+    notes: "1/4-inch TRS continuous pedal, 10 kOhm linear taper; default CC11 Expression."
+
+  - id: "cc_pedal_2"
+    label: "CC PEDAL 2"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: null
+    notes: "1/4-inch TRS continuous pedal; default CC4 Foot Pedal."
+
+  - id: "breath"
+    label: "BREATH"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_3_5"
+    level: null
+    notes: "3.5 mm breath-controller jack; sends CC2 by default and is reprogrammable."
+
+  - id: "usb_storage"
+    label: "USB STORAGE"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_a"
+    level: "digital"
+    notes: "USB Type A storage port for a thumb drive; supplies at most 100 mA, so high-power drives are rejected."
+
+  - id: "usb_computer"
+    label: "USB COMPUTER"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "USB Type B for USB MIDI or file transfer to a computer. USB MIDI is temporarily disabled while USB storage mode is active."
+
+power:
+  source: "internal_psu"
+  mains_voltage: "100/120/230/240 V AC, 50-60 Hz (rear selector)"
+  consumption_w: "25 W typical"
+  notes: "Internal supply; 0.5 A max at 120 V, 0.25 A at 240 V. Rear voltage selector is set for the local mains."
+
+capabilities:
+  multitimbral_parts: 16
+  architecture_summary: "VAST synthesis workstation with 16-zone setups, KB3 organ modeling, effects and a sequencer. Four balanced main/aux outputs plus S/PDIF; no audio input is documented."
+  tags:
+    - "vast_synthesis"
+    - "workstation"
+    - "multitimbral"
+    - "digital"
+
+control_surface:
+  paradigm: "encoder_and_screen"
+  tactile_inputs:
+    keys_or_pads: "88 keys"
+    aftertouch: true
+    performance_controls: []
+  ergonomic_notes:
+    - "The PC3K8 is the 88-key member of the PC3K family and adds sample loading and a USB storage port."
+
+midi_and_sync:
+  midi_channels: "1-16 (16 zones)"
+  clock_rx: true
+  clock_tx: true
+  midi_thru_mode: "switchable_out_thru"
+  program_change_rx: true
+  key_parameters: []
+
+configurable_settings:
+  - id: "midi_channel"
+    label: "MIDI Channel"
+    menu_path: "MIDI > Basic Channel"
+    kind: "int"
+    minimum: 1
+    maximum: 16
+    default: "1"
+    affects:
+      - "note_reception"
+      - "program_change"
+    source: "manual"
+    notes: "The power-up basic channel is 1; zone channels are set per setup."
+
+  - id: "local_control"
+    label: "Local"
+    menu_path: "MIDI > Local"
+    kind: "bool"
+    affects:
+      - "note_reception"
+      - "note_transmission"
+    source: "manual"
+    notes: "Listed in the implementation chart; factory default not stated."
+
+quirks_and_gotchas:
+  - "The MIDI THRU jack is switchable to a second MIDI OUT; leaving it in THRU in a chain can close a loop if a downstream device echoes back."
+  - "Sync In is S/PDIF clock only and is NOT a word-clock input; it does not receive audio."
+  - "The ribbon jack is a modular connector for the Kurzweil Ribbon Controller only, so it is not modelled as a Port."
+  - "The PC3K8 has a USB Type A storage port (max 100 mA) and a USB Type B computer port; USB MIDI is temporarily disabled while USB storage mode is active."
+  - "Switch pedals are 1/4-inch TS and continuous pedals are 1/4-inch TRS; the defaults are CC64/66/67 and CC11/4, programmable per zone."
+  - "No audio inputs are documented; the digital output is RCA S/PDIF."
+

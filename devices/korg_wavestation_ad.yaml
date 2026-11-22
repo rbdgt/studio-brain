@@ -1,0 +1,265 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "Korg"
+  model: "Wavestation A/D"
+  category:
+    - "synthesizer"
+    - "digital"
+    - "vector_synthesis"
+  manual_ref: "manuals/korg_wavestation.md"
+
+ports:
+  - id: "analog_in_1"
+    label: "INPUT 1"
+    dir: "in"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Service manual page 2: 64x oversampling ADC, sensitivity Mic -40 dBu / Line -10 dBu / Pro +4 dBu, input impedance 47 kohm. Owner confirmed the rear jacks are 1/4-inch; the balanced pair is XLR."
+
+  - id: "analog_in_2"
+    label: "INPUT 2"
+    dir: "in"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Same input stage as INPUT 1; sensitivity and impedance from service manual page 2. Owner confirmed 1/4-inch rear jacks."
+
+  - id: "pedal_1"
+    label: "ASSIGNABLE PEDAL/SW 1"
+    dir: "in"
+    signal: "cv"
+    connector: "ts_1_4"
+    level: null
+    notes: "Owner confirmed 1/4-inch rear jack. Accepts a footswitch or expression pedal; the function is assigned on the FOOT PEDAL ASSIGN page. The service manual gives no signal-level specification."
+
+  - id: "pedal_2"
+    label: "ASSIGNABLE PEDAL/SW 2"
+    dir: "in"
+    signal: "cv"
+    connector: "ts_1_4"
+    level: null
+    notes: "Owner confirmed 1/4-inch rear jack. Same assignment options as PEDAL/SW 1."
+
+  - id: "main_out_l"
+    label: "OUTPUT 1/L"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Unbalanced main output pair; the service manual lists 1/L and 2/R separately from the Balanced pair."
+
+  - id: "main_out_r"
+    label: "OUTPUT 2/R"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Unbalanced main output pair."
+
+  - id: "balanced_out_l"
+    label: "BALANCED OUTPUT 1/L"
+    dir: "out"
+    signal: "audio"
+    connector: "xlr"
+    level: null
+    notes: "Owner confirmed the balanced pair is XLR."
+
+  - id: "balanced_out_r"
+    label: "BALANCED OUTPUT 2/R"
+    dir: "out"
+    signal: "audio"
+    connector: "xlr"
+    level: null
+    notes: "Owner confirmed the balanced pair is XLR."
+
+  - id: "aux_out_3"
+    label: "OUTPUT 3"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Auxiliary output; patches can be routed here instead of the 1/2 bus."
+
+  - id: "aux_out_4"
+    label: "OUTPUT 4"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Auxiliary output; patches can be routed here instead of the 1/2 bus."
+
+  - id: "phones"
+    label: "PHONES"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Headphone jack; the service manual lists it separately from the line outputs."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Receives notes, controllers and SysEx; default channel 16."
+
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Sends notes, controllers, program changes and SysEx."
+
+  - id: "midi_thru"
+    label: "MIDI THRU"
+    dir: "passive_thru"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Hardware copy of MIDI IN."
+
+power:
+  source: "internal_psu"
+  consumption_w: "12 W"
+  included_psu: "internal PSU (inlet socket)"
+  notes: "Service manual page 2: 12 W, 430 (W) x 89 (H) x 406 (D) mm, 5.1 kg. Line voltage and inlet connector type are not stated."
+
+capabilities:
+  polyphony: 32
+  multitimbral_parts: 16
+  architecture_summary: "Advanced Vector Synthesis with 24-bit processing and a 19-bit DAC: 32 voices with individual filters, amps, LFOs and envelopes, 55 effect programs, and two analog inputs with 64x oversampling ADCs. 16-channel Multiset reception."
+  tags:
+    - "vector_synthesis"
+    - "wave_sequencing"
+    - "multitimbral"
+    - "digital"
+    - "analog_inputs"
+
+control_surface:
+  paradigm: "encoder_and_screen"
+  display: "small_monochrome_lcd"
+  tactile_inputs:
+    keys_or_pads: "none"
+    aftertouch: false
+    performance_controls:
+      - "joystick"
+      - "master volume"
+  dedicated_hands_on:
+    - "joystick"
+    - "master volume"
+  shift_or_menu_buried:
+    - "effects"
+    - "multiset"
+    - "analog input sensitivity"
+  ergonomic_notes:
+    - "Rack unit with a 64 x 240 back-lit LCD, data dial and soft-key menus; no keyboard."
+    - "The A/D adds two analog input channels and a separate balanced output pair to the shared Wavestation engine."
+
+midi_and_sync:
+  midi_channels: "1-16"
+  clock_rx: true
+  clock_tx: false
+  midi_thru_mode: "hardware_thru_jack"
+  program_change_rx: true
+  key_parameters: []
+
+port_settings:
+  - id: "sensitivity"
+    label: "Sensitivity"
+    ports:
+      - "analog_in_1"
+      - "analog_in_2"
+    kind: "enum"
+    options:
+      - "MIC -40 dBu"
+      - "LINE -10 dBu"
+      - "PRO +4 dBu"
+    affects:
+      - "analog_input_level"
+    source: "manual"
+    notes: "Service manual page 2 gives the three sensitivity ranges; the factory default and the menu location are not stated."
+
+configurable_settings:
+  - id: "midi_channel"
+    label: "MIDI Channel"
+    menu_path: "GLOBAL > MIDI Channel"
+    kind: "int"
+    minimum: 1
+    maximum: 16
+    default: "16"
+    affects:
+      - "note_reception"
+      - "program_change"
+      - "clock_reception"
+    source: "manual"
+    notes: "The implementation chart gives default 16, memorized."
+
+  - id: "wave_sequence_sync"
+    label: "Wave Sequence Sync"
+    menu_path: "GLOBAL > Wave Sequence Sync"
+    kind: "enum"
+    options:
+      - "INTERNAL"
+      - "MIDI"
+    default: "INTERNAL"
+    affects:
+      - "wave_sequence_clock"
+    source: "manual"
+    notes: "The Performance Notes describe changing INTERNAL to MIDI; INTERNAL is implied rather than printed as a factory default."
+
+  - id: "pedal_1_assign"
+    label: "Pedal 1"
+    menu_path: "FOOT PEDAL ASSIGN > Pedal 1"
+    kind: "enum"
+    options:
+      - "VOLUME"
+      - "MODULATION"
+      - "SUSTAIN"
+      - "PERF ADVANCE"
+      - "EFFECTS SWITCH"
+      - "OFF"
+    affects:
+      - "pedal_function"
+    source: "manual"
+    notes: "The service manual lists assignable footswitch/pedal 1 and 2; factory default not stated."
+
+  - id: "pedal_2_assign"
+    label: "Pedal 2"
+    menu_path: "FOOT PEDAL ASSIGN > Pedal 2"
+    kind: "enum"
+    options:
+      - "VOLUME"
+      - "MODULATION"
+      - "SUSTAIN"
+      - "PERF ADVANCE"
+      - "EFFECTS SWITCH"
+      - "OFF"
+    affects:
+      - "pedal_function"
+    source: "manual"
+    notes: "Factory default not stated."
+
+  - id: "local_control"
+    label: "Local"
+    menu_path: "GLOBAL > Local"
+    kind: "bool"
+    affects:
+      - "note_reception"
+      - "note_transmission"
+    source: "manual"
+    notes: "Listed in the implementation chart; factory default not stated."
+
+quirks_and_gotchas:
+  - "The service manual page 2 is the source for the A/D-specific I/O and power: Analog Inputs 1 and 2 (64x oversampling ADC, Mic -40 dBu / Line -10 dBu / Pro +4 dBu sensitivity, 47 kohm), outputs 1/L, 2/R, Balanced 1/L, 2/R, 3, 4 and headphones, 12 W, 430 x 89 x 406 mm, 5.1 kg. The shared Player's Guide covers the engine and MIDI."
+  - "The A/D has no keyboard; performance controllers are the joystick and master volume, with assignable footswitch/pedal 1 and 2."
+  - "Owner confirmed all rear A/D jacks are 1/4-inch; the balanced outputs are XLR. The service manual prints the electrical specification, not the jack types. A/D line voltage and inlet connector type remain unstated."
+  - "The service manual is a service document: schematics, parts lists and board layouts are not modelled; only the specification page and the shared Player's Guide are used."
+  - "MIDI clock is received, not transmitted. A downstream device that echoes clock or notes back into the chain can create a loop through the hardware THRU."
+  - "The implementation chart is dated Aug 1990 and is OCR-derived. Bank Select's controller number, any NRPN map and the full parameter CC map are not reliably legible; parameter editing is SysEx-based. Verify page 66 of the Player's Guide before relying on a CC row."
+  - "Per-part routing for the 16-channel Multiset is not detailed in the supplied Player's Guide; this class does not declare parts until the Reference Guide is available."
+

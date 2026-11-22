@@ -2,16 +2,16 @@
 
 Format sample - four units, one clock master, audio into a mixer.
 
-**Status:** 0 errors · 0 warnings · 11 notes · ≈ EUR 56
+**Status:** 0 errors · 0 warnings · 11 notes · ≈ EUR 921
 
 ## 1. What you need
 
 | Machine | Role | Price |
 | :--- | :--- | :--- |
-| Nord Modular (rack) | clock master / lead synth | — |
-| Model:Cycles | drums & percussion | — |
-| Model:Samples | samples & one-shots | — |
-| ZOOM L6max | mixer / monitor feed | — |
+| Nord Modular (rack) | clock master / lead synth | EUR 300 paid |
+| Model:Cycles | drums & percussion | EUR 195 paid |
+| Model:Samples | samples & one-shots | EUR 150 paid |
+| ZOOM L6max | mixer / monitor feed | EUR 220 paid |
 
 | Cable | Qty × price | Total |
 | :--- | :--- | :--- |
@@ -21,7 +21,7 @@ Format sample - four units, one clock master, audio into a mixer.
 | 3.5 mm TRS stereo 2 m | 1 × — | — |
 | MIDI Type A adapter | 1 × EUR 12 | EUR 12 |
 
-**Rig total ≈ EUR 56** — cables EUR 56 · 6 of 9 lines unpriced
+**Rig total ≈ EUR 921** — EUR 865 paid · cables EUR 56 · 2 of 9 lines unpriced
 
 ## 2. Connect it in this order
 
@@ -76,7 +76,7 @@ _Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL 
 | OUT TO | `MID` |
 | OUT/THRU | `THRU` |
 
-_Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV NOTE, RCV CC, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
+_Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV NOTE, RCV CC, ENCS, AUTO, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
 
 ### Model:Samples — samples & one-shots
 
@@ -107,7 +107,7 @@ _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV 
 | Track 5 | `11` |
 | Track 6 | `12` |
 
-_Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, RCV CC ON, ENCS, AUTO IN, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
+_Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, RCV CC ON, ENCS, AUTO, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
 
 ### ZOOM L6max — mixer / monitor feed
 

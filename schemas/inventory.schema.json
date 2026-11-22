@@ -76,6 +76,34 @@
           "description": "What this machine cost, once it is owned. Estimates belong to the class.",
           "title": "Price Paid Eur"
         },
+        "price_extra_eur": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Repairs, upgrades or other money spent on this unit after purchase (the sheet's Extra column).",
+          "title": "Price Extra Eur"
+        },
+        "price_paid_date": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}(-\\d{2}-\\d{2})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Purchase date as YYYY-MM-DD, or YYYY when the owner only recorded a year.",
+          "title": "Price Paid Date"
+        },
         "notes": {
           "anyOf": [
             {

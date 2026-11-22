@@ -10,3 +10,17 @@ __pycache__/
 !/runbooks/README.md
 !/runbooks/example_desk.md
 !/runbooks/example_desk.html
+# Pricing: proposals are derived, credentials and transient host state never commit.
+# The observation ledger, fx rates and query map ARE committed - that is the price history.
+/pricing/proposals/
+/pricing/secrets.env
+/pricing/state.json
+# The owner's collection export carries serial numbers and paid prices: never commit it.
+# Any filename containing "Synthcollection" is covered, not only today's export name.
+# Only the derived inventory facts (paid/extra/date) are committed.
+/docs/*Synthcollection*.csv
+/pricing/collection.proposal.yaml
+# Private serial-to-unit overrides: serials never enter the committed map.
+/pricing/collection_map.local.yaml
+# Scratch OCR probes in manuals/raw/ (real transcripts have no leading underscore).
+/manuals/raw/_*

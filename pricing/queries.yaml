@@ -1,0 +1,152 @@
+# Price lookups per device class. Reviewed data: a wrong term here is how a
+# "stand for an Octatrack" becomes an Octatrack price, so edit deliberately.
+#
+# Only verified URLs are filled in. An empty value means "no source for this
+# model yet" - never guess a slug. Vintage gear may carry a curated
+# `soundonsound_url` (SOS has no usable search and a 30 s crawl delay).
+
+# Rejected in every listing title, case-insensitive. Accessories and parts are
+# the main source of a wrong price.
+exclude:
+  - stand
+  - standaard
+  - decksaver
+  - case
+  - cover
+  - hoes
+  - kabel
+  - cable
+  - kapot
+  - defect
+  - onderdelen
+  - parts
+  - ruil
+  - gezocht
+  - wanted
+  - service manual
+
+devices:
+  elektron_octatrack_mk2:
+    model: "Elektron Octatrack MKII"
+    match: [octatrack]
+    thomann_url: "https://www.thomann.de/de/elektron_octatrack_mkii_black.htm"
+    thomann_bstock_url: "https://www.thomann.de/de/elektron_octatrack_mkii_black_b_stock.htm"
+    reverb_query: "Elektron Octatrack MKII"
+    ebay_query: "Elektron Octatrack MKII"
+    marktplaats_query: "octatrack"
+    two_dehands_query: "elektron octatrack mkii"
+    synthforum_query: "octatrack"
+    soundonsound_url: null
+
+  akai_mpc_one_g2:
+    model: "Akai MPC One G2"
+    match: [mpc one, mpc one+]
+    thomann_url: null
+    reverb_query: "Akai MPC One"
+    ebay_query: "Akai MPC One"
+    marktplaats_query: "akai mpc one"
+    two_dehands_query: "akai mpc one"
+    synthforum_query: "mpc one"
+    soundonsound_url: null
+
+  zoom_l6max:
+    model: "ZOOM L6max"
+    match: [l6max, l-6max]
+    thomann_url: null
+    reverb_query: "Zoom L6max"
+    ebay_query: "Zoom L6max"
+    marktplaats_query: "zoom l6max"
+    two_dehands_query: "zoom l6max"
+    synthforum_query: "l6max"
+    soundonsound_url: null
+
+  elektron_model_cycles:
+    model: "Elektron Model:Cycles"
+    match: [model:cycles, model cycles]
+    thomann_url: null
+    reverb_query: "Elektron Model Cycles"
+    ebay_query: "Elektron Model Cycles"
+    marktplaats_query: "elektron model cycles"
+    two_dehands_query: "elektron model cycles"
+    synthforum_query: "model cycles"
+    soundonsound_url: null
+
+  elektron_model_samples:
+    model: "Elektron Model:Samples"
+    match: [model:samples, model samples]
+    thomann_url: null
+    reverb_query: "Elektron Model Samples"
+    ebay_query: "Elektron Model Samples"
+    marktplaats_query: "elektron model samples"
+    two_dehands_query: "elektron model samples"
+    synthforum_query: "model samples"
+    soundonsound_url: null
+
+  clavia_nord_modular:
+    model: "Clavia Nord Modular"
+    match: [nord modular]
+    thomann_url: null
+    reverb_query: "Clavia Nord Modular"
+    ebay_query: "Nord Modular"
+    marktplaats_query: "nord modular"
+    two_dehands_query: "nord modular"
+    synthforum_query: "nord modular"
+    soundonsound_url: null
+
+  doepfer_drehbank:
+    model: "Doepfer Drehbank"
+    match: [drehbank]
+    thomann_url: null
+    reverb_query: "Doepfer Drehbank"
+    ebay_query: "Doepfer Drehbank"
+    marktplaats_query: "doepfer drehbank"
+    two_dehands_query: "doepfer drehbank"
+    synthforum_query: "drehbank"
+    soundonsound_url: null
+
+  cme_h4midi_wc:
+    model: "CME H4MIDI WC"
+    match: [h4midi]
+    thomann_url: null
+    reverb_query: "CME H4MIDI"
+    ebay_query: "CME H4MIDI"
+    marktplaats_query: "cme h4midi"
+    two_dehands_query: "cme h4midi"
+    synthforum_query: "h4midi"
+    soundonsound_url: null
+
+  cme_h12midi_pro:
+    model: "CME H12MIDI PRO"
+    match: [h12midi]
+    thomann_url: null
+    reverb_query: "CME H12MIDI"
+    ebay_query: "CME H12MIDI"
+    marktplaats_query: "cme h12midi"
+    two_dehands_query: "cme h12midi"
+    synthforum_query: "h12midi"
+    soundonsound_url: null
+
+  samson_r6a:
+    model: "Samson Rubicon R6a"
+    match: [rubicon r6a, r6a]
+    thomann_url: null
+    reverb_query: "Samson Rubicon R6a"
+    ebay_query: "Samson Rubicon R6a"
+    marktplaats_query: "samson rubicon"
+    two_dehands_query: "samson rubicon"
+    synthforum_query: "rubicon r6a"
+    soundonsound_url: null
+
+# Cable price lookups. The key must match the cable string used in a setup's
+# `connections` (matching ignores case and spaces).
+cables:
+  "TRS 1/4":
+    thomann_query: "klinkenkabel 6,3 mm stereo"
+  "TS 1/4":
+    thomann_query: "klinkenkabel 6,3 mm mono"
+  "5-pin DIN":
+    thomann_query: "midi kabel 5 polig"
+  "3.5 mm TRS Type A -> 5-pin DIN adapter":
+    thomann_query: "midi adapter 3,5 mm din"
+  "XLR":
+    thomann_query: "xlr kabel"

@@ -1,0 +1,4 @@
+# EUR per unit of currency, keyed YYYY-MM-DD:CODE (Frankfurter / ECB).
+# Empty until a non-EUR observation is converted; pricing.py appends and this
+# file is committed so the same rate is never fetched twice.
+{}

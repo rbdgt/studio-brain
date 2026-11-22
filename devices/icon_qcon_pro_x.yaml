@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "iCON ProAudio"
+  model: "QCon Pro X"
+  category:
+    - "midi_controller"
+    - "daw_controller"
+  manual_ref: "manuals/icon_qcon_pro_x.md"
+
+ports:
+  - id: "usb_to_computer"
+    label: "USB"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "USB connector (standard type) to the Mac/PC; class-compliant USB MIDI. Bus power alone is insufficient."
+
+  - id: "ext_1"
+    label: "EXTENSION 1"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "USB connector (B-Type) for an expansion unit such as the QCon Pro XS."
+
+  - id: "ext_2"
+    label: "EXTENSION 2"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "Second extension port; same function as EXTENSION 1."
+
+  - id: "ext_3"
+    label: "EXTENSION 3"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "Third extension port; same function as EXTENSION 1."
+
+  - id: "pedal_a"
+    label: "USER A"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: null
+    notes: "1/4-inch TRS foot-pedal jack; the function is assigned in Mackie Control mode."
+
+  - id: "pedal_b"
+    label: "USER B"
+    dir: "in"
+    signal: "cv"
+    connector: "trs_1_4"
+    level: null
+    notes: "1/4-inch TRS foot-pedal jack; the function is assigned in Mackie Control mode."
+
+  - id: "dc_in"
+    label: "DC IN"
+    dir: "in"
+    signal: "power"
+    connector: "barrel_dc"
+    level: null
+    notes: "12 V / 2.5 A adapter input; the supplied adapter is required."
+
+power:
+  source: "external_adapter"
+  dc_voltage_v: 12
+  dc_current_ma: 2500
+  included_psu: "12V/2.5A adapter"
+  consumption_w: "2 A or less at 12 V"
+  notes: "The manual states USB bus power cannot run the QCon Pro X."
+
+capabilities:
+  multitimbral_parts: 1
+  tags:
+    - "daw_controller"
+    - "usb_midi"
+    - "motorized_faders"
+  architecture_summary: "USB MIDI DAW control surface with motorized faders, encoders, jog wheel and dual LCDs; Mackie Control/HUI or iMap User-Defined messages. No audio path."
+
+control_surface:
+  paradigm: "encoder_and_screen"
+  display: "small_monochrome_lcd"
+  tactile_inputs:
+    keys_or_pads: "none"
+    aftertouch: false
+    performance_controls:
+      - "motorized faders"
+      - "rotary encoders"
+      - "jog wheel"
+  dedicated_hands_on:
+    - "motorized faders"
+    - "rotary encoders"
+    - "jog wheel"
+  shift_or_menu_buried:
+    - "DAW mode"
+    - "iMap"
+  ergonomic_notes:
+    - "Dual back-lit LCDs show channel names and parameters; 12-segment LED meters sit above the channel strips."
+    - "Channel and transport buttons are illuminated; the jog wheel handles shuttle/scrub."
+
+configurable_settings:
+  - id: "daw_protocol"
+    label: "DAW Protocol"
+    kind: "enum"
+    options:
+      - "Mackie Control"
+      - "HUI"
+    affects:
+      - "daw_control"
+    source: "manual"
+    notes: "Selected per DAW; factory default not stated."
+
+  - id: "auto_mode"
+    label: "Auto/Manual"
+    menu_path: "Rear panel switch"
+    kind: "enum"
+    options:
+      - "AUTO"
+      - "MANUAL"
+    affects:
+      - "daw_selection"
+    source: "manual"
+    notes: "AUTO triggers the DAW mode automatically; MANUAL asks for a selection. Factory default not stated."
+
+quirks_and_gotchas:
+  - "The QCon Pro X has no audio path and no 5-pin DIN MIDI; it is a USB MIDI control surface only."
+  - "The rear panel has 3 USB extension ports for a QCon Pro XS and two 1/4-inch TRS USER A/B pedal jacks. The supplied 12 V / 2.5 A adapter is mandatory; USB bus power is insufficient."
+  - "Mackie Control and HUI are selected per DAW; iMap User-Defined mode can assign Pitch, Note or CC messages with a channel and value. No fixed CC/NRPN map is published."
+  - "The manual documents no MIDI clock and no MIDI THRU; the unit cannot forward or close a MIDI loop."
+  - "DAW mode is remembered across power cycles; a power cycle is required after sending an iMap configuration."
+

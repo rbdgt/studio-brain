@@ -1,0 +1,26 @@
+# Reviewed mapping from the owner's collection sheet to inventory units.
+#
+# A row is identified by "<brand>|<model>", lower-cased with whitespace collapsed.
+# Do not auto-guess a match: an unmapped row is reported, never written.
+# A list assigns identical machines in the sheet's own order.
+#
+# Serial numbers never live in this committed file. If order is not enough, put a
+# private `by_serial` map in pricing/collection_map.local.yaml (gitignored); it wins.
+
+units:
+  "elektron|octatrack mk2": octatrack_1
+  "elektron|model:cycles": cycles_1
+  "elektron|model:samples": samples_1
+  "clavia|nord modular rack": nord_modular_rack_1
+  "zoom|l6 max": l6max_1
+  "korg|wavestation ex": wavestation_ex_1
+  "korg|wavestation a/d": wavestation_ad_1
+  "icon|qcon pro x": qcon_pro_x_1
+  "icon|qcon pro xs": qcon_pro_xs_1
+  "kurzweil|pc361": pc361_1
+  "kurzweil|pc3k8": pc3k8_1
+  "yamaha|sy77": sy77_1
+  "yamaha|tg77": tg77_1
+  # Two identical machines: first row in the sheet -> drehbank_1, second -> drehbank_2.
+  "doepfer|drehbank": [drehbank_1, drehbank_2]
+

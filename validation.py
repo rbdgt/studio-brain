@@ -16,6 +16,7 @@ import json
 import re
 import sys
 from dataclasses import asdict, dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any, Optional
 
@@ -47,6 +48,41 @@ PRICE_BANDS = {
     "mid_300_800": "EUR 300-800",
     "flagship_800_plus": "EUR 800+",
 }
+
+#: An estimate older than this is reported as PRICE_STALE (info, never an error).
+PRICE_STALE_AFTER_DAYS = 180
+
+
+def price_checked_date(economics: Any) -> Optional[date]:
+    """The day an estimate was fetched, or None when it records no usable date."""
+    raw = getattr(economics, "price_checked", None) if economics is not None else None
+    if not raw:
+        return None
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        return None
+
+
+def price_age_days(economics: Any, today: Optional[date] = None) -> Optional[int]:
+    checked = price_checked_date(economics)
+    if checked is None:
+        return None
+    return ((today or date.today()) - checked).days
+
+
+def price_is_stale(economics: Any, today: Optional[date] = None) -> bool:
+    age = price_age_days(economics, today)
+    return age is not None and age > PRICE_STALE_AFTER_DAYS
+
+
+def has_price(economics: Any) -> bool:
+    """True when the class states a number that a sheet would print."""
+    if economics is None:
+        return False
+    return getattr(economics, "msrp_eur", None) is not None or bool(
+        getattr(economics, "typical_used_range_eur", None)
+    )
 
 
 @dataclass
@@ -706,6 +742,41 @@ def acquisition_entry(unit: InventoryUnit, device: DeviceDefinition) -> dict:
     }
 
 
+def _price_findings(
+    report: Report, unit: InventoryUnit, device: DeviceDefinition, today: Optional[date] = None
+) -> None:
+    """Make an unsourced or old estimate visible without ever blocking a rig.
+
+    Both findings are info: a price never decides whether a patch works. They are
+    addressed by `unit_id`, so a canvas can paint them on the machine card.
+    """
+    economics = device.economics
+    if not has_price(economics):
+        return
+    model = device.identity.model
+    if not economics.price_source or not economics.price_checked:
+        missing = " and ".join(
+            name for name, value in (("price_source", economics.price_source), ("price_checked", economics.price_checked))
+            if not value
+        )
+        report.add(
+            "info",
+            "PRICE_UNSOURCED",
+            f"the price estimate for '{unit.unit_id}' ({model}) has no {missing} - "
+            "run `python pricing.py quote --device ...`, then apply it after review",
+            unit_id=unit.unit_id,
+        )
+    elif price_is_stale(economics, today):
+        age = price_age_days(economics, today)
+        report.add(
+            "info",
+            "PRICE_STALE",
+            f"the price estimate for '{unit.unit_id}' ({model}) was checked on "
+            f"{economics.price_checked} ({age} days ago); refresh it with pricing.py",
+            unit_id=unit.unit_id,
+        )
+
+
 # ------------------------------------------------------------------ orchestration
 
 
@@ -717,6 +788,7 @@ def validate_configuration(
     require_owned: Optional[bool] = None,
     allow_new_gear: bool = False,
     report: Optional[Report] = None,
+    today: Optional[date] = None,
 ) -> Report:
     """Judge one rig from objects: no files, no writes, no assumptions.
 
@@ -914,6 +986,8 @@ def validate_configuration(
                 f"unit '{unit.unit_id}' is marked availability={unit.availability}",
                 unit_id=unit.unit_id,
             )
+
+        _price_findings(report, unit, device, today)
 
     # --- connections ---------------------------------------------------------
     for connection in setup.connections:

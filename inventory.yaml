@@ -10,32 +10,38 @@ units:
     device_id: "elektron_model_cycles"
     owned: true
     label: "Model:Cycles"
-
+    price_paid_eur: 195
+    price_paid_date: '2026-06-30'
   - unit_id: "samples_1"
     device_id: "elektron_model_samples"
     owned: true
     label: "Model:Samples"
-
+    price_paid_eur: 150
+    price_paid_date: '2026-06-18'
   - unit_id: "l6max_1"
     device_id: "zoom_l6max"
     owned: true
     label: "ZOOM L6max"
-
+    price_paid_eur: 220
+    price_paid_date: '2026-10-09'
   - unit_id: "nord_modular_rack_1"
     device_id: "clavia_nord_modular"
     owned: true
     label: "Nord Modular (rack)"
-
+    price_paid_eur: 300
+    price_paid_date: '2009'
   - unit_id: "drehbank_1"
     device_id: "doepfer_drehbank"
     owned: true
     label: "Drehbank"
-
+    price_paid_eur: 300
+    price_paid_date: '2025-09-04'
   - unit_id: "drehbank_2"
     device_id: "doepfer_drehbank"
     owned: true
     label: "Drehbank (2nd)"
-
+    price_paid_eur: 294
+    price_paid_date: '2025-09-29'
   - unit_id: "h4midi_1"
     device_id: "cme_h4midi_wc"
     owned: true
@@ -59,7 +65,64 @@ units:
     label: "Octatrack MKII"
     firmware: "OS 1.40C"
     notes: "16 GB Compact Flash fitted (device reports 14.91 GB). OS 1.40C release notes added as manuals/raw/OCTATRACK_OS1.40C_readme.md."
+    price_paid_eur: 800
+    price_paid_date: '2023-09-15'
 
+  - unit_id: "wavestation_ex_1"
+    device_id: "korg_wavestation_ex"
+    owned: true
+    label: "Wavestation EX"
+    price_paid_eur: 190
+    price_extra_eur: 50
+    price_paid_date: '2022-03-25'
+
+  - unit_id: "wavestation_ad_1"
+    device_id: "korg_wavestation_ad"
+    owned: true
+    label: "Wavestation A/D"
+    price_paid_eur: 100
+    price_extra_eur: 160
+    price_paid_date: '2024-03-01'
+  - unit_id: "qcon_pro_x_1"
+    device_id: "icon_qcon_pro_x"
+    owned: true
+    label: "QCon Pro X"
+    price_paid_eur: 400
+    price_paid_date: '2024-08-21'
+  - unit_id: "qcon_pro_xs_1"
+    device_id: "icon_qcon_pro_xs"
+    owned: true
+    label: "QCon Pro XS"
+    price_paid_eur: 400
+    price_paid_date: '2024-08-21'
+
+  - unit_id: "pc361_1"
+    device_id: "kurzweil_pc361"
+    owned: true
+    label: "Kurzweil PC361"
+    price_paid_eur: 350
+    price_paid_date: '2024'
+  - unit_id: "pc3k8_1"
+    device_id: "kurzweil_pc3k8"
+    owned: true
+    label: "Kurzweil PC3K8"
+    price_paid_eur: 700
+    price_extra_eur: 50
+    price_paid_date: '2021-06-23'
+  - unit_id: "sy77_1"
+    device_id: "yamaha_sy77"
+    owned: true
+    label: "Yamaha SY77"
+    price_paid_eur: 125
+    price_extra_eur: 30
+    price_paid_date: '2024-09-04'
+  - unit_id: "tg77_1"
+    device_id: "yamaha_tg77"
+    owned: true
+    label: "Yamaha TG77"
+    price_extra_eur: 50
+    price_paid_eur: 350
+    price_paid_date: '2023-06-06'
   - unit_id: "mpc_1"
     device_id: "akai_mpc_one_g2"
     owned: false

@@ -46,6 +46,7 @@ from validation import (
     load_device_classes,
     load_inventory,
     load_setup,
+    price_is_stale,
     resolved_settings,
     validate_setup,
 )
@@ -110,6 +111,9 @@ class Machine:
     price_low: Optional[float] = None
     price_high: Optional[float] = None
     price_paid: bool = False
+    price_source: str = ""
+    price_checked: str = ""
+    price_stale: bool = False
 
 
 @dataclass
@@ -180,6 +184,7 @@ class Runbook:
     deliberate: list[tuple[str, str]]
     acquisitions: list[str]
     notes_text: str
+    price_note: str = ""
 
 
 def _units_by_id(inventory: Inventory) -> dict[str, InventoryUnit]:
@@ -332,10 +337,17 @@ def _cable_rows(setup: SetupConfiguration) -> tuple[list[tuple[str, str, str]], 
 def _unit_price(
     unit: Optional[InventoryUnit], device: Optional[DeviceDefinition], currency: str
 ) -> tuple[str, Optional[float], Optional[float], bool]:
-    """(display, low, high, was_paid). Paid beats MSRP; a used range only applies once discontinued."""
-    if unit is not None and unit.owned and unit.price_paid_eur is not None:
-        price = float(unit.price_paid_eur)
-        return (f"{_money(price, currency)} paid", price, price, True)
+    """(display, low, high, was_paid). Paid beats MSRP; repairs are added to the total."""
+    if unit is not None and unit.owned and (
+        unit.price_paid_eur is not None or unit.price_extra_eur is not None
+    ):
+        paid = float(unit.price_paid_eur or 0)
+        extra = float(unit.price_extra_eur or 0)
+        total = paid + extra
+        display = f"{_money(paid, currency)} paid"
+        if extra:
+            display += f" + {_money(extra, currency)} extra"
+        return (display, total, total, True)
     economics = device.economics if device is not None else None
     if economics is not None:
         if economics.market_status == "in_production" and economics.msrp_eur is not None:
@@ -471,6 +483,7 @@ def _machine_rows(
         unit = units.get(participant.unit_id)
         device = devices.get(unit.device_id) if unit is not None else None
         price, low, high, paid = _unit_price(unit, device, currency)
+        economics = device.economics if device is not None else None
         machines.append(
             Machine(
                 unit_id=participant.unit_id,
@@ -481,9 +494,40 @@ def _machine_rows(
                 price_low=low,
                 price_high=high,
                 price_paid=paid,
+                price_source=(economics.price_source or "") if economics is not None else "",
+                price_checked=(economics.price_checked or "") if economics is not None else "",
+                price_stale=price != "—" and price_is_stale(economics),
             )
         )
     return machines
+
+
+def _price_note(setup: SetupConfiguration, machines: list[Machine]) -> str:
+    """One line naming where the sheet's estimates came from and when they were checked.
+
+    Derived, not authored: a machine price carries its class provenance, a cable
+    price its `costs.cable_quotes` entry. Nothing is printed when nothing is priced.
+    """
+    devices: list[str] = []
+    for machine in machines:
+        if machine.price != "—" and (machine.price_source or machine.price_checked):
+            entry = " ".join(bit for bit in (machine.price_source, machine.price_checked) if bit)
+            if entry and entry not in devices:
+                devices.append(entry)
+    cables: list[str] = []
+    if setup.costs is not None:
+        for quote in setup.costs.cable_quotes.values():
+            entry = " ".join(bit for bit in (quote.source or "", quote.checked or "") if bit)
+            if entry and entry not in cables:
+                cables.append(entry)
+    if not (devices or cables):
+        return ""
+    bits: list[str] = []
+    if devices:
+        bits.append(" · ".join(devices))
+    if cables:
+        bits.append("cables: " + " · ".join(cables))
+    return "Estimates: " + "; ".join(bits) + "."
 
 
 def _port_label(device: DeviceDefinition, port_id: str) -> str:
@@ -884,6 +928,7 @@ def build_runbook(setup_id: str, root: Path = ROOT) -> Runbook:
         deliberate=_finding_rows(setup, report, names, deliberate=True),
         acquisitions=[_acquisition_line(names, item) for item in report.acquisitions],
         notes_text=(setup.notes or "").strip(),
+        price_note=_price_note(setup, machines),
     )
 
 
@@ -1071,7 +1116,8 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
         role = machine.role or "—"
         if not machine.owned:
             role += " · not owned yet"
-        add(f"| {machine.name} | {role} | {machine.price} |")
+        price = machine.price + (" · stale" if machine.price_stale else "")
+        add(f"| {machine.name} | {role} | {price} |")
     add("")
     add("| Cable | Qty × price | Total |")
     add("| :--- | :--- | :--- |")
@@ -1083,6 +1129,9 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
         add("")
     if book.acquisitions:
         add("To acquire: " + "; ".join(book.acquisitions))
+        add("")
+    if book.price_note:
+        add(f"_{book.price_note}_")
         add("")
     add("## 2. Connect it in this order")
     add("")
@@ -1294,7 +1343,8 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
         role = esc(machine.role or "—")
         if not machine.owned:
             role += " · not owned yet"
-        machine_rows.append([esc(machine.name), role, esc(machine.price)])
+        price = machine.price + (" · stale" if machine.price_stale else "")
+        machine_rows.append([esc(machine.name), role, esc(price)])
     out.extend(_html_table(["Machine", "Role", "Price"], machine_rows, css="costs"))
     cable_rows = [[esc(cable), esc(quantity), esc(total)] for cable, quantity, total in book.cable_rows]
     out.extend(_html_table(["Cable", "Qty × price", "Total"], cable_rows, css="costs"))
@@ -1302,6 +1352,8 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
         add(f'<p>{_inline_html(book.cost_line)}</p>')
     if book.acquisitions:
         add(f'<p class="small">To acquire: {esc("; ".join(book.acquisitions))}</p>')
+    if book.price_note:
+        add(f'<p class="small"><em>{esc(book.price_note)}</em></p>')
 
     add("<h2>2. Connect it in this order</h2>")
     if book.patch:

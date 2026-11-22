@@ -1,5 +1,71 @@
 {
   "$defs": {
+    "CableQuote": {
+      "additionalProperties": true,
+      "description": "Provenance for one cable price. The price itself stays in `SetupCosts.cables`.",
+      "properties": {
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. \"thomann\" or \"marktplaats\"",
+          "title": "Source"
+        },
+        "checked": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Day the price was fetched (YYYY-MM-DD)",
+          "title": "Checked"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "retail_current",
+                "local_asking",
+                "used_asking",
+                "open_box"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "sample": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sample"
+        }
+      },
+      "title": "CableQuote",
+      "type": "object"
+    },
     "ControlAssignment": {
       "additionalProperties": false,
       "description": "One physical control mapped to a MIDI message for this rig (knob box, controller).",
@@ -236,6 +302,14 @@
           },
           "description": "Unit price per cable string used in `connections`, e.g. {\"TRS 1/4\": 6}. Matching ignores case and spaces.",
           "title": "Cables",
+          "type": "object"
+        },
+        "cable_quotes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/CableQuote"
+          },
+          "description": "Provenance per cable string, keyed exactly like `cables`; a price without an entry is unsourced.",
+          "title": "Cable Quotes",
           "type": "object"
         }
       },

@@ -37,7 +37,7 @@ Data flows one way. A setup never redefines a port; a class never knows a unit e
 - **`routing`:** how the internal paths are configured - `fixed`, `normalled` or **`programmable`** - plus the ports that act as endpoints, the layers the vendor app exposes (router / mapper / filter), and how many presets exist. It describes *what can be programmed*, never a program. Routing and filtering are separate layers on such a device: a link says *where*, a filter says *which channels/messages*.
 - **`configurable_settings`:** every switchable hardware/menu option (output polarity, TRS MIDI `STD`/`INV`, clock source, soft-thru, filters, phantom…) as a *schema*: `id`, optional `label` (the text printed on the panel, e.g. `48V`, `AB` - used instead of the id in a sheet), `menu_path`, `kind` (`enum`/`bool`/`int`/`channel`), `options` or `minimum`/`maximum`, factory `default`, `affects`, `source`. A **paired range** (e.g. velocity min/max) puts `less_than: <other id>` on the lower bound: the schema rejects an unknown or non-`int` target, ranges that admit no legal combination, and defaults that violate the order; the validator reports a rig whose resolved values cross as `SETTING_RELATION_INVALID`.
 - **Never** an active menu state. Never ask the owner how a setting is currently configured while onboarding a class; record its options and documented default instead. `default` stays `null` when the manual does not state one — never invent it.
-- **`economics`** — estimates for gear you do **not** own: `market_status`, `msrp_eur` (new price, meaningful only while in production), `typical_used_range_eur`, `price_tier`. What a machine actually cost belongs to the inventory unit (`price_paid_eur`), and cable/accessory prices belong to the setup (`costs`), so an estimate is never printed as a fact.
+- **`economics`** — estimates for gear you do **not** own: `market_status`, `msrp_eur` (new price, meaningful only while in production), `typical_used_range_eur`, `price_tier`. **Every number carries provenance:** `price_source` (which providers), `price_checked` (`YYYY-MM-DD`), `price_basis` (`retail_current`, `msrp_historical`, `used_sold`, `used_asking`, `local_asking`, `open_box`, `mixed`) and `price_sample` (how many observations). The validator reports a priced class with no source/date as **info** `PRICE_UNSOURCED`, and one older than 180 days as **info** `PRICE_STALE` — neither ever blocks a rig. What a machine actually cost belongs to the inventory unit (`price_paid_eur`), and cable/accessory prices belong to the setup (`costs`, with per-cable `cable_quotes` provenance), so an estimate is never printed as a fact.
 - **`channel_model`** — how the device addresses MIDI: `per_part`, `auto_plus_per_part`, `single_part`, `key_split`.
 - **`parts[]`** — the independently addressable lanes (`id`, `label`, `kind`). Tracks, slots, timbres and mixer channels are the same abstraction with different kinds: `midi_part`, `audio_track`, `midi_track`, `fx_part`, `mixer_channel`.
 - **`part_settings[]`** — the setting schema *instantiated per part* (`in_channel`, `out_channel`, and `output` **only** where the hardware really has per-part output routing, e.g. Octatrack main/cue). Do not invent a generic "output" for devices that sum everything to one bus. A `kind: channel` setting may declare `direction: "out"` when the lane **sends** on that channel instead of answering it (the Octatrack's MIDI tracks); the build sheet's channel plan is a *receive* map, so a send is never listed as "who answers channel 9" - it stays on that machine's card.
@@ -72,6 +72,9 @@ units:
     label: "Cycles A"
     firmware: "1.13"
     availability: "present"           # present | loaned | broken | other_location
+    price_paid_eur: 195               # purchase price (owner's collection sheet)
+    price_extra_eur: 20               # repairs/upgrades, added to the rig total
+    price_paid_date: "2026-06-30"     # YYYY-MM-DD, or YYYY when only a year is known
   - unit_id: "octatrack_mk2_1"
     device_id: "elektron_octatrack_mk2"
     owned: false                      # acquisition candidate
@@ -84,6 +87,9 @@ Rules:
 - **`active_setup` is the only "current state".** Because units carry no configuration, "what is my gear set to right now?" is answered by the active setup's participant settings. One pointer, one source of truth.
 - **Curated pool.** Only units listed here may participate in a setup. A participant referencing an unknown `unit_id` is an **error**, even when a matching device class exists — classes are definitions, not machines. Validation is **read-only** and never creates units.
 - **No wiring, no roles, no settings** here. Those live in the setup.
+- **Money facts are unit facts.** `price_paid_eur` is what was paid, `price_extra_eur` is money spent on repairs/upgrades, `price_paid_date` is when it was bought. They come from the owner's collection sheet and are imported only by `collection.py` (proposal + explicit apply); a class estimate never overwrites them. A rig total uses paid **+ extra**.
+- **`catalog.yaml` is the reviewed index** from the collection sheet's `<brand>|<model>` to a `device_id`. It is not a layer and holds no specs; `coverage.py` derives each item's status (unit / class / normalized manual / raw / PDF) from the files. A supplement marked `needs_manual: true` is never treated as a full owner's manual.
+- **The sheet is a source, not a layer.** It may list gear with no device class; that is an onboarding backlog, reported and never turned into a unit by guesswork.
 - **Unlimited pool = unlimited units over a bounded catalog.** A setup can only contain gear whose *class* exists, so the practical limit is `devices/`, not `inventory.yaml`.
 - Later, `--allow-new-gear` may let the validator *propose* units (`suggested_inventory_entries`) for the human to accept. Even then it must not write the inventory itself, and the flag lives on the invocation — never inside a setup file.
 
@@ -207,7 +213,7 @@ Documented here so nobody re-adds them by accident:
 
 - **Content:** patches, patterns, projects, samples, plugin state. A setup is a rig, not a session.
 - **Room geometry, cable lengths, outlet counts** — useful later, but not modelled yet.
-- **Exact pricing:** only `economics` estimates (used-range or tier band), clearly labelled.
+- **Exact pricing / appraisals:** only **sourced, dated estimates** (MSRP, used range, cable price), never a performance claim. A number without `price_source` + `price_checked` is reported as unsourced, and anything older than 180 days as stale. Collecting them is `pricing.py`'s job; a proposal only becomes data after an explicit `apply`.
 - **Revision history / diffing of setups** — desirable, not designed.
 - **Auto-generated gear:** no invented classes, no invented units, no invented defaults or specs.
 

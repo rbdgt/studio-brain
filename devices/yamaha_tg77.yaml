@@ -1,0 +1,178 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "Yamaha"
+  model: "TG77"
+  category:
+    - "synthesizer"
+    - "digital"
+  manual_ref: "manuals/yamaha_sy_tg.md"
+
+ports:
+  - id: "out_1_l"
+    label: "OUTPUT 1 L/MONO"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Output 1 left/mono; carries both groups when Output 2 is unpatched."
+
+  - id: "out_1_r"
+    label: "OUTPUT 1 R"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Output 1 right."
+
+  - id: "out_2_l"
+    label: "OUTPUT 2 L"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Output 2 left; second DSP effect group."
+
+  - id: "out_2_r"
+    label: "OUTPUT 2 R"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Output 2 right."
+
+  - id: "individual_out_1"
+    label: "INDIVIDUAL OUTPUT 1"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Un-panned, un-processed voice output; cannot be combined with the stereo outputs at the same time."
+
+  - id: "individual_out_2"
+    label: "INDIVIDUAL OUTPUT 2"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Individual output 2."
+
+  - id: "individual_out_3"
+    label: "INDIVIDUAL OUTPUT 3"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Individual output 3."
+
+  - id: "individual_out_4"
+    label: "INDIVIDUAL OUTPUT 4"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Individual output 4."
+
+  - id: "individual_out_5"
+    label: "INDIVIDUAL OUTPUT 5"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Individual output 5."
+
+  - id: "individual_out_6"
+    label: "INDIVIDUAL OUTPUT 6"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Individual output 6."
+
+  - id: "individual_out_7"
+    label: "INDIVIDUAL OUTPUT 7"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Individual output 7."
+
+  - id: "individual_out_8"
+    label: "INDIVIDUAL OUTPUT 8"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    level: null
+    notes: "Individual output 8."
+
+  - id: "phones"
+    label: "PHONES"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Stereo headphones; combined Output 1 and 2."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "5-pin DIN; 16-part multitimbral reception."
+
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Transmits voice/multi SysEx data."
+
+  - id: "midi_thru"
+    label: "MIDI THRU"
+    dir: "passive_thru"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Re-transmits MIDI IN unchanged; no merge."
+
+power:
+  source: "internal_psu"
+  notes: "Power cable input. The supplied TG77 scan ends at printed page 78 and does not include the appendix, so voltage, consumption, dimensions and weight are not stated."
+
+capabilities:
+  multitimbral_parts: 16
+  architecture_summary: "Rack RCM hybrid synthesizer (AFM FM + AWM2 samples), 16-part multitimbral, four DSP effect units, two stereo output groups and eight individual outputs."
+  tags:
+    - "rcm_hybrid"
+    - "fm_synthesis"
+    - "rack_tone_generator"
+    - "multitimbral"
+    - "digital"
+
+midi_and_sync:
+  midi_channels: "1-16 (16 parts)"
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: "hardware_thru_jack"
+  program_change_rx: true
+  key_parameters: []
+
+
+control_surface:
+  paradigm: "encoder_and_screen"
+  display: "small_monochrome_lcd"
+  tactile_inputs:
+    keys_or_pads: "none"
+    aftertouch: false
+    performance_controls: []
+
+quirks_and_gotchas:
+  - "The TG77 is the rack version of the SY77; it has no keyboard and no breath/pedal jacks documented in the supplied scan."
+  - "It has two stereo output groups plus eight individual outputs; an individual output is un-panned/un-processed and cannot be used together with the stereo outputs for the same voice."
+  - "The supplied TG77 owner's scan ends at printed page 78 and lacks the appendix; TG77 power, weight and dimensions are not available and are not invented. The separate TG77E2 MIDI Data Format supplies the implementation chart."
+  - "MIDI clock and Commands are not supported (implementation chart X/X). Program change is recognized 0-127; voice 0-63 and multi 0-15 when the PC switch is not off."
+  - "Recognized controllers: CC1 modulation, CC2 breath, CC4 foot, CC6 data entry, CC7 volume, CC64 sustain, CC65 portamento, CC96/97 data entry +/-1, and CC0-6/8-120 assignable. Nothing is transmitted."
+  - "SY77 voices that use the MODULATION 2 wheel may expect CC13; set the transmitting controller to CC13 for those voices."

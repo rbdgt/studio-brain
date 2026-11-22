@@ -411,6 +411,25 @@ class RunbookTests(unittest.TestCase):
         )
 
 
+    def test_a_stale_price_is_marked_and_attributed(self):
+        path = self.root / "devices" / "elektron_model_samples.yaml"
+        original = path.read_text(encoding="utf-8")
+        document = yaml.safe_load(original)
+        document["economics"] = {
+            **(document.get("economics") or {}),
+            "msrp_eur": 349,
+            "price_source": "thomann",
+            "price_checked": "2025-01-01",
+        }
+        path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+        try:
+            markdown = render_markdown(build_runbook("sample_desk", root=self.root))
+            self.assertIn("MSRP EUR 349 · stale", markdown)
+            self.assertIn("_Estimates: thomann 2025-01-01._", markdown)
+        finally:
+            path.write_text(original, encoding="utf-8")
+
+
 class PriceRuleTests(unittest.TestCase):
     """Two tiers: what the machine cost (unit) and what the model costs (class)."""
 
@@ -422,14 +441,19 @@ class PriceRuleTests(unittest.TestCase):
         return DeviceDefinition.model_validate(document)
 
     @staticmethod
-    def unit(owned=True, paid=None):
+    def unit(owned=True, paid=None, extra=None):
         return InventoryUnit.model_validate(
-            {"unit_id": "u", "device_id": "d", "owned": owned, "price_paid_eur": paid}
+            {"unit_id": "u", "device_id": "d", "owned": owned, "price_paid_eur": paid, "price_extra_eur": extra}
         )
 
     def test_a_paid_price_wins(self):
         display, low, high, paid = _unit_price(self.unit(paid=1100), self.device({"msrp_eur": 999}), "EUR")
         self.assertEqual((display, low, high, paid), ("EUR 1,100 paid", 1100.0, 1100.0, True))
+
+    def test_repair_costs_are_visible_and_added_to_the_total(self):
+        display, low, high, paid = _unit_price(self.unit(paid=800, extra=20), self.device(), "EUR")
+        self.assertEqual(display, "EUR 800 paid + EUR 20 extra")
+        self.assertEqual((low, high, paid), (820.0, 820.0, True))
 
     def test_msrp_applies_only_while_in_production(self):
         live = self.device({"market_status": "in_production", "msrp_eur": 899, "typical_used_range_eur": [400, 600]})

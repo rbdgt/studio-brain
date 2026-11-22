@@ -54,14 +54,23 @@ the suite. Every YAML points at one of them on line 1; `tests/test_device_classe
 ## 3. Raw manual transcripts (PDF -> `manuals/raw/`)
 
 ```powershell
+pip install "docling[easyocr]"          # once, for image-only PDFs (GPU OCR)
 python ingest_manual.py "pdfs_to_process/Some Manual.pdf"
-python ingest_manual.py "pdfs_to_process/Scanned Manual.pdf" --ocr   # image-only PDFs
+python ingest_manual.py "pdfs_to_process/Scanned Manual.pdf" --ocr
+python ingest_manual.py "pdfs_to_process/Scanned.pdf" --ocr --pages 1-3 --out manuals/raw/_probe.md
+python ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 1-40 --out manuals/raw/Big.md
+python ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 41-80 --out manuals/raw/Big.md --append
 ```
 
-- One positional argument per PDF; the output name is the PDF stem: `manuals/raw/<stem>.md`.
-- Uses Docling on **CUDA** with table structure enabled. If VRAM runs out, lower `layout_batch_size` /
-  `table_batch_size` at the top of `ingest_manual.py` (16 / 4 are the commented safe values).
-- `docling` is **not** in `pyproject.toml` (it is heavy and GPU-bound). Install it when you need ingestion.
+- One positional argument per PDF; the output name is the PDF stem: `manuals/raw/<stem>.md`
+  (`--out` overrides it; a single PDF only).
+- `--ocr` runs EasyOCR on CUDA by default (`--device auto|cuda|cpu`). `--pages 1-3` is a
+  probe; `--append` lets a 270-page scan be ingested in chunks. Probes write a `_` file,
+  which git ignores.
+- Batches default to 8 / 2 / 4 (layout / table / OCR) for an 8 GB GPU; lower them if VRAM
+  runs out, or `--scale 2.0` to render OCR pages smaller.
+- `docling` and `easyocr` are **not** in `pyproject.toml` (they are heavy and GPU-bound).
+  Install them when you need ingestion.
 - `manuals/raw/` is **read-only source of truth**: never edit it during a studio query, only when normalizing.
 
 ## 4. Normalized manuals (`manuals/<device_id>.md`)
@@ -285,6 +294,86 @@ schemas        --schema.py-------------> schemas/*.json (checked by tests)
 Each arrow is one-way. A spec belongs to the class, a value to the setup, existence and ownership to the
 inventory - never the other way round.
 
+## 10.1 Prices (pricing.py)
+
+```
+class + queries.yaml --pricing.py quote----> pricing/observations/<id>.yaml (committed evidence)
+observations         --aggregate------------> pricing/proposals/<id>.yaml (gitignored, review)
+proposal             --pricing.py apply------> devices/<id>.yaml economics (+ source/date/basis/sample)
+```
+
+```powershell
+python pricing.py quote  --device elektron_octatrack_mk2            # fetch politely, write a proposal
+python pricing.py quote  --device elektron_octatrack_mk2 --offline  # ledger only, no network
+python pricing.py report                                            # ages, sources, stale rows
+python pricing.py apply  --device elektron_octatrack_mk2 --dry-run  # show the diff
+python pricing.py apply  --device elektron_octatrack_mk2            # the explicit review gate
+```
+
+Rules that are not optional (see `docs/PRICING.md`): robots.txt is checked before every
+request, hosts have a minimum interval and a 25-request default budget, three 403/429s
+block a host for a day, and the ledger is committed so a second run inside the TTL makes
+no request. A number without `price_source`/`price_checked` is reported as
+`PRICE_UNSOURCED`, one older than 180 days as `PRICE_STALE` - both **info**.
+
+`pricing/secrets.env` is gitignored; start from `pricing/secrets.env.example`. A missing
+token disables that provider only, and `apply` never touches `price_paid_eur`.
+
+## 10.2 Collection (collection.py)
+
+The owner's collection sheet is the record of **units**: what exists, what was paid,
+what was spent on repairs, and when it was bought. It feeds `inventory.yaml`, never a
+device class or a setup.
+
+```
+owner's sheet --collection.py import--> pricing/collection.proposal.yaml (gitignored)
+proposal     --collection.py apply----> inventory.yaml (price_paid_eur / price_extra_eur / price_paid_date)
+```
+
+```powershell
+python collection.py report                 # matched / no-class / sold, no writes
+python collection.py import                 # re-read the CSV, write the proposal
+python collection.py apply --dry-run        # show the exact unit diff
+python collection.py apply                  # the explicit review gate
+```
+
+- **Source:** `docs/Synthcollection - Synths.csv` (Sheets export, utf-8-sig). The raw
+  file carries serial numbers and paid prices, so it is **gitignored**; only the derived
+  inventory facts are committed.
+- **Columns read:** `Brand`, `Model`, `Serial`, `Price` (paid), `Extra` (repairs),
+  `Bought`, `In collection`, `STATUS`. Sold / not-in-collection rows are excluded.
+- **Matching:** `pricing/collection_map.yaml` maps `<brand>|<model>` to a `unit_id`, or a
+  list for identical machines, assigned in the sheet's order. A private
+  `pricing/collection_map.local.yaml` (gitignored) may add `by_serial` and wins; serials
+  never enter the committed map. No map + more than one plausible unit = ambiguous,
+  never imported. A row with no device class is reported as a **gap**.
+- **Writes only** `price_paid_eur`, `price_extra_eur`, `price_paid_date`, preserving
+  comments and order. The rig total uses paid **+ extra**; the machine row shows both.
+- **Read-only access to Google Sheets** is not wired yet. Options: export a CSV (current
+  route), publish a read-only CSV, use a Sheets API key with link-viewer, or share the
+  sheet with a service account as Viewer (true least privilege; needs `google-auth`).
+  Credentials belong in `pricing/secrets.env`; no link or token is ever committed.
+
+## 10.3 Coverage (coverage.py)
+
+```
+owner's sheet + catalog.yaml + devices/ + manuals/ + pdfs_to_process/ + inventory.yaml
+        └── coverage.py report ──> one status line per owned item (read-only)
+```
+
+```powershell
+python coverage.py report          # everything, with gaps
+python coverage.py report --next   # closest to done first
+python coverage.py report --json
+python coverage.py check           # exit 1 on a catalog/manual inconsistency
+```
+
+Status is file evidence, not memory: `devices/<id>.yaml`, `manuals/<id>.md` with
+frontmatter + all seven headings, `manuals/raw/<raw>.md`, `pdfs_to_process/<pdf>.pdf`,
+and the units in `inventory.yaml`. `catalog.yaml` is the reviewed sheet-key -> `device_id`
+index; `needs_manual: true` marks a file as a supplement (addendum/performance notes)
+rather than a full owner's manual. See `docs/COVERAGE.md`.
+
 ## 11. If something goes wrong
 
 | Symptom | Fix |
@@ -294,6 +383,10 @@ inventory - never the other way round.
 | `schemas/... is stale or hand-edited` | `python schema.py` |
 | `docs/runbook-sample... is stale` | run the regeneration command quoted in the failure message |
 | MCP tools missing or stale | fix the paths in Cline's MCP settings, then restart the server |
+| `no proposal for <id>` | run `python pricing.py quote --device <id>` first |
+| `proposal is 'insufficient'` | below 5 observations / 2 sources - add a provider or a query, never hand-write a number |
+| `robots.txt forbids ...` | that path is off-limits; use the provider's allowed page, do not add a bypass |
+| `REVERB_TOKEN is not set` | fill `pricing/secrets.env` (gitignored) or `setx REVERB_TOKEN` |
 | `setup 'x' not found` | pass `--setup setups/x.yaml`, or the setup id, and check `--root` |
 | A `_` file seems ignored | by design: underscore means template, skipped by `--all` and `list_setups` |
 | `python` is not the venv | use `.\.venv\Scripts\python`, and quote paths that contain spaces |

@@ -379,8 +379,26 @@ class PortSetting(FlexModel):
         return self
 
 
+PRICE_BASIS_VALUES = (
+    "retail_current",      # what a shop charges for it new today
+    "msrp_historical",     # the original store price, from a review or an archived page
+    "used_sold",           # completed sales, the most reliable second-hand signal
+    "used_asking",         # active used listings, global marketplaces
+    "local_asking",        # active used listings on NL/BE classifieds or forums
+    "open_box",            # B-stock / returned retail, never mixed into the used range
+    "mixed",               # several bases combined; the ledger says which
+)
+
+
 class Economics(FlexModel):
-    """Estimates for gear you do *not* own. A price actually paid belongs to the inventory unit."""
+    """Estimates for gear you do *not* own. A price actually paid belongs to the inventory unit.
+
+    Every estimate carries its own provenance: `price_source` names the providers,
+    `price_checked` the day they were fetched, `price_basis` what the number means
+    (asking vs sold vs original list) and `price_sample` how many observations
+    stand behind it. A number without provenance is reported as PRICE_UNSOURCED,
+    an old one as PRICE_STALE - never silently trusted.
+    """
 
     solves_problems: list[str] = Field(default_factory=list)
     price_tier: Optional[Literal["utility_under_100", "budget_100_300", "mid_300_800", "flagship_800_plus"]] = None
@@ -390,6 +408,27 @@ class Economics(FlexModel):
     )
     typical_used_range_eur: Optional[list[int]] = Field(
         default=None, description="Second-hand range [low, high]; the figure to use once a model is discontinued"
+    )
+    price_source: Optional[str] = Field(
+        default=None,
+        description='Where the estimate came from, e.g. "thomann+marktplaats" or "soundonsound:1996-03"',
+    )
+    price_checked: Optional[str] = Field(
+        default=None,
+        pattern=r"^\d{4}-\d{2}-\d{2}$",
+        description="Day the estimate was fetched (YYYY-MM-DD), so a stale number is visible as stale",
+    )
+    price_basis: Optional[Literal[
+        "retail_current",
+        "msrp_historical",
+        "used_sold",
+        "used_asking",
+        "local_asking",
+        "open_box",
+        "mixed",
+    ]] = Field(default=None, description="What the number means: asking vs sold vs original list price")
+    price_sample: Optional[int] = Field(
+        default=None, ge=0, description="Observations behind the estimate; a thin sample is not a price"
     )
 
 
@@ -558,6 +597,16 @@ class InventoryUnit(FlexModel):
     price_paid_eur: Optional[int] = Field(
         default=None, ge=0, description="What this machine cost, once it is owned. Estimates belong to the class."
     )
+    price_extra_eur: Optional[int] = Field(
+        default=None,
+        ge=0,
+        description="Repairs, upgrades or other money spent on this unit after purchase (the sheet's Extra column).",
+    )
+    price_paid_date: Optional[str] = Field(
+        default=None,
+        pattern=r"^\d{4}(-\d{2}-\d{2})?$",
+        description="Purchase date as YYYY-MM-DD, or YYYY when the owner only recorded a year.",
+    )
     notes: Optional[str] = None
 
 
@@ -696,6 +745,17 @@ def _unique_controls(participant: "SetupParticipant") -> None:
         raise ValueError(f"{participant.unit_id}: duplicate control assignments {dupes}")
 
 
+class CableQuote(FlexModel):
+    """Provenance for one cable price. The price itself stays in `SetupCosts.cables`."""
+
+    source: Optional[str] = Field(default=None, description='e.g. "thomann" or "marktplaats"')
+    checked: Optional[str] = Field(
+        default=None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="Day the price was fetched (YYYY-MM-DD)"
+    )
+    basis: Optional[Literal["retail_current", "local_asking", "used_asking", "open_box"]] = None
+    sample: Optional[int] = Field(default=None, ge=0)
+
+
 class SetupCosts(FlexModel):
     """What the rig's cables and accessories cost. Devices are priced on their unit or class."""
 
@@ -703,6 +763,10 @@ class SetupCosts(FlexModel):
     cables: dict[str, float] = Field(
         default_factory=dict,
         description='Unit price per cable string used in `connections`, e.g. {"TRS 1/4": 6}. Matching ignores case and spaces.',
+    )
+    cable_quotes: dict[str, CableQuote] = Field(
+        default_factory=dict,
+        description="Provenance per cable string, keyed exactly like `cables`; a price without an entry is unsourced.",
     )
 
 

@@ -1,0 +1,112 @@
+# Reviewed identity map: the owner's collection sheet -> device_id.
+#
+# This is an index, not a layer and not a spec. Brand/model stay in the sheet;
+# `sheet` is the join key (lower-case, whitespace collapsed).
+# `pdf` / `raw` name the expected files; manual and class paths derive from device_id.
+# A row that is not in this file is reported as unmapped with a suggested id -
+# never silently imported.
+
+schema_version: "1.0"
+
+devices:
+  elektron_octatrack_mk2:
+    sheet: "elektron|octatrack mk2"
+    family: octatrack
+    raw: "Octatrack-MKII-User-Manual_ENG_OS1.40A_210414"
+    pdf: "Octatrack-MKII-User-Manual_ENG_OS1.40A_210414.pdf"
+  elektron_model_cycles:
+    sheet: "elektron|model:cycles"
+    family: model
+    raw: "Model-Cycles-User-Manual_ENG_OS1.13_241030"
+    pdf: "Model-Cycles-User-Manual_ENG_OS1.13_241030.pdf"
+  elektron_model_samples:
+    sheet: "elektron|model:samples"
+    family: model
+    raw: "Model-Samples-User-Manual_ENG_OS1.13_241030"
+    pdf: "Model-Samples-User-Manual_ENG_OS1.13_241030.pdf"
+  clavia_nord_modular:
+    sheet: "clavia|nord modular rack"
+    family: nord_modular
+    raw: "Nord Modular English User Manual v3.0 Edition 3.0"
+    pdf: "Nord Modular English User Manual v3.0 Edition 3.0.pdf"
+    notes: "Rack version; the existing manual also covers Micro, not the keyboard version."
+  clavia_nord_modular_keys:
+    sheet: "clavia|nord modular keys"
+    family: nord_modular
+    notes: "Different instrument from the rack; needs its own manual/class."
+  doepfer_drehbank:
+    sheet: "doepfer|drehbank"
+    family: drehbank
+    raw: "drehbank_man"
+    pdf: "drehbank_man.pdf"
+  zoom_l6max:
+    sheet: "zoom|l6 max"
+    family: l6max
+    raw: "E_L6max"
+    pdf: "E_L6max.pdf"
+  akai_mpc_one_g2:
+    family: mpc
+    raw: "MPC Standalone OS - User Guide - v3.9"
+    pdf: "MPC Standalone OS - User Guide - v3.9.pdf"
+  cme_h4midi_wc:
+    family: cme
+    raw: "H4MIDI-WC-user-manual_English_v05b"
+    pdf: "H4MIDI-WC-user-manual_English_v05b.pdf"
+  cme_h12midi_pro:
+    family: cme
+    raw: "H12MIDI-Pro-user-manual_English_v07b"
+    pdf: "H12MIDI-Pro-user-manual_English_v07b.pdf"
+  samson_r6a:
+    family: monitor
+    raw: "SamsonR6a_manual"
+    pdf: "SamsonR6a_manual.pdf"
+  korg_wavestation_ad:
+    sheet: "korg|wavestation a/d"
+    family: wavestation
+    manual: "manuals/korg_wavestation.md"
+    raw: "WSPlayersGuide_E"
+    pdf: ["WSPlayersGuide_E.pdf", "WS_ADPerformanceNote_E.pdf", "sm-ws-ad.pdf"]
+    notes: "Service manual page 2 supplies the A/D analog inputs, output list, 12 W and dimensions; connector types are not printed."
+  korg_wavestation_ex:
+    sheet: "korg|wavestation ex"
+    family: wavestation
+    manual: "manuals/korg_wavestation.md"
+    raw: "WSPlayersGuide_E"
+    pdf: ["WSPlayersGuide_E.pdf", "WSEX_Owners_Manual.pdf"]
+    notes: "Player's Guide covers the keyboard/EX hardware; the Version 3 Addendum covers EX software. A/D is a separate model."
+  kurzweil_pc361:
+    sheet: "kurzweil|pc361"
+    family: pc3
+    manual: "manuals/kurzweil_pc3.md"
+    pdf: "PC3 Musician's Guide V2 5-27-11.pdf"
+    notes: "PC3 guide covers PC3/PC3X/PC361/X-Pro; 61-key model."
+  kurzweil_pc3k8:
+    sheet: "kurzweil|pc3k8"
+    family: pc3
+    manual: "manuals/kurzweil_pc3.md"
+    pdf: "PC3K_Musicians_Guide_V3.pdf"
+    notes: "PC3K guide covers PC3K6/7/8; 88-key model with USB storage."
+  icon_qcon_pro_x:
+    sheet: "icon|qcon pro x"
+    family: qcon
+    manual: "manuals/icon_qcon_pro_x.md"
+    raw: "QCONPX-PD3V103-English"
+    pdf: "QCONPX-PD3V103-English.pdf"
+  icon_qcon_pro_xs:
+    sheet: "icon|qcon pro xs"
+    family: qcon
+    manual: "manuals/icon_qcon_pro_xs.md"
+    raw: "QCPXS-PD3V102-English"
+    pdf: "QCPXS-PD3V102-English.pdf"
+  yamaha_sy77:
+    sheet: "yamaha|sy77"
+    family: sy
+    manual: "manuals/yamaha_sy_tg.md"
+    pdf: ["Yamaha-Sy-77-Operating-Manual.pdf", "sy77_midi_impl.pdf"]
+    notes: "Owner's manual plus the SY77 MIDI Data Format (chart dated 25-NOV-1989)."
+  yamaha_tg77:
+    sheet: "yamaha|tg77"
+    family: sy
+    manual: "manuals/yamaha_sy_tg.md"
+    pdf: ["TG77E1_1.PDF", "TG77E2.PDF"]
+    notes: "Owner's manual plus the separate MIDI Data Format; the owner's scan ends at printed page 78 and lacks the appendix."

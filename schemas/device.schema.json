@@ -318,7 +318,7 @@
     },
     "Economics": {
       "additionalProperties": true,
-      "description": "Estimates for gear you do *not* own. A price actually paid belongs to the inventory unit.",
+      "description": "Estimates for gear you do *not* own. A price actually paid belongs to the inventory unit.\n\nEvery estimate carries its own provenance: `price_source` names the providers,\n`price_checked` the day they were fetched, `price_basis` what the number means\n(asking vs sold vs original list) and `price_sample` how many observations\nstand behind it. A number without provenance is reported as PRICE_UNSOURCED,\nan old one as PRICE_STALE - never silently trusted.",
       "properties": {
         "solves_problems": {
           "items": {
@@ -383,6 +383,69 @@
           "default": null,
           "description": "Second-hand range [low, high]; the figure to use once a model is discontinued",
           "title": "Typical Used Range Eur"
+        },
+        "price_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the estimate came from, e.g. \"thomann+marktplaats\" or \"soundonsound:1996-03\"",
+          "title": "Price Source"
+        },
+        "price_checked": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Day the estimate was fetched (YYYY-MM-DD), so a stale number is visible as stale",
+          "title": "Price Checked"
+        },
+        "price_basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "retail_current",
+                "msrp_historical",
+                "used_sold",
+                "used_asking",
+                "local_asking",
+                "open_box",
+                "mixed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the number means: asking vs sold vs original list price",
+          "title": "Price Basis"
+        },
+        "price_sample": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Observations behind the estimate; a thin sample is not a price",
+          "title": "Price Sample"
         }
       },
       "title": "Economics",

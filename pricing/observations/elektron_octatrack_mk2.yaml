@@ -1,0 +1,137 @@
+# Price evidence for this device class - append-only, deduped, committed.
+# Derived by pricing.py; edit queries.yaml or re-fetch instead of hand-editing amounts.
+- provider: wayback
+  basis: msrp_historical
+  url: http://web.archive.org/web/20211021004622/https://www.thomann.de/de/elektron_octatrack_mkii_black.htm
+  observed_at: '2021-10-21'
+  fetched_at: '2026-11-21'
+  amount: 1299.0
+  currency: EUR
+  condition: new
+  note: earliest archived snapshot (20211021004622)
+- provider: 2dehands
+  basis: local_asking
+  url: https://www.2dehands.be/q/elektron%20octatrack%20mkii/#m2458275764
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1150.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack MKII Black
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#a1523095925
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1399.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack MKII - OP VOORAAD !!
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#a1526965565
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1349.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack MKII – OPEN BOX
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#m2444691055
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1000.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack MKII - Sampler/Sequencer
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#m2445591440
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 855.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack MKII YELLOW CUSTOM SKIN
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#m2452580927
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1000.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack MKII - 8 Track Performance Sampler
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#m2453671658
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1000.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack MKII — 8-track sampler, in nette staat
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#m2453805132
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 880.0
+  currency: EUR
+  condition: new
+  note: Elektron Octatrack MKII - Zo goed als nieuw
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#m2458678277
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1050.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack MKII
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#m2459362593
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1000.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack Mk2 Black
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#m2468092702
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 850.0
+  currency: EUR
+  condition: used
+  note: ZGAN Octatrack Mk2 + prof. geprinte handleiding.
+- provider: marktplaats
+  basis: local_asking
+  url: https://www.marktplaats.nl/q/octatrack/#m2468189426
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 850.0
+  currency: EUR
+  condition: used
+  note: Elektron Octatrack MKII
+- provider: thomann
+  basis: open_box
+  url: https://www.thomann.de/de/elektron_octatrack_mkii_black_b_stock.htm
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1199.0
+  currency: EUR
+  condition: open_box
+  note: Thomann B-stock page
+- provider: thomann
+  basis: retail_current
+  url: https://www.thomann.de/de/elektron_octatrack_mkii_black.htm
+  observed_at: '2026-11-21'
+  fetched_at: '2026-11-21'
+  amount: 1392.0
+  currency: EUR
+  condition: new
+  note: Thomann retail page
