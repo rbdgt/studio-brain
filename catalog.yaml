@@ -108,5 +108,13 @@ devices:
     sheet: "yamaha|tg77"
     family: sy
     manual: "manuals/yamaha_sy_tg.md"
-    pdf: ["TG77E1_1.PDF", "TG77E2.PDF"]
-    notes: "Owner's manual plus the separate MIDI Data Format; the owner's scan ends at printed page 78 and lacks the appendix."
+    pdf: ["TG77E1_1.PDF", "TG77E2.PDF", "tg77_Operating_manual.pdf"]
+    notes: "Owner's manual, MIDI Data Format and the full manual with the specification page."
+  steinberg_ur824:
+    family: steinberg
+    pdf: "UR824_OperationManual_en.pdf"
+    notes: "Staged manual; not yet classed or added to inventory. No MIDI; 8 analog I/O, ADAT/S/PDIF optical, WCLK BNC, USB, 16 V DC."
+  neutrik_nys_spp_l1:
+    family: patchbay
+    pdf: "nys-spp-l1.pdf"
+    notes: "Staged manual; three units owned. 48 balanced channels, 24 front pairs + 24 rear pairs, 1/4-inch, 1U, half-normalled. Port model pending."

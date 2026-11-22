@@ -127,9 +127,9 @@ or CC rows to the TG77.
 
 Sources: `pdfs_to_process/Yamaha-Sy-77-Operating-Manual.pdf` (rear panel pp. 34-35,
 specifications p260), `TG77E1_1.PDF` (rear panel pp. 32-33, individual outputs
-pp. 26-27), `TG77E2.PDF` (MIDI Data Format, 19 pp, chart p18, dated 07-MAY-1990
-Version 1.0) and `sy77_midi_impl.pdf` (SY77 MIDI Data Format, chart p20, dated
-25-NOV-1989 Version 1.0). The TG77 scan `TG77E1_1.PDF` ends at printed page 78 and
-lacks the appendix, so TG77 power voltage/consumption, dimensions and weight are
-**not available**; they are not invented. The SY77 breath/pedal jacks are 1/4-inch,
-confirmed by the owner.
+pp. 26-27), `tg77_Operating_manual.pdf` (specification page PDF 203 / printed 193),
+`TG77E2.PDF` (MIDI Data Format, 19 pp, chart p18, dated 07-MAY-1990 Version 1.0)
+and `sy77_midi_impl.pdf` (SY77 MIDI Data Format, chart p20, dated 25-NOV-1989
+Version 1.0). TG77 specifications: 28 W, 120 V US/Canada or 220-240 V general,
+3U 480 x 132 x 390 mm, 8 kg, output levels +5 dBm individual/headphone and -1 dBm
+stereo. The SY77 breath/pedal jacks are 1/4-inch, confirmed by the owner.

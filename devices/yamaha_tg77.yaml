@@ -140,7 +140,9 @@ ports:
 
 power:
   source: "internal_psu"
-  notes: "Power cable input. The supplied TG77 scan ends at printed page 78 and does not include the appendix, so voltage, consumption, dimensions and weight are not stated."
+  mains_voltage: "120 V AC (US/Canada) or 220-240 V AC (general)"
+  consumption_w: "28 W"
+  notes: "3U rack: 480 (W) x 132 (H) x 390 (D) mm, 8 kg. Output levels: individual/headphone +5 dBm, stereo outputs -1 dBm. Power cable input."
 
 capabilities:
   multitimbral_parts: 16
@@ -172,7 +174,7 @@ control_surface:
 quirks_and_gotchas:
   - "The TG77 is the rack version of the SY77; it has no keyboard and no breath/pedal jacks documented in the supplied scan."
   - "It has two stereo output groups plus eight individual outputs; an individual output is un-panned/un-processed and cannot be used together with the stereo outputs for the same voice."
-  - "The supplied TG77 owner's scan ends at printed page 78 and lacks the appendix; TG77 power, weight and dimensions are not available and are not invented. The separate TG77E2 MIDI Data Format supplies the implementation chart."
+  - "The TG77 specification page (full manual p203, printed 193) gives 28 W, 120 V US/Canada or 220-240 V general, 3U 480 x 132 x 390 mm and 8 kg. Output levels are +5 dBm (individual/headphone) and -1 dBm (stereo)."
   - "MIDI clock and Commands are not supported (implementation chart X/X). Program change is recognized 0-127; voice 0-63 and multi 0-15 when the PC switch is not off."
   - "Recognized controllers: CC1 modulation, CC2 breath, CC4 foot, CC6 data entry, CC7 volume, CC64 sustain, CC65 portamento, CC96/97 data entry +/-1, and CC0-6/8-120 assignable. Nothing is transmitted."
   - "SY77 voices that use the MODULATION 2 wheel may expect CC13; set the transmitting controller to CC13 for those voices."

@@ -99,11 +99,19 @@ ports:
     level: null
     notes: "1/4-inch jack, owner-confirmed. Same assignment options as PEDAL/SW 1."
 
+  - id: "ac_in"
+    label: "AC IN"
+    dir: "in"
+    signal: "power"
+    connector: "iec_c14"
+    level: null
+    notes: "IEC C14 inlet, owner-confirmed; line voltage is not stated."
+
 power:
   source: "internal_psu"
   consumption_w: "11 W"
-  included_psu: "detachable mains cord"
-  notes: "The Player's Guide states a detachable mains cord and 11 W, but not the connector type or line voltage."
+  included_psu: "detachable mains cord (IEC C14)"
+  notes: "The Player's Guide states a detachable mains cord and 11 W. IEC C14 inlet confirmed by the owner; line voltage is not stated."
 
 capabilities:
   polyphony: 32
@@ -235,7 +243,7 @@ configurable_settings:
 quirks_and_gotchas:
   - "The supplied Player's Guide documents the keyboard Wavestation; the EX is the expanded keyboard version, and the supplied Version 3 Addendum covers its added effects and SysEx compatibility. The A/D is a different rack model and is not covered by this class."
   - "DAMPER and ASSIGNABLE PEDAL/SW 1-2 are 1/4-inch jacks, confirmed by the owner; they are modelled as ports. The guide only says 'jack'."
-  - "The guide says 'detachable mains cord' but does not state the AC inlet type or line voltage; only 11 W consumption is documented."
+  - "The IEC C14 inlet is confirmed by the owner; line voltage remains unstated."
   - "PROG DATA and PCM DATA card slots are not ports in this schema (no connector enum); cards carry performances/patches and PCM waves."
   - "MIDI clock is received, not transmitted. A downstream device that echoes clock or notes back into the chain can create a loop through the hardware THRU."
   - "The implementation chart is dated Aug 1990 and is OCR-derived. Bank Select's controller number, any NRPN map and the full parameter CC map are not reliably legible; parameter editing is SysEx-based. Verify page 66 of the Player's Guide before relying on a CC row."

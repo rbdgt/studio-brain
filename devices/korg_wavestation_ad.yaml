@@ -123,11 +123,19 @@ ports:
     level: "midi_current_loop"
     notes: "Hardware copy of MIDI IN."
 
+  - id: "ac_in"
+    label: "AC IN"
+    dir: "in"
+    signal: "power"
+    connector: "iec_c14"
+    level: null
+    notes: "IEC C14 inlet, owner-confirmed; line voltage is not stated."
+
 power:
   source: "internal_psu"
   consumption_w: "12 W"
-  included_psu: "internal PSU (inlet socket)"
-  notes: "Service manual page 2: 12 W, 430 (W) x 89 (H) x 406 (D) mm, 5.1 kg. Line voltage and inlet connector type are not stated."
+  included_psu: "internal PSU (IEC C14 inlet)"
+  notes: "Service manual page 2: 12 W, 430 (W) x 89 (H) x 406 (D) mm, 5.1 kg. IEC C14 inlet confirmed by the owner; line voltage is not stated."
 
 capabilities:
   polyphony: 32
@@ -257,7 +265,7 @@ configurable_settings:
 quirks_and_gotchas:
   - "The service manual page 2 is the source for the A/D-specific I/O and power: Analog Inputs 1 and 2 (64x oversampling ADC, Mic -40 dBu / Line -10 dBu / Pro +4 dBu sensitivity, 47 kohm), outputs 1/L, 2/R, Balanced 1/L, 2/R, 3, 4 and headphones, 12 W, 430 x 89 x 406 mm, 5.1 kg. The shared Player's Guide covers the engine and MIDI."
   - "The A/D has no keyboard; performance controllers are the joystick and master volume, with assignable footswitch/pedal 1 and 2."
-  - "Owner confirmed all rear A/D jacks are 1/4-inch; the balanced outputs are XLR. The service manual prints the electrical specification, not the jack types. A/D line voltage and inlet connector type remain unstated."
+  - "Owner confirmed all rear A/D jacks are 1/4-inch; the balanced outputs are XLR and the AC inlet is IEC C14. A/D line voltage remains unstated."
   - "The service manual is a service document: schematics, parts lists and board layouts are not modelled; only the specification page and the shared Player's Guide are used."
   - "MIDI clock is received, not transmitted. A downstream device that echoes clock or notes back into the chain can create a loop through the hardware THRU."
   - "The implementation chart is dated Aug 1990 and is OCR-derived. Bank Select's controller number, any NRPN map and the full parameter CC map are not reliably legible; parameter editing is SysEx-based. Verify page 66 of the Player's Guide before relying on a CC row."
