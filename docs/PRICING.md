@@ -71,6 +71,16 @@ it in, or set the variables in the environment (`setx REVERB_TOKEN "..."`); the
 environment wins. A missing credential disables only that provider. Tokens are
 never written to the ledger, a proposal, a sheet or a log.
 
+## Cable prices (planned)
+
+Owner policy: **minimum length 60 cm**, **store brand acceptable**, **Thomann is the
+primary source**, **BAX is checked as a cheaper alternative** and noted when it wins,
+and **no curated product URLs are needed** — the cable string in a setup's
+`connections` is the query. A fetched cable price always carries `price_source` and
+`price_checked`; nothing reaches `setups/<id>.yaml -> costs.cables` without review.
+
+
+
 ## What a sheet shows
 
 A priced machine row gains `· stale` once its `price_checked` is older than 180
