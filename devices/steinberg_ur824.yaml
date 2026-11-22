@@ -1,0 +1,226 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+
+identity:
+  manufacturer: "Steinberg"
+  model: "UR824"
+  category:
+    - "interface"
+    - "audio"
+  manual_ref: "manuals/steinberg_ur824.md"
+
+ports:
+  - id: "mic_line_hiz_1"
+    label: "MIC/LINE/HI-Z 1"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    level: null
+    notes: "Front panel XLR/phone combo; HI-Z, PAD and +48 V switches. Balanced or unbalanced."
+
+  - id: "mic_line_hiz_2"
+    label: "MIC/LINE/HI-Z 2"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    level: null
+    notes: "Front panel XLR/phone combo; shares the HI-Z/PAD/+48 V controls."
+
+  - id: "mic_line_in_3"
+    label: "MIC/LINE INPUT 3"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    level: null
+    notes: "Rear panel XLR/phone combo."
+
+  - id: "mic_line_in_4"
+    label: "MIC/LINE INPUT 4"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    level: null
+    notes: "Rear panel XLR/phone combo."
+
+  - id: "mic_line_in_5"
+    label: "MIC/LINE INPUT 5"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    level: null
+    notes: "Rear panel XLR/phone combo."
+
+  - id: "mic_line_in_6"
+    label: "MIC/LINE INPUT 6"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    level: null
+    notes: "Rear panel XLR/phone combo."
+
+  - id: "mic_line_in_7"
+    label: "MIC/LINE INPUT 7"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    level: null
+    notes: "Rear panel XLR/phone combo."
+
+  - id: "mic_line_in_8"
+    label: "MIC/LINE INPUT 8"
+    dir: "in"
+    signal: "audio"
+    connector: "combo_xlr_trs"
+    level: null
+    notes: "Rear panel XLR/phone combo."
+
+  - id: "line_out_1"
+    label: "LINE OUTPUT 1"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Rear panel balanced/unbalanced line output."
+
+  - id: "line_out_2"
+    label: "LINE OUTPUT 2"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Rear panel balanced/unbalanced line output."
+
+  - id: "line_out_3"
+    label: "LINE OUTPUT 3"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Rear panel balanced/unbalanced line output."
+
+  - id: "line_out_4"
+    label: "LINE OUTPUT 4"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Rear panel balanced/unbalanced line output."
+
+  - id: "line_out_5"
+    label: "LINE OUTPUT 5"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Rear panel balanced/unbalanced line output."
+
+  - id: "line_out_6"
+    label: "LINE OUTPUT 6"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Rear panel balanced/unbalanced line output."
+
+  - id: "line_out_7"
+    label: "LINE OUTPUT 7"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Rear panel balanced/unbalanced line output."
+
+  - id: "line_out_8"
+    label: "LINE OUTPUT 8"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Rear panel balanced/unbalanced line output."
+
+  - id: "phones_1"
+    label: "PHONES 1"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Front panel stereo headphone jack; carries one of MIX 1-4."
+
+  - id: "phones_2"
+    label: "PHONES 2"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    level: null
+    notes: "Front panel stereo headphone jack; carries one of MIX 1-4."
+
+  - id: "optical_a_in"
+    label: "OPTICAL A IN"
+    dir: "in"
+    signal: "adat"
+    connector: "toslink"
+    level: "digital"
+    notes: "Switchable ADAT or S/PDIF in dspMixFx / Cubase settings."
+
+  - id: "optical_a_out"
+    label: "OPTICAL A OUT"
+    dir: "out"
+    signal: "adat"
+    connector: "toslink"
+    level: "digital"
+    notes: "Switchable ADAT or S/PDIF output."
+
+  - id: "optical_b_in"
+    label: "OPTICAL B IN"
+    dir: "in"
+    signal: "adat"
+    connector: "toslink"
+    level: "digital"
+    notes: "Switchable ADAT or S/PDIF input."
+
+  - id: "optical_b_out"
+    label: "OPTICAL B OUT"
+    dir: "out"
+    signal: "adat"
+    connector: "toslink"
+    level: "digital"
+    notes: "Switchable ADAT or S/PDIF output."
+
+  - id: "usb"
+    label: "USB 2.0"
+    dir: "bidir"
+    signal: "usb_data"
+    connector: "usb_b"
+    level: "digital"
+    notes: "USB Type B to computer or iPad; no MIDI."
+
+  - id: "dc_in"
+    label: "DC IN 16V"
+    dir: "in"
+    signal: "power"
+    connector: "barrel_dc"
+    level: null
+    notes: "External 16 V DC adaptor."
+
+power:
+  source: "external_adapter"
+  dc_voltage_v: 16
+  included_psu: "16 V DC adaptor"
+  notes: "The manual gives the 16 V DC input but not current, consumption, weight or dimensions."
+
+capabilities:
+  multitimbral_parts: 1
+  architecture_summary: "USB 2.0 audio interface with 8 microphone preamps, 8 analog line outputs, two switchable ADAT/S/PDIF optical ports, word clock and dspMixFx (channel strip, REV-X, four monitor mixes). No MIDI I/O."
+  tags:
+    - "audio_interface"
+    - "usb_audio"
+    - "adat"
+    - "dsp_mixer"
+
+quirks_and_gotchas:
+  - "There is no MIDI I/O on the UR824; MIDI clock and CC maps are not applicable."
+  - "The WCLK IN/OUT BNC connectors exist but this schema has no BNC connector type, so they are documented here and in the manual rather than modelled as Ports."
+  - "Optical A/B are switchable between ADAT and S/PDIF; the class declares them as ADAT ports with the format recorded in the port notes."
+  - "HI-Z requires an unbalanced phone cable; +48 V is supplied in adjacent input pairs; PAD attenuates by 26 dB. The manual does not print power consumption, weight or dimensions."
+  - "USB connection to an iPad needs the Camera Connection Kit or a Lightning-to-USB camera adapter."
+

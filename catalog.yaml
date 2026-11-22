@@ -112,9 +112,11 @@ devices:
     notes: "Owner's manual, MIDI Data Format and the full manual with the specification page."
   steinberg_ur824:
     family: steinberg
+    manual: "manuals/steinberg_ur824.md"
     pdf: "UR824_OperationManual_en.pdf"
-    notes: "Staged manual; not yet classed or added to inventory. No MIDI; 8 analog I/O, ADAT/S/PDIF optical, WCLK BNC, USB, 16 V DC."
+    notes: "One unit, paid EUR 800 in 2013. No MIDI; 8 analog I/O, ADAT/S/PDIF optical, WCLK BNC, USB, 16 V DC."
   neutrik_nys_spp_l1:
     family: patchbay
+    manual: "manuals/neutrik_nys_spp_l1.md"
     pdf: "nys-spp-l1.pdf"
-    notes: "Staged manual; three units owned. 48 balanced channels, 24 front pairs + 24 rear pairs, 1/4-inch, 1U, half-normalled. Port model pending."
+    notes: "Three units owned. 24 channels x four 1/4-inch jacks, 1U, bottom row half-normalled; no power or MIDI."

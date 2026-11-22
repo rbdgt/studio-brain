@@ -1,0 +1,923 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Neutrik
+  model: NYS-SPP-L1
+  category:
+  - patchbay
+  manual_ref: manuals/neutrik_nys_spp_l1.md
+ports:
+- id: ch1_top_rear
+  label: CH 1 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch1_top_front
+  label: CH 1 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch1_bottom_front
+  label: CH 1 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch1_bottom_rear
+  label: CH 1 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch2_top_rear
+  label: CH 2 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch2_top_front
+  label: CH 2 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch2_bottom_front
+  label: CH 2 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch2_bottom_rear
+  label: CH 2 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch3_top_rear
+  label: CH 3 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch3_top_front
+  label: CH 3 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch3_bottom_front
+  label: CH 3 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch3_bottom_rear
+  label: CH 3 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch4_top_rear
+  label: CH 4 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch4_top_front
+  label: CH 4 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch4_bottom_front
+  label: CH 4 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch4_bottom_rear
+  label: CH 4 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch5_top_rear
+  label: CH 5 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch5_top_front
+  label: CH 5 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch5_bottom_front
+  label: CH 5 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch5_bottom_rear
+  label: CH 5 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch6_top_rear
+  label: CH 6 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch6_top_front
+  label: CH 6 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch6_bottom_front
+  label: CH 6 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch6_bottom_rear
+  label: CH 6 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch7_top_rear
+  label: CH 7 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch7_top_front
+  label: CH 7 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch7_bottom_front
+  label: CH 7 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch7_bottom_rear
+  label: CH 7 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch8_top_rear
+  label: CH 8 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch8_top_front
+  label: CH 8 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch8_bottom_front
+  label: CH 8 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch8_bottom_rear
+  label: CH 8 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch9_top_rear
+  label: CH 9 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch9_top_front
+  label: CH 9 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch9_bottom_front
+  label: CH 9 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch9_bottom_rear
+  label: CH 9 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch10_top_rear
+  label: CH 10 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch10_top_front
+  label: CH 10 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch10_bottom_front
+  label: CH 10 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch10_bottom_rear
+  label: CH 10 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch11_top_rear
+  label: CH 11 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch11_top_front
+  label: CH 11 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch11_bottom_front
+  label: CH 11 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch11_bottom_rear
+  label: CH 11 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch12_top_rear
+  label: CH 12 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch12_top_front
+  label: CH 12 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch12_bottom_front
+  label: CH 12 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch12_bottom_rear
+  label: CH 12 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch13_top_rear
+  label: CH 13 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch13_top_front
+  label: CH 13 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch13_bottom_front
+  label: CH 13 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch13_bottom_rear
+  label: CH 13 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch14_top_rear
+  label: CH 14 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch14_top_front
+  label: CH 14 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch14_bottom_front
+  label: CH 14 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch14_bottom_rear
+  label: CH 14 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch15_top_rear
+  label: CH 15 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch15_top_front
+  label: CH 15 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch15_bottom_front
+  label: CH 15 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch15_bottom_rear
+  label: CH 15 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch16_top_rear
+  label: CH 16 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch16_top_front
+  label: CH 16 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch16_bottom_front
+  label: CH 16 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch16_bottom_rear
+  label: CH 16 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch17_top_rear
+  label: CH 17 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch17_top_front
+  label: CH 17 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch17_bottom_front
+  label: CH 17 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch17_bottom_rear
+  label: CH 17 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch18_top_rear
+  label: CH 18 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch18_top_front
+  label: CH 18 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch18_bottom_front
+  label: CH 18 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch18_bottom_rear
+  label: CH 18 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch19_top_rear
+  label: CH 19 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch19_top_front
+  label: CH 19 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch19_bottom_front
+  label: CH 19 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch19_bottom_rear
+  label: CH 19 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch20_top_rear
+  label: CH 20 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch20_top_front
+  label: CH 20 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch20_bottom_front
+  label: CH 20 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch20_bottom_rear
+  label: CH 20 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch21_top_rear
+  label: CH 21 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch21_top_front
+  label: CH 21 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch21_bottom_front
+  label: CH 21 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch21_bottom_rear
+  label: CH 21 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch22_top_rear
+  label: CH 22 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch22_top_front
+  label: CH 22 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch22_bottom_front
+  label: CH 22 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch22_bottom_rear
+  label: CH 22 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch23_top_rear
+  label: CH 23 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch23_top_front
+  label: CH 23 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch23_bottom_front
+  label: CH 23 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch23_bottom_rear
+  label: CH 23 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+- id: ch24_top_rear
+  label: CH 24 TOP REAR
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row input at the rear; feeds the top front and, when the bottom front
+    is empty, the bottom rear through the half-normal.
+- id: ch24_top_front
+  label: CH 24 TOP FRONT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Top row output at the front; always fed from the top rear.
+- id: ch24_bottom_front
+  label: CH 24 BOTTOM FRONT
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row input at the front; grey normalling jack. Inserting a plug isolates
+    the top row from the bottom row.
+- id: ch24_bottom_rear
+  label: CH 24 BOTTOM REAR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Bottom row output at the rear; fed from the top rear through the half-normal
+    while the bottom front is empty.
+routing:
+  model: normalled
+  endpoints: []
+  layers: []
+  source: manual
+  notes: 24 channels; top rear -> top front is wired, top rear -> bottom rear is half-normalled.
+    The bottom front jack is the grey normalling jack.
+internal_routing:
+- from: ch1_top_rear
+  to: ch1_top_front
+  behavior: thru
+- from: ch1_top_rear
+  to: ch1_bottom_rear
+  behavior: half_normalled
+- from: ch2_top_rear
+  to: ch2_top_front
+  behavior: thru
+- from: ch2_top_rear
+  to: ch2_bottom_rear
+  behavior: half_normalled
+- from: ch3_top_rear
+  to: ch3_top_front
+  behavior: thru
+- from: ch3_top_rear
+  to: ch3_bottom_rear
+  behavior: half_normalled
+- from: ch4_top_rear
+  to: ch4_top_front
+  behavior: thru
+- from: ch4_top_rear
+  to: ch4_bottom_rear
+  behavior: half_normalled
+- from: ch5_top_rear
+  to: ch5_top_front
+  behavior: thru
+- from: ch5_top_rear
+  to: ch5_bottom_rear
+  behavior: half_normalled
+- from: ch6_top_rear
+  to: ch6_top_front
+  behavior: thru
+- from: ch6_top_rear
+  to: ch6_bottom_rear
+  behavior: half_normalled
+- from: ch7_top_rear
+  to: ch7_top_front
+  behavior: thru
+- from: ch7_top_rear
+  to: ch7_bottom_rear
+  behavior: half_normalled
+- from: ch8_top_rear
+  to: ch8_top_front
+  behavior: thru
+- from: ch8_top_rear
+  to: ch8_bottom_rear
+  behavior: half_normalled
+- from: ch9_top_rear
+  to: ch9_top_front
+  behavior: thru
+- from: ch9_top_rear
+  to: ch9_bottom_rear
+  behavior: half_normalled
+- from: ch10_top_rear
+  to: ch10_top_front
+  behavior: thru
+- from: ch10_top_rear
+  to: ch10_bottom_rear
+  behavior: half_normalled
+- from: ch11_top_rear
+  to: ch11_top_front
+  behavior: thru
+- from: ch11_top_rear
+  to: ch11_bottom_rear
+  behavior: half_normalled
+- from: ch12_top_rear
+  to: ch12_top_front
+  behavior: thru
+- from: ch12_top_rear
+  to: ch12_bottom_rear
+  behavior: half_normalled
+- from: ch13_top_rear
+  to: ch13_top_front
+  behavior: thru
+- from: ch13_top_rear
+  to: ch13_bottom_rear
+  behavior: half_normalled
+- from: ch14_top_rear
+  to: ch14_top_front
+  behavior: thru
+- from: ch14_top_rear
+  to: ch14_bottom_rear
+  behavior: half_normalled
+- from: ch15_top_rear
+  to: ch15_top_front
+  behavior: thru
+- from: ch15_top_rear
+  to: ch15_bottom_rear
+  behavior: half_normalled
+- from: ch16_top_rear
+  to: ch16_top_front
+  behavior: thru
+- from: ch16_top_rear
+  to: ch16_bottom_rear
+  behavior: half_normalled
+- from: ch17_top_rear
+  to: ch17_top_front
+  behavior: thru
+- from: ch17_top_rear
+  to: ch17_bottom_rear
+  behavior: half_normalled
+- from: ch18_top_rear
+  to: ch18_top_front
+  behavior: thru
+- from: ch18_top_rear
+  to: ch18_bottom_rear
+  behavior: half_normalled
+- from: ch19_top_rear
+  to: ch19_top_front
+  behavior: thru
+- from: ch19_top_rear
+  to: ch19_bottom_rear
+  behavior: half_normalled
+- from: ch20_top_rear
+  to: ch20_top_front
+  behavior: thru
+- from: ch20_top_rear
+  to: ch20_bottom_rear
+  behavior: half_normalled
+- from: ch21_top_rear
+  to: ch21_top_front
+  behavior: thru
+- from: ch21_top_rear
+  to: ch21_bottom_rear
+  behavior: half_normalled
+- from: ch22_top_rear
+  to: ch22_top_front
+  behavior: thru
+- from: ch22_top_rear
+  to: ch22_bottom_rear
+  behavior: half_normalled
+- from: ch23_top_rear
+  to: ch23_top_front
+  behavior: thru
+- from: ch23_top_rear
+  to: ch23_bottom_rear
+  behavior: half_normalled
+- from: ch24_top_rear
+  to: ch24_top_front
+  behavior: thru
+- from: ch24_top_rear
+  to: ch24_bottom_rear
+  behavior: half_normalled
+capabilities:
+  multitimbral_parts: 1
+  architecture_summary: 'Passive 1U 19-inch patch panel: 24 balanced channels x four
+    1/4-inch TRS jacks = 96 ports. Top row rear-to-front, bottom row front-to-rear,
+    bottom row half-normalled to the top rear.'
+  tags:
+  - patchbay
+  - passive
+  - trs
+quirks_and_gotchas:
+- The owner has three units of this model; the class is the same for all three.
+- 'No power, MIDI, clock or digital processing: a patchbay is a passive analog field.'
+- Standard delivery is half-normalled bottom row. Inserting a plug into the grey bottom-front
+  jack isolates the top row from the bottom row.
+- 'Grounding is selected per channel with the supplied clips: individual, chassis
+  common, chassis top or chassis bottom.'
+- The class models 24 channels x four jacks (96 ports), matching the datasheet's 24
+  front pairs and 24 rear pairs.

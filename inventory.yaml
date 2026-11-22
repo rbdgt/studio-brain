@@ -129,3 +129,26 @@ units:
     label: "Akai MPC One G2"
     firmware: "3.10.1"
     notes: "Not in the room yet (2026-11-20). The class comes from the v3.9 guide plus the 3.10.1 release notes; nothing has been verified on the unit, and whether it enumerates the H4MIDI WC's virtual ports over USB-A is still untested."
+
+  - unit_id: "ur824_1"
+    device_id: "steinberg_ur824"
+    owned: true
+    label: "Steinberg UR824"
+    price_paid_eur: 800
+    price_paid_date: "2013"
+
+  - unit_id: "nys_spp_l1_1"
+    device_id: "neutrik_nys_spp_l1"
+    owned: true
+    label: "Neutrik NYS-SPP-L1 (1)"
+
+  - unit_id: "nys_spp_l1_2"
+    device_id: "neutrik_nys_spp_l1"
+    owned: true
+    label: "Neutrik NYS-SPP-L1 (2)"
+
+  - unit_id: "nys_spp_l1_3"
+    device_id: "neutrik_nys_spp_l1"
+    owned: true
+    label: "Neutrik NYS-SPP-L1 (3)"
+
