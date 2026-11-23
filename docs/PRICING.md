@@ -81,7 +81,7 @@ are TRS on the single end and 2x TS on the split ends**; **ADAT optical includes
 lengths** as well as short ones; **store brand acceptable**; **Thomann primary**, with
 a note when **BAX** is cheaper; no curated product URLs. Setups carry a separate
 `length_cm` per connection and use **60 cm for now** rather than baking length into
-the cable string. `getstuff.py` is the one-time seed helper: it uses `curl_cffi` plus
+the cable string. `tools/getstuff.py` is the one-time seed helper: it uses `curl_cffi` plus
 a Schema.org microdata fallback because Thomann pages emit **no JSON-LD**. Actual
 cable inventory will be indexed later. No live Google Sheets connection is involved.
 

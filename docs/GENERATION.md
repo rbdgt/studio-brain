@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 234 tests
+python -m unittest discover -s tests -v          # 303 tests
 ```
 
 ## 1. Quick reference
@@ -27,7 +27,7 @@ python -m unittest discover -s tests -v          # 234 tests
 | I want to generate | Command | Writes |
 | :--- | :--- | :--- |
 | The three JSON schemas | `python schema.py` | `schemas/device.schema.json`, `inventory`, `setup` |
-| Raw text from a PDF manual | `python ingest_manual.py path\to\manual.pdf` | `manuals/raw/<stem>.md` |
+| Raw text from a PDF manual | `python tools/ingest_manual.py path\to\manual.pdf` | `manuals/raw/<stem>.md` |
 | A normalized manual | agent/human editing, see §4 | `manuals/<device_id>.md` |
 | A device class (GUI) | `streamlit run app.py` | `devices/<device_id>.yaml` |
 | A device class (by hand) | follow `devices/_example.yaml` | `devices/<device_id>.yaml` |
@@ -55,11 +55,11 @@ the suite. Every YAML points at one of them on line 1; `tests/test_device_classe
 
 ```powershell
 pip install "docling[easyocr]"          # once, for image-only PDFs (GPU OCR)
-python ingest_manual.py "pdfs_to_process/Some Manual.pdf"
-python ingest_manual.py "pdfs_to_process/Scanned Manual.pdf" --ocr
-python ingest_manual.py "pdfs_to_process/Scanned.pdf" --ocr --pages 1-3 --out manuals/raw/_probe.md
-python ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 1-40 --out manuals/raw/Big.md
-python ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 41-80 --out manuals/raw/Big.md --append
+python tools/ingest_manual.py "pdfs_to_process/Some Manual.pdf"
+python tools/ingest_manual.py "pdfs_to_process/Scanned Manual.pdf" --ocr
+python tools/ingest_manual.py "pdfs_to_process/Scanned.pdf" --ocr --pages 1-3 --out manuals/raw/_probe.md
+python tools/ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 1-40 --out manuals/raw/Big.md
+python tools/ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 41-80 --out manuals/raw/Big.md --append
 ```
 
 - One positional argument per PDF; the output name is the PDF stem: `manuals/raw/<stem>.md`
@@ -281,7 +281,7 @@ two in step.
 ## 10. Order of operations
 
 ```
-PDF            --ingest_manual.py-->      manuals/raw/<stem>.md
+PDF            --tools/ingest_manual.py--> manuals/raw/<stem>.md
 raw            --normalize (7 sections)-> manuals/<device_id>.md
 normalized     --write the class-------> devices/<device_id>.yaml
 class          --add the unit----------> inventory.yaml
@@ -379,7 +379,7 @@ rather than a full owner's manual. See `docs/COVERAGE.md`.
 | Symptom | Fix |
 | :--- | :--- |
 | `ModuleNotFoundError: docling` | `pip install docling` - it is deliberately not in `pyproject.toml` |
-| CUDA out of memory during ingestion | lower `layout_batch_size` / `table_batch_size` at the top of `ingest_manual.py`, or install a CPU build of docling |
+| CUDA out of memory during ingestion | lower `layout_batch_size` / `table_batch_size` at the top of `tools/ingest_manual.py`, or install a CPU build of docling |
 | `schemas/... is stale or hand-edited` | `python schema.py` |
 | `docs/runbook-sample... is stale` | run the regeneration command quoted in the failure message |
 | MCP tools missing or stale | fix the paths in Cline's MCP settings, then restart the server |

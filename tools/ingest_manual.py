@@ -1,10 +1,10 @@
 """PDF -> `manuals/raw/<stem>.md` with Docling.
 
-    python ingest_manual.py "pdfs_to_process/Manual.pdf"
-    python ingest_manual.py "pdfs_to_process/Scanned.pdf" --ocr          # image-only
-    python ingest_manual.py "pdfs_to_process/Scanned.pdf" --ocr --pages 1-3 --out manuals/raw/_probe.md
-    python ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 1-40 --out manuals/raw/Big.md
-    python ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 41-80 --out manuals/raw/Big.md --append
+    python tools/ingest_manual.py "pdfs_to_process/Manual.pdf"
+    python tools/ingest_manual.py "pdfs_to_process/Scanned.pdf" --ocr          # image-only
+    python tools/ingest_manual.py "pdfs_to_process/Scanned.pdf" --ocr --pages 1-3 --out manuals/raw/_probe.md
+    python tools/ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 1-40 --out manuals/raw/Big.md
+    python tools/ingest_manual.py "pdfs_to_process/Big.pdf" --ocr --pages 41-80 --out manuals/raw/Big.md --append
 
 OCR uses EasyOCR on the GPU by default; `--device cpu` is the fallback. The raw
 folder is a source of truth: probes go to a `_` file, which git ignores.
@@ -22,7 +22,7 @@ from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import EasyOcrOptions, ThreadedPdfPipelineOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
 
-RAW_DIR = Path(__file__).parent / "manuals" / "raw"
+RAW_DIR = Path(__file__).resolve().parent.parent / "manuals" / "raw"
 
 
 def parse_pages(value: Optional[str]) -> Optional[tuple[int, int]]:

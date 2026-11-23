@@ -22,7 +22,7 @@ The MCP server is **not** run manually: the client starts it over stdio. See [Co
 Ingest new PDFs into raw markdown:
 
 ```powershell
-.\.venv\Scripts\python ingest_manual.py path\to\manual.pdf [--ocr]
+.\.venv\Scripts\python tools\ingest_manual.py path\to\manual.pdf [--ocr]
 ```
 
 ## Connect the MCP server (Cline)
@@ -39,7 +39,7 @@ The server speaks **stdio**: the MCP client launches it, so it is not a service 
 
 2. In Cline: **MCP Servers** → **Configure** → **Configure MCP Servers**. This opens the machine-local settings JSON.
 3. Paste the `studio-brain` entry from [`docs/mcp-cline-settings.json`](docs/mcp-cline-settings.json) under `mcpServers`, adjusting the two absolute paths for that machine.
-4. Save, reload the MCP panel, then call `get_studio_overview`. Expect `active_setup: current_studio` and five owned units.
+4. Save, reload the MCP panel, then call `get_studio_overview`. Expect `active_setup: current_studio` and the units listed in `inventory.yaml`.
 
 Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `validate_setup`.
 
@@ -62,7 +62,8 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `app.py` | Streamlit hardware-YAML builder |
 | `builder.py` | Pure merge/render layer behind `app.py` (round-trip safe; unit-tested) |
 | `runbook.py` | Build-sheet generator: Markdown for the agent, A4 HTML for print; writes `runbooks/<setup_id>.{md,html}` (`--stdout` to print) |
-| `ingest_manual.py` | Docling PDF → markdown pipeline (GPU by default, `--ocr` to force OCR) |
+| `tools/ingest_manual.py` | Docling PDF → `manuals/raw/*.md` (GPU by default, `--ocr` to force OCR); run from the root, not imported |
+| `tools/getstuff.py` | One-time cablebox seed: Thomann/BAX product page → price (JSON-LD, then Schema.org microdata) |
 | `manuals/raw/*.md` | Raw Docling transcripts — **read-only source of truth** |
 | `manuals/<device_id>.md` | Normalized manuals in the fixed 7-section format |
 | `manuals/_template.md` | The 7-section format contract |
@@ -74,6 +75,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `ROADMAP.md` | Intent and sequence: phases, done-criteria, open decisions |
 | `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP config |
 | `docs/GENERATION.md` | **Every generator command**: schemas, raw manuals, normalized manuals, device classes, rigs, build sheets, MCP |
+| `docs/LAYOUT.md` | The tree: core CLIs, data layers, tools, generated and ignored paths |
 | `docs/h4midi/` | H4MIDI WC evidence + decoded format: preset exports, HxMIDI Tools screenshots, `ROUTER-BITS.md`, `FILTER-BITS.md`, `PROBES.md` |
 | `runbooks/` | **Every generated build sheet**, `runbooks/<setup_id>.{md,html}`; `example_desk.*` is the committed sample, real rigs are gitignored |
 | `setups/_example_desk.yaml` | The sample rig behind that example (template, never the studio) |
@@ -125,7 +127,7 @@ regenerate. Details in `.clinerules` rule 8 and `docs/GENERATION.md` §8.
 ```powershell
 python schema.py                          # regenerate the three JSON schemas after any model edit
 python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
-python -m unittest discover -s tests -v   # 234 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, handoff, live seam, validator rules, clock tokens, USB host cable, panel labels, class hygiene, schema freshness + links
+python -m unittest discover -s tests -v   # 303 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, handoff, live seam, validator rules, clock tokens, USB host cable, panel labels, class hygiene, layout, schema freshness + links
 python runbook.py --setup current_studio --format html   # writes runbooks/current_studio.html
 python handoff.py --format md --out docs/HANDOFF.md   # checkpoint before a break or a handover
 ```
@@ -156,7 +158,13 @@ If a spec can't be expressed by the schema, **extend the schema** (lists *and* m
 
 ## Status
 
-- **Normalized manuals: 9** — Doepfer Drehbank, Elektron Model:Cycles, Elektron Model:Samples, ZOOM L6max, Clavia Nord Modular, Elektron Octatrack MKII, CME H4MIDI WC, CME H12MIDI PRO, Samson Rubicon R6a.
-- **H4MIDI WC export format: decoded** - router source cells/destination bits and filter port/channel/message masks, derived from 15 probe exports (`docs/h4midi/`). The studio rig itself is **not** written yet: it needs the Octatrack class and the real wiring.
-- **Device profiles: 9** — `devices/doepfer_drehbank.yaml`, `devices/elektron_model_cycles.yaml`, `devices/elektron_model_samples.yaml`, `devices/zoom_l6max.yaml`, `devices/clavia_nord_modular.yaml` (rack version), `devices/cme_h4midi_wc.yaml`, `devices/cme_h12midi_pro.yaml` (manual-only, unowned), `devices/elektron_octatrack_mk2.yaml` (16 lanes, full C.7 CC map), `devices/samson_r6a.yaml` (active monitor: XLR/TRS/RCA).
-- **Next:** none by default. The **Elektron Octatrack MKII** profile is deferred by owner decision — the profile approach and schema get reviewed first, so §6d stays untouched until then. Analysis for it is already prepared in `PROJECT_STATE.md` §6d.
+- **Coverage is derived, never asserted:** `python coverage.py report` reads the files and prints the live
+  numbers. Today: **17 normalized manuals**, **20 device classes**, **23 units** (22 owned) and three rigs.
+- **H4MIDI WC export format: decoded** - router source cells/destination bits and filter port/channel/message
+  masks, derived from 15 probe exports (`docs/h4midi/`). The studio rig is written as `setups/fsh_live.yaml`,
+  with the H4MIDI preset recorded as routes plus filters.
+- **Rigs:** `current_studio` (membership-only skeleton, no wiring captured yet), `fsh_live` (validated; its one
+  MIDI cycle is inert and the rig's own preset explains it) and `fsh_live_2` (provisional - `mpc_1` is not
+  owned, so `--strict` is red **by design** until the unit arrives).
+- **Next:** the cablebox seed (`PROJECT_STATE` §7 item 46), then roadmap phase 3 - the read-only canvas.
+  Live status, open items and owner-gated facts stay in `PROJECT_STATE.md` §7/§9.

@@ -120,7 +120,7 @@ Independent of the UI, and deliberately after the model is stable:
 
 - More device classes (including the Nord keyboard version as its own class).
 - The MPC One G2 as a class plus the two-operator `fsh_live_2` rig (see `PROJECT_STATE` §7 item 24).
-- Manual ingestion (`ingest_manual.py`) without `docling` on the critical path.
+- Manual ingestion (`tools/ingest_manual.py`) without `docling` on the critical path.
 - Acquisition planning: compare two proposed rigs and price the delta.
 - Setup diffing / history (ARCHITECTURE 11 lists this as desirable, not designed).
 
