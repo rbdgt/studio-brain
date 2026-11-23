@@ -610,6 +610,30 @@ class InventoryUnit(FlexModel):
     notes: Optional[str] = None
 
 
+class OwnedCable(FlexModel):
+    """A cable the studio actually owns. Prices are the cablebox's job; this is existence."""
+
+    unit_id: str = Field(..., description='Unique, stable: e.g. "ts_60_01" or "ts_60_sssnake_set"')
+    cable_id: str = Field(
+        ...,
+        description="A class id in cablebox.yaml (e.g. 'ts_1_4'), never the display name - ids are the stable key.",
+    )
+    length_cm: int = Field(..., ge=30, le=3000, description="How long this physical cable is; exact match when pricing.")
+    qty: int = Field(
+        default=1, ge=1, description="How many identical cables; rows with the same cable_id + length_cm sum."
+    )
+    condition: Optional[Literal["new", "good", "worn", "broken"]] = Field(
+        default=None, description="Own vocabulary, not a gear spec: what to grab first, and what to skip."
+    )
+    price_paid_eur: Optional[float] = Field(
+        default=None, ge=0, description="What the bundle cost. Informational - the sheet never sums it."
+    )
+    price_paid_date: Optional[str] = Field(
+        default=None, pattern=r"^\d{4}(-\d{2}-\d{2})?$", description="YYYY-MM-DD, or YYYY when only the year is known."
+    )
+    notes: Optional[str] = None
+
+
 class Inventory(FlexModel):
     """Layer 2: the gear pool. Units exist here; setups decide how they are configured."""
 
@@ -618,10 +642,14 @@ class Inventory(FlexModel):
         default=None, description="setup_id the hardware currently carries (the only 'current state')"
     )
     units: list[InventoryUnit] = Field(default_factory=list)
+    cables: list[OwnedCable] = Field(
+        default_factory=list,
+        description="Cables the studio owns. The cablebox prices a type + length; this says how many exist.",
+    )
 
     @model_validator(mode="after")
     def _unique_units(self) -> "Inventory":
-        ids = [u.unit_id for u in self.units]
+        ids = [u.unit_id for u in self.units] + [c.unit_id for c in self.cables]
         dupes = sorted({i for i in ids if ids.count(i) > 1})
         if dupes:
             raise ValueError(f"duplicate unit_ids: {dupes}")

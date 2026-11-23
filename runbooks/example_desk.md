@@ -2,7 +2,7 @@
 
 Format sample - four units, one clock master, audio into a mixer.
 
-**Status:** 0 errors · 0 warnings · 13 notes · ≈ EUR 895.32
+**Status:** 0 errors · 0 warnings · 16 notes · ≈ EUR 898.60
 
 ## 1. What you need
 
@@ -13,14 +13,14 @@ Format sample - four units, one clock master, audio into a mixer.
 | Model:Samples | samples & one-shots | EUR 150 paid |
 | ZOOM L6max | mixer / monitor feed | EUR 220 paid |
 
-| Cable | Qty × price | Total |
-| :--- | :--- | :--- |
-| TRS 1/4 · 60 cm | 4 × EUR 1.63 | EUR 6.52 |
-| 3.5 mm TRS cable · 60 cm | 2 × — | — |
-| TS 1/4 · 60 cm | 2 × EUR 5.90 | EUR 11.80 |
-| MIDI Type A adapter · 150 cm | 1 × EUR 12 | EUR 12 |
+| Cable | Need | Own | Pull | Buy | Cost |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| TRS 1/4 · 60 cm | 4 | — | — | 4 | EUR 9.80 (1 × 6-pack) |
+| 3.5 mm TRS cable · 60 cm | 2 | — | — | 2 | — |
+| TS 1/4 · 60 cm | 2 | — | — | 2 | EUR 11.80 |
+| MIDI Type A adapter · 150 cm | 1 | — | — | 1 | EUR 12 |
 
-**Rig total ≈ EUR 895.32** — EUR 865 paid · cables EUR 30.32 · 1 of 8 lines unpriced
+**Rig total ≈ EUR 898.60** — EUR 865 paid · cables EUR 33.60 · 1 of 8 lines unpriced
 
 _Estimates: cables: thomann 2026-11-23._
 
@@ -185,9 +185,10 @@ _Only channels something listens on are listed - a send cannot collide. Send-onl
 | Adapter in use | [ADAPTER_DECLARED] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN |
 | MIDI polarity not promised | [MIDI_POLARITY_AGNOSTIC] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN, Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN |
 | Cable not in cablebox | [CABLE_NOT_IN_CABLEBOX] Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN, Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN |
+| Cable shortage | [CABLE_SHORTAGE] whole rig |
 | Channel shared | [CHANNEL_SHARED] channel 1, channel 2, channel 3, channel 4 |
 
 ## Appendix E — Notes & provenance
 
-Derived from `setups/example_desk.yaml` plus the device classes, then checked by `validation.py`: 0 errors, 0 warnings, 13 notes.
+Derived from `setups/example_desk.yaml` plus the device classes, then checked by `validation.py`: 0 errors, 0 warnings, 16 notes.
 Only the values this rig sets are printed on the cards; everything else is a documented factory default ("leave as is") or is not set and has no documented default.

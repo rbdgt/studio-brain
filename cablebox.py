@@ -64,6 +64,24 @@ def unit_price_eur(offer: CableOffer) -> float:
     return round(float(offer.price_eur) / max(1, int(offer.pack_size)), 2)
 
 
+def pack_cost(
+    cable: Optional[str], length_cm: Optional[int], need: int, box: Optional[Cablebox] = None
+) -> Optional[tuple[int, float]]:
+    """Packs to buy so that `need` cables are covered, and what they cost.
+
+    Shop packs cannot be split, so a shortfall of 2 against a 6-pack buys one pack.
+    Returns None when the catalogue does not list that class at that length.
+    """
+    if need <= 0:
+        return (0, 0.0)
+    _item, offer = lookup(cable, length_cm, box)
+    if offer is None:
+        return None
+    size = max(1, int(offer.pack_size))
+    packs = -(-need // size)
+    return packs, round(packs * float(offer.price_eur), 2)
+
+
 def lookup(
     cable: Optional[str], length_cm: Optional[int], box: Optional[Cablebox] = None
 ) -> tuple[Optional[CableClass], Optional[CableOffer]]:

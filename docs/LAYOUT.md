@@ -53,7 +53,7 @@ so it writes into the repository no matter which directory it is started from.
 | Path | Layer / role |
 | :--- | :--- |
 | `devices/<device_id>.yaml` | **Layer 1 - the class**: ports, power, CC map, `configurable_settings`, `parts`/`part_settings`, `port_settings`, `routing` |
-| `inventory.yaml` | **Layer 2 - the units**: `unit_id` → `device_id`, `owned`, availability, paid price, `active_setup` |
+| `inventory.yaml` | **Layer 2 - the units and owned cables**: `unit_id` → `device_id`, `owned`, availability, paid price, `active_setup`; `cables[]` says which cable classes exist at which length and how many |
 | `setups/<setup_id>.yaml` | **Layer 3 - one rig**: participants' settings, connections, controls, timebase |
 | `catalog.yaml` | Reviewed brand-and-model → `device_id` index, read by `coverage.py` |
 | `cablebox.yaml` | The cable catalogue: classes × lengths × sourced pack price. **Not** a layer and **not** an inventory - it says what a cable costs, never which cables exist |

@@ -123,6 +123,102 @@
       ],
       "title": "InventoryUnit",
       "type": "object"
+    },
+    "OwnedCable": {
+      "additionalProperties": true,
+      "description": "A cable the studio actually owns. Prices are the cablebox's job; this is existence.",
+      "properties": {
+        "unit_id": {
+          "description": "Unique, stable: e.g. \"ts_60_01\" or \"ts_60_sssnake_set\"",
+          "title": "Unit Id",
+          "type": "string"
+        },
+        "cable_id": {
+          "description": "A class id in cablebox.yaml (e.g. 'ts_1_4'), never the display name - ids are the stable key.",
+          "title": "Cable Id",
+          "type": "string"
+        },
+        "length_cm": {
+          "description": "How long this physical cable is; exact match when pricing.",
+          "maximum": 3000,
+          "minimum": 30,
+          "title": "Length Cm",
+          "type": "integer"
+        },
+        "qty": {
+          "default": 1,
+          "description": "How many identical cables; rows with the same cable_id + length_cm sum.",
+          "minimum": 1,
+          "title": "Qty",
+          "type": "integer"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "enum": [
+                "new",
+                "good",
+                "worn",
+                "broken"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Own vocabulary, not a gear spec: what to grab first, and what to skip.",
+          "title": "Condition"
+        },
+        "price_paid_eur": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the bundle cost. Informational - the sheet never sums it.",
+          "title": "Price Paid Eur"
+        },
+        "price_paid_date": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}(-\\d{2}-\\d{2})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "YYYY-MM-DD, or YYYY when only the year is known.",
+          "title": "Price Paid Date"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "unit_id",
+        "cable_id",
+        "length_cm"
+      ],
+      "title": "OwnedCable",
+      "type": "object"
     }
   },
   "additionalProperties": true,
@@ -151,6 +247,14 @@
         "$ref": "#/$defs/InventoryUnit"
       },
       "title": "Units",
+      "type": "array"
+    },
+    "cables": {
+      "description": "Cables the studio owns. The cablebox prices a type + length; this says how many exist.",
+      "items": {
+        "$ref": "#/$defs/OwnedCable"
+      },
+      "title": "Cables",
       "type": "array"
     }
   },

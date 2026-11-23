@@ -2,7 +2,7 @@
 
 Three layers (see ARCHITECTURE.md):
     devices/<device_id>.yaml  -> Layer 1, the device class
-    inventory.yaml            -> Layer 2, the units that exist (owned or planned)
+    inventory.yaml            -> Layer 2, the units and cables that exist (owned or planned)
     setups/<setup_id>.yaml    -> Layer 3, one rig: per-unit settings + connections
 
 Every tool is read-only. Validation never writes inventory.yaml or setups/.
@@ -59,10 +59,11 @@ def get_studio_overview() -> dict:
     return {
         "active_setup": inventory.active_setup if inventory else None,
         "units": [u.model_dump(exclude_none=True) for u in inventory.units] if inventory else [],
+        "cables": [c.model_dump(exclude_none=True) for c in inventory.cables] if inventory else [],
         "device_classes": _device_ids(),
         "setups": _setup_ids(),
         "manuals": sorted(p.name for p in (ROOT / "manuals").glob("*.md")),
-        "layers": "devices/ = class, inventory.yaml = units, setups/ = rig",
+        "layers": "devices/ = class, inventory.yaml = units + owned cables, setups/ = rig",
     }
 
 
@@ -77,7 +78,7 @@ def get_device_profile(device_id: str) -> dict:
 
 @mcp.tool()
 def get_inventory() -> dict:
-    """Layer 2: the gear pool (units, ownership, availability, active_setup)."""
+    """Layer 2: the gear pool (units, owned cables, ownership, availability, active_setup)."""
     inventory = _inventory()
     if inventory is None:
         return {"error": "inventory.yaml not found"}

@@ -112,6 +112,14 @@ TRS-MIDI adapters **150 cm**, USB A-C **50 cm** - the shortest length the class 
 actually sold in, never a length that does not exist. Real lengths replace these when the
 owner measures the runs.
 
+**Ownership is not a price.** What the studio actually owns is `inventory.yaml` → `cables[]`
+(`cable_id`, `length_cm`, `qty`, `condition`). The sheet compares need against owned and
+prints **pull** (take it off the shelf) and **buy** (purchase it, in whole packs: a shortfall
+of 2 against a 6-pack buys one pack). A shortage is `CABLE_SHORTAGE` info; an owned cable
+whose `cable_id` names no class is an **error**, because that is a broken reference. Owning a
+length the catalogue no longer lists is fine - it simply needs no purchase, so it is never
+counted as "unpriced".
+
 ## What a sheet shows
 
 A priced machine row gains `· stale` once its `price_checked` is older than 180

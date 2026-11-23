@@ -14,15 +14,17 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import tempfile
 import unittest
 from pathlib import Path
 
 import yaml
+from pydantic import ValidationError
 
 import cablebox
-from runbook import build_runbook, render_markdown
-from schema import DeviceDefinition, InventoryUnit, SetupConfiguration
-from validation import validate_configuration
+from runbook import _cable_rows, build_runbook, render_markdown
+from schema import DeviceDefinition, Inventory, InventoryUnit, SetupConfiguration
+from validation import owned_cable_qty, validate_configuration, validate_setup
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "pricing" / "observations" / "cablebox.yaml"
@@ -155,18 +157,18 @@ class LookupTests(unittest.TestCase):
 
 
 class SheetTests(unittest.TestCase):
-    """The build sheet prices cable lines from the catalogue, by type + length."""
+    """The build sheet prices cable lines from the catalogue, by type + length, in packs."""
 
     @classmethod
     def setUpClass(cls):
         cls.markdown = render_markdown(build_runbook("fsh_live", root=ROOT))
 
-    def test_the_cable_table_uses_type_and_length(self):
-        self.assertIn("| Cable | Qty × price | Total |", self.markdown)
-        self.assertIn("| TS 1/4 · 60 cm | 6 × EUR 5.90 | EUR 35.40 |", self.markdown)
-        self.assertIn("| TRS 1/4 · 60 cm | 6 × EUR 1.63 | EUR 9.78 |", self.markdown)
-        self.assertIn("| 5-pin DIN · 100 cm | 3 × EUR 3.44 | EUR 10.32 |", self.markdown)
-        self.assertIn("| MIDI Type A adapter · 150 cm | 2 × EUR 3.63 | EUR 7.26 |", self.markdown)
+    def test_the_cable_table_is_a_pick_list(self):
+        self.assertIn("| Cable | Need | Own | Pull | Buy | Cost |", self.markdown)
+        self.assertIn("| TS 1/4 · 60 cm | 6 | — | — | 6 | EUR 35.40 |", self.markdown)
+        self.assertIn("| TRS 1/4 · 60 cm | 6 | — | — | 6 | EUR 9.80 (1 × 6-pack) |", self.markdown)
+        self.assertIn("| 5-pin DIN · 100 cm | 3 | — | — | 3 | EUR 10.32 |", self.markdown)
+        self.assertIn("| MIDI Type A adapter · 150 cm | 2 | — | — | 2 | EUR 10.90 (1 × 3-pack) |", self.markdown)
 
     def test_the_note_names_the_cablebox_source_and_date(self):
         self.assertIn("thomann 2026-11-23", self.markdown)
@@ -174,8 +176,8 @@ class SheetTests(unittest.TestCase):
     def test_a_rig_override_still_beats_the_catalogue(self):
         # `_example_desk` overrides the MIDI adapter at 12 and leaves the rest to the box.
         sample = render_markdown(build_runbook("setups/_example_desk.yaml", root=ROOT))
-        self.assertIn("| MIDI Type A adapter · 150 cm | 1 × EUR 12 | EUR 12 |", sample)
-        self.assertIn("| TRS 1/4 · 60 cm | 4 × EUR 1.63 | EUR 6.52 |", sample)
+        self.assertIn("| MIDI Type A adapter · 150 cm | 1 | — | — | 1 | EUR 12 |", sample)
+        self.assertIn("| TRS 1/4 · 60 cm | 4 | — | — | 4 | EUR 9.80 (1 × 6-pack) |", sample)
 
 
 class ValidatorTests(unittest.TestCase):
@@ -209,6 +211,121 @@ class ValidatorTests(unittest.TestCase):
         report = self._report("5-pin DIN", None)
         self.assertIn("CABLE_LENGTH_MISSING", [f.code for f in report.info])
         self.assertTrue(report.ok, "a pricing gap never blocks a rig")
+
+
+class OwnershipTests(unittest.TestCase):
+    """Owned cables live in inventory.yaml; need-vs-owned becomes pull vs buy."""
+
+    def _setup(self, count=6, cable="TS 1/4", length_cm=60, out_port="out", in_port="in", signal="audio"):
+        connections = [
+            {"id": f"c{index}", "signal": signal, "from": f"src_1.{out_port}", "to": f"dst_1.{in_port}",
+             "cable": cable, "length_cm": length_cm}
+            for index in range(count)
+        ]
+        return SetupConfiguration.model_validate(
+            {
+                "schema_version": "1.0",
+                "setup_id": "ownership",
+                "name": "ownership",
+                "participants": [{"unit_id": "src_1"}, {"unit_id": "dst_1"}],
+                "connections": connections,
+            }
+        )
+
+    def _inventory(self, rows):
+        return Inventory.model_validate({"schema_version": "1.0", "units": [], "cables": rows})
+
+    def test_duplicate_rows_sum_and_qty_multiplies(self):
+        inventory = self._inventory(
+            [
+                {"unit_id": "set_a", "cable_id": "ts_1_4", "length_cm": 60, "qty": 2},
+                {"unit_id": "set_b", "cable_id": "ts_1_4", "length_cm": 60, "qty": 2},
+            ]
+        )
+        self.assertEqual(owned_cable_qty(inventory, "ts_1_4", 60), 4)
+
+    def test_a_near_length_never_covers_a_need(self):
+        inventory = self._inventory([{"unit_id": "long", "cable_id": "ts_1_4", "length_cm": 100}])
+        self.assertEqual(owned_cable_qty(inventory, "ts_1_4", 60), 0)
+
+    def test_partial_ownership_splits_pull_from_buy(self):
+        inventory = self._inventory([{"unit_id": "set", "cable_id": "ts_1_4", "length_cm": 60, "qty": 4}])
+        rows, summary = _cable_rows(self._setup(6), inventory)
+        self.assertEqual(rows[0], ("TS 1/4 · 60 cm", "6", "4", "4", "2", "EUR 11.80"))
+        self.assertEqual((summary["need"], summary["own"], summary["buy"], summary["priced"]), (6, 4, 2, 1))
+
+    def test_a_covered_line_costs_nothing_and_is_not_unpriced(self):
+        inventory = self._inventory([{"unit_id": "set", "cable_id": "ts_1_4", "length_cm": 60, "qty": 6}])
+        rows, summary = _cable_rows(self._setup(6), inventory)
+        self.assertEqual(rows[0], ("TS 1/4 · 60 cm", "6", "6", "6", "—", "—"))
+        self.assertEqual((summary["priced"], summary["unpriced"], summary["low"]), (0, 0, 0.0))
+
+    def test_a_shortfall_buys_whole_packs(self):
+        self.assertEqual(cablebox.pack_cost("TRS 1/4", 60, 2), (1, 9.80))
+        self.assertEqual(cablebox.pack_cost("TRS 1/4", 60, 7), (2, 19.60))
+        self.assertEqual(cablebox.pack_cost("TS 1/4", 60, 6), (6, 35.40))
+        self.assertIsNone(cablebox.pack_cost("TS 1/4", 65, 1))
+
+    def test_a_shortage_is_info_and_a_covered_rig_is_silent(self):
+        devices = {
+            "src": device("Source", [port("midi_out", "out", "midi", "din_5")]),
+            "dst": device("Target", [port("midi_in", "in", "midi", "din_5")]),
+        }
+        units = {
+            "src_1": InventoryUnit(unit_id="src_1", device_id="src", owned=True),
+            "dst_1": InventoryUnit(unit_id="dst_1", device_id="dst", owned=True),
+        }
+        setup = self._setup(
+            2, cable="5-pin DIN", length_cm=100, out_port="midi_out", in_port="midi_in", signal="midi"
+        )
+        short = validate_configuration(setup, devices, units, cables={("din5_midi", 100): 1})
+        self.assertIn("CABLE_SHORTAGE", [finding.code for finding in short.info])
+        self.assertTrue(short.ok, "a shortage never blocks a rig")
+        covered = validate_configuration(setup, devices, units, cables={("din5_midi", 100): 2})
+        self.assertNotIn("CABLE_SHORTAGE", [finding.code for finding in covered.info])
+
+    def test_the_schema_refuses_impossible_cables(self):
+        with self.assertRaises(ValidationError):
+            self._inventory([{"unit_id": "a", "cable_id": "ts_1_4", "length_cm": 60, "qty": 0}])
+        with self.assertRaises(ValidationError):
+            self._inventory([{"unit_id": "a", "cable_id": "ts_1_4", "length_cm": 20}])
+        with self.assertRaises(ValidationError):
+            Inventory.model_validate(
+                {
+                    "schema_version": "1.0",
+                    "units": [{"unit_id": "same", "device_id": "x"}],
+                    "cables": [{"unit_id": "same", "cable_id": "ts_1_4", "length_cm": 60}],
+                }
+            )
+
+    def test_an_unknown_class_in_the_inventory_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "devices").mkdir()
+            (root / "setups").mkdir()
+            source = {"identity": {"manufacturer": "t", "model": "source"},
+                      "ports": [port("midi_out", "out", "midi", "din_5")]}
+            target = {"identity": {"manufacturer": "t", "model": "target"},
+                      "ports": [port("midi_in", "in", "midi", "din_5")]}
+            setup = setup_document(
+                [{"id": "c1", "signal": "midi", "from": "src_1.midi_out", "to": "dst_1.midi_in",
+                  "cable": "5-pin DIN", "length_cm": 100}]
+            )
+            inventory = {
+                "schema_version": "1.0",
+                "units": [
+                    {"unit_id": "src_1", "device_id": "src_box", "owned": True},
+                    {"unit_id": "dst_1", "device_id": "dst_box", "owned": True},
+                ],
+                "cables": [{"unit_id": "typo", "cable_id": "ts_1_5", "length_cm": 60}],
+            }
+            for name, document in (("src_box", source), ("dst_box", target)):
+                (root / "devices" / f"{name}.yaml").write_text(yaml.safe_dump(document), encoding="utf-8")
+            (root / "setups" / "case.yaml").write_text(yaml.safe_dump(setup), encoding="utf-8")
+            (root / "inventory.yaml").write_text(yaml.safe_dump(inventory), encoding="utf-8")
+
+            report = validate_setup("case", root=root)
+            self.assertIn("CABLE_INVENTORY_UNKNOWN_CLASS", [finding.code for finding in report.errors])
 
 
 if __name__ == "__main__":

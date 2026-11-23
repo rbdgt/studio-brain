@@ -152,3 +152,13 @@ units:
     owned: true
     label: "Neutrik NYS-SPP-L1 (3)"
 
+
+# Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
+# a row here says "this cable exists, this long". Copy one in to start:
+#   - unit_id: "ts_60_01"
+#     cable_id: "ts_1_4"        # a class id from cablebox.yaml
+#     length_cm: 60
+#     qty: 6                    # rows with the same cable_id + length_cm sum
+#     condition: "good"         # new | good | worn | broken
+cables: []
+

@@ -71,7 +71,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `manuals/_template.md` | The 7-section format contract |
 | `devices/<device_id>.yaml` | Validated device **classes** (Layer 1) |
 | `devices/_example.yaml` | Schema-valid class template — **not** physical gear (a test keeps it valid) |
-| `inventory.yaml`, `setups/` | Layer 2 (units, ownership) and Layer 3 (rigs) — see `ARCHITECTURE.md` |
+| `inventory.yaml`, `setups/` | Layer 2 (units + owned cables, ownership) and Layer 3 (rigs) — see `ARCHITECTURE.md` |
 | `setups/_rig_description.md` | Fill-in template for describing a rig: units, cables, channel plan, clock, H4MIDI preset |
 | `ARCHITECTURE.md` | The binding 3-layer contract |
 | `ROADMAP.md` | Intent and sequence: phases, done-criteria, open decisions |
@@ -169,8 +169,9 @@ If a spec can't be expressed by the schema, **extend the schema** (lists *and* m
 - **The cablebox:** `cablebox.yaml` holds **12 cable classes** and **33 priced lengths**
   (Thomann product pages, checked 2026-11-23) with pack sizes, so a 6-piece patch set is
   divided before it prices a line. `python cablebox.py` prints it, and the build sheet
-  prices each cable line by type **and** length (`cablebox.yaml` is a catalogue, not an
-  inventory: it says what a cable costs, never which cables exist).
+  prices each cable line by type **and** length. `inventory.yaml` → `cables[]` records what
+  the studio actually owns, so each line splits into **pull** (off the shelf) and **buy**
+  (whole packs); a shortage is an info finding, never an error.
 - **Rigs:** `current_studio` (membership-only skeleton, no wiring captured yet), `fsh_live` (validated; its one
   MIDI cycle is inert and the rig's own preset explains it) and `fsh_live_2` (provisional - `mpc_1` is not
   owned, so `--strict` is red **by design** until the unit arrives).

@@ -207,7 +207,7 @@ class RunbookTests(unittest.TestCase):
         lines = self.markdown.splitlines()
         self.assertEqual(lines[0], "# Sample desk — setup guide")
         self.assertEqual(lines[2], "Four units, one clock master, audio into a mixer.")
-        self.assertIn("0 errors · 0 warnings · 13 notes", self.markdown)
+        self.assertIn("0 errors · 0 warnings · 16 notes", self.markdown)
         header = self.markdown.split("## 1.", 1)[0]
         self.assertNotIn("mode:", header)
         self.assertNotIn("BPM", header)
@@ -221,9 +221,9 @@ class RunbookTests(unittest.TestCase):
             self.assertIn(f"| {name} |", self.markdown)
 
     def test_cable_list_has_quantities_and_no_routes(self):
-        self.assertIn("| Cable | Qty × price | Total |", self.markdown)
-        self.assertIn("| TRS 1/4 · 60 cm | 4 × EUR 8 | EUR 32 |", self.markdown)
-        self.assertIn("| TS 1/4 · 60 cm | 2 × EUR 5.90 | EUR 11.80 |", self.markdown)
+        self.assertIn("| Cable | Need | Own | Pull | Buy | Cost |", self.markdown)
+        self.assertIn("| TRS 1/4 · 60 cm | 4 | — | — | 4 | EUR 32 |", self.markdown)
+        self.assertIn("| TS 1/4 · 60 cm | 2 | — | — | 2 | EUR 11.80 |", self.markdown)
         body = body_of(self.markdown)
         self.assertNotIn("cycles_1.main_out_l", body)
         self.assertNotIn(" -> ", body)
@@ -231,12 +231,12 @@ class RunbookTests(unittest.TestCase):
     def test_prices_come_from_the_unit_and_the_rig(self):
         self.assertIn("| Model:Cycles | — | EUR 300 paid |", self.markdown)
         self.assertIn("| Model:Samples | — | — |", self.markdown)
-        self.assertIn("**Rig total ≈ EUR 347.43**", self.markdown)
-        self.assertIn("EUR 300 paid · cables EUR 47.43 · 4 of 8 lines unpriced", self.markdown)
-        self.assertIn("· ≈ EUR 347.43", self.markdown)
+        self.assertIn("**Rig total ≈ EUR 354.70**", self.markdown)
+        self.assertIn("EUR 300 paid · cables EUR 54.70 · 4 of 8 lines unpriced", self.markdown)
+        self.assertIn("· ≈ EUR 354.70", self.markdown)
 
     def test_an_adapter_is_one_object_with_one_name(self):
-        self.assertIn("| MIDI Type A adapter · 150 cm | 1 × EUR 3.63 | EUR 3.63 |", self.markdown)
+        self.assertIn("| MIDI Type A adapter · 150 cm | 1 | — | — | 1 | EUR 10.90 (1 × 3-pack) |", self.markdown)
         self.assertNotIn(" to 5-pin DIN", self.markdown)
         self.assertNotIn("5-pin DIN", self.markdown)
 
@@ -519,7 +519,9 @@ class RouterCardTests(unittest.TestCase):
         self.assertNotIn("(can be Master)", render_html(self.book))
 
     def test_one_adapter_object_written_once(self):
-        self.assertIn("| MIDI Type A adapter · 150 cm | 2 × EUR 3.63 | EUR 7.26 |", self.markdown)
+        self.assertIn(
+            "| MIDI Type A adapter · 150 cm | 2 | — | — | 2 | EUR 10.90 (1 × 3-pack) |", self.markdown
+        )
         self.assertEqual(
             self.markdown.count("MIDI Type A adapter · 150 cm"), 1, "one line, not one line per direction"
         )
@@ -565,8 +567,14 @@ class RouterCardTests(unittest.TestCase):
         self.assertNotIn("<td>·</td>", render_html(self.book))
 
     def test_tables_with_the_same_column_count_share_a_grid(self):
+        html = render_html(self.book)
         grid3 = '<colgroup><col style="width:44%"><col style="width:38%"><col style="width:18%">'
-        self.assertGreaterEqual(render_html(self.book).count(grid3), 2, "machine and cable tables share their widths")
+        self.assertGreaterEqual(html.count(grid3), 1, "three-column tables share their widths")
+        grid6 = (
+            '<colgroup><col style="width:34%"><col style="width:11%"><col style="width:11%">'
+            '<col style="width:11%"><col style="width:11%"><col style="width:22%">'
+        )
+        self.assertIn(grid6, html, "the six-column cable pick list has its own grid")
 
     def test_roles_are_short_enough_to_stay_on_one_line(self):
         for setup_id in ("fsh_live", "fsh_live_2"):

@@ -18,7 +18,7 @@ Both need the same facts, separated by **scope**: what a *model* can do, which *
 | Layer | File | Answers | Holds | Never holds |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Class** | `devices/<device_id>.yaml` | What can this model do? | ports, signal types, levels, power, CC/NRPN map, `configurable_settings`, `parts`, `economics` | any current value, any wiring |
-| **2. Inventory** | `inventory.yaml` | Which machines exist? | `units[]` (`unit_id` → `device_id`, `owned`, label, firmware, availability, `price_paid_eur`), `active_setup` | settings, wiring, roles, estimates |
+| **2. Inventory** | `inventory.yaml` | Which machines exist? | `units[]` (`unit_id` → `device_id`, `owned`, label, firmware, availability, `price_paid_eur`), `cables[]` (owned cable units: `cable_id` → a cablebox class, `length_cm`, `qty`, `condition`), `active_setup` | settings, wiring, roles, estimates |
 | **3. Setup** | `setups/<setup_id>.yaml` | How does *this rig* work? | participants + per-participant `settings`, `connections`, `timebase`, `require_owned`, `mode`, `summary`, `costs` | device specs, patch/project content, device prices |
 
 ```
@@ -30,6 +30,8 @@ manuals/*.md  ──►  devices/<id>.yaml  ──►  inventory.yaml  ──►
 Data flows one way. A setup never redefines a port; a class never knows a unit exists.
 
 **A catalogue, not a layer:** `cablebox.yaml` is a repository of cable *classes* and the lengths each is sold in, with a sourced price per length (`cablebox.py`). It is not an inventory - it never says which cables exist in the room. A setup names a class in `connections[].cable` and a length in `connections[].length_cm`; the build sheet prices that line from the catalogue (`price_eur / pack_size`), and a rig's own `costs.cables` override still wins. An unknown class or a missing length is reported as **info** (`CABLE_NOT_IN_CABLEBOX`, `CABLE_LENGTH_MISSING`), never as an error, because a price never blocks a rig.
+
+**Owned cables are units.** `inventory.yaml` → `cables[]` records what actually exists (`cable_id`, `length_cm`, `qty`, `condition`); a row is not a price. The sheet compares need against owned and splits each BOM line into **pull** (what to take off the shelf) and **buy** (what to purchase, priced in whole packs). A shortage is `CABLE_SHORTAGE` **info**; a `cable_id` the catalogue does not define is an **error**, because that is a broken reference, not a purchase.
 
 ## 3. Layer 1 — Device classes
 

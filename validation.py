@@ -187,6 +187,23 @@ def load_inventory(root: Path = ROOT) -> tuple[Optional[Inventory], Optional[Fin
         return None, Finding("error", "INVENTORY_INVALID", f"{path.name}: {exc.error_count()} validation error(s)")
 
 
+def owned_cable_rows(inventory: Optional[Inventory]) -> dict[tuple[str, int], int]:
+    """(cable_id, length_cm) -> how many the studio owns. Duplicate rows and `qty` sum."""
+    totals: dict[tuple[str, int], int] = {}
+    if inventory is not None:
+        for row in inventory.cables:
+            key = (row.cable_id, int(row.length_cm))
+            totals[key] = totals.get(key, 0) + int(row.qty)
+    return totals
+
+
+def owned_cable_qty(inventory: Optional[Inventory], cable_id: str, length_cm: Optional[int]) -> int:
+    """How many of exactly this cable at exactly this length are owned (never a near length)."""
+    if length_cm is None:
+        return 0
+    return owned_cable_rows(inventory).get((cable_id, int(length_cm)), 0)
+
+
 def load_setup(ref: str, root: Path = ROOT) -> tuple[Optional[SetupConfiguration], Optional[Finding]]:
     candidate = Path(ref)
     if candidate.suffix in (".yaml", ".yml") or candidate.exists():
@@ -790,6 +807,7 @@ def validate_configuration(
     allow_new_gear: bool = False,
     report: Optional[Report] = None,
     today: Optional[date] = None,
+    cables: Optional[dict[tuple[str, int], int]] = None,
 ) -> Report:
     """Judge one rig from objects: no files, no writes, no assumptions.
 
@@ -1082,6 +1100,28 @@ def validate_configuration(
                     connection_id=connection.id,
                 )
 
+    # --- cable ownership ------------------------------------------------------
+    # Info only: a planning rig is allowed to be short. The sheet turns this into a
+    # pull/buy split; the catalogue prices only what actually has to be bought.
+    if cables is not None:
+        needed: dict[tuple[str, int], int] = {}
+        for connection in setup.connections:
+            if not connection.cable or connection.length_cm is None:
+                continue
+            item = cablebox.find(connection.cable)
+            if item is None:
+                continue
+            key = (item.id, int(connection.length_cm))
+            needed[key] = needed.get(key, 0) + 1
+        for (cable_id, length_cm), count in sorted(needed.items()):
+            owned = int(cables.get((cable_id, length_cm), 0))
+            if owned < count:
+                report.add(
+                    "info",
+                    "CABLE_SHORTAGE",
+                    f"{cable_id} at {length_cm} cm: {count} needed, {owned} owned - {count - owned} to buy",
+                )
+
     # --- programmable routing -------------------------------------------------
     for participant in setup.participants:
         entry = participant_devices.get(participant.unit_id)
@@ -1213,6 +1253,15 @@ def validate_setup(
         report.errors.append(inv_problem or Finding("error", "INVENTORY_INVALID", "unreadable inventory"))
         return report
 
+    known_cable_ids = {item.id for item in cablebox.load().classes}
+    for row in inventory.cables:
+        if row.cable_id not in known_cable_ids:
+            report.add(
+                "error",
+                "CABLE_INVENTORY_UNKNOWN_CLASS",
+                f"cable '{row.unit_id}' names cable_id '{row.cable_id}', which is not a cablebox class",
+            )
+
     return validate_configuration(
         setup,
         devices,
@@ -1220,6 +1269,7 @@ def validate_setup(
         require_owned=require_owned,
         allow_new_gear=allow_new_gear,
         report=report,
+        cables=owned_cable_rows(inventory),
     )
 
 
