@@ -270,6 +270,12 @@ def build_ledger(
 # ------------------------------------------------------------------------ output
 
 
+def next_row(ledger: Ledger) -> Optional[LedgerRow]:
+    """The item closest to done among those not done yet, or None when everything is."""
+    todo = [row for row in ledger.rows if row.next_action != "done"]
+    return min(todo, key=_next_key) if todo else None
+
+
 def _next_key(row: LedgerRow) -> tuple:
     """Closest to done first: a PDF (or raw) present, then family, then id."""
     return (

@@ -21,6 +21,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
+import handoff
 from handoff import (
     PROTOCOL,
     check,
@@ -153,6 +154,19 @@ class RenderTests(unittest.TestCase):
         line = next(row for row in render_brief(self.book).splitlines() if row.startswith("Next step:"))
         self.assertNotIn("Next step: **Next step:**", line)
         self.assertNotIn("**", line)
+
+    def test_the_brief_reports_checkpoint_coverage_and_prices(self):
+        brief = render_brief(self.book)
+        self.assertIn("Checkpoint: ", brief)
+        self.assertIn("Coverage: ", brief)
+        self.assertIn("Prices: ", brief)
+        self.assertTrue("onboarded" in brief or "unavailable" in brief)
+        self.assertIn("catalogue", brief)
+
+    def test_the_checkpoint_reports_the_same_three_facts(self):
+        markdown = render_markdown(self.book)
+        for label in ("- Checkpoint file:", "- Coverage:", "- Prices:"):
+            self.assertIn(label, markdown)
 
     def test_the_checkpoint_has_every_section(self):
         markdown = render_markdown(self.book)
@@ -296,6 +310,19 @@ class CheckpointTests(unittest.TestCase):
             code = main(["--check", "--root", str(self.root)])
         self.assertEqual(code, 1)
         self.assertIn("checkpoint:", out.getvalue())
+
+    def test_the_brief_reports_a_stale_checkpoint(self):
+        stamp = self.state.stat().st_mtime
+        self._checkpoint(stamp - 60)
+        self.assertIn("STALE", handoff._checkpoint_brief(self.root))
+
+    def test_the_brief_reports_a_fresh_checkpoint(self):
+        self._checkpoint(self.state.stat().st_mtime + 60)
+        self.assertIn("fresh", handoff._checkpoint_brief(self.root))
+
+    def test_coverage_and_prices_degrade_honestly_in_an_empty_root(self):
+        self.assertIn("unavailable", handoff._coverage_brief(self.root))
+        self.assertIn("catalogue: none", handoff._prices_brief(self.root, {}))
 
 
 if __name__ == "__main__":

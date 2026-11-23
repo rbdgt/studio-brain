@@ -37,6 +37,14 @@ class SchemaFreshnessTests(unittest.TestCase):
                         f"schemas/{name} is stale or hand-edited - run `python schema.py`",
                     )
 
+    def test_the_contract_names_every_generated_schema(self):
+        architecture = (ROOT / "ARCHITECTURE.md").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            names = sorted(path.name for path in export_schemas(Path(tmp)))
+        for name in names:
+            with self.subTest(schema=name):
+                self.assertIn(name, architecture, "ARCHITECTURE §9 must list every generated schema")
+
     def test_the_part_filter_is_documented_in_the_device_schema(self):
         schema = json.loads((ROOT / "schemas" / "device.schema.json").read_text(encoding="utf-8"))
         parts = schema["$defs"]["PartSetting"]["properties"]["parts"]

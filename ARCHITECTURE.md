@@ -191,7 +191,7 @@ Checks in order: (1) references — participant → unit → class, and endpoint
 - **Unit ids** read as `<device-short>_<n>`: `cycles_1`, `l6max_1`, `nord_modular_rack_1`.
 - **Files:** `devices/<device_id>.yaml`, `setups/<setup_id>.yaml`, `inventory.yaml`. Templates start with `_` and are never real gear.
 - **Line 1 of every YAML:** `# yaml-language-server: $schema=...` pointing at the matching generated JSON schema.
-- **Generated schemas** (`schemas/device.schema.json`, `schemas/inventory.schema.json`, `schemas/setup.schema.json`) come from `schema.py`; never hand-edit them, and every YAML points at one on line 1.
+- **Generated schemas** (`schemas/device.schema.json`, `schemas/inventory.schema.json`, `schemas/setup.schema.json`, `schemas/cablebox.schema.json` — exactly what `schema.py::export_schemas()` writes) come from `schema.py`; never hand-edit them, and every YAML points at one on line 1.
 - **One fact, one place.** Duplicated facts drift; derived facts (channel map, acquisitions, provisional rigs) are computed, never stored.
 
 ## 10. Workflows

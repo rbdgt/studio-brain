@@ -33,7 +33,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from validation import load_inventory, validate_setup
+import cablebox
+import coverage
+from validation import has_price, load_device_classes, load_inventory, price_is_stale, validate_setup
 
 ROOT = Path(__file__).resolve().parent
 
@@ -100,6 +102,9 @@ class Handoff:
     next_step: str
     owner_pending: str
     resume_prompt: str
+    checkpoint: str = ""
+    coverage: str = ""
+    prices: str = ""
 
 
 # ------------------------------------------------------------------ extraction
@@ -188,6 +193,69 @@ def _without_lead(text: str) -> str:
 
 
 
+def _checkpoint_brief(root: Path) -> str:
+    """Is the generated checkpoint fresh? Same rule and wording as `--check`."""
+    fresh, reason = checkpoint_state(root)
+    head = _git(root, "rev-parse", "--short", "HEAD") or "(unknown)"
+    if fresh:
+        return f"fresh (HEAD {head})"
+    return f"STALE - {reason}"
+
+
+def _coverage_brief(root: Path) -> str:
+    """What onboarding still owes. The collection sheet is owner data and gitignored,
+    so a clean clone honestly reports 'unavailable' instead of failing."""
+    try:
+        ledger = coverage.build_ledger(root)
+    except Exception:  # noqa: BLE001 - a missing sheet/catalog/inventory is a state, not a crash
+        return "unavailable (collection sheet or catalog missing)"
+    rows = ledger.rows
+    done = [row for row in rows if row.next_action == "done"]
+    parts = [f"{len(done)}/{len(rows)} onboarded"]
+    upcoming = coverage.next_row(ledger)
+    if upcoming is not None:
+        parts.append(f"next {upcoming.device_id}: {upcoming.next_action}")
+    if ledger.unmapped:
+        parts.append(f"{len(ledger.unmapped)} owned row(s) unmapped")
+    if ledger.errors:
+        parts.append(f"{len(ledger.errors)} inconsistency(ies)")
+    return "; ".join(parts)
+
+
+def _prices_brief(root: Path, devices: dict[str, object]) -> str:
+    """Catalogue age and class-estimate provenance, in one line."""
+    parts: list[str] = []
+    box_path = root / "cablebox.yaml"
+    if box_path.exists():
+        box = cablebox.load(box_path)
+        offers = [offer for item in box.classes for offer in item.offers]
+        checks = sorted(offer.checked for offer in offers if offer.checked)
+        oldest = checks[0] if checks else "unknown"
+        parts.append(f"catalogue {len(box.classes)} classes / {len(offers)} offers (oldest check {oldest})")
+    else:
+        parts.append("catalogue: none")
+
+    def economics(name: str):
+        return getattr(devices[name], "economics", None)
+
+    stale = [name for name in devices if has_price(economics(name)) and price_is_stale(economics(name))]
+    unsourced = [
+        name
+        for name in devices
+        if has_price(economics(name)) and not getattr(economics(name), "price_checked", None)
+    ]
+    if stale or unsourced:
+        bits = []
+        if stale:
+            bits.append(f"{len(stale)} stale estimate(s)")
+        if unsourced:
+            bits.append(f"{len(unsourced)} unsourced")
+        parts.append("classes: " + ", ".join(bits))
+    else:
+        parts.append("class estimates: sourced")
+    return "; ".join(parts)
+
+
 def _test_line(root: Path, run: bool) -> str:
     """The suite result, or an honest 'not run'."""
     if not run:
@@ -254,6 +322,10 @@ def collect(root: Path = ROOT, run_tests: bool = True) -> Handoff:
     commit = _git(root, "rev-parse", "--short", "HEAD")
     subject = _git(root, "log", "-1", "--pretty=%s")
     tree = "clean" if not dirty else f"dirty: {len(dirty)} path(s), e.g. {', '.join(dirty[:3])}"
+    devices, _device_problems = load_device_classes(root)
+    checkpoint_line = _checkpoint_brief(root)
+    coverage_line = _coverage_brief(root)
+    prices_line = _prices_brief(root, devices)
     prompt_lines = [
         "Read docs/START_HERE.md (how to open a task), PROJECT_STATE.md, ARCHITECTURE.md and .clinerules, "
         "then run `python handoff.py` for live state.",
@@ -283,6 +355,9 @@ def collect(root: Path = ROOT, run_tests: bool = True) -> Handoff:
         next_step=next_step,
         owner_pending=owner_pending,
         resume_prompt="\n".join(prompt_lines),
+        checkpoint=checkpoint_line,
+        coverage=coverage_line,
+        prices=prices_line,
     )
 
 
@@ -325,12 +400,14 @@ def render_brief(book: Handoff) -> str:
             f"Layers: {book.device_classes} classes | {book.manuals} manuals | "
             f"{book.units_total} units ({book.units_owned} owned) | "
             f"{len(book.rigs)} rigs, active {book.active_setup or '(none)'}",
+            f"Checkpoint: {book.checkpoint or 'unknown'} | regenerate: python handoff.py --format md --out docs/HANDOFF.md",
+            f"Coverage: {book.coverage or 'unknown'}",
+            f"Prices: {book.prices or 'unknown'}",
             f"Next step: {_short(_without_lead(book.next_step)) or '(PROJECT_STATE section 9 states none)'}",
             f"Owner-gated: {_short(_without_lead(book.owner_pending)) or 'none recorded'}",
             f"Open items: {len(book.open_items)} of {len(book.open_items) + book.closed_items} "
             f"(PROJECT_STATE 7: {open_numbers})",
             "Read first: docs/START_HERE.md (how to open a task), PROJECT_STATE.md, ARCHITECTURE.md, .clinerules",
-            "Checkpoint: python handoff.py --format md --out docs/HANDOFF.md",
             f"Protocol: {protocol}",
         ]
     )
@@ -369,6 +446,9 @@ def render_markdown(book: Handoff) -> str:
     lines += [
         "",
         f"Strict bar: {_strict(book)}",
+        f"- Checkpoint file: {book.checkpoint or 'unknown'}",
+        f"- Coverage: {book.coverage or 'unknown'}",
+        f"- Prices: {book.prices or 'unknown'}",
         "",
         "## 3. The layers",
         "",
