@@ -87,6 +87,8 @@ MSRP/used on the class, cables on the rig. `--no-appendices` prints the one-page
 
 **Done when:** `current_studio.yaml` renders, and every finding the CLI prints appears on the matching node/edge.
 
+**Slice 1 DONE 2026-11-23:** the **view model** is `graph.py` (pure, no UI): nodes from `inventory.yaml` + `devices/`, every class port as a socket, an edge per connection with its cable facts, every finding painted on the connection/unit it names, plus side panels (channel map, effective settings, acquisitions, cable pick list). Deterministic auto-layout, nothing stored. 12 tests in `tests/test_graph.py`. **Still open:** the renderer, the stack choice, and the acceptance rig (the criterion above says `current_studio`, which is a membership-only skeleton - `fsh_live` is the rig with real findings, so either use it or populate `current_studio` first).
+
 ### Phase 4 - Canvas, editable
 
 **Goal:** build a rig in the GUI and save it as the same file the validator and MCP consume.

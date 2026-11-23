@@ -17,15 +17,17 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import yaml
 
-from schema import Cablebox, CableClass, CableOffer
+from schema import Cablebox, CableClass, CableOffer, SetupConfiguration
 
 ROOT = Path(__file__).resolve().parent
 CABLEBOX_FILE = ROOT / "cablebox.yaml"
+UNSPECIFIED_CABLE = "unspecified cable"
 
 
 def _key(text: str) -> str:
@@ -93,6 +95,70 @@ def price(cable: Optional[str], length_cm: Optional[int], box: Optional[Cablebox
     """Per-cable price for a class + length, or None when the box does not list it."""
     item, offer = lookup(cable, length_cm, box)
     return unit_price_eur(offer) if offer is not None else None
+
+
+def bom(setup: SetupConfiguration) -> list[tuple[int, str, Optional[int]]]:
+    """Cable quantities by type **and** length - routes live in the patch list, once."""
+    totals = Counter(
+        (connection.cable or UNSPECIFIED_CABLE, connection.length_cm) for connection in setup.connections
+    )
+    return [
+        (qty, cable, length)
+        for (cable, length), qty in sorted(
+            totals.items(), key=lambda item: (-item[1], item[0][0].lower(), item[0][1] or 0)
+        )
+    ]
+
+
+def pick_list(
+    setup: SetupConfiguration,
+    owned: Optional[dict[tuple[str, int], int]] = None,
+    box: Optional[Cablebox] = None,
+) -> list[dict[str, Any]]:
+    """One line per cable type+length: need, owned, pull, buy and what the shortfall costs.
+
+    `owned` maps (class_id, length_cm) -> quantity (`validation.owned_cable_rows`). It is
+    passed in rather than imported: the catalogue must not depend on the validator. A line
+    that is fully owned has no cost - there is nothing to buy, so no price is needed.
+    """
+    owned = owned or {}
+    box = box if box is not None else load()
+    rig_prices = (
+        {_key(name): float(value) for name, value in setup.costs.cables.items()}
+        if setup.costs is not None
+        else {}
+    )
+    lines: list[dict[str, Any]] = []
+    for need, cable, length in bom(setup):
+        item, offer = lookup(cable, length, box)
+        owned_here = int(owned.get((item.id, length), 0)) if item is not None and length is not None else 0
+        pull = min(owned_here, need)
+        buy = need - pull
+        line: dict[str, Any] = {
+            "cable": cable,
+            "length_cm": length,
+            "class_id": item.id if item is not None else None,
+            "need": need,
+            "owned": owned_here,
+            "pull": pull,
+            "buy": buy,
+            "packs": None,
+            "pack_size": offer.pack_size if offer is not None else None,
+            "cost_eur": None,
+            "price_source": None,
+        }
+        if buy:
+            unit = rig_prices.get(_key(cable))
+            if unit is not None:
+                line["cost_eur"] = round(unit * buy, 2)
+                line["price_source"] = "rig"
+            else:
+                packed = pack_cost(cable, length, buy, box)
+                if packed is not None:
+                    line["packs"], line["cost_eur"] = packed
+                    line["price_source"] = "catalogue"
+        lines.append(line)
+    return lines
 
 
 def report(box: Optional[Cablebox] = None) -> str:

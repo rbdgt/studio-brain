@@ -24,6 +24,7 @@ CORE_CLIS = (
     "builder.py",
     "pricing.py",
     "cablebox.py",
+    "graph.py",
     "collection.py",
     "coverage.py",
 )

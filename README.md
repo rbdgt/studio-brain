@@ -64,6 +64,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `runbook.py` | Build-sheet generator: Markdown for the agent, A4 HTML for print; writes `runbooks/<setup_id>.{md,html}` (`--stdout` to print) |
 | `cablebox.py` | The cable catalogue: `python cablebox.py` reports classes × lengths × per-cable price; `--check` validates `cablebox.yaml` |
 | `cablebox.yaml` | **The cablebox itself**: cable classes, the lengths each is sold in, and a sourced pack price. Not an inventory — it never says which cables exist |
+| `graph.py` | Phase 3 view model: one rig as nodes, every class port as a socket, an edge per connection, and each finding painted on what it names (`--check`, `--json`); pure and read-only |
 | `tools/ingest_manual.py` | Docling PDF → `manuals/raw/*.md` (GPU by default, `--ocr` to force OCR); run from the root, not imported |
 | `tools/getstuff.py` | One-time cablebox seed: Thomann/BAX product page → price (JSON-LD, then Schema.org microdata) |
 | `manuals/raw/*.md` | Raw Docling transcripts — **read-only source of truth** |
@@ -130,7 +131,8 @@ regenerate. Details in `.clinerules` rule 8 and `docs/GENERATION.md` §8.
 python schema.py                          # regenerate the JSON schemas after any model edit
 python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
 python cablebox.py --check                # validate the cable catalogue
-python -m unittest discover -s tests -v   # 323 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, cablebox, handoff, live seam, validator rules, clock tokens, USB host cable, panel labels, class hygiene, layout, schema freshness + links
+python graph.py --setup fsh_live --check  # the read-only view model (nodes, edges, findings)
+python -m unittest discover -s tests -v   # 344 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, cablebox, graph view model, handoff, live seam, validator rules, clock tokens, USB host cable, panel labels, class hygiene, layout, schema freshness + links
 python runbook.py --setup current_studio --format html   # writes runbooks/current_studio.html
 python handoff.py --format md --out docs/HANDOFF.md   # checkpoint before a break or a handover
 ```
@@ -175,7 +177,10 @@ If a spec can't be expressed by the schema, **extend the schema** (lists *and* m
 - **Rigs:** `current_studio` (membership-only skeleton, no wiring captured yet), `fsh_live` (validated; its one
   MIDI cycle is inert and the rig's own preset explains it) and `fsh_live_2` (provisional - `mpc_1` is not
   owned, so `--strict` is red **by design** until the unit arrives).
-- **Next:** roadmap phase 3 - the read-only canvas. The cablebox's own gaps (real run
-  lengths, a male-to-male 3.5 mm class, BAX comparison) are open items in
-  `PROJECT_STATE.md` §7. Live status, open items and owner-gated facts stay in
-  `PROJECT_STATE.md` §7/§9.
+- **Canvas groundwork (roadmap phase 3):** `graph.py` already turns a rig into the view
+  model a canvas needs — nodes with every port as a socket, edges with their cable facts,
+  and every validator finding painted on the connection or unit it names. It is pure and
+  read-only, so the renderer (next) is a drawing layer, not a second brain.
+- **Next:** roadmap phase 3, slice 2 - the renderer and its stack decision. The cablebox's
+  gaps (real run lengths, a male-to-male 3.5 mm class, BAX) and the empty cable shelf are
+  open items in `PROJECT_STATE.md` §7/§9.

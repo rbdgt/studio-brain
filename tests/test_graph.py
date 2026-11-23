@@ -1,0 +1,128 @@
+"""The read-only view model: a rig as nodes, sockets, edges and findings.
+
+Phase 3, slice 1 (ROADMAP.md). `graph.py` is **pure**: it must not write, must not judge
+(`validation.py` stays the arbiter), and must place every finding on the object it names -
+a canvas renders this model instead of re-deriving anything.
+
+Run from the repository root:
+
+    python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+import yaml
+
+import graph
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class GraphTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model = graph.build_graph("fsh_live", root=ROOT)
+
+    def test_one_node_per_participant_and_one_edge_per_connection(self):
+        setup = yaml.safe_load((ROOT / "setups" / "fsh_live.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(
+            [node["unit_id"] for node in self.model["nodes"]],
+            [participant["unit_id"] for participant in setup["participants"]],
+        )
+        self.assertEqual(
+            [edge["id"] for edge in self.model["edges"]],
+            [connection["id"] for connection in setup["connections"]],
+        )
+
+    def test_every_port_is_a_socket_with_its_panel_text(self):
+        node = next(node for node in self.model["nodes"] if node["unit_id"] == "l6max_1")
+        self.assertEqual(len(node["ports"]), 21, "every jack of the class is a socket")
+        for port in node["ports"]:
+            with self.subTest(port=port["id"]):
+                self.assertTrue({"id", "label", "dir", "signal", "connector", "connected"} <= set(port))
+
+    def test_a_patched_jack_is_flagged_and_an_idle_one_is_not(self):
+        node = next(node for node in self.model["nodes"] if node["unit_id"] == "l6max_1")
+        ports = {port["id"]: port for port in node["ports"]}
+        self.assertTrue(ports["input_8_l"]["connected"], "audio_5 lands here")
+        self.assertFalse(ports["usb"]["connected"], "nothing is patched to the mixer's USB port")
+
+    def test_every_finding_lands_on_the_object_it_names(self):
+        edges = {edge["id"]: edge for edge in self.model["edges"]}
+        for edge in edges.values():
+            for finding in edge["findings"]:
+                with self.subTest(edge=edge["id"], code=finding["code"]):
+                    self.assertEqual(finding["connection_id"], edge["id"])
+        self.assertIn("BALANCE_MISMATCH", [finding["code"] for finding in edges["audio_5"]["findings"]])
+        self.assertIn("ADAPTER_DECLARED", [finding["code"] for finding in edges["midi_3"]["findings"]])
+        painted = (
+            sum(len(edge["findings"]) for edge in edges.values())
+            + sum(len(node["findings"]) for node in self.model["nodes"])
+            + len(self.model["panels"]["rig_findings"])
+        )
+        self.assertEqual(painted, sum(self.model["panels"]["counts"].values()), "nothing is double-painted or lost")
+
+    def test_channel_sharing_paints_as_info_never_as_an_error(self):
+        shared = [f for f in self.model["panels"]["rig_findings"] if f["code"] == "CHANNEL_SHARED"]
+        self.assertTrue(shared, "the fsh_live rig layers several channels")
+        self.assertTrue(all(finding["severity"] == "info" for finding in shared))
+
+    def test_a_unit_scoped_finding_paints_on_its_node(self):
+        planning = graph.build_graph("fsh_live_2", root=ROOT)
+        node = next(node for node in planning["nodes"] if node["unit_id"] == "mpc_1")
+        self.assertIn("UNIT_UNOWNED", [finding["code"] for finding in node["findings"]])
+
+    def test_cable_facts_come_from_the_catalogue(self):
+        edge = next(edge for edge in self.model["edges"] if edge["id"] == "audio_1")
+        self.assertEqual((edge["cable"], edge["length_cm"], edge["cable_class"]), ("TRS 1/4", 60, "trs_1_4"))
+        self.assertTrue(edge["cable_known"])
+        self.assertTrue(edge["cable_priced"])
+
+    def test_layout_is_deterministic_and_sources_sit_left_of_sinks(self):
+        again = graph.build_graph("fsh_live", root=ROOT)
+        self.assertEqual(
+            [node["layout"] for node in self.model["nodes"]],
+            [node["layout"] for node in again["nodes"]],
+            "the same rig always draws the same way",
+        )
+        by_id = {node["unit_id"]: node["layout"] for node in self.model["nodes"]}
+        self.assertLess(by_id["drehbank_1"]["x"], by_id["h4midi_1"]["x"], "a source is left of the middle")
+        self.assertLess(by_id["h4midi_1"]["x"], by_id["samson_r6a_l_1"]["x"], "the middle is left of a sink")
+
+    def test_every_rig_builds(self):
+        for rig in ("current_studio", "fsh_live", "fsh_live_2"):
+            with self.subTest(rig=rig):
+                self.assertEqual(graph.build_graph(rig, root=ROOT)["setup_id"], rig)
+
+    def test_the_view_model_writes_nothing(self):
+        before = sorted(path.name for path in ROOT.iterdir())
+        graph.build_graph("fsh_live", root=ROOT)
+        self.assertEqual(sorted(path.name for path in ROOT.iterdir()), before)
+
+    def test_the_cli_answers_check_and_json(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(graph.main(["--setup", "fsh_live", "--check"]), 0)
+        self.assertIn("8 nodes, 17 edges", out.getvalue())
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(graph.main(["--setup", "fsh_live", "--json"]), 0)
+        self.assertEqual(json.loads(out.getvalue())["setup_id"], "fsh_live")
+
+    def test_a_missing_setup_is_an_error_not_an_empty_graph(self):
+        with self.assertRaises(graph.GraphError):
+            graph.build_graph("no_such_rig", root=ROOT)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(graph.main(["--setup", "no_such_rig"]), 1)
+        self.assertIn("error:", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

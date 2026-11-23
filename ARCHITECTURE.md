@@ -211,6 +211,8 @@ Read §1–§6, write the class from documented facts, model every menu switch i
 
 **G. Hand a session over** - `handoff.py` derives a resume brief (and, with `--format md`, a checkpoint) from section 7 status items, section 9, git and the same three layers. It is derived data: the source is `PROJECT_STATE.md`, so edit that first and regenerate. The ladder - 50% check fit, 70% write the checkpoint, 85% stop coding - lives in `.clinerules` rule 8, and it never writes studio data.
 
+**H. See a rig (read-only)** - `graph.py --setup <id>` renders one rig as a view model: a node per participant with every class port as a socket, an edge per connection, and each validator finding attached to the connection or unit it names (rig-level findings stay in a panel). The model is pure and derived - it writes nothing, judges nothing (validation is the arbiter) and stores no positions: layout is computed from the connection graph (sources left, sinks right) so the same rig always draws the same way. `--check` prints one line, `--json` prints the whole model; a canvas is a renderer over exactly this output.
+
 ## 11. Deliberately out of scope
 
 Documented here so nobody re-adds them by accident:

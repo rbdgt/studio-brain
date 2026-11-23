@@ -24,7 +24,7 @@ from pydantic import ValidationError
 import cablebox
 from runbook import _cable_rows, build_runbook, render_markdown
 from schema import DeviceDefinition, Inventory, InventoryUnit, SetupConfiguration
-from validation import owned_cable_qty, validate_configuration, validate_setup
+from validation import owned_cable_qty, owned_cable_rows, validate_configuration, validate_setup
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "pricing" / "observations" / "cablebox.yaml"
@@ -265,6 +265,24 @@ class OwnershipTests(unittest.TestCase):
         self.assertEqual(cablebox.pack_cost("TRS 1/4", 60, 7), (2, 19.60))
         self.assertEqual(cablebox.pack_cost("TS 1/4", 60, 6), (6, 35.40))
         self.assertIsNone(cablebox.pack_cost("TS 1/4", 65, 1))
+    def test_the_pick_list_is_structured_so_a_canvas_can_draw_it(self):
+        inventory = self._inventory([{"unit_id": "set", "cable_id": "ts_1_4", "length_cm": 60, "qty": 4}])
+        line = cablebox.pick_list(self._setup(6), owned_cable_rows(inventory))[0]
+        self.assertEqual(
+            {key: line[key] for key in ("cable", "class_id", "need", "owned", "pull", "buy", "cost_eur")},
+            {
+                "cable": "TS 1/4",
+                "class_id": "ts_1_4",
+                "need": 6,
+                "owned": 4,
+                "pull": 4,
+                "buy": 2,
+                "cost_eur": 11.8,
+            },
+        )
+        self.assertEqual(line["price_source"], "catalogue")
+
+
 
     def test_a_shortage_is_info_and_a_covered_rig_is_silent(self):
         devices = {

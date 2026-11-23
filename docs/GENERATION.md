@@ -37,6 +37,7 @@ python -m unittest discover -s tests -v          # 323 tests
 | A validation report | `python validation.py --setup <id>` | stdout / `--json` |
 | Cable prices (the cablebox) | `python tools/seed_cablebox.py discover` then `fetch` | `pricing/observations/cablebox.yaml` |
 | A cablebox report | `python cablebox.py` (`--check`, `--json`) | stdout |
+| A rig's view model (read-only) | `python graph.py --setup <id>` (`--json`, `--check`) | stdout |
 | A session handoff | `python handoff.py` (brief) / `--format md` (checkpoint) | stdout, or `--out docs/HANDOFF.md` |
 
 ## 2. JSON schemas (from `schema.py`)

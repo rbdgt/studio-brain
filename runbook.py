@@ -61,7 +61,6 @@ ROOT = Path(__file__).resolve().parent
 RUNBOOKS_DIR = ROOT / "runbooks"
 
 MIDI_SIGNALS = {"midi", "clock"}
-UNSPECIFIED_CABLE = "unspecified cable"
 
 # Faults: symptom -> what to check. Notes: a label for "legal and deliberate".
 SYMPTOMS = {
@@ -290,19 +289,6 @@ def _findings_by_connection(report: Report) -> dict[str, list[Any]]:
     return findings
 
 
-def _bom(setup: SetupConfiguration) -> list[tuple[int, str, Optional[int]]]:
-    """Cable quantities by type **and** length - routes live in the patch list, once."""
-    totals = Counter(
-        (connection.cable or UNSPECIFIED_CABLE, connection.length_cm) for connection in setup.connections
-    )
-    return [
-        (qty, cable, length)
-        for (cable, length), qty in sorted(
-            totals.items(), key=lambda item: (-item[1], item[0][0].lower(), item[0][1] or 0)
-        )
-    ]
-
-
 def _normalise(text: str) -> str:
     return " ".join(text.lower().split())
 
@@ -322,20 +308,13 @@ def _money_range(low: float, high: float, currency: str) -> str:
 def _cable_rows(
     setup: SetupConfiguration, inventory: Optional[Inventory] = None
 ) -> tuple[list[tuple[str, str, str, str, str, str]], dict[str, Any]]:
-    """A pick list: how many are needed, how many are owned, what to pull and what to buy.
+    """A pick list, formatted: need, owned, what to pull and what to buy.
 
-    A price comes from the rig's own `costs.cables` first (an explicit unit price), then
-    from the cablebox by type + length, **bought in whole packs**. A fully owned line
-    costs nothing and is not "unpriced": there is nothing to buy, so no price is needed.
+    The arithmetic - type + length, whole packs, rig overrides, owned cables - lives in
+    `cablebox.pick_list`; this function only decides how it reads on the sheet.
     """
     currency = setup.costs.currency if setup.costs is not None and setup.costs.currency else "EUR"
-    prices = (
-        {_normalise(name): float(value) for name, value in setup.costs.cables.items()}
-        if setup.costs is not None
-        else {}
-    )
     box = cablebox.load()
-    owned_rows = owned_cable_rows(inventory)
     summary: dict[str, Any] = {
         "currency": currency,
         "low": 0.0,
@@ -348,40 +327,37 @@ def _cable_rows(
         "buy": 0,
     }
     rows: list[tuple[str, str, str, str, str, str]] = []
-    for qty, cable, length in _bom(setup):
+    for line in cablebox.pick_list(setup, owned_cable_rows(inventory), box):
         summary["lines"] += 1
-        label = f"{cable} · {length} cm" if length else cable
-        item, offer = cablebox.lookup(cable, length, box)
-        owned_here = int(owned_rows.get((item.id, length), 0)) if item is not None and length is not None else 0
-        pull = min(owned_here, qty)
-        buy = qty - pull
-        summary["need"] += qty
-        summary["own"] += pull
-        summary["buy"] += buy
-        own_text = str(owned_here) if owned_here else "—"
-        pull_text = str(pull) if pull else "—"
-        if buy == 0:
-            rows.append((label, str(qty), own_text, pull_text, "—", "—"))
+        summary["need"] += line["need"]
+        summary["own"] += line["pull"]
+        summary["buy"] += line["buy"]
+        label = f"{line['cable']} · {line['length_cm']} cm" if line["length_cm"] else line["cable"]
+        own_text = str(line["owned"]) if line["owned"] else "—"
+        pull_text = str(line["pull"]) if line["pull"] else "—"
+        if not line["buy"]:
+            rows.append((label, str(line["need"]), own_text, pull_text, "—", "—"))
             continue
-        unit = prices.get(_normalise(cable))
-        if unit is not None:
-            total = round(unit * buy, 2)
-            summary["priced"] += 1
-            summary["low"] += total
-            summary["high"] += total
-            rows.append((label, str(qty), own_text, pull_text, str(buy), _money(total, currency)))
-            continue
-        packed = cablebox.pack_cost(cable, length, buy, box)
-        if packed is None:
+        if line["cost_eur"] is None:
             summary["unpriced"] += 1
-            rows.append((label, str(qty), own_text, pull_text, str(buy), "—"))
+            rows.append((label, str(line["need"]), own_text, pull_text, str(line["buy"]), "—"))
             continue
-        packs, total = packed
         summary["priced"] += 1
-        summary["low"] += total
-        summary["high"] += total
-        suffix = f" ({packs} × {offer.pack_size}-pack)" if offer is not None and offer.pack_size > 1 else ""
-        rows.append((label, str(qty), own_text, pull_text, str(buy), _money(total, currency) + suffix))
+        summary["low"] += float(line["cost_eur"])
+        summary["high"] += float(line["cost_eur"])
+        suffix = ""
+        if line["price_source"] == "catalogue" and (line["pack_size"] or 1) > 1:
+            suffix = f" ({line['packs']} × {line['pack_size']}-pack)"
+        rows.append(
+            (
+                label,
+                str(line["need"]),
+                own_text,
+                pull_text,
+                str(line["buy"]),
+                _money(float(line["cost_eur"]), currency) + suffix,
+            )
+        )
     return rows, summary
 
 
@@ -576,7 +552,7 @@ def _price_note(setup: SetupConfiguration, machines: list[Machine]) -> str:
             if entry and entry not in cables:
                 cables.append(entry)
     box = cablebox.load()
-    for _, cable, length in _bom(setup):
+    for _, cable, length in cablebox.bom(setup):
         _item, offer = cablebox.lookup(cable, length, box)
         if offer is None:
             continue

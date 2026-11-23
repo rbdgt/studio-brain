@@ -25,7 +25,8 @@ either points at a file that exists or fails `tests/test_layout.py`.
 | `app.py` | Streamlit device-class builder (`streamlit run app.py`) |
 | `builder.py` | Pure merge/render layer behind `app.py` (round-trip safe, unit-tested) |
 | `pricing.py` | Polite price fetcher and observation ledger (`pricing/`); only `apply` edits a class |
-| `cablebox.py` | Cable catalogue: load, validate, report and price a cable by class + length |
+| `cablebox.py` | Cable catalogue: load, validate, report and price a cable by class + length; `pick_list()` is the shared need/owned/pull/buy arithmetic |
+| `graph.py` | Phase 3 view model: one rig as nodes, sockets, edges and painted findings (pure, read-only, deterministic auto-layout) |
 | `collection.py` | Owner's collection sheet → paid-price proposal for `inventory.yaml` |
 | `coverage.py` | Read-only onboarding coverage report, driven by `catalog.yaml` |
 
