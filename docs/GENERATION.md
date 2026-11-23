@@ -264,6 +264,8 @@ repository instead of written from memory:
 python handoff.py                                     # ~15-line resume brief
 python handoff.py --format md --out docs/HANDOFF.md   # full checkpoint (gitignored)
 python handoff.py --no-tests                          # skip the suite to answer in a second
+python handoff.py --check                             # exit 1 when the checkpoint is missing/stale
+python handoff.py --install-hook                      # post-commit refresh (machine-local, optional)
 ```
 
 It reads `PROJECT_STATE.md` (section 7 status items, section 9 next step), validates every real setup, runs the
@@ -271,6 +273,13 @@ suite by default and lists uncommitted paths, so a fresh session starts from fac
 `docs/HANDOFF.md` is derived - edit `PROJECT_STATE.md`, then regenerate. The ladder (50% = check fit, 70% = write
 the checkpoint, 85% = stop coding) lives in `.clinerules` rule 8 and in `handoff.PROTOCOL`, and a test keeps the
 two in step.
+
+**Nothing fires automatically.** `--check` is the guard: it compares the checkpoint's timestamp with every file it
+summarises (`PROJECT_STATE.md`, `inventory.yaml`, `cablebox.yaml`, `devices/*.yaml`, `setups/*.yaml`) and warns when
+the tree is dirty while section 7 records no open item. The `--install-hook` post-commit hook is per-clone (git does
+not version hooks) and never blocks a commit; `.vscode/tasks.json` gives the same three commands one keystroke each.
+A checkpoint is only as good as `PROJECT_STATE.md`, so a thread that never becomes a §7 item cannot be recovered by
+any generator - record it as the work starts.
 
 ## 9. MCP server
 

@@ -92,4 +92,5 @@ so it writes into the repository no matter which directory it is started from.
 | `docs/PRICING.md` | Pricing policy, providers and politeness rules |
 | `docs/COVERAGE.md`, `docs/COLLECTION.md` | Onboarding coverage and the collection-sheet workflow |
 | `docs/mcp-cline-settings.json` | Template for the machine-local MCP entry |
+| `.vscode/tasks.json` | The handoff commands as tasks: brief (session start), checkpoint (task end), check (staleness) |
 | `docs/LAYOUT.md` | This page |

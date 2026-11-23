@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Handoff: brief",
+      "detail": "Session start: HEAD, dirty paths, green bar, next step, open items (~2 s).",
+      "type": "shell",
+      "command": "python handoff.py --no-tests",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Handoff: checkpoint",
+      "detail": "Task end: writes docs/HANDOFF.md (full checkpoint; runs the suite).",
+      "type": "shell",
+      "command": "python handoff.py --format md --out docs/HANDOFF.md",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Handoff: check",
+      "detail": "Exit 1 when the checkpoint is missing or older than the files it summarises.",
+      "type": "shell",
+      "command": "python handoff.py --check",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

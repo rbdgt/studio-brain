@@ -119,7 +119,13 @@ not written from memory:
 ```powershell
 python handoff.py                                     # ~15 lines: HEAD, dirty paths, green bar, next step, open items
 python handoff.py --format md --out docs/HANDOFF.md   # full checkpoint for the next session
+python handoff.py --check                             # exit 1 when that checkpoint is missing or stale
+python handoff.py --install-hook                      # optional: refresh it after every commit (per clone)
 ```
+
+Nothing fires automatically, so `--check` is the guard: it compares the checkpoint's timestamp with every file it
+summarises and warns when the tree is dirty while §7 records no open item. The brief and the checkpoint are also
+VS Code tasks (`.vscode/tasks.json`: "Handoff: brief / checkpoint / check").
 
 Ladder, in percent of the window: **50%** check whether the task still fits, **70%** write the checkpoint,
 **85%** stop coding and hand over. `docs/HANDOFF.md` is derived and gitignored - edit `PROJECT_STATE.md`, then

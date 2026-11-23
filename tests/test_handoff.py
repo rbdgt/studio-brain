@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
+import subprocess
 import tempfile
 import textwrap
 import unittest
@@ -21,7 +23,11 @@ from pathlib import Path
 
 from handoff import (
     PROTOCOL,
+    check,
+    checkpoint_state,
     collect,
+    in_flight_without_thread,
+    install_hook,
     is_open_item,
     main,
     numbered_items,
@@ -204,6 +210,89 @@ class ProtocolTests(unittest.TestCase):
         shares = [int(share) for share, _, _ in PROTOCOL]
         self.assertEqual(shares, sorted(shares))
         self.assertLess(shares[-1], 100)
+
+
+class CheckpointTests(unittest.TestCase):
+    """`--check` turns "did I forget the handoff?" into a machine answer."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        for name in ("devices", "setups", "docs"):
+            (self.root / name).mkdir()
+        self.state = self.root / "PROJECT_STATE.md"
+        self.state.write_text("## 7. Known issues\n\n1. **OPEN 2026-11-01 - a thread.** x\n", encoding="utf-8")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _checkpoint(self, when):
+        path = self.root / "docs" / "HANDOFF.md"
+        path.write_text("# checkpoint\n", encoding="utf-8")
+        os.utime(path, (when, when))
+        return path
+
+    def test_a_missing_checkpoint_is_stale(self):
+        self.assertEqual(checkpoint_state(self.root), (False, "no checkpoint yet"))
+        self.assertEqual(check(self.root)[0], 1)
+
+    def test_a_checkpoint_older_than_its_sources_is_stale_and_names_one(self):
+        stamp = self.state.stat().st_mtime
+        self._checkpoint(stamp - 60)
+        fresh, reason = checkpoint_state(self.root)
+        self.assertFalse(fresh)
+        self.assertIn("PROJECT_STATE.md", reason)
+        code, line = check(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("STALE", line)
+
+    def test_a_checkpoint_newer_than_its_sources_is_fresh(self):
+        self._checkpoint(self.state.stat().st_mtime + 60)
+        fresh, reason = checkpoint_state(self.root)
+        self.assertTrue(fresh, reason)
+        self.assertEqual(check(self.root)[0], 0)
+
+    def test_an_edited_setup_makes_it_stale_again(self):
+        stamp = self.state.stat().st_mtime
+        self._checkpoint(stamp + 60)
+        setup = self.root / "setups" / "rig.yaml"
+        setup.write_text("schema_version: '1.0'\n", encoding="utf-8")
+        os.utime(setup, (stamp + 120, stamp + 120))
+        fresh, reason = checkpoint_state(self.root)
+        self.assertFalse(fresh)
+        self.assertIn("setups/rig.yaml", reason.replace("\\", "/"))
+
+    def test_dirty_work_without_an_open_item_warns(self):
+        self.state.write_text("## 7. Known issues\n\n1. **DONE 2026-11-01 - closed.**\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=False)
+        (self.root / "scratch.txt").write_text("x", encoding="utf-8")
+        self.assertIn("no open item", in_flight_without_thread(self.root))
+        self.state.write_text("## 7. Known issues\n\n2. **OPEN 2026-11-01 - a thread.**\n", encoding="utf-8")
+        self.assertEqual(in_flight_without_thread(self.root), "")
+
+    def test_the_hook_installer_writes_a_disposable_post_commit_hook(self):
+        (self.root / ".git" / "hooks").mkdir(parents=True)
+        hook = install_hook(self.root)
+        self.assertEqual(hook.name, "post-commit")
+        text = hook.read_text(encoding="utf-8")
+        self.assertIn("handoff.py --format md --out docs/HANDOFF.md --no-tests", text)
+        self.assertIn("exit 0", text, "a hook must never fail a commit")
+        self.assertEqual(install_hook(self.root), hook, "installing twice is harmless")
+
+    def test_the_hook_installer_refuses_outside_a_repository(self):
+        with self.assertRaises(SystemExit):
+            install_hook(self.root)
+
+    def test_main_check_prints_one_line_and_returns_the_code(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(["--check", "--root", str(self.root)])
+        self.assertEqual(code, 1)
+        self.assertIn("checkpoint:", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
 
 
 if __name__ == "__main__":

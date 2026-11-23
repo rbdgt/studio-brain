@@ -48,6 +48,24 @@ PROTOCOL = (
 CLOSED_MARKERS = ("DONE", "RESOLVED", "FIXED", "CLOSED", "NOTE")
 OPEN_MARKERS = ("OPEN", "PENDING", "TODO", "BLOCKED")
 
+#: The generated checkpoint. Gitignored on purpose: it is derived, so the sources
+#: (`PROJECT_STATE.md` plus git) are what travel and one command rebuilds the rest.
+CHECKPOINT = Path("docs") / "HANDOFF.md"
+
+#: Everything the checkpoint summarises. A change here makes the checkpoint stale.
+CHECKPOINT_SOURCES = ("PROJECT_STATE.md", "inventory.yaml", "cablebox.yaml")
+
+#: Installed by `python handoff.py --install-hook`; git hooks are machine-local, so this
+#: is a convenience, never a guarantee. The hook never blocks a commit and never fails it.
+POST_COMMIT_HOOK = """#!/bin/sh
+# Regenerate the derived session checkpoint after each commit.
+# Installed by `python handoff.py --install-hook`; delete this file to remove it.
+PY="python"
+if [ -x ".venv/Scripts/python.exe" ]; then PY=".venv/Scripts/python.exe"; fi
+"$PY" handoff.py --format md --out docs/HANDOFF.md --no-tests >/dev/null 2>&1 || true
+exit 0
+"""
+
 
 @dataclass
 class RigStatus:
@@ -390,13 +408,108 @@ def render_markdown(book: Handoff) -> str:
     return "\n".join(lines)
 
 
+def _newest_source(root: Path) -> tuple[Optional[Path], float]:
+    """The most recently modified file the checkpoint summarises, and its timestamp."""
+    candidates = [root / name for name in CHECKPOINT_SOURCES]
+    candidates += sorted((root / "devices").glob("*.yaml"))
+    candidates += sorted((root / "setups").glob("*.yaml"))
+    newest: Optional[Path] = None
+    newest_stamp = 0.0
+    for path in candidates:
+        try:
+            stamp = path.stat().st_mtime
+        except OSError:
+            continue
+        if stamp > newest_stamp:
+            newest, newest_stamp = path, stamp
+    return newest, newest_stamp
+
+
+def checkpoint_state(root: Path = ROOT) -> tuple[bool, str]:
+    """`(fresh, reason)`: is `docs/HANDOFF.md` newer than everything it summarises?
+
+    Filesystem-only on purpose: it needs no git and no clock of its own. A checkout that
+    touched the sources makes the checkpoint stale, which is exactly when it must be
+    regenerated - the one failure mode a derived file has is being quietly out of date.
+    """
+    checkpoint = root / CHECKPOINT
+    if not checkpoint.exists():
+        return False, "no checkpoint yet"
+    newest, stamp = _newest_source(root)
+    try:
+        written = checkpoint.stat().st_mtime
+    except OSError:
+        return False, "no checkpoint yet"
+    if newest is not None and written < stamp:
+        return False, f"older than {newest.relative_to(root).as_posix()}"
+    return True, "fresh"
+
+
+def in_flight_without_thread(root: Path = ROOT) -> str:
+    """A warning when the tree holds uncommitted work and section 7 records no open item."""
+    try:
+        state = (root / "PROJECT_STATE.md").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    dirty = [line for line in _git(root, "status", "--porcelain").splitlines() if len(line) > 3]
+    if not dirty:
+        return ""
+    items = numbered_items(section(state, "7"))
+    if any(is_open_item(headline) for _, headline in items):
+        return ""
+    return f"{len(dirty)} uncommitted path(s) but no open item in PROJECT_STATE section 7"
+
+
+def check(root: Path = ROOT) -> tuple[int, str]:
+    """One line and an exit code: 0 = the checkpoint is fresh, 1 = missing or stale."""
+    fresh, reason = checkpoint_state(root)
+    head = _git(root, "rev-parse", "--short", "HEAD") or "(unknown)"
+    if fresh:
+        line = f"checkpoint: fresh (HEAD {head})"
+    else:
+        line = f"checkpoint: STALE - {reason}; run: python handoff.py --format md --out docs/HANDOFF.md"
+    warning = in_flight_without_thread(root)
+    if warning:
+        line += f" | warning: {warning}"
+    return (0 if fresh else 1), line
+
+
+def install_hook(root: Path = ROOT) -> Path:
+    """Write `.git/hooks/post-commit`. Hooks are machine-local, so this is opt-in and disposable."""
+    hooks = root / ".git" / "hooks"
+    if not hooks.parent.is_dir():
+        raise SystemExit(f"not a git repository (no {hooks.parent})")
+    hooks.mkdir(parents=True, exist_ok=True)
+    hook = hooks / "post-commit"
+    hook.write_text(POST_COMMIT_HOOK, encoding="utf-8", newline="\n")
+    try:
+        hook.chmod(0o755)
+    except OSError:
+        pass
+    return hook
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Hand the session over without losing the thread.")
     parser.add_argument("--format", choices=("brief", "md"), default="brief")
     parser.add_argument("--out", type=Path, default=None, help="write here instead of stdout")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--no-tests", action="store_true", help="skip the unittest suite")
+    parser.add_argument(
+        "--check", action="store_true", help="exit 1 when docs/HANDOFF.md is missing or older than its sources"
+    )
+    parser.add_argument(
+        "--install-hook", action="store_true", help="install .git/hooks/post-commit to refresh the checkpoint"
+    )
     args = parser.parse_args(argv)
+
+    if args.install_hook:
+        print(f"installed {install_hook(args.root)}")
+        return 0
+    if args.check:
+        code, line = check(args.root)
+        print(line)
+        return code
 
     book = collect(root=args.root, run_tests=not args.no_tests)
     text = render_brief(book) if args.format == "brief" else render_markdown(book)
