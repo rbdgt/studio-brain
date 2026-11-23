@@ -76,11 +76,14 @@ never written to the ledger, a proposal, a sheet or a log.
 Owner policy: a one-time fetched **cablebox** catalogue, not a live lookup. Entries
 carry `type`, `connector_a/b`, **`length_cm` as a separate field**, `price_eur`,
 `source`, `checked`, and an optional `bax_price_eur` note. **Minimum length 30 cm**;
-**TS is the default audio cable, TRS only when specifically named**; **store brand
-acceptable**; **Thomann primary**, with a note when **BAX** is cheaper; no curated
-product URLs. Setups carry a separate `length_cm` per connection and use **60 cm for
-now** rather than baking length into the cable string. Actual cable inventory will be
-indexed later. No live Google Sheets connection is involved.
+**TS is the default audio cable, TRS only when specifically named**; **insert cables
+are TRS on the single end and 2x TS on the split ends**; **ADAT optical includes long
+lengths** as well as short ones; **store brand acceptable**; **Thomann primary**, with
+a note when **BAX** is cheaper; no curated product URLs. Setups carry a separate
+`length_cm` per connection and use **60 cm for now** rather than baking length into
+the cable string. `getstuff.py` is the one-time seed helper: it uses `curl_cffi` plus
+a Schema.org microdata fallback because Thomann pages emit **no JSON-LD**. Actual
+cable inventory will be indexed later. No live Google Sheets connection is involved.
 
 
 
