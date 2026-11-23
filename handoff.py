@@ -255,7 +255,8 @@ def collect(root: Path = ROOT, run_tests: bool = True) -> Handoff:
     subject = _git(root, "log", "-1", "--pretty=%s")
     tree = "clean" if not dirty else f"dirty: {len(dirty)} path(s), e.g. {', '.join(dirty[:3])}"
     prompt_lines = [
-        "Read PROJECT_STATE.md, ARCHITECTURE.md and .clinerules, then run `python handoff.py` for live state.",
+        "Read docs/START_HERE.md (how to open a task), PROJECT_STATE.md, ARCHITECTURE.md and .clinerules, "
+        "then run `python handoff.py` for live state.",
         f"HEAD is {commit or '(unknown)'} {subject}; the working tree is {tree}.",
         f"Next step: {_flush(_without_lead(next_step)) or '(PROJECT_STATE section 9 states none)'}",
         f"Open items (PROJECT_STATE section 7): {', '.join(str(number) for number, _ in open_items) or 'none'}.",
