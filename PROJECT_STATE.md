@@ -1,266 +1,21 @@
-# Studio-Brain — Project State & Handoff
-
-_Last updated: 2026-11-22. Session scope: the 3-layer architecture is live (classes -> inventory -> setups), `validation.py` and 7 MCP tools verified, all five device classes migrated to `configurable_settings` + `parts`, and the Octatrack deliberately deferred. Later the same day: the `parts:` applicability filter landed, the L6max per-channel switches are modelled on `mixer_channel` lanes, `builder.py` fixed the `app.py` round-trip, the Nord Modular's `Global Sync` + velocity pair are modelled with a new `less_than` constraint, and `tests/` grew to 78 tests, then to **128** once routing, controller maps and the `fsh_live` rig landed. Latest (2026-11-19): the Drehbank's deployed preset is rig data - `participants[].controls`, a **Controller maps** section in the build sheet, and `tests/test_controls.py` keeping `setups/fsh_live.yaml` in step with `docs/FSH_LiveSetup.txt`. Latest (2026-11-20): the **MPC One G2** became a class (`devices/akai_mpc_one_g2.yaml` - no lanes, no invented defaults, no CC map), its guide is normalized to the One G2 with the 3.10.1 notes folded in, the provisional `fsh_live_2` rig is written, and the validator learned two things - documented clock-menu values count as clock (`as_clock`) and a USB-A host to USB-C device cable is **info** - bringing the suite to **199**. Later the same day: the build sheet became a **field guide** - three sections (what you need, the patch order, one card per machine) plus appendices A-E, human device/port names, the router as a card, per-lane matrices instead of row-per-setting dumps, `--no-appendices`, and an optional `summary:` on the setup - taking the suite to **208**. Latest (2026-11-20): settings can carry a panel-text `label:` (`48V`, `-20 dB`, `USB 1/2`, `AB`, `CD`), pricing is **two-tier** (what a machine cost on its unit, MSRP/used estimates on its class, cable prices on the rig) with a total that says how many lines are still unpriced, the patch list uses **checkboxes** again, controller banks print in **two columns**, headers align left with numeric cells centred. Then the owner corrected the Octatrack card: the per-track setting is **`CHANNEL`** (all eight tracks), t2-t4 are **FLEX** and t8 **MASTER**, MIDI-track channels are **sends, not answers** (a new `direction` on channel settings splits the channel plan into Answers and Sends), the power appendix uses one volts/amps notation, and Section 1 aligns **Total** under **Price**. Next up: automatic price collection (§7 item 30). Then the Octatrack card was split into **Audio tracks** and **MIDI tracks** matrices so both channel columns read `CHANNEL`, empty cells became truly empty, every HTML table shares one column grid per column count, and roles were shortened to keep rows on one line. Then the lane label lost its manual trivia (`Audio Track 8`), matrix lanes were pinned to a 28% first column so a two-column MIDI matrix lines up with a five-column audio matrix, and the TRS adapter became one object with one name (`5-pin DIN ↔ 3.5 mm TRS Type A adapter`). Then the Model OUT POL switch was recorded (`STD` = Type A) and the adapter shortened to `MIDI Type A adapter`. Then the channel plan dropped its `Sends` column: it is a receive map (who answers), sends stay on their machine cards. Suite at **234** tests._
-
-Read this file first, then `.clinerules`. Anything marked **DONE** should not be redone; anything marked **PENDING** is tomorrow's work.
-
-## 1. What this repo is
-
-| Path | Role |
-| :--- | :--- |
-| `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing 8 read-only tools: overview, inventory, device class, list/get setup, effective settings, validation, build sheet |
-| `schema.py` | Pydantic `DeviceDefinition` + the option lists that drive both validation and the Streamlit dropdowns |
-| `schemas/*.schema.json` | **Generated** from `schema.py` — never hand-edit. `device`, `inventory` and `setup`; every YAML points at one on line 1 |
-| `validation.py` | Cross-layer validator (`--setup`, `--all`, `--strict`, `--allow-new-gear`, `--json`); `validate_configuration()` + `port_link_ok()` judge an unsaved graph |
-| `ARCHITECTURE.md` | The binding 3-layer contract (class -> inventory -> setups) |
-| `ROADMAP.md` | Intent and sequence for phases 1-6 — live status stays in this file |
-| `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP entry |
-| `docs/GENERATION.md` | Every generator command (schemas, manuals, classes, rigs, build sheets, MCP) |
-| `docs/LAYOUT.md` | The tree: core CLIs at the root, one-off helpers in `tools/`, data layers, generated and ignored paths |
-| `tools/ingest_manual.py` | One-off Docling PDF → `manuals/raw/<stem>.md` helper; run from the root, never imported, needs `docling`/`torch` |
-| `tools/getstuff.py` | One-off Thomann/BAX product page → price seed for the cablebox: JSON-LD plus a Schema.org microdata fallback |
-| `docs/FSH_LiveSetup.txt` | The Drehbank controller config as pasted into its editor - authoritative for `setups/fsh_live.yaml` → `participants[].controls`; a test fails if the two drift |
-| `docs/h4midi/` | H4MIDI WC evidence: vendor preset export + HxMIDI Tools screenshots (source of every app-derived fact) |
-| `runbooks/` | The one home for generated build sheets: `runbooks/<setup_id>.{md,html}`, plus a README; real rigs' sheets are gitignored, the template pair (`example_desk.*`) is committed |
-| `app.py` | Streamlit "Hardware YAML Builder" that writes `devices/*.yaml` |
-| `builder.py` | Pure merge/render layer behind `app.py`: overlays the form on the loaded file, preserves blocks the form cannot edit (`power`, `parts`, `part_settings`, `configurable_settings`, `channel_model`) |
-| `runbook.py` | Setup-guide generator (roadmap phase 2): a field guide in three sections - machines with roles and prices + cable quantities with unit/line totals, the patch order in human names as checkboxes (clock first), one configuration card per device (panel-text labels, grouped menu rows, per-lane matrix, factory values folded into "leave as is") - plus appendices A-E for power, channel plan, controller maps (two columns per bank), troubleshooting and provenance. Markdown + A4 HTML, always into `runbooks/<setup_id>.<md\|html>`, `--no-appendices` for the one-page body |
-| `cablebox.py` | The cable catalogue reader and CLI: `python cablebox.py` reports every class/length/per-cable price, `--check` validates `cablebox.yaml`, `--json` dumps it. Resolves a rig's `cable` + `length_cm` to a price (exact length only) |
-| `graph.py` | Phase 3 view model: one rig as nodes, every class port as a socket, an edge per connection, each finding painted on what it names, plus panels (channel map, settings, acquisitions, cable pick list). Pure, read-only, deterministic auto-layout, no stored positions |
-| `cablebox.yaml` | **The cablebox**: 12 cable classes × 33 priced lengths, sourced from Thomann product pages (checked 2026-11-23), with `pack_size` where the shop sells sets. A catalogue, **not** a layer and **not** an inventory |
-| `tools/seed_cablebox.py` | One-off cablebox seed: `discover` (search page 1 per family) then `fetch` (product pages) → `pricing/observations/cablebox.yaml`; composes `pricing.py`'s polite client, never a second fetcher |
-| `pricing/cablebox_queries.yaml` | The discovery plan: search terms + require/any_of/reject filters + lengths per class. No prices, no curated product URLs |
-| `handoff.py` | Session handoff generator: a ~15-line resume brief and a full checkpoint, derived from `PROJECT_STATE.md`, git and the three layers - never from memory (`.clinerules` rule 8) |
-| `tests/` | Stdlib `unittest` regression suite (353 tests): part filters, port lanes, setting relations, routing, builder round-trip, runbook (field-guide contract, price rules, answers vs sends, lane matrices), cablebox (data invariants, evidence match, lookup, rig coverage, sheet pricing, ownership pull/buy, validator info), the read-only view model (nodes, sockets, edges, finding attribution, layout), controller maps, session handoff (brief/checkpoint, staleness check, hook installer, start page), live validation seam, clock-menu tokens, USB host cable, panel labels, acquisitions, one test per validator finding, the repo layout (root CLIs vs `tools/`), schema freshness + links |
-| `manuals/raw/*.md` | Docling transcripts of the PDFs — **read-only, never edit** |
-| `manuals/<device_id>.md` | Normalized 7-section manuals (see `manuals/_template.md`) |
-| `devices/<device_id>.yaml` | **Layer 1** device classes: ports, power, CC map, `configurable_settings`, `parts`/`part_settings`, `port_settings` |
-| `devices/_example.yaml` | Schema-valid class template (a test enforces it), **not** real gear |
-| `inventory.yaml` | Layer 2: the units that exist (`owned`, availability, `active_setup`) **and** the cables that exist (`cables[]`: `cable_id`, `length_cm`, `qty`, `condition`) |
-| `setups/<setup_id>.yaml` | Layer 3: one rig — participants' settings + connections |
-| `setups/_example_desk.yaml` | Sample rig behind the generated build-sheet example (template, never the studio) |
-
-Data flows one way: `manuals/raw` -> normalized manual -> `devices/<id>.yaml` (class) -> `inventory.yaml` (unit) -> `setups/<id>.yaml` (rig). See `ARCHITECTURE.md`.
-
-## 2. Golden rules (from `.clinerules`, plus decisions confirmed by the owner)
-
-1. **Never invent** CC numbers, connector types, TRS MIDI Type A/B, or signal levels. If the manual/owner doesn't state it, omit the field and say "not stated in manual" in `notes`.
-2. Manuals are normalized into **exactly 7 fixed headings**; every CC/NRPN row and implementation-matrix row must survive verbatim.
-3. Device YAMLs: line 1 is `# yaml-language-server: $schema=../schemas/device.schema.json`; conform to `schema.py`; mirror `devices/_example.yaml` (rewritten 2026-11-17 as a valid template — it is schema-checked by `tests/test_device_classes.py`).
-4. **Ask 3–5 device-specific questions** (immutable physical quirks or missing manual specs) before writing each YAML — never how a menu option is currently set.
-5. Files starting with `_` are templates, never physical gear.
-6. Ignore `manuals/raw/` for studio queries — except when normalizing.
-7. **A profile describes the appliance, not the rig.** Device files declare option sets and documented defaults only; active menu values belong to `setups/<setup_id>.yaml`. Ownership and existence belong to `inventory.yaml`. See `ARCHITECTURE.md`.
-
-## 3. Schema state — CHANGED THIS SESSION, do not revert
-
-`schema.py` option lists and their mirrored `Literal`s were extended so real-world specs stop being misrepresented:
-
-| List | Added |
-| :--- | :--- |
-| `CATEGORIES` | `midi_controller` |
-| `SIGNAL_TYPES` | `power` |
-| `CONNECTOR_TYPES` | `barrel_dc`, `iec_c14` |
-| `SIGNAL_LEVELS` | `+6dBu`, `+9.5dBu`, `+10dBu`, `+15dBu`, `+17dBu`, `cv_0_5v` |
-| `MIDI_THRU_MODES` | `switchable_out_thru` (now `hardware_thru_jack`, `configurable_soft_thru`, `switchable_out_thru`, `merged_out`, `none`) |
-
-**Also changed 2026-11-17 (do not revert):** `ControlSurface.display` is now `Optional[Literal[...]] = None`. `null` means *the panel has a display but the manual never states its type* (first needed by the ZOOM L6max, which documents brightness/power-saving settings but no panel type). Never write `"none"` for that case — `"none"` now strictly means "no display". `schemas/device.schema.json` was regenerated and all five device classes re-validated.
-
-**Also changed 2026-11-19 — the port lane:** a class may declare **`port_settings[]`** (`id`, `ports` applicability filter, the same `kind`/`options`/`default` shape as `part_settings`). It exists because the H12MIDI PRO selects TRS Type A/B **per output jack**; `ports` is a filter exactly like `parts` (empty = every port) and the lane is declared once. The schema rejects duplicate port ids, a filter naming an undeclared port, and any overlap between a part id and a port id or between a `part_settings` id and a `port_settings` id (both would make `<lane>.<setting>` ambiguous). The validator resolves the key by lane first (`validation.py::declared_setting`), reports `SETTING_PORT_UNKNOWN` for an unknown port, reuses `SETTING_NOT_APPLICABLE` for a port outside the filter, expands per-port defaults in `resolved_settings`, includes `kind: channel` port settings in the channel map, and `effective_polarity` now reads an A/B port setting (so `port_link_ok` and the cable check see it).
-
-**Also changed 2026-11-18 — programmable routing:** a class may declare **`routing`** (`model: fixed|normalled|programmable`, `endpoints`, `layers`, `presets`, `mapper_slots`); a setup participant may declare **`port_labels`**, **`routing_preset`**, **`routing`** links (`from`, `to` - **ports only**) and **`filters`** (`port`, `channels`, `messages`, `enabled`). Channels are never part of a link: the H4MIDI probes (`docs/h4midi/PROBES.md`) proved that routing and filtering are separate layers in the vendor app, so a link says *where* and a filter says *which channels/messages*. `source` gained **`software`** for facts read off a vendor app instead of the manual. A programmable device never implies pass-through: cabled but unprogrammed is a warning.
-
-**Also changed 2026-11-17 (3) — paired ranges:** `ConfigurableSetting.less_than` points at another `kind: int` setting that this value must stay **strictly below**. It exists because the Nord Modular's `MIDI VEL SCALE` is a min/max *pair* whose order the device enforces. The schema rejects an unknown target, a non-`int` pair, ranges that admit no legal combination and documented defaults that violate the order; the validator reports a rig whose two resolved values cross as **`SETTING_RELATION_INVALID`** and stays silent while only one half is set (the other is floating).
-
-**Also changed 2026-11-17 — class vs instance (owner decision):** `devices/<device_id>.yaml` is the **class** ("what can this model do, and what are the factory defaults"); `setups/<setup_id>.yaml` holds the **per-rig configuration** ("this unit, with the values chosen for this rig") and `inventory.yaml` holds the **units** (existence + ownership). Never record an active studio menu state in a device YAML. The mechanism is the new `ConfigurableSetting` model and the `DeviceDefinition.configurable_settings` list:
-
-```yaml
-configurable_settings:
-  - id: "out_thru"                  # unique within the device
-    menu_path: "CONFIG > MIDI > PORTS"
-    kind: enum | bool | int | channel   # default enum
-    options: ["OUT", "THRU"]        # required for enum
-    minimum: 1                      # required for int
-    maximum: 16
-    step: 1
-    unit: "channel"
-    less_than: "other_id"           # optional: kind=int pairs, this value < that setting
-    default: "OUT"                  # must be inside options / range
-    affects: ["midi_out_thru"]      # what it changes in a setup
-    source: manual | owner | unverified
-    notes: "..."
-```
-
-Enforced by validators (all verified with positive + negative cases): `enum` needs `options` and `default ∈ options`; `int` needs `minimum`/`maximum` and `default` inside that range; `bool` default is `on`/`off`; and **ids must be unique** within one device. `source` keeps rule 2 honest — "owner" and "unverified" are visibly different from "manual".
-
-**Boundary contract — capability vs. configuration (decided 2026-11-17, do not blur):**
-
-| Layer | Question it answers | Cycles example |
-| :--- | :--- | :--- |
-| `midi_and_sync` | What does the unit implement **at all**? | `clock_rx: true`, `clock_tx: true`, `midi_thru_mode: switchable_out_thru`, `program_change_rx: true` |
-| `configurable_settings` | Which **switches** exist inside that envelope? | `out_thru` OUT/THRU · `out_pol` STD/INV · `inp_from` OFF/MID/USB/M+U |
-| instance `overrides` | What is **this unit** set to? | `out_thru: OUT` |
-
-Rules:
-- A `midi_and_sync` flag is a **capability**, never a state. `program_change_rx: true` means "implements program-change reception", **not** "PC reception is switched on".
-- Every menu that changes routing, clock, channel or send behaviour gets a `configurable_settings` entry carrying its **options**. `default` stays `null` when the manual does not state it — never invent a factory default (the Elektron manuals state the option sets but not the defaults).
-- `source` describes where the **option set** came from; put "factory default not stated in the manual" in `notes`.
-- If a capability does not exist at all (e.g. no thru jack), do **not** add a setting for it.
-- `key_parameters` stays the **fixed** CC map only; a unit whose CCs are user-assignable (Drehbank, L6max, Nord Modular) keeps `[]` and records the assignability rule in `midi_and_sync`/quirks.
-
-**Models added 2026-11-17 for the 3 layers:** `Part` (`id`, `label`, `kind`), `PartSetting` (per-part schema incl. `kind: channel`, `off_allowed`, `auto_allowed`, per-part `defaults`), `InventoryUnit`/`Inventory` (`unit_id`, `device_id`, `owned`, `availability`, `active_setup`), `GlobalClock`, `SetupParticipant` (dotted `settings`), `SetupConnection` (`from`/`to` aliases, `signal`, `cable`, `channel_map`), `SetupConfiguration` (`setup_id`, `mode`, `require_owned`, `timebase`). `DeviceDefinition` gained `channel_model`, `parts`, `part_settings`. `python schema.py` now writes **all three** schemas into `schemas/`: `device.schema.json`, `inventory.schema.json`, `setup.schema.json`.
-
-Status 2026-11-17: the migration is **done** (§7.9) — no class file contains instance wording, and the capability/configuration boundary is settled (table above). What remains is tooling: `app.py` still drops `power`, a null `display` and `configurable_settings` on save (§7.1, §7.10).
-
-New model **`PowerSpec`** + optional **`DeviceDefinition.power`**, positioned after `internal_routing`:
-
-```yaml
-power:
-  source: external_adapter | internal_psu | usb_bus | batteries | multiple   # required inside the block
-  dc_voltage_v: 9            # float
-  dc_current_ma: 250         # int
-  polarity: center_positive | center_negative
-  barrel_size_mm: "5.5 x 2.5"
-  mains_voltage: "230 V AC"
-  included_psu: "Elektron PSU-3c (12 V DC / 2 A)"
-  battery: "4 x AA (alkaline / lithium / NiMH)"
-  usb_bus_power: true
-  consumption_w: "7 W typical"
-  notes: "..."
-```
-
-Rules of use:
-- **A barrel or IEC connector present ⇒ a matching port present** (`signal: power`), plus the `power` block for the electrical spec.
-- **Power that arrives over USB-C carries no extra port** — the USB port already covers it; describe it in `power` (`source: multiple`, `usb_bus_power: true`).
-- Removable media (microSD, CompactFlash) has **no connector enum** and is therefore described in `quirks_and_gotchas`, not faked as a port.
-
-After any `schema.py` edit: `python schema.py`, then confirm the new tokens appear in `schemas/device.schema.json`.
-
-## 4. DONE — manual normalization (all seven)
-
-| Normalized file | Lines | Source (raw) | MIDI payload preserved |
-| :--- | ---: | :--- | :--- |
-| `manuals/doepfer_drehbank.md` | 337 | `drehbank_man.md` | 42-row CC key, 64+64 ROM-preset slot maps, init defaults, 128-message SysEx rule |
-| `manuals/elektron_model_cycles.md` | 418 | `Model-Cycles-User-Manual_ENG_OS1.13_241030.md` | 30 CC rows (Depth MSB 109 / LSB 110) |
-| `manuals/elektron_model_samples.md` | 404 | `Model-Samples-User-Manual_ENG_OS1.13_241030.md` | 29 CC rows (same LSB detail) |
-| `manuals/zoom_l6max.md` | 279 | `E_L6max.md` | Full implementation chart, 3 USB MIDI port roles, Type-A TRS, CC#-mapping parameter list |
-| `manuals/clavia_nord_modular.md` | 411 | `Nord Modular English User Manual v3.0 Edition 3.0.md` | Printed chart verbatim, CC assignment rules (0–120; #32/#64 excluded), module index |
-| `manuals/elektron_octatrack_mk2.md` | 521 | `Octatrack-MKII-User-Manual_ENG_OS1.40A_210414.md` | C.7 = 64 rows, C.8 = 51 rows, C.1–C.6 note maps |
-| `manuals/cme_h4midi_wc.md` | 314 | `H4MIDI-WC-user-manual_English_v05b.md` | **No CC/NRPN map exists in the manual** (router, not a parameterised instrument); both virtual-port tables (macOS/iOS + Windows) and the full specification table transcribed verbatim |
-
-H4MIDI WC checked differently: the raw text has **no** CC/NRPN table to diff, so the check was that every connector, power figure and preset/button rule from the raw file appears in the normalized file.
-
-Already validated: CC set-diffs against the raw tables (Octatrack 64/64 and 51/51, zero missing; Elektron LSBs confirmed), 7 headings each, front matter parses, zero Docling artefacts, `manuals/raw/` untouched.
-
-## 5. DONE — device profiles
-
-### `devices/doepfer_drehbank.yaml` — **VALID**
-
-Owner answers that shaped it: 2nd series (113-byte strings) · all 8 external jacks fitted in the factory 4 CV + 4 foot-controller split · merge enabled, feeds hardware only · custom preset in use (hence `key_parameters: []`) · 9 V DC **centre positive**. The deployed controller config is `docs/FSH_LiveSetup.txt`; its assignments are recorded per rig in `setups/fsh_live.yaml`, not in this class.
-
-Shape: 11 ports (`midi_in`, `midi_out_thru_merge`, `ext_input_1..8`, `dc_in`), `power` block, `capabilities` (no polyphony, 1 part), `control_surface` (knob_per_function / led_segments), `midi_and_sync` (`merged_out`, no clock, no PC), **`configurable_settings`: 3** editor-side thrus (`event_thru`, `realtime_thru`, `sysex_thru`), 13 quirks, `economics` (`discontinued_used_only`).
-
-### `devices/elektron_model_cycles.yaml` — **VALID** (2026-11-17)
-
-Shape: 7 ports (`usb`, `midi_in`, `midi_out_thru`, `main_out_l/r`, `headphones`, `dc_in`), `power` (external_adapter, 5 V / 1 A, 3.5 × 1.35 mm centre positive, PSU-4/b), `capabilities` (polyphony 6, 6 parts), `control_surface` (encoder_and_screen / small_monochrome_lcd), `midi_and_sync` (`switchable_out_thru`, clock rx+tx, PC rx, all 30 CCs), **`configurable_settings`: 14** (SYNC x4, PORTS x4, FILTER x3, plus `auto_channel`, `pch_in_channel`, `pch_out_channel`), **7 parts** (`t1..t6` + `fx`) with per-part `in_channel` / `out_channel` (track defaults 1-6), `channel_model: auto_plus_per_part`, 18 quirks.
-
-Notable facts encoded: no internal MIDI merger; the OUT/THRU jack is a mode; MIDI IN is polarity-agnostic while OUT POL is a setting; `Depth` is the only CC with an LSB (109 / 110); per-machine macro mappings for Kick/Snare/Metal/Perc/Tone exist only as graphics and are therefore not recorded.
-
-### `devices/elektron_model_samples.yaml` — **VALID** (2026-11-17)
-
-Same port/power/`midi_and_sync` shape as the Cycles (PSU-4 rather than PSU-4/b), `capabilities` polyphony 6 / 6 parts, `control_surface` adds `control_all` and the WAVE/LOOP/REVERSE buttons, **`configurable_settings`: the same 14**, the same **7 parts** and `channel_model` (menu labels `RCV NOTE ON` / `RCV CC ON`), 21 quirks.
-
-Notable facts encoded: sample identity is a content hash (rename/move safe, delete is global); 1 GB +Drive, 64 MB project RAM cap, 576 sample slots; power-off **must** use MAIN VOLUME or unsaved edits are lost; SDS/Extended SDS receive with handshake, playback stopping during transfer; when several tracks share a channel the lowest-numbered track wins.
-
-### `devices/zoom_l6max.yaml` — **VALID** (2026-11-17)
-
-Shape: **21 ports** — `input_1..4` (`combo_xlr_trs`), `input_5..8` (`ts_1_4`), `aux_send_1/2` (+9.5 dBu), `master_out_l/r` (+15 dBu), `monitor_out`, `sub_out`, `midi_in`/`midi_out` (**`trs_3_5_midi_a`** — manual explicitly names Type-A adapters), `usb` (`usb_c`). `power`: **multiple** — 5 V / 1 A AD-17, 4 × AA, USB bus power, 5 W max, **no barrel port** (the DC inlet is the USB/DC connector). `capabilities`: `multitimbral_parts: 0` (not a sound generator). `control_surface`: `encoder_and_screen` with **`display` omitted/null** (type never stated in the manual). `midi_and_sync`: clock **rx only**, `switchable_out_thru`, PC rx true, `key_parameters: []` (no factory CC map), **`configurable_settings`: 5** (mixer control via MIDI, out mode, channel 1–16, clock source, clock sync), plus **8 `mixer_channel` parts** (`ch1..ch8`) and **6 lane switches** (`phantom`, `pad_minus_20`, `hi_z`, `mono`, `usb_1_2_source`, `usb_3_4_source`) in `part_settings`, each carrying a `parts:` applicability filter and **no factory default**. 21 quirks.
-
-Owner answers recorded for later setup overrides (deliberately **not** embedded in the class; the per-channel switches are now modelled as lane settings, so a rig records them as e.g. `ch1.phantom: "on"`, `ch5.mono: "on"`): nothing mapped to CC · Mixer Control via MIDI = Off · MIDI Clock Source = Auto · phantom off, inputs 5–8 mono, 7/8 analog · MIDI Out Mode = Out.
-
-Deliberate omissions (do not "fix"): no `level` on inputs 1–8 or MONITOR/SUB OUT — the manual quotes **max input** (+4/+24 dBu, connector-dependent) and **output power** (50 mW + 50 mW @ 63 Ω), not a nominal level. microSD is described in quirks, not as a port (no connector enum).
-
-### `devices/clavia_nord_modular.yaml` — **VALID** (2026-11-17)
-
-Scope: the **rack version only** (owner has a keyboard version too — separate device, not covered).
-
-Shape: 13 ports — `pc_in`/`pc_out` + `midi_in`/`midi_out` (`din_5`, `midi_current_loop`), `sustain_pedal` (gate) + `control_pedal` (cv) (`ts_1_4`), `out_1..4` + `input_l/r` (`ts_1_4`), `headphones` (`trs_1_4`). `power`: **internal_psu**, `mains_voltage: "230 V AC"` (**owner-confirmed supply, not a manual figure** — the manual states no voltage), and **no power port at all** — the mains lead is hardwired with a two-prong plug, so there is no IEC/barrel inlet to record. `capabilities`: polyphony 32, 4 parts (slots A–D). `control_surface`: `hybrid_knob_and_shift`, **`display` null**, no keys (rack). `midi_and_sync`: clock **rx + tx**, thru `none`, PC rx true, `key_parameters: []`, **`configurable_settings`: 12** (adds `global_sync` 1-32 quarter notes and the owner-confirmed `vel_scale_min`/`vel_scale_max` pair, 0-127, `less_than` ordered) and **4 parts** (`slot_a..slot_d`) with a per-part `channel`. 22 quirks.
-
-Owner-supplied facts that the manual does not contain: all audio/pedal jacks are **1/4" TS** (headphones 1/4" stereo TRS), **line level** with no dBu/dBV figure, mains cable **hardwired** (not IEC). No pedals and no MIDI/PC cabling connected — the profile describes the machine, not the wiring.
-
-Deliberate omissions: no `level` on any audio port (the manual gives no dBu figure), no `iec_c14` port (no inlet exists), and no keyboard/OCT SHIFT in the control surface (rack unit).
-
-### `devices/cme_h4midi_wc.yaml` — **VALID** (2026-11-18)
-
-Scope: the studio unit (serial in `docs/h4midi/FSHLiveConfig.hxp`), **no WIDI Core module fitted**. All app-derived facts carry `source: software`.
-
-Shape: **7 ports** — `usb_a_host` (`usb_a`), `usb_c` (`usb_c`), `din_in_1/2`, `din_out_1/2` (`din_5`, `midi_current_loop`), `dc_in` (`barrel_dc`). `power`: **multiple** — USB-C 5 V or DC **9 V 1 A**, **positive outside / negative inside**, **no power switch**, 318 mW. `capabilities`: `multitimbral_parts: 0`, up to 8 in/8 out over the host port, 128 channels. `midi_and_sync`: clock **rx only** (it never generates clock), `configurable_soft_thru`, PC rx true, `key_parameters: []`. **`routing`: programmable** — endpoints `usb_c`/`din_in_1/2`/`din_out_1/2`, layers router/mapper/filter, **4 presets**, **16 mapper slots**. 2 `configurable_settings` (`preset_recall`, `preset_recall_message`), both `source: software`. 10 quirks.
-
-Open (needs two controlled exports, `docs/h4midi/README.md`): router matrix index order, bit-to-channel mapping, zero semantics, mapper byte layout.
-
-### `devices/elektron_octatrack_mk2.yaml` - **VALID** (2026-11-18)
-
-Owner answers: **MKII**, **OS 1.40C**, Turbo negotiated at **X10**, CUE OUT has **no stated level**, **16 GB Compact Flash** (device reports 14.91 GB).
-
-Shape: **14 ports** - `dc_in` (12 V / 2 A, centre positive, PSU-3c), `usb` (`usb_b`, **disk mode / OS upgrade only: no USB MIDI, no USB audio**), `midi_in`/`midi_out`, `midi_thru` (`passive_thru`), `input_ab`/`input_cd` (+17 dBu, 21 kOhm), `main_out_l/r` (+17 dBu, 440 Ohm), `cue_out_l/r` (**level not stated - omitted**), `headphones` (+17 dBu, 55 Ohm). `capabilities`: **16 lanes**, 44.1 kHz / 24-bit, CF storage. `channel_model: auto_plus_per_part`; **16 parts** (`t1..t8` audio_track, `m1..m8` midi_track); `part_settings` (5): `trig_channel` (audio, OFF allowed), `midi_channel` (MIDI tracks, OFF allowed), **`machine`** (FLEX/STATIC/THRU/NEIGHBOR/PICKUP/MASTER), **`in_ab_source`** (-/AB/A/B/A+B) and **`in_cd_source`** (-/CD/C/D/C+D); **14 global settings** (auto channel, AUDIO CC/NOTE IN/OUT, transport + clock send/receive, PROG CH send/receive/channel, `cc_direct_connect`, `turbo_speed` X1.0/X2/X3.3/X10); **`key_parameters`: the complete C.7 map, 64 rows**. 10 quirks. **No `economics`** - no documented market status and the unit is owned.
-
-### `devices/samson_r6a.yaml` - **VALID** (2026-11-18)
-
-Owner: a **pair of Rubicon R6a** (left/right). Normalized from `manuals/raw/SamsonR6a_manual.md` -> `manuals/samson_r6a.md`.
-
-Shape: **4 ports** - `input_xlr` (xlr, +4 dBu), `input_trs` (trs_1_4, +4 dBu), `input_rca` (**rca**, -10 dBV), `ac_in` (iec_c14). `power`: internal PSU, **no documented voltage/fuse/consumption**. `capabilities`: `multitimbral_parts: 0`, active two-way (6.5-inch woofer + 2-inch ribbon, 75 W LF / 25 W HF, 3 kHz 24 dB/oct). `control_surface`: `knob_per_function`, no display, Volume + four-position Ribbon Level. **No `midi_and_sync`** (no MIDI at all). 6 quirks.
-
-### `devices/cme_h12midi_pro.yaml` - **VALID** (2026-11-19)
-
-Normalized from `manuals/raw/H12MIDI-Pro-user-manual_English_v07b.md` -> `manuals/cme_h12midi_pro.md`. **Not owned**: a planning class, derived from the manual alone, so every fact is `source: manual` and nothing comes from HxMIDI Tools.
-
-Shape: **35 ports** - 6 x `usb_host_n` (bidir USB-C jacks), 8 x `usb_client_in_n` + 8 x `usb_client_out_n` (the virtual client ports the router actually addresses), 6 x `trs_in_n` + 6 x `trs_out_n` (`trs_3_5`: inputs auto-detect A/B, outputs selectable), `dc_in` (9 V, 5.5 x 2.1 mm, centre negative, 500 mA-3 A). `power`: multiple sources (USB-C bus or DC), 1.6 W, 500 mA per host jack / 3 A total. `capabilities`: `multitimbral_parts: 0`, "up to 480 MIDI channels" explained as 30 port directions x 16. `midi_and_sync`: clock rx only, **no clock generation**, `configurable_soft_thru`. `routing`: programmable, layers router/mapper/filter, **6 presets**, 28 declared endpoints (the 16 host ports are dynamic and deliberately undeclared), factory matrix recorded as printed. **`port_settings`: 1** (`trs_type`, A/B, default A, filtered to the six outputs) - the first class to use the port lane. `configurable_settings`: 2 (`preset_recall` with no default printed, `auto_sleep` unverified). 14 quirks.
-
-
-**Owner decision 2026-11-17:** the Octatrack profile is on hold. The Octatrack is the most complex unit in the studio, and the owner wants the **profile approach and schema revisited first**, so that a large YAML does not have to be rewritten after the model changes. Do not start §6d without an explicit go-ahead.
-
-Analysis below is already done — do **not** redo it. Ask the owner the listed questions, then write and validate.
-
-### 6a. DONE — `elektron_model_cycles.yaml` + `elektron_model_samples.yaml` (2026-11-17)
-
-Both validate against `DeviceDefinition` (7 ports each, 0 duplicate IDs, `manual_ref` resolves). CC coverage was checked by set-diff against each manual's §4: Cycles **30/30**, Samples **29/29**, zero missing, zero extra; the `Depth` row keeps `cc: 109` + `lsb_cc: 110`.
-
-Owner answers that shaped both files: `OUT POL` = **STD / Type A** · `OUT/THRU` = **OUT** · `INP FROM`/`OUT TO` = **MID/USB** (never `M+U`) · `RCV NOTE`/`RCV CC` enabled with `ENCS` = **INT** · channels assigned **per track** rather than via the AUTO channel.
-
-**Update 2026-11-17:** those answers are **instance values**, not class content — the class files now declare the option sets only (`configurable_settings`, §3 boundary contract), and the choices above must be written as `overrides` once the instance schema exists. Do not re-embed them in `devices/*.yaml`.
-
-### 6b. DONE — `zoom_l6max.yaml` (2026-11-17)
-
-Built from §6b's prepared port list. Owner answers: no CC mappings (so `key_parameters: []`), `Mixer Control via MIDI` = Off, `MIDI Clock Source` = Auto, phantom off / 5–8 split mono / 7–8 analog, `MIDI Out Mode` = Out.
-
-Two schema-driven decisions worth remembering:
-- `ControlSurface.display` was made **optional** (see §3) because the manual documents brightness settings but never the panel type.
-- `capabilities.multitimbral_parts` is **0**, not 1 — a mixer/recorder has no internal sound-generating parts; the summary states this explicitly.
-
-Open question carried forward: the chart's **PC 0–2 → SCENE A–D** versus four physical scenes (§7.4). Encoded as a quirk, not guessed.
-
-### 6c. DONE — `clavia_nord_modular.yaml` (2026-11-17)
-
-Built from §6c's prepared port list. Owner answers: **rack version** (keyboard version exists but is a separate device), all audio and pedal jacks are **1/4" TS** (headphones 1/4" stereo), **line level** with no dBu/dBV figure, mains lead **hardwired with a two-prong plug** at **230 V AC** (owner-confirmed; the manual states no voltage — so no `iec_c14` port), **no pedals connected**, **no PC/MIDI cabling yet** — the profile describes the appliance.
-
-Consequences worth remembering:
-- The two schema constraints that nearly forced a change (`connector` is required; `level` is optional) were resolved by owner inspection, so **no schema escape hatch was needed**.
-- `display` is `null` again (the manual never states the panel type) — the second device to use the relaxation added for the L6max.
-- `capabilities.polyphony` is **32** (requested per patch, limited by Sound engine load), not a fixed voice count.
-
-**RESOLVED 2026-11-17 (owner checked the unit) — both globals are now modelled, and they are NOT per-patch:**
-
-- `global_sync` is `kind: int`, **1–32 quarter notes**, `menu_path: SYSTEM > SYNTH > GLOBAL SYNC`, `source: "owner"`, no default. It divides the 24 ppqn MIDI clock and emits pulses at the **Sync output of the MIDI Global module** (4 quarter notes = one pulse per 96 clock pulses), which is what resets sequencer modules and keeps patches in different slots aligned.
-- `vel_scale_min` / `vel_scale_max` are `kind: int` **0–127**, both on `SYSTEM > SYNTH > MIDI VEL SCALE`, `source: "owner"`. The owner confirmed the device's own rule — the low value can never reach the high one (low ≤ high − 1) — so it is declared as `less_than: "vel_scale_max"` on the low setting instead of being left implicit; the validator enforces it per rig (§3).
-- Different reason, same outcome: **per-patch** settings (velocity range, keyboard range, bend range 0–24, portamento, octave shift, patch Sync routing) stay out of scope *by contract* (ARCHITECTURE §11 — a setup is a rig, not content).
-
-### 6d. `elektron_octatrack_mk2.yaml`
-
-**ANSWERED 2026-11-18** (owner, at the unit): MKII | OS 1.40C (release notes kept as `manuals/raw/OCTATRACK_OS1.40C_readme.md`) | Turbo negotiated at 10x | CUE OUT level not stated anywhere, so it is omitted | 16 GB CF card (reports 14.91 GB). Class written and validated, unit `octatrack_1` in the inventory; the five questions below were the gate and are closed.
-Ports: `midi_in`/`midi_out`/`midi_thru` (`din_5`, `midi_current_loop`) · `input_ab` + `input_cd` (`trs_1_4`, `+17dBu`) · `main_out_l/r` (`trs_1_4`, `+17dBu`) · `cue_out_l/r` (`trs_1_4`) · `headphones` (`trs_1_4`, `+17dBu`) · `usb` (`usb_b`, `digital`) · `dc_in` (`barrel_dc`, 5.5 × 2.5 mm, 12 V/2 A, centre positive).
-`power`: external_adapter, 12 V, 2000 mA, center_positive, PSU-3c, "7 W typical".
-`capabilities`: multitimbral_parts 8 (plus 8 MIDI tracks — state that in `architecture_summary`), polyphony omitted. `midi_and_sync`: `hardware_thru_jack`, clock rx + tx, **`program_change_rx: false` + quirk** (manual documents `PROG CH SEND` only), `key_parameters` = C.7 fixed rows (7, 8, 48, 49–56, 57–61, 112–127).
-Questions: **(1)** Which channels are assigned to audio tracks vs MIDI tracks (the blocking rule makes overlap a real fault)? **(2)** `CC DIRECT CONNECT` on or off? **(3)** Turbo with other Elektron gear? **(4)** Any track with `TRIG CHANNEL` = `OFF`? **(5)** Is CUE OUT used for separate monitoring?
+# Studio-Brain — Project State
+
+_Last updated: 2026-11-24. This file is the **state**: the open threads (§7) and the next step (§9). It is not the
+contract — [`ARCHITECTURE.md`](ARCHITECTURE.md) is binding; the operating rules are [`.clinerules`](.clinerules), the
+ritual is [`docs/START_HERE.md`](docs/START_HERE.md), commands are [`docs/GENERATION.md`](docs/GENERATION.md),
+geography is [`docs/LAYOUT.md`](docs/LAYOUT.md). Live counts, the green bar and the freshness of `docs/HANDOFF.md`
+come from `python handoff.py` — never from this file._
+
+## 1. What this is
+
+Normalized manuals become three layers (class -> inventory -> setup), which `validation.py` judges and which the MCP
+server, the build-sheet generator, the cable catalogue and the read-only canvas view model read. Every path and its
+role: [`docs/LAYOUT.md`](docs/LAYOUT.md); the contract: [`ARCHITECTURE.md`](ARCHITECTURE.md); how to open a task:
+[`docs/START_HERE.md`](docs/START_HERE.md).
+
+Sections below keep the numbers **7** and **9** because `handoff.py`, the docs and `.clinerules` address them by
+number. Sections 2-6 and 8 (golden rules, schema history, manual and class inventories, validation how-to) were
+removed on 2026-11-24: each duplicated a file that is now its only owner (item 53).
 
 ## 7. Known issues / TODOs
 
@@ -272,11 +27,11 @@ _Status is the first word of every item, so `handoff.py` can tell open from clos
 2. **RESOLVED (2026-11-17):** the `studio_state.yaml` / `studio-state.yaml` mismatch is gone. The empty `studio-state.yaml` was deleted; state now lives in `inventory.yaml` (`active_setup` + `owned`) and `setups/<setup_id>.yaml`, and `server.py` / `.clinerules` were updated to match (Rule 0/1/6).
 3. **RESOLVED (2026-11-17):** `.gitignore` already lists `/pdfs_to_process`, so the source PDFs are not tracked. Nothing left to decide.
 
-4. Zoom's MIDI chart claims program-change range 0–2 while four scenes exist. Recorded as `program_change_rx: true` with the inconsistency flagged in `devices/zoom_l6max.yaml` (quirk #3). **Confirm on hardware** by sending PC 3 and watching the scene buttons; only then record the fourth scene's number.
-5. Octatrack `program_change_rx` is set `false` because the manual only documents `PROG CH SEND`. If real-world PC-receive is confirmed, flip it and add a quirk.
+4. **OPEN 2026-11-20 - Zoom's program-change range needs a hardware check.** The chart claims 0–2 while four scenes exist; recorded as `program_change_rx: true` with the inconsistency flagged in `devices/zoom_l6max.yaml` (quirk #3). **Confirm on hardware** by sending PC 3 and watching the scene buttons; only then record the fourth scene's number.
+5. **OPEN 2026-11-20 - Octatrack PC-receive needs a hardware check.** `program_change_rx` is `false` because the manual only documents `PROG CH SEND`; if real-world PC-receive is confirmed, flip it and add a quirk.
 6. **RESOLVED (2026-11-17):** Nord Modular jack types/levels are no longer unverified. The manual carries only rear-panel illustration references, but the owner inspected the unit: all audio and pedal jacks are **1/4" TS**, headphones 1/4" stereo TRS, **line level** with no dBu/dBV figure printed. The mains lead is **hardwired with a two-prong plug** (no IEC inlet). Recorded in the profile; nothing left to guess.
 7. **Environment status (2026-11-17, updated).** `.venv` has been restored: Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0 and mcp 2.3.0. `app.py` should therefore run, and validation works from either interpreter. `server.py` runs on `mcp` 2.x (`mcp.server.mcpserver.MCPServer`) — `fastmcp` is no longer needed and is not installed. `docling` 2.150.1 and `easyocr` 1.7.2 are installed; `tools/ingest_manual.py` runs on the RTX 3070 Ti with CUDA, `--ocr`, `--pages` and `--append`.
-8. **RESOLVED (2026-11-17):** §2 rule 7 was rewritten to match `.clinerules` Rule 0/4 — a device file declares options and documented defaults only, and active values belong to `setups/<setup_id>.yaml`.
+8. **RESOLVED (2026-11-17):** the old `PROJECT_STATE` rule about class-vs-rig now lives in `.clinerules` Rule 0/4 - a device file declares options and documented defaults only, and active values belong to `setups/<setup_id>.yaml`.
 9. **DONE 2026-11-17 - migrate the five device YAMLs to `configurable_settings` (5 of 5).** Every class now carries its option sets (with `default: null` where the manual states none) and no instance wording.
    - Cycles / Samples: 14 settings each (SYNC / PORTS / FILTER + `auto_channel`, `pch_in_channel`, `pch_out_channel`) and **7 parts** (`t1..t6` + `fx`) with per-part `in_channel` / `out_channel`; the prose `midi_channels` field was retired in favour of `channel_model` + parts.
    - Zoom L6max: 5 globals — `mixer_control_via_midi`, `midi_out_mode`, `midi_channel` (int 1-16), `midi_clock_source`, `midi_clock_sync`.
@@ -336,7 +91,7 @@ _Status is the first word of every item, so `handoff.py` can tell open from clos
 
 34. **DONE 2026-11-20 - the channel plan is a receive map again.** The `Sends` column was inconsistent: the Octatrack's send-only MIDI-track channels appeared there while the Drehbank's send channels never did (they live in the controller map), and a send cannot collide with anything, so it does not belong in a map whose job is spotting layering. The plan now lists **only who answers each channel** (`Channel | Answers | Note`), the Octatrack's send channels stay on its card (the `MIDI tracks` matrix plus the note "MIDI tracks send on their channel; they do not answer it"), and one muted line under the table says where send-only channels are found. `direction: "out"` is still what keeps a send out of the plan, so the class fact stays and only the rendering changed. Suite stays at **234**.
 
-35. **OPEN 2026-11-21 - the price sources that still need credentials or curation.** (a) **Reverb**: the token is present (64 chars) and `HttpClient` now builds its TLS context from `certifi` (the venv's OpenSSL 1.1.1n misses Reverb's new ISRG root). Reverb is reachable, but its edge returns **HTTP 403 HTML with and without the token** from this environment, so the token is unverified here - run `python pricing.py quote --device elektron_octatrack_mk2 --providers reverb --refresh` from your own network. (b) **eBay** is coded but unverified: `EBAY_CLIENT_ID`/`EBAY_CLIENT_SECRET` are empty; Marketplace Insights (sold comps) still needs a limited-release application. (c) **Sound On Sound** has no usable search crawl (1,393 fuzzy pages) and no direct provider yet: each vintage model needs one curated `soundonsound_url` in `pricing/queries.yaml`, and for now the Wayback provider fetches the archived copy of that URL; a direct fetch at 30 s spacing (then GBP->EUR at the review date) is the remaining step. (d) **Cable prices**: `costs.cable_quotes` provenance exists but no cable provider is wired yet; `pricing/queries.yaml` already carries the keywords. (e) The **Octatrack proposal** awaits review (`python pricing.py apply --device elektron_octatrack_mk2 --dry-run` shows it); applying is the owner's call. (f) A read-only MCP tool over the ledger is not added; the server stays network-free.
+35. **OPEN 2026-11-21 - the price sources that still need credentials or curation.** (a) **Reverb**: the token is present (64 chars) and `HttpClient` now builds its TLS context from `certifi` (the venv's OpenSSL 1.1.1n misses Reverb's new ISRG root). Reverb is reachable, but its edge returns **HTTP 403 HTML with and without the token** from this environment, so the token is unverified here - run `python pricing.py quote --device elektron_octatrack_mk2 --providers reverb --refresh` from your own network. (b) **eBay** is coded but unverified: `EBAY_CLIENT_ID`/`EBAY_CLIENT_SECRET` are empty; Marketplace Insights (sold comps) still needs a limited-release application. (c) **Sound On Sound** has no usable search crawl (1,393 fuzzy pages) and no direct provider yet: each vintage model needs one curated `soundonsound_url` in `pricing/queries.yaml`, and for now the Wayback provider fetches the archived copy of that URL; a direct fetch at 30 s spacing (then GBP->EUR at the review date) is the remaining step. (d) **Cable prices - closed 2026-11-23:** the cablebox is that provider (`cablebox.yaml` + `tools/seed_cablebox.py`, items 46/49), so nothing needs wiring into `pricing.py`; `costs.cable_quotes` stays the per-rig override provenance. (e) The **Octatrack proposal** awaits review (`python pricing.py apply --device elektron_octatrack_mk2 --dry-run` shows it); applying is the owner's call. (f) A read-only MCP tool over the ledger is not added; the server stays network-free.
 
 36. **DONE 2026-11-21 - the owner's collection sheet is now the paid-price source.** `collection.py` reads `docs/Synthcollection - Synths.csv` (utf-8-sig, wrapped headers) and turns it into inventory facts through a proposal and an explicit `apply`: `price_paid_eur` (the `Price` column), `price_extra_eur` (`Extra` = repairs/upgrades) and `price_paid_date` (`Bought`, day-first Dutch dates or a bare year). Matching is reviewed in `pricing/collection_map.yaml` (`<brand>|<model>`, a list for identical units assigned in sheet order; a private gitignored `collection_map.local.yaml` may add `by_serial` and wins); anything else must be an exact unambiguous match, or it is reported as ambiguous and not imported. Sold / `In collection = FALSE` rows are excluded. A row whose model has no class is a **gap**, never a unit. **Result on the real sheet:** 51 owned rows, 3 sold, **7 units matched at the time** (Octatrack, Model:Cycles, Model:Samples, Nord Modular Rack, both Drehbanks, L6max), **44 rows with no class** at the time (43 after the Wavestation EX, item 40), 0 ambiguous. The seven paid prices and dates are applied; the rig total now uses **paid + extra** and the machine row shows both. The raw CSV (serials + money) is gitignored; only the derived inventory facts are committed. Suite 276 -> **292**.
 
@@ -373,59 +128,23 @@ _Status is the first word of every item, so `handoff.py` can tell open from clos
 
 52. **DONE 2026-11-23 - `docs/START_HERE.md`: the human half of the handoff.** The generator tells the next *agent* what the state is; this one-pager tells the *owner* how to open a task. **(a)** The 60-second ritual: `handoff.py --no-tests` (13 lines), `--check` (fresh/stale), read `docs/HANDOFF.md` §4/§6 when taking over, and ask the MCP tools before opening files for routing/MIDI questions. **(b)** A pasteable task brief - `Goal / Layer / Ids / Done when / Owner-gated / Out of scope` - with the reason each field exists: naming the layer and ids replaces exploration with verification, and "Done when" is what stops a task ending without a test. **(c)** A task-type table (onboard, rig, cables/prices, owned cables, validator rule, canvas, process) giving the start file and the green bar for each. **(d)** The habits that save the most time: one concern per commit, test-first for behaviour versus validation-green for data, never hand-edit generated files, say whether `--strict` must be green (`fsh_live_2` is red by design), anchor "continue" with a §7 item or a rig, plan mode before act. **(e)** What "done" looks like (green bar, §7 item, checkpoint regenerated, a commit that says why). **(f)** It is wired in where a session actually looks: both the resume brief and the checkpoint's prompt now name it (pinned by `test_the_brief_and_the_checkpoint_point_at_the_start_page`, which catches the two prompt builders drifting apart), `.clinerules` rule 8 calls it the human-facing counterpart, and README plus `docs/LAYOUT.md` link it. Suite 352 -> **353**; no model, validator or rig behaviour changed.
 
-
-
-
-## 8. Validation (run after every device YAML)
-
-```powershell
-cd <repo-root>
-python -c "import yaml; from schema import DeviceDefinition; DeviceDefinition.model_validate(yaml.safe_load(open('devices/<device_id>.yaml', encoding='utf-8'))); print('VALID')"
-```
-
-**Environment note (2026-11-17):** the repo lives at `c:\Programming\studio-brain`. A `.venv` is present (Python 3.10.11 with PyYAML 6.0.3, pydantic 2.14.3, streamlit 1.65.0, mcp 2.3.0), so both `python` and `.venv\Scripts\python` validate fine. `docling[easyocr]` **is** installed, so `tools/ingest_manual.py` runs (GPU OCR on the RTX 3070 Ti, see §7 item 38); `server.py` needs only `mcp>=2.3.0` and is verified working through Cline.
-
-Extra checks worth running (they caught real defects in this project):
-
-```powershell
-# unique port ids, manual_ref resolves, section order
-python -c "import yaml,os; d=yaml.safe_load(open('devices/<id>.yaml',encoding='utf-8')); ids=[p['id'] for p in d['ports']]; print(len(ids), len(set(ids)), os.path.exists(d['identity']['manual_ref']), list(d))"
-```
-
-Schema change discipline: edit `schema.py` lists **and** the mirrored `Literal`s, then run `python schema.py` (writes `schemas/device.schema.json`, `schemas/inventory.schema.json` and `schemas/setup.schema.json`), then re-validate every existing device YAML (a narrowed enum or a new required field can invalidate old files).
-
-### Cross-layer validation (`validation.py`, added 2026-11-17)
-
-```powershell
-python validation.py --setup current_studio        # human-readable report
-python validation.py --all --strict                # CI: warnings fail; channel sharing stays info
-python validation.py --setup portable --json       # machine-readable (MCP-ready)
-python validation.py --setup plan --allow-new-gear # propose unowned units (never writes)
-```
-
-**Part applicability (added 2026-11-17):** a setup may only set a per-part key on a lane listed in that `part_settings[].parts` filter. `l6max_1.ch5.phantom` is an error (`SETTING_NOT_APPLICABLE`, legal lanes ch1-ch4), `l6max_1.ch9.phantom` is `PART_UNKNOWN`, and `cycles_1.fx.in_channel` no longer silently validates. Regression suite (stdlib `unittest`, no extra dependencies):
-
-```powershell
-python -m unittest discover -s tests -v     # 353 tests: part filters (21), port lanes (21), class hygiene + relations + Nord + pairing + Octatrack + MPC + panel labels + schema links (38), validator 39, controls (10), builder round-trip (10), runbook (46+3), routing (15), handoff (30), live seam (10), pricing (32) + providers (9), collection (15), coverage (6), layout (5), cablebox (29), graph (12), schema freshness (2)
-```
-
-Read-only. **Errors** = impossible (unknown unit/port/setting, illegal value, out→out, signal mismatch, Type A↔B, `require_owned` violation, a value on a non-applicable lane, a paired range that crosses its `less_than` bound, a MIDI cycle with a hop that forwards). **Warnings** = risky (multiple clock masters, an inert MIDI cycle that nothing in the setup explains, unowned or unavailable unit). **Info** = legal and often deliberate (channel sharing, polarity-agnostic ends, a USB-A host to USB-C device cable, a declared adapter, an inert cycle the rig's own `routing` list closes). Every report ends with the channel-map line; channel sharing is never an error. The original 15 ad-hoc fixture cases now live permanently in `tests/test_validation_rules.py` (one test per finding, plus the acquisitions and `--allow-new-gear` paths).
+53. **DONE 2026-11-24 - state is generated, and `PROJECT_STATE.md` stops duplicating the contract.** **(a)** The resume brief gained the three facts that answer "where are we": **Checkpoint** (fresh/stale, from `handoff.check`), **Coverage** (`coverage.build_ledger` plus the new `coverage.next_row`: done/total, the next item, and owned rows with no class - "unavailable" on a clone without the gitignored collection sheet) and **Prices** (catalogue classes/offers, its oldest check, and stale/unsourced class estimates via `validation.has_price`/`price_is_stale`). The md checkpoint prints the same three, and the brief stays 15 lines. **(b)** This file was cut to what it uniquely owns - a header, a one-paragraph §1, §7 (the log) and §9 (next step). Deleted as duplication: §2 golden rules (owner `.clinerules` 0-9 + ARCHITECTURE), §3 schema-state essay (owner ARCHITECTURE §3/§7; history lives in §7 items), §4 manual table (owner `manuals/` + `coverage.py`; it listed 7 of 17), §5 per-class write-ups (owner `devices/*.yaml` + the §7 items that record each owner decision; it covered 9 of 20) and §8 validation how-to (owner `docs/GENERATION.md` + ARCHITECTURE §8). The numbers 7 and 9 are kept because `handoff.py`, the docs and `.clinerules` address them by number. **(c)** `ARCHITECTURE.md` §9 still listed three generated schemas; it now names all four and points at `export_schemas()`, and a test fails if a schema exists that the contract does not name. **(d)** Two hardware items (Zoom PC range, Octatrack PC-receive) got their `OPEN` label, and item 35(d) was closed against the cablebox. **(e)** `docs/START_HERE.md` was trimmed to its unique content - the ritual, the task brief template and a first-file table that points at ARCHITECTURE §10 instead of restating it - with the layer vocabulary aligned to the contract. Tests: +5 handoff (the three state facts, stale/fresh checkpoint, honest degradation on an empty root), +1 schema contract, +1 start-page links. Suite 353 -> **360**; `validation.py --all` unchanged.
 
 ## 9. How to continue tomorrow (ready-made prompt)
 
-_Start here: read `docs/HANDOFF.md`, or run `python handoff.py` for a fresh brief. It is generated from this file, git and the three layers, so it cannot drift the way a hand-written summary does (`.clinerules` rule 8)._
-
-> Read `PROJECT_STATE.md`, `ARCHITECTURE.md` and `.clinerules`. The three layers, validator and MCP tools are live (verified through the client). Done: `parts`/`part_settings` on Cycles/Samples, the `parts:` applicability filter, the L6max per-channel switches, a schema-valid `devices/_example.yaml`, `builder.py` (the `app.py` round-trip, with tests), the Nord `global_sync` (1-32 quarter notes) + `vel_scale_min`/`vel_scale_max` pair with the `less_than` constraint, programmable routing (`routing` on the class, `port_labels`/`routing` on a rig), controller maps (`participants[].controls` + the build sheet's **Controller maps** section), the generated session handoff (`handoff.py` + `.clinerules` rule 8), the live validation seam (`validate_configuration` / `port_link_ok`), the port lane (`port_settings[]`, first used by the H12MIDI PRO), the MPC One G2 class (`devices/akai_mpc_one_g2.yaml`) with the clock-menu token rule and the USB host-cable pair, the provisional `fsh_live_2` rig, and a **199-test regression base**.
-
-**Phase order lives in `ROADMAP.md`** - phase 1 (the in-memory validation seam: `validate_configuration` / `port_link_ok`) and phase 2 (the printable build sheet) are DONE; next is phase 3, the canvas that renders an existing setup and paints live findings. The owner-gated items below are the only exceptions.
+_Open with `python handoff.py --no-tests` (15 lines: HEAD, tree, green bar, checkpoint/coverage/prices, next step,
+open items), then follow [`docs/START_HERE.md`](docs/START_HERE.md) for the ritual and the task brief.
+`docs/HANDOFF.md` is the full checkpoint — derived, so regenerate it rather than editing it._
 
 **Next step:** roadmap **phase 3, slice 2 - render the view model.** Slice 1 is done: `graph.py` already emits nodes (every port as a socket), edges (with cable facts), findings painted on what they name, and the side panels; it is pure, deterministic and read-only (`python graph.py --setup fsh_live --check`). What remains is the drawing layer and the decisions around it: **(1) the stack** - React Flow + FastAPI (roadmap §5's recommendation: real positions, drag-ready for phase 4, but two new dependencies and a build step) versus a Streamlit/HTML render over the same JSON (zero new infrastructure, a dead end for phase 4) versus view-model-only for now; **(2) the acceptance rig** - the roadmap's done-criterion names `current_studio`, which is a membership-only skeleton, so either use `fsh_live` (8 nodes, 17 connections, 25 findings) or capture `current_studio` from the room first (owner data); **(3) colours and panels** - errors red, warnings amber, info blue (channel sharing stays blue, never red), and the panels read straight from `panels`. Keep the renderer dumb: it must not re-derive a single finding.
 
 **Owner-supplied facts still pending:** the L6max channel switches (PAD / phantom / MONO) - deliberately left floating in the setup rather than guessed; the MPC's CV output span and its H4MIDI virtual-port enumeration (§7 item 25) - untestable until the unit arrives; **the cable shelf** - `inventory.yaml` → `cables[]` is empty, so the sheet's Own/Pull columns are honestly blank until the owner indexes what is actually in the drawer (item 48f), and the measured run lengths that would replace the 60/100/150/50 cm placeholders (item 48a). The Drehbank preset is **no longer** an open fact: `docs/FSH_LiveSetup.txt` is authoritative and `tests/test_controls.py` fails if the setup drifts from it; re-export that file and re-run the test whenever the preset changes.
 
-Immediately actionable without the room: (1) decide whether the builder gets *editable* expanders for `power`/`configurable_settings`/`parts`/`part_settings` — today it preserves and displays them, but editing them is still a YAML job; (2) any behaviour change gets a test first.
+**Immediately actionable without the room:** (1) phase 3 slice 2 needs a stack decision — React Flow + FastAPI
+(real positions, drag-ready for phase 4, two new dependencies and a build step) versus a Streamlit/HTML render over
+the same JSON (no new infrastructure, a dead end for phase 4) versus staying view-model-only; (2) decide whether the
+builder gets *editable* expanders for `power`/`configurable_settings`/`parts`/`part_settings` — today it preserves
+and displays them, and editing stays a YAML job; (3) any behaviour change gets a test first.
 
-Also open: `setups/current_studio.yaml` is a membership-only skeleton — roles, settings and wiring still need to be captured from the room. §2 rule 7 is superseded by `.clinerules` Rule 0/4 and should be deleted on the next §3 edit.
-
-
-
+**Also open:** `setups/current_studio.yaml` is a membership-only skeleton — roles, settings and wiring still need to
+be captured from the room, and the roadmap's phase-3 acceptance rig is `fsh_live` until then.

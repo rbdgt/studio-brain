@@ -81,6 +81,25 @@ class LayoutTest(unittest.TestCase):
                             f"{rel}:{line_no} quotes {name} without the tools/ path",
                         )
 
+    def test_the_start_page_points_at_files_that_exist(self):
+        text = (ROOT / "docs" / "START_HERE.md").read_text(encoding="utf-8")
+        for rel in (
+            "manuals",
+            "devices/_example.yaml",
+            "inventory.yaml",
+            "validation.py",
+            "cablebox.yaml",
+            "graph.py",
+            "tests/test_graph.py",
+            "tests/test_validation_rules.py",
+            "PROJECT_STATE.md",
+            "ARCHITECTURE.md",
+            "docs/GENERATION.md",
+            "docs/LAYOUT.md",
+        ):
+            with self.subTest(path=rel):
+                self.assertTrue((ROOT / rel).exists(), f"docs/START_HERE.md names {rel}, which is missing")
+
     def test_ingest_writes_into_the_repository_raw_folder(self):
         source = (ROOT / "tools" / "ingest_manual.py").read_text(encoding="utf-8")
         self.assertIn(

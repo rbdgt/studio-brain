@@ -118,7 +118,7 @@ The context window is finite, so a session often ends mid-task. The handoff is g
 not written from memory:
 
 ```powershell
-python handoff.py                                     # ~15 lines: HEAD, dirty paths, green bar, next step, open items
+python handoff.py                                     # 15 lines: HEAD, tree, green bar, checkpoint/coverage/prices, next step, open items
 python handoff.py --format md --out docs/HANDOFF.md   # full checkpoint for the next session
 python handoff.py --check                             # exit 1 when that checkpoint is missing or stale
 python handoff.py --install-hook                      # optional: refresh it after every commit (per clone)

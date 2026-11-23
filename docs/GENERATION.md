@@ -269,7 +269,11 @@ python handoff.py --install-hook                      # post-commit refresh (mac
 ```
 
 It reads `PROJECT_STATE.md` (section 7 status items, section 9 next step), validates every real setup, runs the
-suite by default and lists uncommitted paths, so a fresh session starts from facts rather than recollection.
+suite by default and lists uncommitted paths, so a fresh session starts from facts rather than recollection. Three
+more lines answer "where are we" without opening a file: **Checkpoint** (is `docs/HANDOFF.md` fresh?), **Coverage**
+(`coverage.build_ledger` + `next_row`: done/total, next item, owned rows with no class - "unavailable" on a clone
+without the gitignored collection sheet) and **Prices** (catalogue classes/offers and oldest check, plus stale or
+unsourced class estimates).
 `docs/HANDOFF.md` is derived - edit `PROJECT_STATE.md`, then regenerate. The ladder (50% = check fit, 70% = write
 the checkpoint, 85% = stop coding) lives in `.clinerules` rule 8 and in `handoff.PROTOCOL`, and a test keeps the
 two in step.
