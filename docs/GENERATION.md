@@ -19,14 +19,14 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 303 tests
+python -m unittest discover -s tests -v          # 323 tests
 ```
 
 ## 1. Quick reference
 
 | I want to generate | Command | Writes |
 | :--- | :--- | :--- |
-| The three JSON schemas | `python schema.py` | `schemas/device.schema.json`, `inventory`, `setup` |
+| The three JSON schemas | `python schema.py` | `schemas/device.schema.json`, `inventory`, `setup`, `cablebox` |
 | Raw text from a PDF manual | `python tools/ingest_manual.py path\to\manual.pdf` | `manuals/raw/<stem>.md` |
 | A normalized manual | agent/human editing, see §4 | `manuals/<device_id>.md` |
 | A device class (GUI) | `streamlit run app.py` | `devices/<device_id>.yaml` |
@@ -35,6 +35,8 @@ python -m unittest discover -s tests -v          # 303 tests
 | A printable build sheet | `python runbook.py --setup <id>` | `runbooks/<setup_id>.{md,html}` (`--stdout` to print) |
 | The committed example sheet | see §7 | `runbooks/example_desk.{md,html}` |
 | A validation report | `python validation.py --setup <id>` | stdout / `--json` |
+| Cable prices (the cablebox) | `python tools/seed_cablebox.py discover` then `fetch` | `pricing/observations/cablebox.yaml` |
+| A cablebox report | `python cablebox.py` (`--check`, `--json`) | stdout |
 | A session handoff | `python handoff.py` (brief) / `--format md` (checkpoint) | stdout, or `--out docs/HANDOFF.md` |
 
 ## 2. JSON schemas (from `schema.py`)
@@ -46,7 +48,8 @@ the mirrored `Literal`, then regenerate), because the editor autocomplete and th
 python schema.py
 ```
 
-Writes `schemas/device.schema.json`, `schemas/inventory.schema.json`, `schemas/setup.schema.json`.
+Writes `schemas/device.schema.json`, `schemas/inventory.schema.json`, `schemas/setup.schema.json`,
+`schemas/cablebox.schema.json`.
 
 Check: `tests/test_schema_generation.py` compares the checked-in files with a fresh export, so a stale schema fails
 the suite. Every YAML points at one of them on line 1; `tests/test_device_classes.py` verifies those paths resolve.

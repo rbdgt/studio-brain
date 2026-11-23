@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+import cablebox
 from schema import (
     ConfigurableSetting,
     DeviceDefinition,
@@ -288,10 +289,17 @@ def _findings_by_connection(report: Report) -> dict[str, list[Any]]:
     return findings
 
 
-def _bom(setup: SetupConfiguration) -> list[tuple[int, str]]:
-    """Cable quantities only - routes live in the patch list, once."""
-    totals = Counter(connection.cable or UNSPECIFIED_CABLE for connection in setup.connections)
-    return [(qty, cable) for cable, qty in sorted(totals.items(), key=lambda item: (-item[1], item[0].lower()))]
+def _bom(setup: SetupConfiguration) -> list[tuple[int, str, Optional[int]]]:
+    """Cable quantities by type **and** length - routes live in the patch list, once."""
+    totals = Counter(
+        (connection.cable or UNSPECIFIED_CABLE, connection.length_cm) for connection in setup.connections
+    )
+    return [
+        (qty, cable, length)
+        for (cable, length), qty in sorted(
+            totals.items(), key=lambda item: (-item[1], item[0][0].lower(), item[0][1] or 0)
+        )
+    ]
 
 
 def _normalise(text: str) -> str:
@@ -311,26 +319,45 @@ def _money_range(low: float, high: float, currency: str) -> str:
 
 
 def _cable_rows(setup: SetupConfiguration) -> tuple[list[tuple[str, str, str]], dict[str, Any]]:
-    """Rows for the cable table plus the numbers behind them (qty x price, total)."""
+    """Rows for the cable table plus the numbers behind them (qty x price, total).
+
+    A price comes from the rig's own `costs.cables` first (an explicit override), then
+    from the cablebox by type + length. When neither lists it the line stays "—": a
+    near length is never substituted for the one the rig asked for.
+    """
     currency = setup.costs.currency if setup.costs is not None and setup.costs.currency else "EUR"
     prices = (
         {_normalise(name): float(value) for name, value in setup.costs.cables.items()}
         if setup.costs is not None
         else {}
     )
-    summary: dict[str, Any] = {"currency": currency, "low": 0.0, "high": 0.0, "priced": 0, "lines": 0}
+    box = cablebox.load()
+    summary: dict[str, Any] = {
+        "currency": currency,
+        "low": 0.0,
+        "high": 0.0,
+        "priced": 0,
+        "lines": 0,
+        "box_priced": 0,
+    }
     rows: list[tuple[str, str, str]] = []
-    for qty, cable in _bom(setup):
+    for qty, cable, length in _bom(setup):
         summary["lines"] += 1
+        label = f"{cable} · {length} cm" if length else cable
         unit = prices.get(_normalise(cable))
+        from_box = False
         if unit is None:
-            rows.append((cable, f"{qty} × —", "—"))
+            unit = cablebox.price(cable, length, box)
+            from_box = unit is not None
+        if unit is None:
+            rows.append((label, f"{qty} × —", "—"))
             continue
         total = unit * qty
         summary["priced"] += 1
+        summary["box_priced"] += 1 if from_box else 0
         summary["low"] += total
         summary["high"] += total
-        rows.append((cable, f"{qty} × {_money(unit, currency)}", _money(total, currency)))
+        rows.append((label, f"{qty} × {_money(unit, currency)}", _money(total, currency)))
     return rows, summary
 
 
@@ -520,6 +547,14 @@ def _price_note(setup: SetupConfiguration, machines: list[Machine]) -> str:
             entry = " ".join(bit for bit in (quote.source or "", quote.checked or "") if bit)
             if entry and entry not in cables:
                 cables.append(entry)
+    box = cablebox.load()
+    for _, cable, length in _bom(setup):
+        _item, offer = cablebox.lookup(cable, length, box)
+        if offer is None:
+            continue
+        entry = " ".join(bit for bit in (offer.source or "", offer.checked or "") if bit)
+        if entry and entry not in cables:
+            cables.append(entry)
     if not (devices or cables):
         return ""
     bits: list[str] = []

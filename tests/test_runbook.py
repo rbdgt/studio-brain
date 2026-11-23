@@ -84,15 +84,15 @@ SETTINGS = {
 }
 
 CONNECTIONS = [
-    {"id": "audio_1", "signal": "audio", "from": "cycles_1.main_out_l", "to": "l6max_1.input_5_l", "cable": "TRS 1/4 (balanced) 3 m"},
-    {"id": "audio_2", "signal": "audio", "from": "cycles_1.main_out_r", "to": "l6max_1.input_5_r", "cable": "TRS 1/4 (balanced) 3 m"},
-    {"id": "audio_3", "signal": "audio", "from": "samples_1.main_out_l", "to": "l6max_1.input_7_l", "cable": "TRS 1/4 (balanced) 3 m"},
-    {"id": "audio_4", "signal": "audio", "from": "samples_1.main_out_r", "to": "l6max_1.input_7_r", "cable": "TRS 1/4 (balanced) 3 m"},
-    {"id": "audio_5", "signal": "audio", "from": "nord_modular_rack_1.out_1", "to": "l6max_1.input_1", "cable": "TS 1/4 5 m"},
-    {"id": "audio_6", "signal": "audio", "from": "nord_modular_rack_1.out_2", "to": "l6max_1.input_2", "cable": "TS 1/4 5 m"},
-    {"id": "midi_1", "signal": "midi", "from": "nord_modular_rack_1.midi_out", "to": "cycles_1.midi_in", "cable": "MIDI Type A adapter"},
-    {"id": "midi_2", "signal": "midi", "from": "cycles_1.midi_out_thru", "to": "samples_1.midi_in", "cable": "3.5 mm TRS stereo 1 m"},
-    {"id": "midi_3", "signal": "midi", "from": "samples_1.midi_out_thru", "to": "l6max_1.midi_in", "cable": "3.5 mm TRS stereo 2 m"},
+    {"id": "audio_1", "signal": "audio", "from": "cycles_1.main_out_l", "to": "l6max_1.input_5_l", "cable": "TRS 1/4", "length_cm": 60},
+    {"id": "audio_2", "signal": "audio", "from": "cycles_1.main_out_r", "to": "l6max_1.input_5_r", "cable": "TRS 1/4", "length_cm": 60},
+    {"id": "audio_3", "signal": "audio", "from": "samples_1.main_out_l", "to": "l6max_1.input_7_l", "cable": "TRS 1/4", "length_cm": 60},
+    {"id": "audio_4", "signal": "audio", "from": "samples_1.main_out_r", "to": "l6max_1.input_7_r", "cable": "TRS 1/4", "length_cm": 60},
+    {"id": "audio_5", "signal": "audio", "from": "nord_modular_rack_1.out_1", "to": "l6max_1.input_1", "cable": "TS 1/4", "length_cm": 60},
+    {"id": "audio_6", "signal": "audio", "from": "nord_modular_rack_1.out_2", "to": "l6max_1.input_2", "cable": "TS 1/4", "length_cm": 60},
+    {"id": "midi_1", "signal": "midi", "from": "nord_modular_rack_1.midi_out", "to": "cycles_1.midi_in", "cable": "MIDI Type A adapter", "length_cm": 150},
+    {"id": "midi_2", "signal": "midi", "from": "cycles_1.midi_out_thru", "to": "samples_1.midi_in", "cable": "3.5 mm TRS cable", "length_cm": 60},
+    {"id": "midi_3", "signal": "midi", "from": "samples_1.midi_out_thru", "to": "l6max_1.midi_in", "cable": "3.5 mm TRS cable", "length_cm": 60},
 ]
 
 CONTROLS = [{"bank": 1, "knob": 1, "channel": 5, "cc": 74, "label": "Track 1 cutoff"}]
@@ -136,7 +136,7 @@ class SampleRoot:
             "mode": "hybrid",
             "require_owned": True,
             "timebase": {"master": "nord_modular_rack_1", "bpm": 118},
-            "costs": {"currency": "EUR", "cables": {"TRS 1/4 (balanced) 3 m": 8}},
+            "costs": {"currency": "EUR", "cables": {"TRS 1/4": 8}},
             "participants": _participants(["nord_modular_rack_1", "cycles_1", "samples_1", "l6max_1"]),
             "connections": CONNECTIONS,
         }
@@ -207,7 +207,7 @@ class RunbookTests(unittest.TestCase):
         lines = self.markdown.splitlines()
         self.assertEqual(lines[0], "# Sample desk — setup guide")
         self.assertEqual(lines[2], "Four units, one clock master, audio into a mixer.")
-        self.assertIn("0 errors · 0 warnings · 11 notes", self.markdown)
+        self.assertIn("0 errors · 0 warnings · 13 notes", self.markdown)
         header = self.markdown.split("## 1.", 1)[0]
         self.assertNotIn("mode:", header)
         self.assertNotIn("BPM", header)
@@ -222,8 +222,8 @@ class RunbookTests(unittest.TestCase):
 
     def test_cable_list_has_quantities_and_no_routes(self):
         self.assertIn("| Cable | Qty × price | Total |", self.markdown)
-        self.assertIn("| TRS 1/4 (balanced) 3 m | 4 × EUR 8 | EUR 32 |", self.markdown)
-        self.assertIn("| TS 1/4 5 m | 2 × — | — |", self.markdown)
+        self.assertIn("| TRS 1/4 · 60 cm | 4 × EUR 8 | EUR 32 |", self.markdown)
+        self.assertIn("| TS 1/4 · 60 cm | 2 × EUR 5.90 | EUR 11.80 |", self.markdown)
         body = body_of(self.markdown)
         self.assertNotIn("cycles_1.main_out_l", body)
         self.assertNotIn(" -> ", body)
@@ -231,12 +231,12 @@ class RunbookTests(unittest.TestCase):
     def test_prices_come_from_the_unit_and_the_rig(self):
         self.assertIn("| Model:Cycles | — | EUR 300 paid |", self.markdown)
         self.assertIn("| Model:Samples | — | — |", self.markdown)
-        self.assertIn("**Rig total ≈ EUR 332**", self.markdown)
-        self.assertIn("EUR 300 paid · cables EUR 32 · 7 of 9 lines unpriced", self.markdown)
-        self.assertIn("· ≈ EUR 332", self.markdown)
+        self.assertIn("**Rig total ≈ EUR 347.43**", self.markdown)
+        self.assertIn("EUR 300 paid · cables EUR 47.43 · 4 of 8 lines unpriced", self.markdown)
+        self.assertIn("· ≈ EUR 347.43", self.markdown)
 
     def test_an_adapter_is_one_object_with_one_name(self):
-        self.assertIn("| MIDI Type A adapter | 1 × — | — |", self.markdown)
+        self.assertIn("| MIDI Type A adapter · 150 cm | 1 × EUR 3.63 | EUR 3.63 |", self.markdown)
         self.assertNotIn(" to 5-pin DIN", self.markdown)
         self.assertNotIn("5-pin DIN", self.markdown)
 
@@ -425,7 +425,7 @@ class RunbookTests(unittest.TestCase):
         try:
             markdown = render_markdown(build_runbook("sample_desk", root=self.root))
             self.assertIn("MSRP EUR 349 · stale", markdown)
-            self.assertIn("_Estimates: thomann 2025-01-01._", markdown)
+            self.assertIn("_Estimates: thomann 2025-01-01; cables: thomann 2026-11-23._", markdown)
         finally:
             path.write_text(original, encoding="utf-8")
 
@@ -519,7 +519,10 @@ class RouterCardTests(unittest.TestCase):
         self.assertNotIn("(can be Master)", render_html(self.book))
 
     def test_one_adapter_object_written_once(self):
-        self.assertIn("| MIDI Type A adapter | 2 × — | — |", self.markdown)
+        self.assertIn("| MIDI Type A adapter · 150 cm | 2 × EUR 3.63 | EUR 7.26 |", self.markdown)
+        self.assertEqual(
+            self.markdown.count("MIDI Type A adapter · 150 cm"), 1, "one line, not one line per direction"
+        )
         self.assertNotIn(" to 5-pin DIN", self.markdown)
 
     def test_the_samples_out_polarity_is_recorded_as_std(self):

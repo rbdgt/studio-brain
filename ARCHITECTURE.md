@@ -29,6 +29,8 @@ manuals/*.md  ──►  devices/<id>.yaml  ──►  inventory.yaml  ──►
 
 Data flows one way. A setup never redefines a port; a class never knows a unit exists.
 
+**A catalogue, not a layer:** `cablebox.yaml` is a repository of cable *classes* and the lengths each is sold in, with a sourced price per length (`cablebox.py`). It is not an inventory - it never says which cables exist in the room. A setup names a class in `connections[].cable` and a length in `connections[].length_cm`; the build sheet prices that line from the catalogue (`price_eur / pack_size`), and a rig's own `costs.cables` override still wins. An unknown class or a missing length is reported as **info** (`CABLE_NOT_IN_CABLEBOX`, `CABLE_LENGTH_MISSING`), never as an error, because a price never blocks a rig.
+
 ## 3. Layer 1 — Device classes
 
 `devices/<device_id>.yaml` describes the **model**, derived strictly from `manuals/<device_id>.md`.
@@ -212,7 +214,7 @@ Read §1–§6, write the class from documented facts, model every menu switch i
 Documented here so nobody re-adds them by accident:
 
 - **Content:** patches, patterns, projects, samples, plugin state. A setup is a rig, not a session.
-- **Room geometry, cable lengths, outlet counts** — useful later, but not modelled yet.
+- **Room geometry and outlet counts** — useful later, but not modelled. Cable *lengths* are modelled as a plain `length_cm` on a connection (the cablebox prices them); where a cable physically runs, and how it is routed through the room, is not.
 - **Exact pricing / appraisals:** only **sourced, dated estimates** (MSRP, used range, cable price), never a performance claim. A number without `price_source` + `price_checked` is reported as unsourced, and anything older than 180 days as stale. Collecting them is `pricing.py`'s job; a proposal only becomes data after an explicit `apply`.
 - **Revision history / diffing of setups** — desirable, not designed.
 - **Auto-generated gear:** no invented classes, no invented units, no invented defaults or specs.

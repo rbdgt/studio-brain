@@ -54,8 +54,8 @@
 <div class="status">
 <span class="chip ok">0 errors</span>
 <span class="chip ok">0 warnings</span>
-<span class="chip">11 notes</span>
-<span class="chip">≈ EUR 921</span>
+<span class="chip">13 notes</span>
+<span class="chip">≈ EUR 895.32</span>
 </div>
 <h2>1. What you need</h2>
 <table class="grid costs"><colgroup><col style="width:44%"><col style="width:38%"><col style="width:18%"></colgroup><tr><th>Machine</th><th>Role</th><th>Price</th></tr>
@@ -65,32 +65,32 @@
 <tr><td>ZOOM L6max</td><td>mixer / monitor feed</td><td>EUR 220 paid</td></tr>
 </table>
 <table class="grid costs"><colgroup><col style="width:44%"><col style="width:38%"><col style="width:18%"></colgroup><tr><th>Cable</th><th>Qty × price</th><th>Total</th></tr>
-<tr><td>TRS 1/4 (balanced) 3 m</td><td>4 × EUR 8</td><td>EUR 32</td></tr>
-<tr><td>TS 1/4 5 m</td><td>2 × EUR 6</td><td>EUR 12</td></tr>
-<tr><td>3.5 mm TRS stereo 1 m</td><td>1 × —</td><td>—</td></tr>
-<tr><td>3.5 mm TRS stereo 2 m</td><td>1 × —</td><td>—</td></tr>
-<tr><td>MIDI Type A adapter</td><td>1 × EUR 12</td><td>EUR 12</td></tr>
+<tr><td>TRS 1/4 · 60 cm</td><td>4 × EUR 1.63</td><td>EUR 6.52</td></tr>
+<tr><td>3.5 mm TRS cable · 60 cm</td><td>2 × —</td><td>—</td></tr>
+<tr><td>TS 1/4 · 60 cm</td><td>2 × EUR 5.90</td><td>EUR 11.80</td></tr>
+<tr><td>MIDI Type A adapter · 150 cm</td><td>1 × EUR 12</td><td>EUR 12</td></tr>
 </table>
-<p><strong>Rig total ≈ EUR 921</strong> — EUR 865 paid · cables EUR 56 · 2 of 9 lines unpriced</p>
+<p><strong>Rig total ≈ EUR 895.32</strong> — EUR 865 paid · cables EUR 30.32 · 1 of 8 lines unpriced</p>
+<p class="small"><em>Estimates: cables: thomann 2026-11-23.</em></p>
 <h2>2. Connect it in this order</h2>
 <ul class="steps">
 <li><span class="box"></span><span>Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN <span class="cable">— MIDI Type A adapter</span></span>
 </li>
-<li><span class="box"></span><span>Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN <span class="cable">— 3.5 mm TRS stereo 1 m</span></span>
+<li><span class="box"></span><span>Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN <span class="cable">— 3.5 mm TRS cable</span></span>
 </li>
-<li><span class="box"></span><span>Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN <span class="cable">— 3.5 mm TRS stereo 2 m</span></span>
+<li><span class="box"></span><span>Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN <span class="cable">— 3.5 mm TRS cable</span></span>
 </li>
-<li><span class="box"></span><span>Nord Modular (rack) OUT 1 → ZOOM L6max INPUT 1 (XLR/TRS combo) <span class="cable">— TS 1/4 5 m</span></span>
+<li><span class="box"></span><span>Nord Modular (rack) OUT 1 → ZOOM L6max INPUT 1 (XLR/TRS combo) <span class="cable">— TS 1/4</span></span>
 </li>
-<li><span class="box"></span><span>Nord Modular (rack) OUT 2 → ZOOM L6max INPUT 2 (XLR/TRS combo) <span class="cable">— TS 1/4 5 m</span></span>
+<li><span class="box"></span><span>Nord Modular (rack) OUT 2 → ZOOM L6max INPUT 2 (XLR/TRS combo) <span class="cable">— TS 1/4</span></span>
 </li>
-<li><span class="box"></span><span>Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L <span class="cable">— TRS 1/4 (balanced) 3 m</span></span>
+<li><span class="box"></span><span>Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L <span class="cable">— TRS 1/4</span></span>
 </li>
-<li><span class="box"></span><span>Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R <span class="cable">— TRS 1/4 (balanced) 3 m</span></span>
+<li><span class="box"></span><span>Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R <span class="cable">— TRS 1/4</span></span>
 </li>
-<li><span class="box"></span><span>Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO) <span class="cable">— TRS 1/4 (balanced) 3 m</span></span>
+<li><span class="box"></span><span>Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO) <span class="cable">— TRS 1/4</span></span>
 </li>
-<li><span class="box"></span><span>Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R <span class="cable">— TRS 1/4 (balanced) 3 m</span></span>
+<li><span class="box"></span><span>Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R <span class="cable">— TRS 1/4</span></span>
 </li>
 </ul>
 <h2>3. Set these machines</h2>
@@ -213,11 +213,12 @@
 <tr><td>Balanced into unbalanced</td><td>[BALANCE_MISMATCH] Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L, Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R, Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO), Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R</td></tr>
 <tr><td>Adapter in use</td><td>[ADAPTER_DECLARED] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN</td></tr>
 <tr><td>MIDI polarity not promised</td><td>[MIDI_POLARITY_AGNOSTIC] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN, Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN</td></tr>
+<tr><td>Cable not in cablebox</td><td>[CABLE_NOT_IN_CABLEBOX] Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN, Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN</td></tr>
 <tr><td>Channel shared</td><td>[CHANNEL_SHARED] channel 1, channel 2, channel 3, channel 4</td></tr>
 </table>
 <div class="page-break"></div>
 <h2>Appendix E — Notes &amp; provenance</h2>
-<p class="small">Derived from <code>setups/example_desk.yaml</code> plus the device classes, then checked by <code>validation.py</code>: 0 errors, 0 warnings, 11 notes. Only the values this rig sets are printed on the cards; everything else is a documented factory default (&quot;leave as is&quot;) or is not set and has no documented default.</p>
+<p class="small">Derived from <code>setups/example_desk.yaml</code> plus the device classes, then checked by <code>validation.py</code>: 0 errors, 0 warnings, 13 notes. Only the values this rig sets are printed on the cards; everything else is a documented factory default (&quot;leave as is&quot;) or is not set and has no documented default.</p>
 </div>
 </body>
 </html>

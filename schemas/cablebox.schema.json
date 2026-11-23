@@ -1,0 +1,291 @@
+{
+  "$defs": {
+    "CableClass": {
+      "additionalProperties": true,
+      "description": "A cable *type*: ends, a name a setup may use, and one offer per length sold.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "Text used in a setup's `cable` field and printed on the sheet.",
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "signal": {
+          "enum": [
+            "audio",
+            "midi",
+            "cv",
+            "gate",
+            "clock",
+            "usb_data",
+            "adat",
+            "spdif",
+            "network",
+            "power"
+          ],
+          "title": "Signal",
+          "type": "string"
+        },
+        "connector_a": {
+          "enum": [
+            "ts_1_4",
+            "trs_1_4",
+            "xlr",
+            "combo_xlr_trs",
+            "din_5",
+            "trs_3_5_midi_a",
+            "trs_3_5_midi_b",
+            "ts_3_5",
+            "trs_3_5",
+            "usb_b",
+            "usb_c",
+            "usb_a",
+            "toslink",
+            "rj45",
+            "barrel_dc",
+            "iec_c14",
+            "rca"
+          ],
+          "title": "Connector A",
+          "type": "string"
+        },
+        "connector_b": {
+          "enum": [
+            "ts_1_4",
+            "trs_1_4",
+            "xlr",
+            "combo_xlr_trs",
+            "din_5",
+            "trs_3_5_midi_a",
+            "trs_3_5_midi_b",
+            "ts_3_5",
+            "trs_3_5",
+            "usb_b",
+            "usb_c",
+            "usb_a",
+            "toslink",
+            "rj45",
+            "barrel_dc",
+            "iec_c14",
+            "rca"
+          ],
+          "title": "Connector B",
+          "type": "string"
+        },
+        "connector_b_count": {
+          "default": 1,
+          "description": "2 for an insert cable: TRS on one end, 2x TS on the split ends.",
+          "minimum": 1,
+          "title": "Connector B Count",
+          "type": "integer"
+        },
+        "midi_trs_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "A",
+                "B"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The TRS MIDI wiring class, where the cable implements one.",
+          "title": "Midi Trs Type"
+        },
+        "balanced": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A spec when the source states it, otherwise null.",
+          "title": "Balanced"
+        },
+        "default": {
+          "type": "boolean",
+          "default": false,
+          "description": "True for the cable a rig uses when it names no type (TS 1/4).",
+          "title": "Default"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "offers": {
+          "items": {
+            "$ref": "#/$defs/CableOffer"
+          },
+          "title": "Offers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "signal",
+        "connector_a",
+        "connector_b"
+      ],
+      "title": "CableClass",
+      "type": "object"
+    },
+    "CableOffer": {
+      "additionalProperties": true,
+      "description": "One product at one length: what the source charges, and where that was read.",
+      "properties": {
+        "length_cm": {
+          "description": "Catalogue floor is 30 cm (owner policy).",
+          "maximum": 3000,
+          "minimum": 30,
+          "title": "Length Cm",
+          "type": "integer"
+        },
+        "price_eur": {
+          "description": "Price of ONE pack as listed by the source.",
+          "exclusiveMinimum": 0,
+          "title": "Price Eur",
+          "type": "number"
+        },
+        "pack_size": {
+          "default": 1,
+          "description": "Cables per pack; the sheet prices a line at price_eur / pack_size.",
+          "minimum": 1,
+          "title": "Pack Size",
+          "type": "integer"
+        },
+        "product": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Product name exactly as the source prints it.",
+          "title": "Product"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The page the price was read from.",
+          "title": "Url"
+        },
+        "source": {
+          "default": "thomann",
+          "description": "Where the price came from, e.g. \"thomann\".",
+          "title": "Source",
+          "type": "string"
+        },
+        "checked": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Day the price was fetched (YYYY-MM-DD).",
+          "title": "Checked"
+        },
+        "bax_price_eur": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A cheaper BAX price for the same length, when one is known.",
+          "title": "Bax Price Eur"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "length_cm",
+        "price_eur"
+      ],
+      "title": "CableOffer",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "description": "The catalogue of cable classes: a repository of what a cable costs, never an inventory.",
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "currency": {
+      "default": "EUR",
+      "title": "Currency",
+      "type": "string"
+    },
+    "classes": {
+      "items": {
+        "$ref": "#/$defs/CableClass"
+      },
+      "title": "Classes",
+      "type": "array"
+    }
+  },
+  "title": "Cablebox",
+  "type": "object"
+}

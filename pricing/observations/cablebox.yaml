@@ -1,0 +1,473 @@
+# Cable prices observed from product pages - evidence for `cablebox.yaml`.
+# Written by `tools/seed_cablebox.py`; never hand-edited. One row per product page.
+offers:
+- class_id: din5_midi
+  length_cm: 100
+  product: the sssnake SK366-1-BLK Midi
+  description: 'High-Quality MIDI Cable Made exclusively for Thomann, 5 Pins connected,
+    Length: 1 m, Colour: Black'
+  url: https://www.thomann.de/be/the_sssnake_sk366-1_blk_midi_kabel.htm
+  price_eur: 3.44
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SK366-1-BLK Midi 1532 Made exclusively for Thomann 5 Pins connected
+    Length: 1 m'
+- class_id: din5_midi
+  length_cm: 200
+  product: the sssnake SK366-2-BLK Midi
+  description: 'High-Quality MIDI Cable Made exclusively for Thomann, 5 Pins connected,
+    Length: 2 m, Colour: Black'
+  url: https://www.thomann.de/be/the_sssnake_sk366-2_blk_midi_kabel.htm
+  price_eur: 3.88
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SK366-2-BLK Midi 1060 Made exclusively for Thomann 5 Pins connected
+    Length: 2 m'
+- class_id: din5_midi
+  length_cm: 300
+  product: the sssnake SK366-3-BLK Midi
+  description: 'High-Quality MIDI Cable Made exclusively for Thomann, 5 Pins connected,
+    Length: 3 m, Colour: Black'
+  url: https://www.thomann.de/be/the_sssnake_sk366-3-blk_midi_kabel.htm
+  price_eur: 4.44
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SK366-3-BLK Midi 1249 Made exclusively for Thomann 5 Pins connected
+    Length: 3 m'
+- class_id: din5_midi
+  length_cm: 500
+  product: the sssnake SK366-5-BLK Midi
+  description: 'High-Quality MIDI Cable Made exclusively for Thomann, 5 Pins connected,
+    Length: 5 m, Colour: Black'
+  url: https://www.thomann.de/be/the_sssnake_sk366-5_blk_midi_kabel.htm
+  price_eur: 4.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SK366-5-BLK Midi 1131 Made exclusively for Thomann 5 Pins connected
+    Length: 5 m'
+- class_id: insert_trs_ts2
+  length_cm: 100
+  product: the sssnake YPP2010
+  description: 'Y Audio Cable (Insert Cable) Stereo jack 6.3mm to 2x mono jack 6.3
+    mm, Metal plug, Length: 1 m, Colour: Black'
+  url: https://www.thomann.de/be/the_sssnake_ypp2010.htm
+  price_eur: 2.95
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake YPP2010 1327 Stereo jack 6.3mm to 2x mono jack 6.3 mm Metal plug
+    Length: 1 m'
+- class_id: insert_trs_ts2
+  length_cm: 300
+  product: the sssnake YPP2030
+  description: 'Insert Cable Jack stereo (TRS) to 2x Jack mono (TS), Length: 3 m,
+    Exclusively made â€‹for Thomann'
+  url: https://www.thomann.de/be/the_sssnake_sk3153_insertkabel.htm
+  price_eur: 3.77
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake YPP2030 1411 Jack stereo (TRS) to 2x Jack mono (TS) Length: 3
+    m Exclusively made â€‹for Thomann'
+- class_id: midi_trs_din_a
+  length_cm: 150
+  product: Befaco TRS-MIDI Cable A
+  description: 'TRS-MIDI Cable Pack Length: 1.5 m, 3.5 mm TRS jack to 5-pin DIN plug,
+    Classification: TRS-MIDI Type A, Compatible with devices from Akai, Korg, Make
+    Noise, ADDAC, Critter &amp; Guitari, Dreadbox, Intellijel, Teenage...'
+  url: https://www.thomann.de/be/befaco_trs_midi_cable_a.htm
+  price_eur: 10.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Befaco TRS-MIDI Cable A 309 Length: 1.5 m 3.5 mm TRS jack to 5-pin DIN plug
+    Classification: TRS-MIDI Type A'
+- class_id: midi_trs_din_b
+  length_cm: 150
+  product: Befaco TRS-MIDI Cable B
+  description: 'Jack - MIDI Adapter Cable Length: 1.5 m, 3.5 mm Stereo jack to 5-pin
+    DIN connector, Compatible with units from 1010Music, Arturia, Elektron, Erica
+    Synths, Faderfox, Malekko, Novation and Darkglass, Classification:...'
+  url: https://www.thomann.de/be/befaco_trs_midi_cable_b.htm
+  price_eur: 10.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Befaco TRS-MIDI Cable B 117 Length: 1.5 m 3.5 mm Stereo jack to 5-pin DIN
+    connector Compatible with units from 1010Music, Arturia, Elektron, Erica Synths,
+    Faderfox, Malekko, Novation and Darkglass'
+- class_id: rca_stereo
+  length_cm: 100
+  product: the sssnake SRR2010
+  description: 'Audio Cable 2x RCA to 2X RCA, Length: 1m, Colour code: Red/ White,
+    Colour: Black'
+  url: https://www.thomann.de/be/the_sssnake_cck1.htm
+  price_eur: 3.88
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SRR2010 1182 2x RCA to 2X RCA Length: 1m Colour code: Red/ White'
+- class_id: toslink
+  length_cm: 50
+  product: Mutec Optical Cable 0,5m
+  description: 'Optical Cable Length: 0.5 m, 100% compatible with Toshiba TOSLINK
+    Standard, Suitable for transferring SPDIF and ADAT signals'
+  url: https://www.thomann.de/be/mutec_optisches_kabel_05m.htm
+  price_eur: 8.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Mutec Optical Cable 0,5m 335 Length: 0.5 m 100% compatible with Toshiba TOSLINK
+    Standard Suitable for transferring SPDIF and ADAT signals'
+- class_id: toslink
+  length_cm: 100
+  product: Mutec Optical Cable 1m
+  description: 'Optical Cable Length: 1 m, 100% compatible with Toshiba TOSLINK Standard,
+    Suitable for transferring SPDIF and ADAT signals'
+  url: https://www.thomann.de/be/mutec_optisches_kabel_1m.htm
+  price_eur: 9.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Mutec Optical Cable 1m 153 Length: 1 m 100% compatible with Toshiba TOSLINK
+    Standard Suitable for transferring SPDIF and ADAT signals'
+- class_id: toslink
+  length_cm: 200
+  product: Mutec Optical Cable 2m
+  description: 'Optical Cable Length: 2 m, 100% compatible with the Toshiba Toslink
+    standard, and suitable for transmitting S/PDIF and ADAT signals'
+  url: https://www.thomann.de/be/mutec_optisches_kabel_2m.htm
+  price_eur: 11.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Mutec Optical Cable 2m 166 Length: 2 m 100% compatible with the Toshiba Toslink
+    standard, and suitable for transmitting S/PDIF and ADAT signals'
+- class_id: toslink
+  length_cm: 300
+  product: Mutec Optical Cable 3m
+  description: 'Optical Cable Length: 3 m, 100% compatible with Toshiba TOSLINK Standard,
+    Suitable for transferring SPDIF and ADAT signals'
+  url: https://www.thomann.de/be/mutec_optisches_kabel_3m.htm
+  price_eur: 13.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Mutec Optical Cable 3m 100 Length: 3 m 100% compatible with Toshiba TOSLINK
+    Standard Suitable for transferring SPDIF and ADAT signals'
+- class_id: toslink
+  length_cm: 500
+  product: Mutec Optical Cable 5m
+  description: 'Optical Cable Length: 5 m, 100% compatible with Toshiba TOSLINK Standard,
+    Suitable for transferring SPDIF and ADAT signals'
+  url: https://www.thomann.de/be/mutec_optisches_kabel_5m.htm
+  price_eur: 17.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Mutec Optical Cable 5m 69 Length: 5 m 100% compatible with Toshiba TOSLINK
+    Standard Suitable for transferring SPDIF and ADAT signals'
+- class_id: trs_1_4
+  length_cm: 30
+  product: the sssnake SK369S-03 Patchcable
+  description: 'Jack Patch Cables Set Of 6 Stereo patch cable, Different colours,
+    Length: 30 cm, 6 Pieces, Exclusively made for Thomann'
+  url: https://www.thomann.de/be/the_sssnake_sk369s-03_patchkabel.htm
+  price_eur: 8.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SK369S-03 Patchcable 756 Stereo patch cable Different colours
+    Length: 30 cm'
+- class_id: trs_1_4
+  length_cm: 60
+  product: the sssnake SK369S-06 Patchcable
+  description: 'Jack Patch Cable Set Stereo patch cables, 6 Pieces, different colors,
+    Length: 0.6 m, 6.3 mm jack stereo, Exclusively made for Thomann'
+  url: https://www.thomann.de/be/the_sssnake_sk369s-06_patchkabel.htm
+  price_eur: 9.8
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SK369S-06 Patchcable 1561 Stereo patch cables 6 Pieces, different
+    colors Length: 0.6 m'
+- class_id: trs_1_4
+  length_cm: 150
+  product: the sssnake SPP2015
+  description: 'Stereo jack cable Two-sided 6,3 mm stereo jack, Length: 1,5 m, Colour:
+    Black'
+  url: https://www.thomann.de/be/the_sssnake_spp2015.htm
+  price_eur: 2.95
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SPP2015 1793 Two-sided 6,3 mm stereo jack Length: 1,5 m Colour:
+    Black'
+- class_id: trs_1_4
+  length_cm: 300
+  product: the sssnake SPP2030
+  description: 'Stereo cable Double-sided 6,3 mm Stereo jack, Length: 3 m, Colour:
+    Black'
+  url: https://www.thomann.de/be/the_sssnake_spp2030.htm
+  price_eur: 3.88
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SPP2030 1253 Double-sided 6,3 mm Stereo jack Length: 3 m Colour:
+    Black'
+- class_id: trs_1_4
+  length_cm: 500
+  product: the sssnake SPP2050
+  description: 'Stereo cable Double-sided 6,3 mm Stereo jack, Length: 5 m, Colour:
+    Black'
+  url: https://www.thomann.de/be/the_sssnake_spp2050.htm
+  price_eur: 4.88
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SPP2050 779 Double-sided 6,3 mm Stereo jack Length: 5 m Colour:
+    Black'
+- class_id: trs_3_5_extension
+  length_cm: 300
+  product: Cordial CFS 3 WY
+  description: 'Headphone Extension Cable Length: 3 m, 3.5 mm mini jack male &lt;
+    - &gt; 3.5 mm jack mini jack stereo female, With Neutrik REAN plug, Gold-plated
+    contacts'
+  url: https://www.thomann.de/be/cordial_cfs_3_wy.htm
+  price_eur: 10.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Cordial CFS 3 WY 97 Length: 3 m 3.5 mm mini jack male &lt; - &gt; 3.5 mm
+    jack mini jack stereo female With Neutrik REAN plug'
+- class_id: trs_3_5_extension
+  length_cm: 500
+  product: Cordial CFS 5 WY
+  description: 'Headphone Extension Cable Length: 5 m, 3.5 mm Mini-jack male &lt;
+    - &gt; 3.5 mm Mini-jack female stereo, With Neutrik REAN plug, Gold-plated contacts'
+  url: https://www.thomann.de/be/cordial_cfs_5_wy.htm
+  price_eur: 12.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Cordial CFS 5 WY 88 Length: 5 m 3.5 mm Mini-jack male &lt; - &gt; 3.5 mm
+    Mini-jack female stereo With Neutrik REAN plug'
+- class_id: ts_1_4
+  length_cm: 30
+  product: Rockboard Flat Patch Cable 30 cm
+  description: 'Patch Cable Length: 30 cm, High-quality flat patch cable with double-shielding
+    and rectangular cross-section, Space-saving and extra narrow angled jack plugs,
+    Gold-plated contacts, Metal plug housing, Flexible copper...'
+  url: https://www.thomann.de/be/rockboard_flat_patch_cable_30_cm.htm
+  price_eur: 7.8
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Rockboard Flat Patch Cable 30 cm 32 Length: 30 cm High-quality flat patch
+    cable with double-shielding and rectangular cross-section Space-saving and extra
+    narrow angled jack plugs'
+- class_id: ts_1_4
+  length_cm: 60
+  product: Rockboard Flat Patch Cable Black 60cm
+  description: 'Patch Cable Length: 60 cm, Flat patch cable with a rectangular cross
+    section, Space-saving and extra-slim angled jack plugs, Copper conductor: 20 x
+    0.12 mm, Twisted copper shield: 34 x 0.12 mm, Capacity less than 10 pF...'
+  url: https://www.thomann.de/be/rockboard_flat_patch_cable_black_60cm.htm
+  price_eur: 5.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Rockboard Flat Patch Cable Black 60cm 243 Length: 60 cm Flat patch cable
+    with a rectangular cross section Space-saving and extra-slim angled jack plugs'
+- class_id: ts_1_4
+  length_cm: 300
+  product: the sssnake IPP1030
+  description: 'Instrument Cable Length: 3 m, 6.3 mm jack &lt; - &gt; 6.3 mm jack,
+    0.22 mm² / AWG 24, Outer diameter: 6.0 mm, Colour: Black'
+  url: https://www.thomann.de/be/the_sssnake_sk3613_kabel.htm
+  price_eur: 3.44
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake IPP1030 18332 Length: 3 m 6.3 mm jack &lt; - &gt; 6.3 mm jack
+    0.22 mm² / AWG 24'
+- class_id: ts_1_4
+  length_cm: 600
+  product: the sssnake IPP1060
+  description: 'Instrument Cable Length: 6 m, 6.3 mm jack &lt; - &gt; 6.3 mm jack,
+    0.22 mm² / AWG 24, Outer diameter: 6.0 mm, Colour: Black'
+  url: https://www.thomann.de/be/the_sssnake_sk361-6.htm
+  price_eur: 4.44
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake IPP1060 7187 Length: 6 m 6.3 mm jack &lt; - &gt; 6.3 mm jack
+    0.22 mm² / AWG 24'
+- class_id: usb_a_b
+  length_cm: 300
+  product: Lindy USB 2.0 Cable Typ A/B 3m BK
+  description: 'USB 2.0 Cable Type A / B Cable length: 3 m, USB 2.0, USB A male to
+    USB B male, Colour: Black'
+  url: https://www.thomann.de/be/lindy_usb_2.0_kabel_typ_a_b_3m_bk.htm
+  price_eur: 3.88
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Lindy USB 2.0 Cable Typ A/B 3m BK 452 Cable length: 3 m USB 2.0 USB A male
+    to USB B male'
+- class_id: usb_a_b
+  length_cm: 500
+  product: Lindy USB 2.0 Cable Typ A/B 5m
+  description: 'USB 2.0 Cable Type A on Type B, Length: 5 m, Plug / plug, Colour:
+    Black'
+  url: https://www.thomann.de/be/lindy_usb_2.0_typ_a_b_5m_black.htm
+  price_eur: 5.4
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Lindy USB 2.0 Cable Typ A/B 5m 650 Type A on Type B Length: 5 m Plug / plug'
+- class_id: usb_a_c
+  length_cm: 50
+  product: Lindy USB 3.2 Cable Typ A/C 0,5m
+  description: 'USB 3.2 Gen 2 Cable Type A to C Length: 0.5 m, Supports data transfer
+    rates up to 10GBit/s, Connector A: USB 3.2 plug type A, Connector B: USB 3.2 plug
+    type C, Colour: Black'
+  url: https://www.thomann.de/be/lindy_usb_3.2_cable_typ_a_c_05m.htm
+  price_eur: 6.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Lindy USB 3.2 Cable Typ A/C 0,5m 14 Length: 0.5 m Supports data transfer
+    rates up to 10GBit/s Connector A: USB 3.2 plug type A'
+- class_id: usb_a_c
+  length_cm: 100
+  product: Lindy USB 3.2 Cable Typ A/C 1m
+  description: 'USB 3.2 Gen 2 Cable Type A to C Length: 1.0 m, Supports data transfer
+    rates up to 10GBit/s, Connector A: USB 3.2 plug type A, Connector B: USB 3.2 plug
+    type C, Colour: Black'
+  url: https://www.thomann.de/be/lindy_usb_3.2_cable_typ_a_c_1m.htm
+  price_eur: 8.3
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Lindy USB 3.2 Cable Typ A/C 1m 11 Length: 1.0 m Supports data transfer rates
+    up to 10GBit/s Connector A: USB 3.2 plug type A'
+- class_id: usb_a_c
+  length_cm: 150
+  product: Lindy USB 3.2 Cable Typ A/C 1.5m
+  description: 'USB 3.2 Gen 2 Cable Type A to C Length: 1.5 m, Supports data transfer
+    rates up to 10GBit/s, Connector A: USB 3.2 plug type A, Connector B: USB 3.2 plug
+    type C, Colour: Black'
+  url: https://www.thomann.de/be/lindy_usb_3_2_cable_typ_a_c_1.5m.htm
+  price_eur: 10.4
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'Lindy USB 3.2 Cable Typ A/C 1.5m 72 Length: 1.5 m Supports data transfer
+    rates up to 10GBit/s Connector A: USB 3.2 plug type A'
+- class_id: xlr_m_f
+  length_cm: 30
+  product: the sssnake SK233-0,3 XLR Patch
+  description: 'XLR NF Patch Cable XLR Plug / XLR socket, Length: 30 cm, Metal plug'
+  url: https://www.thomann.de/be/the_sssnake_sk23303_xlr_patch.htm
+  price_eur: 3.88
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SK233-0,3 XLR Patch 1450 XLR Plug / XLR socket Length: 30 cm
+    Metal plug'
+- class_id: xlr_m_f
+  length_cm: 150
+  product: the sssnake SK233-1,5 XLR Patch
+  description: 'XLR Patch cable Exclusively manufactured for Thomann, XLR Male / XLR
+    Female, Length: 1,5 m, Colour: black'
+  url: https://www.thomann.de/be/the_sssnake_sk23315_xlr_patch.htm
+  price_eur: 5.4
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SK233-1,5 XLR Patch 3961 Exclusively manufactured for Thomann
+    XLR Male / XLR Female Length: 1,5 m'
+- class_id: xlr_m_f
+  length_cm: 600
+  product: the sssnake SM6BK
+  description: 'Microphone cable XLR 3-pin male - XLR 3-pin female, Length: 6 m, Diameter:
+    6 mm, Wire cross-section: 2 x 0.22 mm², Colour: Black'
+  url: https://www.thomann.de/be/the_sssnake_sk233-6_mikrokabel.htm
+  price_eur: 5.9
+  currency: EUR
+  source: thomann
+  basis: retail_current
+  condition: new
+  fetched_at: '2026-11-23'
+  tile: 'the sssnake SM6BK 12498 XLR 3-pin male - XLR 3-pin female Length: 6 m Diameter:
+    6 mm'
+updated: '2026-11-23'

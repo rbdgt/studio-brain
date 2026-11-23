@@ -1,0 +1,365 @@
+# yaml-language-server: $schema=./schemas/cablebox.schema.json
+#
+# THE CABLEBOX - a repository of cable classes and their lengths and cost.
+#
+# It is not an inventory: it never says which cables the studio owns, only what a
+# cable of a given type and length costs to buy. A rig names a class in
+# `connections[].cable` and a length in `connections[].length_cm`; the build sheet
+# prices that line from here (per pack, see `pack_size`).
+#
+# Owner policy (2026-11-23):
+#   - TS is the default audio cable; TRS only where a link is named balanced/stereo.
+#   - Insert cables are TRS on the single end and always 2x TS on the split ends.
+#   - Minimum length 30 cm; ADAT optical includes long runs, not just short ones.
+#   - Store brand acceptable; Thomann is the primary source, and a `bax_price_eur` note
+#     is added only when a BAX price is actually known to be lower (none yet).
+#   - No curated product URLs are required: rows come from `tools/seed_cablebox.py`
+#     (search page -> product page), and the evidence lives in
+#     `pricing/observations/cablebox.yaml`. This file is the reviewed result.
+#
+# Prices were fetched on 2026-11-23 from www.thomann.de product pages. Nothing here is
+# an estimate: every offer carries the product name, the page and the date.
+schema_version: "1.0"
+currency: "EUR"
+
+classes:
+  - id: ts_1_4
+    name: "TS 1/4"
+    description: "Unbalanced 6.3 mm jack instrument cable."
+    signal: audio
+    connector_a: ts_1_4
+    connector_b: ts_1_4
+    balanced: false
+    default: true
+    notes: >-
+      The default audio cable. The 30 cm and 60 cm offers are flat pedal patch cables:
+      the store does not print "mono" on them, but the product description gives the
+      construction (one 20 x 0.12 mm conductor plus a twisted copper shield), which is a
+      single-conductor unbalanced TS cable. The 3 m and 6 m offers are instrument cables.
+    offers:
+      - length_cm: 30
+        price_eur: 7.80
+        product: "Rockboard Flat Patch Cable Black 30 cm"
+        url: "https://www.thomann.de/be/rockboard_flat_patch_cable_30_cm.htm"
+        source: thomann
+        checked: "2026-11-23"
+        notes: "Single conductor + twisted shield = unbalanced TS (stated construction, not a printed 'mono' label)."
+      - length_cm: 60
+        price_eur: 5.90
+        product: "Rockboard Flat Patch Cable Black 60cm"
+        url: "https://www.thomann.de/be/rockboard_flat_patch_cable_black_60cm.htm"
+        source: thomann
+        checked: "2026-11-23"
+        notes: "Single conductor + twisted shield = unbalanced TS (stated construction, not a printed 'mono' label)."
+      - length_cm: 300
+        price_eur: 3.44
+        product: "the sssnake IPP1030"
+        url: "https://www.thomann.de/be/the_sssnake_sk3613_kabel.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 600
+        price_eur: 4.44
+        product: "the sssnake IPP1060"
+        url: "https://www.thomann.de/be/the_sssnake_sk361-6.htm"
+        source: thomann
+        checked: "2026-11-23"
+
+  - id: trs_1_4
+    name: "TRS 1/4"
+    description: "6.3 mm stereo/balanced jack cable."
+    signal: audio
+    connector_a: trs_1_4
+    connector_b: trs_1_4
+    notes: >-
+      Named only where a link is balanced or stereo. The 30 cm and 60 cm offers are a
+      6-piece set, so `pack_size` is 6 and one cable costs the listed price divided by
+      six. The store calls these "stereo jack" cables; it does not state a balanced
+      spec, so `balanced` stays null.
+    offers:
+      - length_cm: 30
+        price_eur: 8.90
+        pack_size: 6
+        product: "the sssnake SK369S-03 Patchcable"
+        url: "https://www.thomann.de/be/the_sssnake_sk369s-03_patchkabel.htm"
+        source: thomann
+        checked: "2026-11-23"
+        notes: "Jack patch cable set, 6 pieces, 30 cm, stereo."
+      - length_cm: 60
+        price_eur: 9.80
+        pack_size: 6
+        product: "the sssnake SK369S-06 Patchcable"
+        url: "https://www.thomann.de/be/the_sssnake_sk369s-06_patchkabel.htm"
+        source: thomann
+        checked: "2026-11-23"
+        notes: "Jack patch cable set, 6 pieces, 60 cm, stereo."
+      - length_cm: 150
+        price_eur: 2.95
+        product: "the sssnake SPP2015"
+        url: "https://www.thomann.de/be/the_sssnake_spp2015.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 300
+        price_eur: 3.88
+        product: "the sssnake SPP2030"
+        url: "https://www.thomann.de/be/the_sssnake_spp2030.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 500
+        price_eur: 4.88
+        product: "the sssnake SPP2050"
+        url: "https://www.thomann.de/be/the_sssnake_spp2050.htm"
+        source: thomann
+        checked: "2026-11-23"
+
+  - id: insert_trs_ts2
+    name: "Insert TRS 1/4 -> 2x TS 1/4"
+    description: "Insert (Y) cable: one TRS 1/4 plug, two TS 1/4 plugs."
+    signal: audio
+    connector_a: trs_1_4
+    connector_b: ts_1_4
+    connector_b_count: 2
+    notes: "TRS on the single end and always 2x TS on the split ends, as the owner policy requires."
+    offers:
+      - length_cm: 100
+        price_eur: 2.95
+        product: "the sssnake YPP2010"
+        url: "https://www.thomann.de/be/the_sssnake_ypp2010.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 300
+        price_eur: 3.77
+        product: "the sssnake YPP2030"
+        url: "https://www.thomann.de/be/the_sssnake_sk3153_insertkabel.htm"
+        source: thomann
+        checked: "2026-11-23"
+
+
+  - id: trs_3_5_extension
+    name: "3.5 mm TRS extension"
+    description: "3.5 mm mini-jack extension cable, male to female."
+    signal: audio
+    connector_a: trs_3_5
+    connector_b: trs_3_5
+    notes: >-
+      The store's 3.5 mm lines are extensions (male -> female), so the class says so. A
+      male-to-male 3.5 mm patch cable is not seeded yet.
+    offers:
+      - length_cm: 300
+        price_eur: 10.90
+        product: "Cordial CFS 3 WY"
+        url: "https://www.thomann.de/be/cordial_cfs_3_wy.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 500
+        price_eur: 12.90
+        product: "Cordial CFS 5 WY"
+        url: "https://www.thomann.de/be/cordial_cfs_5_wy.htm"
+        source: thomann
+        checked: "2026-11-23"
+
+  - id: rca_stereo
+    name: "RCA stereo pair"
+    description: "2x RCA (cinch) to 2x RCA stereo cable, colour coded."
+    signal: audio
+    connector_a: rca
+    connector_b: rca
+    connector_b_count: 2
+    notes: "One cable carries both channels (red/white), so one run needs one cable."
+    offers:
+      - length_cm: 100
+        price_eur: 3.88
+        product: "the sssnake SRR2010"
+        url: "https://www.thomann.de/be/the_sssnake_cck1.htm"
+        source: thomann
+        checked: "2026-11-23"
+
+  - id: din5_midi
+    name: "5-pin DIN"
+    description: "5-pin DIN MIDI cable."
+    signal: midi
+    connector_a: din_5
+    connector_b: din_5
+    notes: "All five pins connected (product description)."
+    offers:
+      - length_cm: 100
+        price_eur: 3.44
+        product: "the sssnake SK366-1-BLK Midi"
+        url: "https://www.thomann.de/be/the_sssnake_sk366-1_blk_midi_kabel.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 200
+        price_eur: 3.88
+        product: "the sssnake SK366-2-BLK Midi"
+        url: "https://www.thomann.de/be/the_sssnake_sk366-2_blk_midi_kabel.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 300
+        price_eur: 4.44
+        product: "the sssnake SK366-3-BLK Midi"
+        url: "https://www.thomann.de/be/the_sssnake_sk366-3-blk_midi_kabel.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 500
+        price_eur: 4.90
+        product: "the sssnake SK366-5-BLK Midi"
+        url: "https://www.thomann.de/be/the_sssnake_sk366-5_blk_midi_kabel.htm"
+        source: thomann
+        checked: "2026-11-23"
+
+  - id: midi_trs_din_a
+    name: "MIDI Type A adapter"
+    description: "3.5 mm TRS jack to 5-pin DIN plug, Type A wiring."
+    signal: midi
+    connector_a: trs_3_5
+    connector_b: din_5
+    midi_trs_type: "A"
+    notes: >-
+      Sold as a pack of 3 adapter cables (delivery quantity 3 pieces), so one cable
+      costs the listed price divided by three. Type A wiring is stated by the product
+      ("Classification: TRS-MIDI Type A").
+    offers:
+      - length_cm: 150
+        price_eur: 10.90
+        pack_size: 3
+        product: "Befaco TRS-MIDI Cable A"
+        url: "https://www.thomann.de/be/befaco_trs_midi_cable_a.htm"
+        source: thomann
+        checked: "2026-11-23"
+        notes: "Pack of 3 cables; one cable costs 10.90 / 3."
+
+  - id: midi_trs_din_b
+    name: "MIDI Type B adapter"
+    description: "3.5 mm TRS jack to 5-pin DIN plug, Type B wiring."
+    signal: midi
+    connector_a: trs_3_5
+    connector_b: din_5
+    midi_trs_type: "B"
+    notes: >-
+      Sold as a pack of 3 adapter cables (package quantity 3 cables). Type B wiring is
+      stated by the product ("Classification: TRS-MIDI Type B").
+    offers:
+      - length_cm: 150
+        price_eur: 10.90
+        pack_size: 3
+        product: "Befaco TRS-MIDI Cable B"
+        url: "https://www.thomann.de/be/befaco_trs_midi_cable_b.htm"
+        source: thomann
+        checked: "2026-11-23"
+        notes: "Pack of 3 cables; one cable costs 10.90 / 3."
+
+  - id: toslink
+    name: "ADAT optical"
+    description: "Toslink optical cable, suitable for ADAT and S/PDIF."
+    signal: adat
+    connector_a: toslink
+    connector_b: toslink
+    notes: >-
+      Toslink is the physical cable for both ADAT and S/PDIF; the product description
+      states both. Long runs are seeded as well as short ones, per the owner policy.
+    offers:
+      - length_cm: 50
+        price_eur: 8.90
+        product: "Mutec Optical Cable 0,5m"
+        url: "https://www.thomann.de/be/mutec_optisches_kabel_05m.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 100
+        price_eur: 9.90
+        product: "Mutec Optical Cable 1m"
+        url: "https://www.thomann.de/be/mutec_optisches_kabel_1m.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 200
+        price_eur: 11.90
+        product: "Mutec Optical Cable 2m"
+        url: "https://www.thomann.de/be/mutec_optisches_kabel_2m.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 300
+        price_eur: 13.90
+        product: "Mutec Optical Cable 3m"
+        url: "https://www.thomann.de/be/mutec_optisches_kabel_3m.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 500
+        price_eur: 17.90
+        product: "Mutec Optical Cable 5m"
+        url: "https://www.thomann.de/be/mutec_optisches_kabel_5m.htm"
+        source: thomann
+        checked: "2026-11-23"
+
+  - id: usb_a_b
+    name: "USB A-B"
+    description: "USB 2.0 cable, USB-A male to USB-B male."
+    signal: usb_data
+    connector_a: usb_a
+    connector_b: usb_b
+    offers:
+      - length_cm: 300
+        price_eur: 3.88
+        product: "Lindy USB 2.0 Cable Typ A/B 3m BK"
+        url: "https://www.thomann.de/be/lindy_usb_2.0_kabel_typ_a_b_3m_bk.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 500
+        price_eur: 5.40
+        product: "Lindy USB 2.0 Cable Typ A/B 5m"
+        url: "https://www.thomann.de/be/lindy_usb_2.0_typ_a_b_5m_black.htm"
+        source: thomann
+        checked: "2026-11-23"
+
+  - id: usb_a_c
+    name: "USB A-C"
+    description: "USB 3.2 cable, USB-A male to USB-C male."
+    signal: usb_data
+    connector_a: usb_a
+    connector_b: usb_c
+    notes: "Host (USB-A) to device (USB-C): the class for the MPC USB-A -> H4MIDI USB-C link."
+    offers:
+      - length_cm: 50
+        price_eur: 6.90
+        product: "Lindy USB 3.2 Cable Typ A/C 0,5m"
+        url: "https://www.thomann.de/be/lindy_usb_3.2_cable_typ_a_c_05m.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 100
+        price_eur: 8.30
+        product: "Lindy USB 3.2 Cable Typ A/C 1m"
+        url: "https://www.thomann.de/be/lindy_usb_3.2_cable_typ_a_c_1m.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 150
+        price_eur: 10.40
+        product: "Lindy USB 3.2 Cable Typ A/C 1.5m"
+        url: "https://www.thomann.de/be/lindy_usb_3_2_cable_typ_a_c_1.5m.htm"
+        source: thomann
+        checked: "2026-11-23"
+
+  - id: xlr_m_f
+    name: "XLR male-female"
+    description: "XLR 3-pin balanced cable, male to female."
+    signal: audio
+    connector_a: xlr
+    connector_b: xlr
+    balanced: true
+    notes: "Balanced 3-pin XLR lead; used for the monitor inputs and microphone lines."
+    offers:
+      - length_cm: 30
+        price_eur: 3.88
+        product: "the sssnake SK233-0,3 XLR Patch"
+        url: "https://www.thomann.de/be/the_sssnake_sk23303_xlr_patch.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 150
+        price_eur: 5.40
+        product: "the sssnake SK233-1,5 XLR Patch"
+        url: "https://www.thomann.de/be/the_sssnake_sk23315_xlr_patch.htm"
+        source: thomann
+        checked: "2026-11-23"
+      - length_cm: 600
+        price_eur: 5.90
+        product: "the sssnake SM6BK"
+        url: "https://www.thomann.de/be/the_sssnake_sk233-6_mikrokabel.htm"
+        source: thomann
+        checked: "2026-11-23"
+

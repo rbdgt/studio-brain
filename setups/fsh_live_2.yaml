@@ -258,34 +258,34 @@ participants:
 
 connections:
   # --- MIDI / clock
-  - { id: "midi_1", signal: "midi", from: "octatrack_1.midi_out", to: "h4midi_1.din_in_1", cable: "5-pin DIN" }
-  - { id: "midi_2", signal: "midi", from: "drehbank_1.midi_out_thru_merge", to: "h4midi_1.din_in_2", cable: "5-pin DIN" }
-  - { id: "midi_3", signal: "midi", from: "h4midi_1.din_out_1", to: "samples_1.midi_in", cable: "MIDI Type A adapter" }
-  - { id: "midi_4", signal: "midi", from: "h4midi_1.din_out_2", to: "octatrack_1.midi_in", cable: "5-pin DIN" }
-  - { id: "midi_5", signal: "midi", from: "samples_1.midi_out_thru", to: "nord_modular_rack_1.midi_in", cable: "MIDI Type A adapter" }
+  - { id: "midi_1", signal: "midi", from: "octatrack_1.midi_out", to: "h4midi_1.din_in_1", cable: "5-pin DIN", length_cm: 100 }
+  - { id: "midi_2", signal: "midi", from: "drehbank_1.midi_out_thru_merge", to: "h4midi_1.din_in_2", cable: "5-pin DIN", length_cm: 100 }
+  - { id: "midi_3", signal: "midi", from: "h4midi_1.din_out_1", to: "samples_1.midi_in", cable: "MIDI Type A adapter", length_cm: 150 }
+  - { id: "midi_4", signal: "midi", from: "h4midi_1.din_out_2", to: "octatrack_1.midi_in", cable: "5-pin DIN", length_cm: 100 }
+  - { id: "midi_5", signal: "midi", from: "samples_1.midi_out_thru", to: "nord_modular_rack_1.midi_in", cable: "MIDI Type A adapter", length_cm: 150 }
 
   # --- USB: the MPC hosts the H4MIDI WC, so clock reaches it as a virtual port
-  - { id: "usb_1", signal: "usb_data", from: "mpc_1.usb_a", to: "h4midi_1.usb_c", cable: "USB-C to USB-A cable", notes: "MPC is the host; the H4MIDI WC is also powered from this link (318 mW), so no PSU is needed for it." }
+  - { id: "usb_1", signal: "usb_data", from: "mpc_1.usb_a", to: "h4midi_1.usb_c", cable: "USB A-C", notes: "MPC is the host; the H4MIDI WC is also powered from this link (318 mW), so no PSU is needed for it.", length_cm: 50 }
 
   # --- audio into the Octatrack
-  - { id: "audio_1", signal: "audio", from: "samples_1.main_out_l", to: "octatrack_1.input_c", cable: "TRS 1/4" }
-  - { id: "audio_2", signal: "audio", from: "samples_1.main_out_r", to: "octatrack_1.input_d", cable: "TRS 1/4" }
-  - { id: "audio_3", signal: "audio", from: "l6max_1.aux_send_1", to: "octatrack_1.input_a", cable: "TS 1/4" }
-  - { id: "audio_4", signal: "audio", from: "l6max_1.aux_send_2", to: "octatrack_1.input_b", cable: "TS 1/4" }
+  - { id: "audio_1", signal: "audio", from: "samples_1.main_out_l", to: "octatrack_1.input_c", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_2", signal: "audio", from: "samples_1.main_out_r", to: "octatrack_1.input_d", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_3", signal: "audio", from: "l6max_1.aux_send_1", to: "octatrack_1.input_a", cable: "TS 1/4", length_cm: 60 }
+  - { id: "audio_4", signal: "audio", from: "l6max_1.aux_send_2", to: "octatrack_1.input_b", cable: "TS 1/4", length_cm: 60 }
 
   # --- audio into the mixer
-  - { id: "audio_5", signal: "audio", from: "octatrack_1.main_out_l", to: "l6max_1.input_8_l", cable: "TS 1/4" }
-  - { id: "audio_6", signal: "audio", from: "octatrack_1.main_out_r", to: "l6max_1.input_8_r", cable: "TS 1/4" }
-  - { id: "audio_7", signal: "audio", from: "nord_modular_rack_1.out_1", to: "l6max_1.input_1", cable: "TRS 1/4" }
-  - { id: "audio_8", signal: "audio", from: "nord_modular_rack_1.out_2", to: "l6max_1.input_2", cable: "TRS 1/4" }
-  - { id: "audio_9", signal: "audio", from: "nord_modular_rack_1.out_3", to: "l6max_1.input_3", cable: "TS 1/4" }
-  - { id: "audio_10", signal: "audio", from: "nord_modular_rack_1.out_4", to: "l6max_1.input_4", cable: "TS 1/4" }
-  - { id: "audio_13", signal: "audio", from: "mpc_1.main_out_l", to: "l6max_1.input_5_l", cable: "TRS 1/4", gain_staging: "MPC Main Vol sets the level; channel 5 must be in stereo mode (MONO off) so L/R stay paired." }
-  - { id: "audio_14", signal: "audio", from: "mpc_1.main_out_r", to: "l6max_1.input_5_r", cable: "TRS 1/4" }
+  - { id: "audio_5", signal: "audio", from: "octatrack_1.main_out_l", to: "l6max_1.input_8_l", cable: "TS 1/4", length_cm: 60 }
+  - { id: "audio_6", signal: "audio", from: "octatrack_1.main_out_r", to: "l6max_1.input_8_r", cable: "TS 1/4", length_cm: 60 }
+  - { id: "audio_7", signal: "audio", from: "nord_modular_rack_1.out_1", to: "l6max_1.input_1", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_8", signal: "audio", from: "nord_modular_rack_1.out_2", to: "l6max_1.input_2", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_9", signal: "audio", from: "nord_modular_rack_1.out_3", to: "l6max_1.input_3", cable: "TS 1/4", length_cm: 60 }
+  - { id: "audio_10", signal: "audio", from: "nord_modular_rack_1.out_4", to: "l6max_1.input_4", cable: "TS 1/4", length_cm: 60 }
+  - { id: "audio_13", signal: "audio", from: "mpc_1.main_out_l", to: "l6max_1.input_5_l", cable: "TRS 1/4", gain_staging: "MPC Main Vol sets the level; channel 5 must be in stereo mode (MONO off) so L/R stay paired.", length_cm: 60 }
+  - { id: "audio_14", signal: "audio", from: "mpc_1.main_out_r", to: "l6max_1.input_5_r", cable: "TRS 1/4", length_cm: 60 }
 
   # --- monitoring
-  - { id: "audio_11", signal: "audio", from: "l6max_1.master_out_l", to: "samson_r6a_l_1.input_trs", cable: "TRS 1/4" }
-  - { id: "audio_12", signal: "audio", from: "l6max_1.master_out_r", to: "samson_r6a_r_1.input_trs", cable: "TRS 1/4" }
+  - { id: "audio_11", signal: "audio", from: "l6max_1.master_out_l", to: "samson_r6a_l_1.input_trs", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_12", signal: "audio", from: "l6max_1.master_out_r", to: "samson_r6a_r_1.input_trs", cable: "TRS 1/4", length_cm: 60 }
 
 notes: >
   Two-operator variant of the desk rig described by the owner (fsh_live, valid

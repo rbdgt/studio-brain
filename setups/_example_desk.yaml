@@ -64,56 +64,64 @@ participants:
     ch6.mono: 'off'
     ch7.usb_1_2_source: 'off'
     ch8.usb_3_4_source: 'off'
-# Cables only: device prices live in the inventory (paid) or the device class (estimate).
+# Optional: override the cablebox for a line whose price you know better. Everything
+# not listed here is priced from cablebox.yaml by cable type + length.
 costs:
   currency: "EUR"
   cables:
-    "TRS 1/4 (balanced) 3 m": 8
-    "TS 1/4 5 m": 6
     "MIDI Type A adapter": 12
 connections:
 - id: audio_1
   signal: audio
   from: cycles_1.main_out_l
   to: l6max_1.input_5_l
-  cable: TRS 1/4 (balanced) 3 m
+  cable: TRS 1/4
+  length_cm: 60
 - id: audio_2
   signal: audio
   from: cycles_1.main_out_r
   to: l6max_1.input_5_r
-  cable: TRS 1/4 (balanced) 3 m
+  cable: TRS 1/4
+  length_cm: 60
 - id: audio_3
   signal: audio
   from: samples_1.main_out_l
   to: l6max_1.input_7_l
-  cable: TRS 1/4 (balanced) 3 m
+  cable: TRS 1/4
+  length_cm: 60
 - id: audio_4
   signal: audio
   from: samples_1.main_out_r
   to: l6max_1.input_7_r
-  cable: TRS 1/4 (balanced) 3 m
+  cable: TRS 1/4
+  length_cm: 60
 - id: audio_5
   signal: audio
   from: nord_modular_rack_1.out_1
   to: l6max_1.input_1
-  cable: TS 1/4 5 m
+  cable: TS 1/4
+  length_cm: 60
 - id: audio_6
   signal: audio
   from: nord_modular_rack_1.out_2
   to: l6max_1.input_2
-  cable: TS 1/4 5 m
+  cable: TS 1/4
+  length_cm: 60
 - id: midi_1
   signal: midi
   from: nord_modular_rack_1.midi_out
   to: cycles_1.midi_in
   cable: MIDI Type A adapter
+  length_cm: 150
 - id: midi_2
   signal: midi
   from: cycles_1.midi_out_thru
   to: samples_1.midi_in
-  cable: 3.5 mm TRS stereo 1 m
+  cable: 3.5 mm TRS cable
+  length_cm: 60
 - id: midi_3
   signal: midi
   from: samples_1.midi_out_thru
   to: l6max_1.midi_in
-  cable: 3.5 mm TRS stereo 2 m
+  cable: 3.5 mm TRS cable
+  length_cm: 60

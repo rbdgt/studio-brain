@@ -71,25 +71,52 @@ it in, or set the variables in the environment (`setx REVERB_TOKEN "..."`); the
 environment wins. A missing credential disables only that provider. Tokens are
 never written to the ledger, a proposal, a sheet or a log.
 
-## Cable prices and the virtual cablebox (planned)
+## Cable prices: the cablebox (implemented 2026-11-23)
 
-Owner policy: a one-time fetched **cablebox** catalogue, not a live lookup. Entries
-carry `type`, `connector_a/b`, **`length_cm` as a separate field**, `price_eur`,
-`source`, `checked`, and an optional `bax_price_eur` note. **Minimum length 30 cm**;
-**TS is the default audio cable, TRS only when specifically named**; **insert cables
-are TRS on the single end and 2x TS on the split ends**; **ADAT optical includes long
-lengths** as well as short ones; **store brand acceptable**; **Thomann primary**, with
-a note when **BAX** is cheaper; no curated product URLs. Setups carry a separate
-`length_cm` per connection and use **60 cm for now** rather than baking length into
-the cable string. `tools/getstuff.py` is the one-time seed helper: it uses `curl_cffi` plus
-a Schema.org microdata fallback because Thomann pages emit **no JSON-LD**. Actual
-cable inventory will be indexed later. No live Google Sheets connection is involved.
+`cablebox.yaml` is a **catalogue**, not an inventory: cable classes, the lengths each is
+sold in, and a sourced price per length. `price_eur` is the price of one **pack** and
+`pack_size` says how many cables that buys, so the sheet divides before it prices a line.
 
+Owner policy: **minimum 30 cm**; **TS is the default audio cable, TRS only where a link
+is named balanced/stereo**; **insert cables are TRS on the single end and always 2x TS on
+the split ends**; **ADAT optical includes long runs**; **store brand acceptable**;
+**Thomann primary**, with a `bax_price_eur` note only when a BAX price is known to be
+lower (none yet - BAX still returns a block page); no curated product URLs.
 
+How a price gets in:
+
+```powershell
+python tools/seed_cablebox.py discover     # page 1 per product family -> candidates
+python tools/seed_cablebox.py fetch        # product pages -> pricing/observations/cablebox.yaml
+python cablebox.py --check                 # validate the reviewed catalogue
+python cablebox.py                         # classes, lengths and per-cable prices
+```
+
+`tools/seed_cablebox.py` reads `pricing/cablebox_queries.yaml` (search terms and filters,
+never prices and never curated URLs), reuses **`pricing.py`'s polite client** (robots.txt
+with wildcard support, Thomann's 10 s interval, a request budget, a 24 h breaker), skips
+anything already observed inside its 7-day TTL, and writes one observation per product
+page. Folding observations into `cablebox.yaml` is a **reviewed edit** - the catalogue is
+the reviewed artefact, exactly like an applied price proposal, and
+`tests/test_cablebox.py` fails when a catalogue row drifts from its observation. Writes
+are per product, not per model: a pack price is never silently divided.
+
+How a rig uses it: `connections[].cable` names a class (`TS 1/4`) and
+`connections[].length_cm` carries the length. The sheet prices `type + length` - **exact
+length only**, because substituting a near length would invent a price - and a rig's own
+`costs.cables` entry still wins. An unknown class or a missing length is **info**
+(`CABLE_NOT_IN_CABLEBOX`, `CABLE_LENGTH_MISSING`), never an error.
+
+Length policy until the room is measured: audio patch runs **60 cm**, 5-pin DIN **100 cm**,
+TRS-MIDI adapters **150 cm**, USB A-C **50 cm** - the shortest length the class is
+actually sold in, never a length that does not exist. Real lengths replace these when the
+owner measures the runs.
 
 ## What a sheet shows
 
 A priced machine row gains `· stale` once its `price_checked` is older than 180
-days, and section 1 ends with `_Estimates: thomann 2026-11-21._` naming the sources.
-A price never changes a finding's severity: `PRICE_UNSOURCED` and `PRICE_STALE` are
-info, so `validation.py --all --strict` stays green for physical reasons only.
+days, and section 1 ends with `_Estimates: thomann 2026-11-21._` naming the sources; a
+catalogue-priced cable adds `cables: thomann <date>` to the same line. A price never
+changes a finding's severity: `PRICE_UNSOURCED`, `PRICE_STALE`,
+`CABLE_NOT_IN_CABLEBOX` and `CABLE_LENGTH_MISSING` are info, so
+`validation.py --all --strict` stays green for physical reasons only.

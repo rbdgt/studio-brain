@@ -236,6 +236,21 @@
           "description": "e.g. \"3.5 mm TRS Type A -> 5-pin DIN adapter\"",
           "title": "Cable"
         },
+        "length_cm": {
+          "anyOf": [
+            {
+              "maximum": 3000,
+              "minimum": 10,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Cable length in cm, separate from the type. The cablebox prices a line by type + length.",
+          "title": "Length Cm"
+        },
         "gain_staging": {
           "anyOf": [
             {

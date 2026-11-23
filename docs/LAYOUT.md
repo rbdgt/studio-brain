@@ -25,6 +25,7 @@ either points at a file that exists or fails `tests/test_layout.py`.
 | `app.py` | Streamlit device-class builder (`streamlit run app.py`) |
 | `builder.py` | Pure merge/render layer behind `app.py` (round-trip safe, unit-tested) |
 | `pricing.py` | Polite price fetcher and observation ledger (`pricing/`); only `apply` edits a class |
+| `cablebox.py` | Cable catalogue: load, validate, report and price a cable by class + length |
 | `collection.py` | Owner's collection sheet → paid-price proposal for `inventory.yaml` |
 | `coverage.py` | Read-only onboarding coverage report, driven by `catalog.yaml` |
 
@@ -34,6 +35,7 @@ either points at a file that exists or fails `tests/test_layout.py`.
 | :--- | :--- | :--- |
 | `tools/ingest_manual.py` | Docling PDF → `manuals/raw/<stem>.md`; `--ocr` for image-only scans, `--pages`, `--out`, `--append`, `--device auto\|cuda\|cpu` | Needs `docling` and `torch`, which are not project dependencies (`pip install "docling[easyocr]"` when you ingest) |
 | `tools/getstuff.py` | Thomann/BAX product page → price, availability and identifiers: JSON-LD first, then a Schema.org **microdata** fallback because Thomann emits no JSON-LD | One-time cablebox seed (`PROJECT_STATE` §7 item 46), not part of the runtime model |
+| `tools/seed_cablebox.py` | Cablebox seed: discovery search pages → product pages → `pricing/observations/cablebox.yaml`, reusing `pricing.py`'s polite client | A one-time/occasional fetch, never imported by the model |
 
 Both are run from the repository root:
 
@@ -54,12 +56,13 @@ so it writes into the repository no matter which directory it is started from.
 | `inventory.yaml` | **Layer 2 - the units**: `unit_id` → `device_id`, `owned`, availability, paid price, `active_setup` |
 | `setups/<setup_id>.yaml` | **Layer 3 - one rig**: participants' settings, connections, controls, timebase |
 | `catalog.yaml` | Reviewed brand-and-model → `device_id` index, read by `coverage.py` |
+| `cablebox.yaml` | The cable catalogue: classes × lengths × sourced pack price. **Not** a layer and **not** an inventory - it says what a cable costs, never which cables exist |
 | `manuals/raw/<stem>.md` | Docling transcripts - read-only, never edited |
 | `manuals/<device_id>.md` | Normalized manuals in the fixed 7-heading format |
 | `manuals/_template.md` | The 7-heading contract |
 | `docs/FSH_LiveSetup.txt` | The Drehbank preset as pasted into its editor; authoritative for `setups/fsh_live.yaml` |
 | `docs/h4midi/` | H4MIDI WC evidence: preset exports, screenshots, `ROUTER-BITS.md`, `FILTER-BITS.md`, `PROBES.md` |
-| `pricing/observations/`, `pricing/fx.yaml`, `pricing/queries.yaml`, `pricing/collection_map.yaml` | Committed price evidence, FX rates and mappings |
+| `pricing/observations/`, `pricing/fx.yaml`, `pricing/queries.yaml`, `pricing/cablebox_queries.yaml`, `pricing/collection_map.yaml` | Committed price evidence, FX rates, query plans and mappings |
 | `runbooks/example_desk.{md,html}` | The committed sample sheet; real rigs' sheets are gitignored |
 | `tests/` | Stdlib `unittest` suites, one file per concern |
 

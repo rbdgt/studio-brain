@@ -1,0 +1,112 @@
+# One-time discovery plan for the cablebox seed (`tools/seed_cablebox.py discover`).
+#
+# This file holds **search terms and filters**, never prices and never curated product
+# URLs: the seeder reads page 1 of each search once, keeps the tile whose text carries the
+# requested length and the required model words, and then fetches that product page for
+# the price. Class names, connectors and the accepted price live in `cablebox.yaml`.
+#
+# `require` = every word must appear in the tile text (substring, case-insensitive)
+# `any_of`  = at least one word must appear
+# `reject`  = no word may appear
+# `lengths_cm` = the lengths this class is seeded at; a missing length is reported, not invented
+#
+# Thomann is the primary source (owner policy). The store prefix is `/be/` because
+# robots.txt disallows `/intl/` for a generic user agent.
+
+store: "https://www.thomann.de"
+search_path: "/be/search_dir.html"
+
+searches:
+  # --- audio: 1/4" TS (the default audio cable) -------------------------------
+  - class_id: ts_1_4
+    search: "the sssnake ipp"
+    require: ["ipp10"]
+    reject: ["stereo", "xlr", "rca"]
+    lengths_cm: [300, 600]
+  # A short unbalanced patch: the store does not print "mono" on pedal patch
+  # cables, but the description states the construction (one 20 x 0.12 mm
+  # conductor plus a twisted copper shield), which is an unbalanced TS cable.
+  - class_id: ts_1_4
+    search: "rockboard flat patch cable"
+    require: ["rockboard"]
+    reject: ["y-split", "splitter"]
+    lengths_cm: [30, 60]
+
+  # --- audio: 1/4" TRS (only where a link is named balanced/stereo) -----------
+  - class_id: trs_1_4
+    search: "sk369s"
+    require: ["sk369s"]
+    lengths_cm: [30, 60]
+  - class_id: trs_1_4
+    search: "the sssnake spp20"
+    require: ["spp20"]
+    reject: ["speaker"]
+    lengths_cm: [150, 300, 500]
+
+  # --- audio: insert cable, TRS on one end and 2x TS on the split ends --------
+  - class_id: insert_trs_ts2
+    search: "sssnake ypp"
+    require: ["ypp20"]
+    any_of: ["2x mono jack", "2x jack mono", "2 x jack mono"]
+    reject: ["4 x", "4x"]
+    lengths_cm: [100, 300]
+
+  # --- audio: 3.5 mm TRS extension (male -> female) --------------------------
+  # The store's 3.5 mm lines are extensions, not male-to-male patch cables; the
+  # class name says so instead of pretending otherwise.
+  - class_id: trs_3_5_extension
+    search: "cordial cfs wy"
+    require: ["cfs"]
+    lengths_cm: [300, 500]
+
+  # --- audio: RCA / cinch stereo pair ---------------------------------------
+  - class_id: rca_stereo
+    search: "the sssnake srr"
+    require: ["srr"]
+    lengths_cm: [100]
+
+  # --- MIDI: 5-pin DIN -------------------------------------------------------
+  - class_id: din5_midi
+    search: "the sssnake sk366"
+    require: ["sk366"]
+    lengths_cm: [100, 200, 300, 500]
+
+  # --- MIDI: 3.5 mm TRS <-> 5-pin DIN adapters, Type A and Type B separately --
+  - class_id: midi_trs_din_a
+    search: "befaco trs midi"
+    require: ["cable a"]
+    lengths_cm: [150]
+  - class_id: midi_trs_din_b
+    search: "befaco trs midi"
+    require: ["cable b"]
+    lengths_cm: [150]
+
+  # --- digital: ADAT optical (Toslink), short and long ----------------------
+  - class_id: toslink
+    search: "mutec optisches kabel"
+    require: ["mutec"]
+    reject: ["cat6", "hdmi"]
+    lengths_cm: [50, 100, 200, 300, 500]
+
+  # --- USB: A to B (the interface link) ------------------------------------
+  - class_id: usb_a_b
+    search: "lindy usb 2.0 typ a b"
+    require: ["typ a/b"]
+    lengths_cm: [300, 500]
+
+  # --- USB: A to C (host to device, e.g. MPC USB-A to the router) ----------
+  - class_id: usb_a_c
+    search: "lindy usb 2.0 typ a c"
+    require: ["typ a/c"]
+    reject: ["typ c/b"]
+    lengths_cm: [50, 100, 150]
+
+  # --- audio: XLR male -> female (balanced microphone/patch) ----------------
+  - class_id: xlr_m_f
+    search: "the sssnake sk233"
+    require: ["sk233"]
+    lengths_cm: [30, 150]
+  - class_id: xlr_m_f
+    search: "the sssnake sm6bk"
+    require: ["sm6bk"]
+    lengths_cm: [600]

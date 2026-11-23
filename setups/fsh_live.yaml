@@ -250,29 +250,29 @@ participants:
 
 connections:
   # --- MIDI / clock
-  - { id: "midi_1", signal: "midi", from: "octatrack_1.midi_out", to: "h4midi_1.din_in_1", cable: "5-pin DIN" }
-  - { id: "midi_2", signal: "midi", from: "drehbank_1.midi_out_thru_merge", to: "h4midi_1.din_in_2", cable: "5-pin DIN" }
-  - { id: "midi_3", signal: "midi", from: "h4midi_1.din_out_1", to: "samples_1.midi_in", cable: "MIDI Type A adapter" }
-  - { id: "midi_4", signal: "midi", from: "h4midi_1.din_out_2", to: "octatrack_1.midi_in", cable: "5-pin DIN" }
-  - { id: "midi_5", signal: "midi", from: "samples_1.midi_out_thru", to: "nord_modular_rack_1.midi_in", cable: "MIDI Type A adapter" }
+  - { id: "midi_1", signal: "midi", from: "octatrack_1.midi_out", to: "h4midi_1.din_in_1", cable: "5-pin DIN", length_cm: 100 }
+  - { id: "midi_2", signal: "midi", from: "drehbank_1.midi_out_thru_merge", to: "h4midi_1.din_in_2", cable: "5-pin DIN", length_cm: 100 }
+  - { id: "midi_3", signal: "midi", from: "h4midi_1.din_out_1", to: "samples_1.midi_in", cable: "MIDI Type A adapter", length_cm: 150 }
+  - { id: "midi_4", signal: "midi", from: "h4midi_1.din_out_2", to: "octatrack_1.midi_in", cable: "5-pin DIN", length_cm: 100 }
+  - { id: "midi_5", signal: "midi", from: "samples_1.midi_out_thru", to: "nord_modular_rack_1.midi_in", cable: "MIDI Type A adapter", length_cm: 150 }
 
   # --- audio into the Octatrack
-  - { id: "audio_1", signal: "audio", from: "samples_1.main_out_l", to: "octatrack_1.input_c", cable: "TRS 1/4" }
-  - { id: "audio_2", signal: "audio", from: "samples_1.main_out_r", to: "octatrack_1.input_d", cable: "TRS 1/4" }
-  - { id: "audio_3", signal: "audio", from: "l6max_1.aux_send_1", to: "octatrack_1.input_a", cable: "TS 1/4" }
-  - { id: "audio_4", signal: "audio", from: "l6max_1.aux_send_2", to: "octatrack_1.input_b", cable: "TS 1/4" }
+  - { id: "audio_1", signal: "audio", from: "samples_1.main_out_l", to: "octatrack_1.input_c", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_2", signal: "audio", from: "samples_1.main_out_r", to: "octatrack_1.input_d", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_3", signal: "audio", from: "l6max_1.aux_send_1", to: "octatrack_1.input_a", cable: "TS 1/4", length_cm: 60 }
+  - { id: "audio_4", signal: "audio", from: "l6max_1.aux_send_2", to: "octatrack_1.input_b", cable: "TS 1/4", length_cm: 60 }
 
   # --- audio into the mixer
-  - { id: "audio_5", signal: "audio", from: "octatrack_1.main_out_l", to: "l6max_1.input_8_l", cable: "TS 1/4" }
-  - { id: "audio_6", signal: "audio", from: "octatrack_1.main_out_r", to: "l6max_1.input_8_r", cable: "TS 1/4" }
-  - { id: "audio_7", signal: "audio", from: "nord_modular_rack_1.out_1", to: "l6max_1.input_1", cable: "TRS 1/4" }
-  - { id: "audio_8", signal: "audio", from: "nord_modular_rack_1.out_2", to: "l6max_1.input_2", cable: "TRS 1/4" }
-  - { id: "audio_9", signal: "audio", from: "nord_modular_rack_1.out_3", to: "l6max_1.input_3", cable: "TS 1/4" }
-  - { id: "audio_10", signal: "audio", from: "nord_modular_rack_1.out_4", to: "l6max_1.input_4", cable: "TS 1/4" }
+  - { id: "audio_5", signal: "audio", from: "octatrack_1.main_out_l", to: "l6max_1.input_8_l", cable: "TS 1/4", length_cm: 60 }
+  - { id: "audio_6", signal: "audio", from: "octatrack_1.main_out_r", to: "l6max_1.input_8_r", cable: "TS 1/4", length_cm: 60 }
+  - { id: "audio_7", signal: "audio", from: "nord_modular_rack_1.out_1", to: "l6max_1.input_1", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_8", signal: "audio", from: "nord_modular_rack_1.out_2", to: "l6max_1.input_2", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_9", signal: "audio", from: "nord_modular_rack_1.out_3", to: "l6max_1.input_3", cable: "TS 1/4", length_cm: 60 }
+  - { id: "audio_10", signal: "audio", from: "nord_modular_rack_1.out_4", to: "l6max_1.input_4", cable: "TS 1/4", length_cm: 60 }
 
   # --- monitoring
-  - { id: "audio_11", signal: "audio", from: "l6max_1.master_out_l", to: "samson_r6a_l_1.input_trs", cable: "TRS 1/4" }
-  - { id: "audio_12", signal: "audio", from: "l6max_1.master_out_r", to: "samson_r6a_r_1.input_trs", cable: "TRS 1/4" }
+  - { id: "audio_11", signal: "audio", from: "l6max_1.master_out_l", to: "samson_r6a_l_1.input_trs", cable: "TRS 1/4", length_cm: 60 }
+  - { id: "audio_12", signal: "audio", from: "l6max_1.master_out_r", to: "samson_r6a_r_1.input_trs", cable: "TRS 1/4", length_cm: 60 }
 
 notes: >
   Desk rig as described by the owner, valid 2026-11-18. Octatrack is the clock and

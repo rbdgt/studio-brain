@@ -20,7 +20,7 @@ from pathlib import Path
 from schema import export_schemas
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMAS = ["device.schema.json", "inventory.schema.json", "setup.schema.json"]
+SCHEMAS = ["device.schema.json", "inventory.schema.json", "setup.schema.json", "cablebox.schema.json"]
 
 
 class SchemaFreshnessTests(unittest.TestCase):

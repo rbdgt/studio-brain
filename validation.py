@@ -23,6 +23,7 @@ from typing import Any, Optional
 import yaml
 from pydantic import ValidationError
 
+import cablebox
 from schema import (
     DeviceDefinition,
     Inventory,
@@ -1043,6 +1044,25 @@ def validate_configuration(
         if issue is not None:
             severity, code, message = issue
             report.add(severity, code, f"connection {connection.id}: {message}", connection_id=connection.id)
+
+        if connection.cable:
+            # The cablebox prices a line by class + length; an unknown class or a missing
+            # length is a gap in the rig data, never a physical fault - so it is info.
+            item = cablebox.find(connection.cable)
+            if item is None:
+                report.add(
+                    "info",
+                    "CABLE_NOT_IN_CABLEBOX",
+                    f"connection {connection.id}: cable '{connection.cable}' is not a cablebox class - the sheet cannot price it",
+                    connection_id=connection.id,
+                )
+            elif connection.length_cm is None:
+                report.add(
+                    "info",
+                    "CABLE_LENGTH_MISSING",
+                    f"connection {connection.id}: cable '{connection.cable}' has no length_cm - the sheet cannot price it",
+                    connection_id=connection.id,
+                )
 
         if port_a.signal == "midi" and port_b.signal == "midi":
             polarity_a = effective_polarity(device_a, port_a, resolved_by_unit[unit_a])

@@ -28,7 +28,8 @@ connections:
     signal: "midi"         # audio | midi | cv | gate | clock | usb_data | adat | spdif | network | power
     from: "cycles_1.midi_out_thru"
     to: "l6max_1.midi_in"
-    cable: "3.5 mm TRS (Type A) -> 5-pin DIN adapter"
+    cable: "MIDI Type A adapter"   # a class name from cablebox.yaml
+    length_cm: 150                 # the cable's length; the cablebox prices type + length
     channel_map: { "1": 1 }   # optional: source channel -> destination channel
     notes: "Declare adapters here so polarity checks can pass."
 
@@ -36,6 +37,8 @@ connections:
     signal: "audio"
     from: "cycles_1.main_out_l"
     to: "l6max_1.input_5"
+    cable: "TS 1/4"
+    length_cm: 60
     gain_staging: "Keep the mixer PAD at 0 dB; trim on the Cycles."
 
 notes: "Example only - not a real setup."

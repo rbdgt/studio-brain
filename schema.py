@@ -733,6 +733,12 @@ class SetupConnection(FlexModel):
     from_endpoint: str = Field(..., alias="from", description='"<unit_id>.<port_id>"')
     to_endpoint: str = Field(..., alias="to", description='"<unit_id>.<port_id>"')
     cable: Optional[str] = Field(default=None, description='e.g. "3.5 mm TRS Type A -> 5-pin DIN adapter"')
+    length_cm: Optional[int] = Field(
+        default=None,
+        ge=10,
+        le=3000,
+        description="Cable length in cm, separate from the type. The cablebox prices a line by type + length.",
+    )
     gain_staging: Optional[str] = None
     channel_map: Optional[dict[str, int]] = Field(default=None, description="Source channel -> destination channel")
     notes: Optional[str] = None
@@ -822,6 +828,99 @@ class SetupConfiguration(FlexModel):
                 raise ValueError(f"{self.setup_id}: timebase.master {master!r} is not a participant (or 'external')")
         return self
 
+# ------------------------------------------------------------------ the cablebox
+
+
+def _cable_key(text: str) -> str:
+    """Cable names match ignoring case and spacing, exactly like the runbook's BOM."""
+    return " ".join(text.lower().split())
+
+
+class CableOffer(FlexModel):
+    """One product at one length: what the source charges, and where that was read."""
+
+    length_cm: int = Field(..., ge=30, le=3000, description="Catalogue floor is 30 cm (owner policy).")
+    price_eur: float = Field(..., gt=0, description="Price of ONE pack as listed by the source.")
+    pack_size: int = Field(
+        default=1, ge=1, description="Cables per pack; the sheet prices a line at price_eur / pack_size."
+    )
+    product: Optional[str] = Field(default=None, description="Product name exactly as the source prints it.")
+    url: Optional[str] = Field(default=None, description="The page the price was read from.")
+    source: str = Field(default="thomann", description='Where the price came from, e.g. "thomann".')
+    checked: Optional[str] = Field(
+        default=None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="Day the price was fetched (YYYY-MM-DD)."
+    )
+    bax_price_eur: Optional[float] = Field(
+        default=None, gt=0, description="A cheaper BAX price for the same length, when one is known."
+    )
+    notes: Optional[str] = None
+
+
+class CableClass(FlexModel):
+    """A cable *type*: ends, a name a setup may use, and one offer per length sold."""
+
+    id: str
+    name: str = Field(..., description="Text used in a setup's `cable` field and printed on the sheet.")
+    description: Optional[str] = None
+    signal: Literal["audio", "midi", "cv", "gate", "clock", "usb_data", "adat", "spdif", "network", "power"]
+    connector_a: Literal[
+        "ts_1_4", "trs_1_4", "xlr", "combo_xlr_trs", "din_5",
+        "trs_3_5_midi_a", "trs_3_5_midi_b", "ts_3_5", "trs_3_5",
+        "usb_b", "usb_c", "usb_a", "toslink", "rj45",
+        "barrel_dc", "iec_c14", "rca"
+    ]
+    connector_b: Literal[
+        "ts_1_4", "trs_1_4", "xlr", "combo_xlr_trs", "din_5",
+        "trs_3_5_midi_a", "trs_3_5_midi_b", "ts_3_5", "trs_3_5",
+        "usb_b", "usb_c", "usb_a", "toslink", "rj45",
+        "barrel_dc", "iec_c14", "rca"
+    ]
+    connector_b_count: int = Field(
+        default=1, ge=1, description="2 for an insert cable: TRS on one end, 2x TS on the split ends."
+    )
+    midi_trs_type: Optional[Literal["A", "B"]] = Field(
+        default=None, description="The TRS MIDI wiring class, where the cable implements one."
+    )
+    balanced: Optional[bool] = Field(default=None, description="A spec when the source states it, otherwise null.")
+    default: bool = Field(
+        default=False, description="True for the cable a rig uses when it names no type (TS 1/4)."
+    )
+    notes: Optional[str] = None
+    offers: list[CableOffer] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _offers_are_addressable(self) -> "CableClass":
+        if not self.offers:
+            raise ValueError(f"{self.id}: a cable class needs at least one priced length")
+        lengths = [offer.length_cm for offer in self.offers]
+        dupes = sorted({length for length in lengths if lengths.count(length) > 1})
+        if dupes:
+            raise ValueError(f"{self.id}: more than one offer at {dupes} cm")
+        return self
+
+
+class Cablebox(FlexModel):
+    """The catalogue of cable classes: a repository of what a cable costs, never an inventory."""
+
+    schema_version: str = "1.0"
+    currency: str = "EUR"
+    classes: list[CableClass] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _integrity(self) -> "Cablebox":
+        ids = [item.id for item in self.classes]
+        names = [_cable_key(item.name) for item in self.classes]
+        for label, values in (("id", ids), ("name", names)):
+            dupes = sorted({value for value in values if values.count(value) > 1})
+            if dupes:
+                raise ValueError(f"cablebox: duplicate class {label} {dupes}")
+        defaults = [item.id for item in self.classes if item.default]
+        if len(defaults) > 1:
+            raise ValueError(f"cablebox: only one class may be the default, not {defaults}")
+        return self
+
+
+
 
 def _write_schema(model: type[BaseModel], output_path: Path) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -841,11 +940,12 @@ def export_json_schema(output_path: Path = SCHEMA_DIR / "device.schema.json") ->
 
 
 def export_schemas(directory: Path = SCHEMA_DIR) -> list[Path]:
-    """Writes all three layer schemas so editors can validate every YAML."""
+    """Writes every schema so editors can validate each YAML: three layers plus the cablebox."""
     return [
         _write_schema(DeviceDefinition, directory / "device.schema.json"),
         _write_schema(Inventory, directory / "inventory.schema.json"),
         _write_schema(SetupConfiguration, directory / "setup.schema.json"),
+        _write_schema(Cablebox, directory / "cablebox.schema.json"),
     ]
 
 
