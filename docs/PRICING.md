@@ -71,13 +71,16 @@ it in, or set the variables in the environment (`setx REVERB_TOKEN "..."`); the
 environment wins. A missing credential disables only that provider. Tokens are
 never written to the ledger, a proposal, a sheet or a log.
 
-## Cable prices (planned)
+## Cable prices and the virtual cablebox (planned)
 
-Owner policy: **minimum length 60 cm**, **store brand acceptable**, **Thomann is the
-primary source**, **BAX is checked as a cheaper alternative** and noted when it wins,
-and **no curated product URLs are needed** — the cable string in a setup's
-`connections` is the query. A fetched cable price always carries `price_source` and
-`price_checked`; nothing reaches `setups/<id>.yaml -> costs.cables` without review.
+Owner policy: a one-time fetched **cablebox** catalogue, not a live lookup. Entries
+carry `type`, `connector_a/b`, **`length_cm` as a separate field**, `price_eur`,
+`source`, `checked`, and an optional `bax_price_eur` note. **Minimum length 30 cm**;
+**TS is the default audio cable, TRS only when specifically named**; **store brand
+acceptable**; **Thomann primary**, with a note when **BAX** is cheaper; no curated
+product URLs. Setups carry a separate `length_cm` per connection and use **60 cm for
+now** rather than baking length into the cable string. Actual cable inventory will be
+indexed later. No live Google Sheets connection is involved.
 
 
 
