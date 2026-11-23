@@ -94,3 +94,4 @@ so it writes into the repository no matter which directory it is started from.
 | `docs/mcp-cline-settings.json` | Template for the machine-local MCP entry |
 | `.vscode/tasks.json` | The handoff commands as tasks: brief (session start), checkpoint (task end), check (staleness) |
 | `docs/LAYOUT.md` | This page |
+| `docs/START_HERE.md` | How to open a task: the ritual, the brief to paste, which file a task starts in |

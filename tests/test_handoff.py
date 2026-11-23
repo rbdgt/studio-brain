@@ -206,6 +206,11 @@ class ProtocolTests(unittest.TestCase):
             self.assertIn(f"{share}%", rules)
         self.assertIn("handoff.py", rules)
 
+    def test_the_brief_points_at_the_start_page(self):
+        brief = render_brief(collect(root=ROOT, run_tests=False))
+        self.assertIn("docs/START_HERE.md", brief)
+        self.assertTrue((ROOT / "docs" / "START_HERE.md").is_file(), "the page the brief names must exist")
+
     def test_the_thresholds_are_ordered_and_below_the_window(self):
         shares = [int(share) for share, _, _ in PROTOCOL]
         self.assertEqual(shares, sorted(shares))

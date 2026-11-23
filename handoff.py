@@ -328,7 +328,7 @@ def render_brief(book: Handoff) -> str:
             f"Owner-gated: {_short(_without_lead(book.owner_pending)) or 'none recorded'}",
             f"Open items: {len(book.open_items)} of {len(book.open_items) + book.closed_items} "
             f"(PROJECT_STATE 7: {open_numbers})",
-            "Read first: PROJECT_STATE.md, ARCHITECTURE.md, .clinerules",
+            "Read first: docs/START_HERE.md (how to open a task), PROJECT_STATE.md, ARCHITECTURE.md, .clinerules",
             "Checkpoint: python handoff.py --format md --out docs/HANDOFF.md",
             f"Protocol: {protocol}",
         ]

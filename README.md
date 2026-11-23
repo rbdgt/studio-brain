@@ -78,6 +78,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | `ROADMAP.md` | Intent and sequence: phases, done-criteria, open decisions |
 | `docs/mcp-cline-settings.json` | Template for the machine-local Cline MCP config |
 | `docs/GENERATION.md` | **Every generator command**: schemas, raw manuals, normalized manuals, device classes, rigs, build sheets, MCP |
+| `docs/START_HERE.md` | One page for opening a task: the 60-second ritual, the brief to paste, which file a task starts in |
 | `docs/LAYOUT.md` | The tree: core CLIs, data layers, tools, generated and ignored paths |
 | `docs/h4midi/` | H4MIDI WC evidence + decoded format: preset exports, HxMIDI Tools screenshots, `ROUTER-BITS.md`, `FILTER-BITS.md`, `PROBES.md` |
 | `runbooks/` | **Every generated build sheet**, `runbooks/<setup_id>.{md,html}`; `example_desk.*` is the committed sample, real rigs are gitignored |
