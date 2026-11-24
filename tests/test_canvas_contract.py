@@ -85,7 +85,7 @@ class CanvasContractTests(unittest.TestCase):
                 self.assertNotIn(f'method: "{verb}"', everything, "slice 2 never writes a rig")
 
     def test_the_toolchain_is_pinned_for_this_machine(self):
-        """Vite 6+ refuses Node 21, which is what this box runs - pin 5 until Node 22."""
+        """The pin dates from a Node 21 box, where Vite 6 refused to start; a bump is deliberate."""
         package = json.loads((WEB / "package.json").read_text(encoding="utf-8"))
         self.assertTrue(package["private"], "the canvas is an app, never a published package")
         self.assertIn("@xyflow/react", package["dependencies"])

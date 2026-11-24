@@ -38,9 +38,9 @@ python -m unittest discover -s tests -v          # 323 tests
 | Cable prices (the cablebox) | `python tools/seed_cablebox.py discover` then `fetch` | `pricing/observations/cablebox.yaml` |
 | A cablebox report | `python cablebox.py` (`--check`, `--json`) | stdout |
 | A rig's view model (read-only) | `python graph.py --setup <id>` (`--json`, `--check`) | stdout |
-| The canvas, built | `npm --prefix web run build` then `python viewer.py` | `web/dist` (gitignored), served on `http://127.0.0.1:8765` |
+| The canvas, built | `npm --prefix web install` (once), `npm --prefix web run build`, then `python viewer.py` | `web/dist` (gitignored), served on `http://127.0.0.1:8765` |
 | The canvas, developing | `python viewer.py --api-only` **and** `npm --prefix web run dev` | browser on `http://127.0.0.1:5173` (Vite proxies `/api`) |
-| A canvas check | `python viewer.py --check` | stdout: every rig builds, and whether `web/dist` exists |
+| A canvas check | `python viewer.py --check` | stdout: every rig builds, and the canvas is `built`, `not built` or `stale` (older than `web/src`) |
 | A session handoff | `python handoff.py` (brief) / `--format md` (checkpoint) | stdout, or `--out docs/HANDOFF.md` |
 
 ## 2. JSON schemas (from `schema.py`)
@@ -307,6 +307,10 @@ npm --prefix web run build               # -> web/dist
 python viewer.py                         # http://127.0.0.1:8765 ("/" serves web/dist)
 ```
 
+- **The first run needs a build.** `web/dist` is gitignored, so a clone has no page until it is built: the CLI prints
+  `viewer: the canvas is not built - run: ...`, `/` serves a short page carrying the same command (503, while
+  `/api/*` keeps answering), and `--check` reports `built`, `not built` or `built but stale` (a build older than
+  `web/src`). A missing or stale build is a warning, never a refusal - the API never depends on it.
 - **Two processes while developing:** `python viewer.py --api-only` (API on 8765) and
   `npm --prefix web run dev` (Vite on 5173, proxying `/api`). No CORS, one origin in production.
 - **`viewer.py` is a passthrough.** `/api/setups/<id>/graph` returns exactly `graph.build_graph()`;

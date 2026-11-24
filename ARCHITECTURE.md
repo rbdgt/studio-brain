@@ -213,7 +213,7 @@ Read §1–§6, write the class from documented facts, model every menu switch i
 
 **H. See a rig (read-only)** - `graph.py --setup <id>` renders one rig as a view model: a node per participant with every class port as a socket, an edge per connection, and each validator finding attached to the connection or unit it names (rig-level findings stay in a panel). The model is pure and derived - it writes nothing, judges nothing (validation is the arbiter) and stores no positions: layout is computed from the connection graph (sources left, sinks right), with a per-column pitch that reserves each card's sockets, so the same rig always draws the same way. `--check` prints one line, `--json` prints the whole model.
 
-The canvas is `viewer.py` (Starlette: the model over `/api/setups/<id>/graph`, one verdict over `/api/link-ok`, which is `port_link_ok()` at the rig's resolved settings) plus `web/` (React Flow), which draws what the model says and nothing else. Both are read-only: a dragged machine moves only in the browser, a dragged cable only paints a preview, and persistence (`layout:`, write-back) remains phase 4 through `schema.py`.
+The canvas is `viewer.py` (Starlette: the model over `/api/setups/<id>/graph`, one verdict over `/api/link-ok`, which is `port_link_ok()` at the rig's resolved settings) plus `web/` (React Flow), which draws what the model says and nothing else. Both are read-only: a dragged machine moves only in the browser, a dragged cable only paints a preview, and persistence (`layout:`, write-back) remains phase 4 through `schema.py`. `web/dist` is derived and gitignored, so `viewer.py` serves it when present and names the npm command that builds it when it is missing or older than `web/src`.
 
 ## 11. Deliberately out of scope
 

@@ -12,10 +12,12 @@ python viewer.py                    # http://127.0.0.1:8765
 
 - **Developing:** `python viewer.py --api-only` and, in another terminal, `npm --prefix web run dev`
   (Vite on 5173 proxies `/api` to 8765).
-- **Node 20 or newer.** Vite is pinned to **5**: Vite 6 refuses Node 21 (`^18 || ^20 || >=22`), Vite 7/8 need
-  20.19+/22.12+. Moving to Vite 7 is a one-line change once the machine runs Node 22 LTS.
-- **`web/dist` is generated.** Never commit or hand-edit it; rebuild instead. It is gitignored for the same reason
-  `runbooks/*` is.
+- **Node 20 or newer** (this machine runs Node 26.7.0). Vite is pinned to **5.4** with a committed lockfile; the pin
+  dates from a Node 21 box, where Vite 6 refused to start (`^18 || ^20 || >=22`). Vite 7 needs 20.19+/22.12+, so the
+  bump is a one-line change when it is worth re-testing.
+- **`web/dist` is generated and gitignored**, exactly like `runbooks/*`: never commit or hand-edit it, rebuild it.
+  **The first run needs that build** - `python viewer.py` prints the command, `/` serves a page that repeats it, and
+  `python viewer.py --check` reports `not built` or `stale` (a build older than `web/src`).
 - **Read-only by design.** Dragging a machine rearranges the view for that session; dragging a socket onto another
   socket asks `/api/link-ok` (the validator's `port_link_ok`) and paints a preview edge. Neither writes a file.
   Saving a rig - connections, settings, and a persisted `layout:` - is phase 4, through `schema.py`.

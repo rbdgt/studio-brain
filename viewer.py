@@ -8,9 +8,14 @@ its own:
     GET  /api/setups/{setup_id}/graph       exactly graph.build_graph()
     POST /api/link-ok                       "may this cable go here?" -> port_link_ok()
     GET  /api/health                        is the SPA built?
+    GET  /                                  the built canvas, or the command that builds it
 
 Every route is a passthrough, and nothing here writes a file: a canvas cannot become a
 second source of truth. Saving a rig is phase 4, through `schema.py`.
+
+`web/dist` is derived and gitignored, so the page can legitimately be absent: `canvas_state()`
+classifies it as missing/stale/built, the CLI prints one line about it, and `/` explains the
+npm command instead of answering a browser with JSON.
 
 Starlette and uvicorn are already in the environment (they arrive with streamlit/mcp) and
 are declared in `pyproject.toml`, so the Python side adds no dependency - only the
@@ -41,6 +46,10 @@ from validation import (
 
 ROOT = Path(__file__).resolve().parent
 DIST = Path("web") / "dist"
+BUILD_HINT = "npm --prefix web install && npm --prefix web run build"
+REBUILD_HINT = "npm --prefix web run build"
+#: What a build is made of. `web/dist` is derived, so it lags whenever one of these changes.
+BUILD_INPUTS = ("src", "index.html", "vite.config.js", "package.json")
 
 
 class ViewerError(Exception):
@@ -159,10 +168,48 @@ def canvas_built(root: Path = ROOT) -> bool:
     return (root / DIST / "index.html").is_file()
 
 
+def _build_files(path: Path) -> list[Path]:
+    if path.is_dir():
+        return [item for item in path.rglob("*") if item.is_file()]
+    return [path] if path.is_file() else []
+
+
+def canvas_state(root: Path = ROOT) -> str:
+    """`missing`, `stale` or `built`: a derived artefact has to say when it lags its source.
+
+    Staleness is mtime only, because `web/dist` is a build of `web/`: if a source file is newer
+    than `web/dist/index.html`, the page on disk no longer matches the code. It is a warning,
+    never a refusal - the server still serves whatever was last built.
+    """
+    index = root / DIST / "index.html"
+    if not index.is_file():
+        return "missing"
+    newest = max(
+        (item.stat().st_mtime for name in BUILD_INPUTS for item in _build_files(root / "web" / name)),
+        default=0.0,
+    )
+    return "stale" if newest > index.stat().st_mtime else "built"
+
+
+def startup_note(root: Path = ROOT, api_only: bool = False) -> Optional[str]:
+    """One line for the CLI: what is wrong with the canvas, or `None` when nothing is.
+
+    `--api-only` serves no page (the Vite dev server does), so there is nothing to warn about.
+    """
+    if api_only:
+        return None
+    state = canvas_state(root)
+    if state == "missing":
+        return f"viewer: the canvas is not built - run: {BUILD_HINT} (or --api-only with the Vite dev server)"
+    if state == "stale":
+        return f"viewer: the canvas is older than web/src - run: {REBUILD_HINT}"
+    return None
+
+
 def create_app(root: Path = ROOT, api_only: bool = False):
     """The ASGI app: four JSON routes, plus the built canvas when there is one."""
     from starlette.applications import Starlette
-    from starlette.responses import JSONResponse
+    from starlette.responses import HTMLResponse, JSONResponse
     from starlette.routing import Mount, Route
     from starlette.staticfiles import StaticFiles
 
@@ -209,12 +256,17 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             return failure(problem, problem.status)
         return JSONResponse(payload)
 
-    async def unbuilt(_request) -> JSONResponse:
-        return JSONResponse(
-            {
-                "error": "the canvas is not built",
-                "hint": "npm --prefix web install && npm --prefix web run build",
-            },
+    async def unbuilt(_request) -> HTMLResponse:
+        """The API is up but the page is not: a browser gets the command, not raw JSON."""
+        return HTMLResponse(
+            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+            "<title>Studio-Brain canvas - not built</title></head><body>"
+            "<h1>The canvas is not built</h1>"
+            "<p>The API is running; only the page is missing. Build it once, from the repository root:</p>"
+            f"<pre>{BUILD_HINT}</pre>"
+            "<p>Then reload this page. While developing, run <code>python viewer.py --api-only</code>"
+            " and <code>npm --prefix web run dev</code>.</p>"
+            "</body></html>",
             status_code=503,
         )
 
@@ -257,9 +309,18 @@ def main(argv: Optional[list[str]] = None) -> int:
             details.append(
                 f"{row['setup_id']} {len(model['nodes'])}n/{len(model['edges'])}e/{sum(counts.values())}f"
             )
-        state = "built" if canvas_built(root) else "not built (npm --prefix web run build)"
-        print(f"viewer: {len(catalogue['setups'])} rigs ({' / '.join(details)}), canvas {state}")
+        state = canvas_state(root)
+        canvas = {
+            "built": "built",
+            "missing": f"not built ({BUILD_HINT})",
+            "stale": f"built but stale ({REBUILD_HINT})",
+        }[state]
+        print(f"viewer: {len(catalogue['setups'])} rigs ({' / '.join(details)}), canvas {canvas}")
         return 1 if failed else 0
+
+    note = startup_note(root, api_only=args.api_only)
+    if note:
+        print(note)
 
     import uvicorn
 

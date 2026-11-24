@@ -26,6 +26,24 @@
       "command": "python handoff.py --check",
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
+    },
+    {
+      "label": "Canvas: build",
+      "detail": "npm install (once) + Vite build -> web/dist, which python viewer.py serves (gitignored, derived).",
+      "type": "shell",
+      "command": "npm --prefix web install; npm --prefix web run build",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Canvas: serve",
+      "detail": "API + web/dist on http://127.0.0.1:8765; says so when the canvas is not built or stale.",
+      "type": "shell",
+      "command": "python viewer.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "isBackground": true
     }
   ]
 }

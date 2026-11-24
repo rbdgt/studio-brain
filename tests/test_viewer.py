@@ -16,6 +16,9 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import os
+import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -221,15 +224,21 @@ class AppShapeTests(unittest.TestCase):
                 self.assertIn(expected, paths)
         self.assertNotIn("/", paths, "--api-only serves no canvas, which is what the Vite dev proxy wants")
 
-    def test_a_missing_build_is_explained_not_a_stack_trace(self):
+    def test_the_built_canvas_is_served_as_the_app(self):
+        if not viewer.canvas_built(ROOT):
+            self.skipTest("web/dist is not built in this checkout; run npm --prefix web run build")
         status, body = call(viewer.create_app(ROOT), "GET", "/")
-        built = (ROOT / "web" / "dist" / "index.html").is_file()
-        if built:
-            self.assertEqual(status, 200, "the built canvas is served from web/dist")
-            self.assertIn('id="root"', body, "the page is the SPA, not a JSON error")
-        else:
-            self.assertEqual(status, 503)
-            self.assertIn("npm", body["hint"])
+        self.assertEqual(status, 200, "the built canvas is served from web/dist")
+        self.assertIn('id="root"', body, "the page is the SPA, not a JSON error")
+
+    def test_a_missing_build_is_explained_in_the_browser(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "web" / "src").mkdir(parents=True)
+            status, body = call(viewer.create_app(root), "GET", "/")
+        self.assertEqual(status, 503)
+        self.assertIn("canvas is not built", body, "a browser gets a page, not raw JSON")
+        self.assertIn("npm --prefix web install", body, "the page names the command that fixes it")
 
     def test_the_cli_check_names_every_rig_without_starting_a_server(self):
         out = io.StringIO()
@@ -238,6 +247,62 @@ class AppShapeTests(unittest.TestCase):
         text = out.getvalue()
         self.assertIn("fsh_live", text)
         self.assertIn("viewer:", text)
+
+
+class CanvasBuildTests(unittest.TestCase):
+    """`web/dist` is derived, so the server must be honest about a missing or stale build.
+
+    A fresh clone has no `web/dist` (it is gitignored) and the API stays up either way - only
+    the page is lost, which is exactly the failure that looks like "viewer.py is broken".
+    These tests pin the three states and the words the CLI uses for them.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def write(self, relative: str, text: str = "// source\n") -> Path:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_a_checkout_without_a_build_names_the_command_that_builds_it(self):
+        self.write("web/src/App.jsx")
+        self.assertEqual(viewer.canvas_state(self.root), "missing")
+        note = viewer.startup_note(self.root)
+        self.assertIsNotNone(note)
+        self.assertIn("the canvas is not built", note)
+        self.assertIn("npm --prefix web install", note, "the fix is install + build, not a rebuild alone")
+
+    def test_a_build_older_than_its_source_is_stale(self):
+        built = self.write("web/dist/index.html", '<div id="root"></div>')
+        old = time.time() - 3600
+        os.utime(built, (old, old))
+        self.write("web/src/App.jsx")
+        self.assertEqual(viewer.canvas_state(self.root), "stale")
+        self.assertIn("npm --prefix web run build", viewer.startup_note(self.root))
+
+    def test_a_fresh_build_needs_no_line(self):
+        self.write("web/src/App.jsx")
+        self.write("web/dist/index.html", '<div id="root"></div>')
+        self.assertEqual(viewer.canvas_state(self.root), "built")
+        self.assertIsNone(viewer.startup_note(self.root))
+
+    def test_api_only_never_warns_because_it_serves_no_page(self):
+        self.write("web/src/App.jsx")
+        self.assertIsNone(viewer.startup_note(self.root, api_only=True))
+
+    def test_the_cli_check_calls_a_build_older_than_its_source_stale(self):
+        self.write("web/src/App.jsx")
+        built = self.write("web/dist/index.html", '<div id="root"></div>')
+        old = time.time() - 3600
+        os.utime(built, (old, old))
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(viewer.main(["--check", "--root", str(self.root)]), 0)
+        self.assertIn("stale", out.getvalue(), "--check has to say the page no longer matches the code")
 
 
 if __name__ == "__main__":

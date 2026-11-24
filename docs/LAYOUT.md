@@ -76,7 +76,7 @@ so it writes into the repository no matter which directory it is started from.
 
 | Path | Role |
 | :--- | :--- |
-| `web/package.json` | React 19 + `@xyflow/react` 13, built by Vite **5** (6/7/8 refuse Node 21, which is what the development machine runs) |
+| `web/package.json` | React 19 + `@xyflow/react` 13, built by Vite **5.4** from the committed lockfile (Node >= 20; the pin dates from a Node 21 machine, where Vite 6 refused to start) |
 | `web/vite.config.js` | Dev server on 5173 proxying `/api` to `python viewer.py --api-only` on 8765; `build.outDir` is `web/dist` |
 | `web/src/App.jsx` | The graph: machines at `node.layout`, cables labelled with the model's cable facts, the side panels |
 | `web/src/MachineNode.jsx` | One machine card: every class port as a socket, inputs left / outputs right, findings badge |
