@@ -100,6 +100,32 @@ class GraphTests(unittest.TestCase):
             with self.subTest(rig=rig):
                 self.assertEqual(graph.build_graph(rig, root=ROOT)["setup_id"], rig)
 
+    def test_a_card_reserves_room_for_its_sockets(self):
+        """The L6max has 21 sockets, so a card is taller than any fixed row pitch.
+
+        The pitch is per column now: each card claims its estimated height plus a gap,
+        so two machines can never be drawn on top of each other.
+        """
+        by_unit = {node["unit_id"]: node for node in self.model["nodes"]}
+        l6max = by_unit["l6max_1"]
+        self.assertGreater(l6max["size"]["height"], 220, "the old fixed pitch would have overlapped this card")
+        columns: dict[int, list[dict]] = {}
+        for node in self.model["nodes"]:
+            columns.setdefault(node["layout"]["x"], []).append(node)
+        for x, nodes in columns.items():
+            nodes.sort(key=lambda node: node["layout"]["y"])
+            for above, below in zip(nodes, nodes[1:]):
+                with self.subTest(column=x, above=above["unit_id"], below=below["unit_id"]):
+                    gap = below["layout"]["y"] - above["layout"]["y"]
+                    self.assertGreaterEqual(
+                        gap,
+                        above["size"]["height"] + graph.COLUMN_GAP,
+                        "the next card starts only after the previous card's sockets end",
+                    )
+        for node in self.model["nodes"]:
+            self.assertGreaterEqual(node["size"]["height"], graph.CARD_HEADER)
+            self.assertGreaterEqual(node["size"]["width"], 240)
+
     def test_the_view_model_writes_nothing(self):
         before = sorted(path.name for path in ROOT.iterdir())
         graph.build_graph("fsh_live", root=ROOT)

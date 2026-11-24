@@ -42,7 +42,7 @@ own scope names — a cablebox is a catalogue, not a layer) and the **ids** repl
 | Cables and prices | `cablebox.yaml` (rows come from the seed, not by hand) | `cablebox.py --check` + drift test |
 | Owned cables | `inventory.yaml` → `cables[]` | `validation.py --all` + pick-list test |
 | A validator rule | `validation.py` + one case in `tests/test_validation_rules.py` | full suite |
-| The canvas (phase 3) | `graph.py` (view model), then the renderer | `tests/test_graph.py` |
+| The canvas (phase 3) | `graph.py` (view model), then `viewer.py` + `web/` | `tests/test_graph.py`, `tests/test_viewer.py`, `tests/test_canvas_contract.py` |
 | Process / docs | `PROJECT_STATE.md` §7 | `handoff.py --check` |
 
 The procedure behind each row (what to read, what to ask the owner) is `ARCHITECTURE.md` §10 A–H; the exact commands

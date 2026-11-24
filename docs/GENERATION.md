@@ -38,6 +38,9 @@ python -m unittest discover -s tests -v          # 323 tests
 | Cable prices (the cablebox) | `python tools/seed_cablebox.py discover` then `fetch` | `pricing/observations/cablebox.yaml` |
 | A cablebox report | `python cablebox.py` (`--check`, `--json`) | stdout |
 | A rig's view model (read-only) | `python graph.py --setup <id>` (`--json`, `--check`) | stdout |
+| The canvas, built | `npm --prefix web run build` then `python viewer.py` | `web/dist` (gitignored), served on `http://127.0.0.1:8765` |
+| The canvas, developing | `python viewer.py --api-only` **and** `npm --prefix web run dev` | browser on `http://127.0.0.1:5173` (Vite proxies `/api`) |
+| A canvas check | `python viewer.py --check` | stdout: every rig builds, and whether `web/dist` exists |
 | A session handoff | `python handoff.py` (brief) / `--format md` (checkpoint) | stdout, or `--out docs/HANDOFF.md` |
 
 ## 2. JSON schemas (from `schema.py`)
@@ -294,6 +297,31 @@ any generator - record it as the work starts.
   process is relaunched.
 - Verify with `get_studio_overview` (expect `active_setup: current_studio` and five owned units).
 - Tools: overview, inventory, device profile, list/get setup, effective settings, validation, build sheet.
+
+## 9.1 The canvas (`viewer.py` + `web/`)
+
+```powershell
+python viewer.py --check                 # every rig builds; does web/dist exist?
+npm --prefix web install                 # once (Node >= 20; Vite is pinned to 5)
+npm --prefix web run build               # -> web/dist
+python viewer.py                         # http://127.0.0.1:8765 ("/" serves web/dist)
+```
+
+- **Two processes while developing:** `python viewer.py --api-only` (API on 8765) and
+  `npm --prefix web run dev` (Vite on 5173, proxying `/api`). No CORS, one origin in production.
+- **`viewer.py` is a passthrough.** `/api/setups/<id>/graph` returns exactly `graph.build_graph()`;
+  `/api/link-ok` returns exactly `port_link_ok()` asked with the rig's resolved settings. It writes nothing, so the
+  canvas can never become a second source of truth. `tests/test_viewer.py` proves both by comparing the payload with
+  the function it wraps.
+- **The drawing layer judges nothing.** `tests/test_canvas_contract.py` fails if `web/src` names a finding code,
+  branches on severity outside `severity.js`, or hard-codes a colour - so a finding can only appear because the view
+  model already put it there.
+- **Nothing is saved.** Node positions are the deterministic auto-layout from `graph.py`; dragging a machine
+  rearranges the view for that session only. Persisting positions (`layout:` on the setup, ignored by the validator)
+  is phase 4. Dragging a socket onto another socket asks the validator and draws a preview edge - it never adds a
+  connection.
+- **The frontend is not part of the Python green bar.** `web/dist` is gitignored and generated; a change to
+  `web/src` is verified by `npm run build` plus the contract test, never by hand-editing the build output.
 
 ## 10. Order of operations
 

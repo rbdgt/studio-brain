@@ -89,13 +89,18 @@ MSRP/used on the class, cables on the rig. `--no-appendices` prints the one-page
 
 **Slice 1 DONE 2026-11-23:** the **view model** is `graph.py` (pure, no UI): nodes from `inventory.yaml` + `devices/`, every class port as a socket, an edge per connection with its cable facts, every finding painted on the connection/unit it names, plus side panels (channel map, effective settings, acquisitions, cable pick list). Deterministic auto-layout, nothing stored. 12 tests in `tests/test_graph.py`. **Still open:** the renderer, the stack choice, and the acceptance rig (the criterion above says `current_studio`, which is a membership-only skeleton - `fsh_live` is the rig with real findings, so either use it or populate `current_studio` first).
 
+**Slice 2 DONE 2026-11-24:** the **canvas** exists. The stack is React Flow + a Starlette server, with one cost saved: `fastapi` was not needed because `starlette` and `uvicorn` were already in the environment, so the Python side adds no install; Vite is pinned to **5** because 6/7/8 refuse the development machine's Node 21. `viewer.py` serves the model unchanged (`/api/setups/<id>/graph`) and one verdict from the phase-1 seam (`/api/link-ok` -> `port_link_ok()` at the rig's resolved settings); `web/` draws machines at `node.layout`, sockets, cables labelled with the model's own cable facts, findings painted from the model, and the five side panels. Machines can be **dragged** (session only) and a cable can be **dragged between sockets** to ask the validator - neither writes anything. 13 tests in `tests/test_viewer.py`, 6 in `tests/test_canvas_contract.py` (the frontend may not name a finding code, branch on severity outside `severity.js`, or hard-code a colour), and `graph.py` gained a per-column pitch because the L6max's 21 sockets overflowed the old fixed row.
+
+**Acceptance rig amended:** phase 3 is accepted on **`fsh_live`** (8 nodes, 17 edges, 25 findings, including an edge-scoped `BALANCE_MISMATCH` and rig-level `CHANNEL_SHARED`), because `current_studio` is still a membership-only skeleton with nothing to draw. Re-accepting on `current_studio` belongs to phase 6, once the owner captures the room.
+
 ### Phase 4 - Canvas, editable
 
 **Goal:** build a rig in the GUI and save it as the same file the validator and MCP consume.
 
 - Drag from the palette, draw cables, delete, and set participant values (class-level editing already exists in `builder.py`).
-- **Layout persistence:** node positions are presentation, not spec. Store them in an optional `layout:` block on the setup (ignored by the validator) or a sibling `setups/<id>.layout.yaml` - decide once and document it in `ARCHITECTURE.md`.
+- **Layout persistence:** node positions are presentation, not spec. Store them in an optional `layout:` block on the setup (ignored by the validator) or a sibling `setups/<id>.layout.yaml` - decide once and document it in `ARCHITECTURE.md`. Phase 3 already lets a machine be dragged; nothing is stored yet, so a reload restores the derived layout.
 - Saving writes `setups/<setup_id>.yaml` through the schema model, never through hand-built dictionaries.
+- The legality check already exists: `web/` asks `/api/link-ok` (phase-1 `port_link_ok`) for every dropped cable, so phase 4 only has to keep the verdict and write the connection.
 
 **Done when:** a rig built only in the GUI passes `validation.py --strict`, and re-opening it restores the same canvas; the validator never reads layout data.
 

@@ -1,0 +1,244 @@
+"""The canvas's API: one passthrough to the view model, one verdict from the validator.
+
+Phase 3, slice 2 (ROADMAP.md). `graph.py` is the view model and `validation.py` is the
+arbiter, so the server between them must add nothing: the graph endpoint returns exactly
+`graph.build_graph()`, and the link endpoint returns exactly `port_link_ok()` asked with
+the rig's resolved settings. Both are proven here without a browser and without `httpx` -
+the ASGI app is called directly.
+
+Run from the repository root:
+
+    python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import asyncio
+import io
+import json
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+import graph
+import viewer
+from validation import (
+    load_device_classes,
+    load_inventory,
+    load_setup,
+    port_link_ok,
+    resolved_settings,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def call(app, method: str, path: str, payload: dict | None = None) -> tuple[int, object]:
+    """Drive the ASGI app once. No test client, so no extra dependency.
+
+    JSON responses come back parsed; the built canvas comes back as text, because a page
+    fetched from `/` is HTML, not JSON.
+    """
+    body = b"" if payload is None else json.dumps(payload).encode("utf-8")
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": method,
+        "scheme": "http",
+        "path": path,
+        "raw_path": path.encode("utf-8"),
+        "query_string": b"",
+        "root_path": "",
+        "headers": [
+            (b"host", b"testserver"),
+            (b"content-type", b"application/json"),
+            (b"content-length", str(len(body)).encode("ascii")),
+        ],
+        "client": ("127.0.0.1", 1234),
+        "server": ("testserver", 80),
+    }
+    messages: list[dict] = []
+
+    async def receive() -> dict:
+        return {"type": "http.request", "body": body, "more_body": False}
+
+    async def send(message: dict) -> None:
+        messages.append(message)
+
+    asyncio.run(app(scope, receive, send))
+    status = next(m["status"] for m in messages if m["type"] == "http.response.start")
+    raw = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+    text = raw.decode("utf-8", "replace")
+    try:
+        return status, json.loads(text) if text else None
+    except json.JSONDecodeError:
+        return status, text
+
+
+class CatalogueTests(unittest.TestCase):
+    def test_the_catalogue_lists_runnable_rigs_and_marks_the_active_one(self):
+        catalogue = viewer.setup_catalogue(ROOT)
+        ids = [row["setup_id"] for row in catalogue["setups"]]
+        self.assertEqual(ids, sorted(ids), "the list is stable, so the UI's select does not jump")
+        self.assertNotIn("example_desk", ids, "underscore templates are formatting references, never rigs")
+        self.assertIn("fsh_live", ids)
+        self.assertEqual(catalogue["active_setup"], "current_studio")
+        self.assertEqual(
+            [row["setup_id"] for row in catalogue["setups"] if row["active"]],
+            ["current_studio"],
+            "exactly one rig is active; the flag comes from inventory.yaml",
+        )
+
+
+class GraphEndpointTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = viewer.create_app(ROOT)
+
+    def test_the_graph_endpoint_is_a_pure_passthrough(self):
+        status, payload = call(self.app, "GET", "/api/setups/fsh_live/graph")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, graph.build_graph("fsh_live", root=ROOT), "the server adds nothing")
+
+    def test_an_unknown_rig_is_404_not_an_empty_graph(self):
+        status, payload = call(self.app, "GET", "/api/setups/no_such_rig/graph")
+        self.assertEqual(status, 404)
+        self.assertIn("error", payload)
+
+    def test_health_says_whether_the_canvas_was_built(self):
+        status, payload = call(self.app, "GET", "/api/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(set(payload), {"ok", "canvas_built", "setups"})
+        self.assertEqual(payload["setups"], len(viewer.setup_catalogue(ROOT)["setups"]))
+
+
+
+class LinkEndpointTests(unittest.TestCase):
+    """Slice 2b: drag a cable, get the validator's verdict, write nothing."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = viewer.create_app(ROOT)
+        cls.before = sorted(path.name for path in ROOT.iterdir())
+
+    def test_a_legal_pair_is_legal(self):
+        status, payload = call(
+            self.app,
+            "POST",
+            "/api/link-ok",
+            {
+                "setup_id": "fsh_live",
+                "from": "drehbank_1.midi_out_thru_merge",
+                "to": "h4midi_1.din_in_2",
+                "cable": "5-pin DIN",
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ok"])
+        self.assertIn("MIDI_POLARITY_AGNOSTIC", [finding["code"] for finding in payload["findings"]])
+
+    def test_an_out_to_out_pair_is_a_verdict_not_a_crash(self):
+        status, payload = call(
+            self.app,
+            "POST",
+            "/api/link-ok",
+            {"setup_id": "fsh_live", "from": "samples_1.main_out_l", "to": "l6max_1.aux_send_1"},
+        )
+        self.assertEqual(status, 200, "a bad cable is data, not an HTTP error")
+        self.assertFalse(payload["ok"])
+        self.assertEqual(payload["severity"], "error")
+        self.assertIn("DIRECTION_INVALID", [finding["code"] for finding in payload["findings"]])
+
+    def test_the_verdict_is_the_validators_own_asked_with_the_rigs_settings(self):
+        setup, _ = load_setup("fsh_live", ROOT)
+        devices, _ = load_device_classes(ROOT)
+        inventory, _ = load_inventory(ROOT)
+        units = {unit.unit_id: unit for unit in inventory.units}
+        participants = {participant.unit_id: participant for participant in setup.participants}
+        cable = "MIDI Type A adapter"
+        sender = devices[units["samples_1"].device_id]
+        receiver = devices[units["nord_modular_rack_1"].device_id]
+        expected = port_link_ok(
+            sender,
+            "midi_out_thru",
+            receiver,
+            "midi_in",
+            cable=cable,
+            settings_a=resolved_settings(sender, participants["samples_1"]),
+            settings_b=resolved_settings(receiver, participants["nord_modular_rack_1"]),
+        )
+        status, payload = call(
+            self.app,
+            "POST",
+            "/api/link-ok",
+            {
+                "setup_id": "fsh_live",
+                "from": "samples_1.midi_out_thru",
+                "to": "nord_modular_rack_1.midi_in",
+                "cable": cable,
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["ok"], expected.ok)
+        self.assertEqual([finding["code"] for finding in payload["findings"]], expected.codes)
+        self.assertEqual(payload["severity"], expected.severity)
+
+    def test_a_unit_that_is_not_a_participant_is_404(self):
+        status, payload = call(
+            self.app,
+            "POST",
+            "/api/link-ok",
+            {"setup_id": "fsh_live", "from": "ur824_1.input_1", "to": "l6max_1.input_1"},
+        )
+        self.assertEqual(status, 404)
+        self.assertIn("ur824_1", payload["error"])
+
+    def test_a_malformed_endpoint_and_a_missing_body_are_400(self):
+        status, payload = call(
+            self.app, "POST", "/api/link-ok", {"setup_id": "fsh_live", "from": "no_dot", "to": "l6max_1.input_1"}
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("error", payload)
+        status, _payload = call(self.app, "POST", "/api/link-ok", {"setup_id": "fsh_live"})
+        self.assertEqual(status, 400)
+
+    def test_asking_about_a_cable_never_writes(self):
+        call(
+            self.app,
+            "POST",
+            "/api/link-ok",
+            {"setup_id": "fsh_live", "from": "samples_1.main_out_l", "to": "octatrack_1.input_c"},
+        )
+        self.assertEqual(sorted(path.name for path in ROOT.iterdir()), self.before)
+
+
+class AppShapeTests(unittest.TestCase):
+    def test_the_api_layer_declares_the_routes_the_canvas_calls(self):
+        paths = {getattr(route, "path", None) for route in viewer.create_app(ROOT, api_only=True).routes}
+        for expected in ("/api/health", "/api/setups", "/api/setups/{setup_id}/graph", "/api/link-ok"):
+            with self.subTest(path=expected):
+                self.assertIn(expected, paths)
+        self.assertNotIn("/", paths, "--api-only serves no canvas, which is what the Vite dev proxy wants")
+
+    def test_a_missing_build_is_explained_not_a_stack_trace(self):
+        status, body = call(viewer.create_app(ROOT), "GET", "/")
+        built = (ROOT / "web" / "dist" / "index.html").is_file()
+        if built:
+            self.assertEqual(status, 200, "the built canvas is served from web/dist")
+            self.assertIn('id="root"', body, "the page is the SPA, not a JSON error")
+        else:
+            self.assertEqual(status, 503)
+            self.assertIn("npm", body["hint"])
+
+    def test_the_cli_check_names_every_rig_without_starting_a_server(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(viewer.main(["--check"]), 0)
+        text = out.getvalue()
+        self.assertIn("fsh_live", text)
+        self.assertIn("viewer:", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

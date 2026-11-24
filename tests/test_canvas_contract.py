@@ -1,0 +1,97 @@
+"""The drawing layer must stay dumb: it renders the view model and judges nothing.
+
+`graph.py` already decides what exists and `validation.py` already decides what is legal,
+so a renderer that knew a finding code could invent a verdict the arbiter never gave.
+These tests are the mechanical version of that rule: the frontend contains no finding
+code, branches on severity in exactly one file, keeps colour in CSS, and only ever calls
+the endpoints `viewer.py` serves.
+
+Run from the repository root:
+
+    python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+SRC = WEB / "src"
+
+#: A finding code as validation.py spells it: upper case, at least one underscore.
+CODE = re.compile(r'"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"')
+
+
+def missing() -> list[str]:
+    """Everything the canvas is built from, so a half-deleted frontend fails loudly."""
+    required = ["package.json", "index.html", "vite.config.js"]
+    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "severity.js")]
+    return [path for path in required if not (WEB / path).is_file()]
+
+
+def sources() -> dict[str, str]:
+    return {
+        path.relative_to(SRC).as_posix(): path.read_text(encoding="utf-8")
+        for path in sorted(SRC.rglob("*"))
+        if path.suffix in (".js", ".jsx")
+    }
+
+
+class CanvasContractTests(unittest.TestCase):
+    def test_the_canvas_exists(self):
+        self.assertEqual(missing(), [], "the frontend is missing files the contract names")
+
+    def test_the_canvas_knows_no_finding_code(self):
+        """If the UI cannot name a code, it cannot paint one the validator did not report."""
+        validation = (ROOT / "validation.py").read_text(encoding="utf-8")
+        codes = {match.group(1) for match in CODE.finditer(validation)}
+        self.assertIn("CHANNEL_SHARED", codes, "the extractor must find the codes it is meant to forbid")
+        self.assertIn("UNIT_UNOWNED", codes)
+        for name, text in sources().items():
+            for code in sorted(codes):
+                with self.subTest(file=name, code=code):
+                    self.assertNotIn(code, text, f"{name} names finding {code}; the renderer may not judge")
+
+    def test_severity_is_branched_on_in_one_place_only(self):
+        severity_file = sources().get("severity.js", "")
+        self.assertIn("error", severity_file)
+        self.assertIn("warning", severity_file)
+        self.assertIn("info", severity_file)
+        for name, text in sources().items():
+            if name == "severity.js":
+                continue
+            for comparison in ("severity ===", "severity ==", "severity==="):
+                with self.subTest(file=name):
+                    self.assertNotIn(comparison, text, f"{name} branches on severity; only severity.js may map it")
+
+    def test_colour_lives_in_css_not_in_code(self):
+        for name, text in sources().items():
+            with self.subTest(file=name):
+                self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,8}\b", text), f"{name} hard-codes a colour")
+
+    def test_the_canvas_calls_only_the_endpoints_the_viewer_serves(self):
+        viewer = (ROOT / "viewer.py").read_text(encoding="utf-8")
+        everything = "\n".join(sources().values())
+        for endpoint in ("/api/setups", "/graph", "/api/link-ok"):
+            with self.subTest(endpoint=endpoint):
+                self.assertIn(endpoint, everything, f"the canvas never calls {endpoint}")
+        self.assertIn("/api/link-ok", viewer)
+        for verb in ("PUT", "PATCH", "DELETE"):
+            with self.subTest(verb=verb):
+                self.assertNotIn(f'method: "{verb}"', everything, "slice 2 never writes a rig")
+
+    def test_the_toolchain_is_pinned_for_this_machine(self):
+        """Vite 6+ refuses Node 21, which is what this box runs - pin 5 until Node 22."""
+        package = json.loads((WEB / "package.json").read_text(encoding="utf-8"))
+        self.assertTrue(package["private"], "the canvas is an app, never a published package")
+        self.assertIn("@xyflow/react", package["dependencies"])
+        self.assertRegex(package["devDependencies"]["vite"], r"^\^?5\.")
+        self.assertGreaterEqual(len(package.get("engines", {}).get("node", "")), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

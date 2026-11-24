@@ -2,6 +2,10 @@
 /pdfs_to_process
 __pycache__/
 *.pyc
+# Node dependencies, installed; never committed.
+/web/node_modules
+# The built canvas: derived from web/src, served by viewer.py - rebuild it instead.
+/web/dist
 # Generated session checkpoint: derived from PROJECT_STATE.md, never committed.
 /docs/HANDOFF.md
 # Generated build sheets: a real rig's sheet is derived (python runbook.py --setup <id>).

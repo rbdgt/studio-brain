@@ -25,7 +25,7 @@ from typing import Any, Optional
 
 import cablebox
 from runbook import Names
-from schema import SetupConfiguration
+from schema import DeviceDefinition, SetupConfiguration
 from validation import (
     Finding,
     Report,
@@ -38,15 +38,20 @@ from validation import (
 )
 
 ROOT = Path(__file__).resolve().parent
-COLUMN_X = 420
-ROW_Y = 220
+COLUMN_X = 460  # column pitch: a card plus the space a cable needs between two columns
+COLUMN_GAP = 40  # vertical gap between two cards in the same column
+CARD_WIDTH = 300
+CARD_HEIGHT_MIN = 96  # a unit whose class is missing still gets a card
+CARD_HEADER = 44  # unit label, role and badges
+CARD_PADDING = 12  # top and bottom padding, in total
+SOCKET_ROW = 22  # one port label row, matching the stylesheet
 
 
 class GraphError(Exception):
     """The rig cannot be rendered: missing setup, or a layer that will not load."""
 
 
-def _finding(finding: Finding) -> dict[str, Any]:
+def finding_dict(finding: Finding) -> dict[str, Any]:
     """Findings stay machine-addressable: a canvas paints by unit / connection id."""
     return {
         "severity": finding.severity,
@@ -56,6 +61,26 @@ def _finding(finding: Finding) -> dict[str, Any]:
         "connection_id": finding.connection_id,
         "setting": finding.setting,
     }
+
+
+def socket_rows(device: Optional[DeviceDefinition]) -> int:
+    """How many label rows a card needs: inputs on the left, outputs on the right.
+
+    A `bidir` or `passive_thru` jack is drawable from both sides, so it occupies a row in
+    each column; the card is as tall as its longer column.
+    """
+    if device is None:
+        return 0
+    left = sum(1 for port in device.ports if port.dir in ("in", "bidir", "passive_thru"))
+    right = sum(1 for port in device.ports if port.dir in ("out", "bidir", "passive_thru"))
+    return max(left, right)
+
+
+def card_height(device: Optional[DeviceDefinition]) -> int:
+    """The height a renderer must reserve, so the auto-layout can never stack two cards."""
+    if device is None:
+        return CARD_HEIGHT_MIN
+    return max(CARD_HEIGHT_MIN, CARD_PADDING + CARD_HEADER + socket_rows(device) * SOCKET_ROW)
 
 
 def _bucket(report: Report) -> tuple[dict[str, list[dict]], dict[str, list[dict]], list[dict]]:
@@ -69,7 +94,7 @@ def _bucket(report: Report) -> tuple[dict[str, list[dict]], dict[str, list[dict]
     rig: list[dict] = []
     for group in (report.errors, report.warnings, report.info):
         for finding in group:
-            entry = _finding(finding)
+            entry = finding_dict(finding)
             if finding.connection_id:
                 on_edges.setdefault(finding.connection_id, []).append(entry)
             elif finding.unit_id:
@@ -79,12 +104,18 @@ def _bucket(report: Report) -> tuple[dict[str, list[dict]], dict[str, list[dict]
     return on_edges, on_nodes, rig
 
 
-def _positions(setup: SetupConfiguration) -> dict[str, dict[str, int]]:
+def _positions(
+    setup: SetupConfiguration, devices: dict[str, DeviceDefinition], units: dict[str, Any]
+) -> dict[str, dict[str, int]]:
     """Deterministic auto-layout: sources left, sinks right, everything else in between.
 
     Nothing is stored. The rule is deliberately dull: a unit that only sends is a source,
     a unit that only receives is a sink, and a unit that does both (or neither) sits in the
     middle column; rows follow `unit_id` order.
+
+    A column is stacked, not gridded: each card claims its estimated height plus
+    `COLUMN_GAP`, so a machine with many sockets (the L6max has 21) can never collide
+    with the one below it.
     """
     outgoing = {participant.unit_id: 0 for participant in setup.participants}
     incoming = {participant.unit_id: 0 for participant in setup.participants}
@@ -107,8 +138,12 @@ def _positions(setup: SetupConfiguration) -> dict[str, dict[str, int]]:
 
     positions: dict[str, dict[str, int]] = {}
     for column, unit_ids in columns.items():
-        for row, unit_id in enumerate(unit_ids):
-            positions[unit_id] = {"x": column * COLUMN_X, "y": row * ROW_Y}
+        cursor = 0
+        for unit_id in unit_ids:
+            unit = units.get(unit_id)
+            device = devices.get(unit.device_id) if unit is not None else None
+            positions[unit_id] = {"x": column * COLUMN_X, "y": cursor}
+            cursor += card_height(device) + COLUMN_GAP
     return positions
 
 
@@ -123,7 +158,7 @@ def build_graph(ref: str, root: Path = ROOT) -> dict[str, Any]:
 
     units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
     names = Names(setup, units, devices)
-    positions = _positions(setup)
+    positions = _positions(setup, devices, units)
     edge_findings, node_findings, rig_findings = _bucket(report)
     box = cablebox.load()
 
@@ -163,6 +198,7 @@ def build_graph(ref: str, root: Path = ROOT) -> dict[str, Any]:
                 "ports": ports,
                 "findings": node_findings.get(participant.unit_id, []),
                 "layout": positions.get(participant.unit_id, {"x": 0, "y": 0}),
+                "size": {"width": CARD_WIDTH, "height": card_height(device)},
             }
         )
 
