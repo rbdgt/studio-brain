@@ -40,6 +40,26 @@ from handoff import (
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
+@contextlib.contextmanager
+def stale_root():
+    """A throwaway root whose checkpoint is older than the state it summarises."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for name in ("devices", "setups", "docs"):
+            (root / name).mkdir()
+        state = root / "PROJECT_STATE.md"
+        state.write_text(
+            "## 7. Known issues\n\n1. **OPEN 2026-11-01 - a thread.** x\n\n"
+            "## 9. How to continue\n\n**Next step:** do the thing.\n",
+            encoding="utf-8",
+        )
+        checkpoint = root / "docs" / "HANDOFF.md"
+        checkpoint.write_text("# old\n", encoding="utf-8")
+        stamp = state.stat().st_mtime
+        os.utime(checkpoint, (stamp - 60, stamp - 60))
+        yield root, state, checkpoint
+
 ISSUES = textwrap.dedent(
     """\
     1. **DONE 2026-11-01 - shipped.** details follow
@@ -209,6 +229,29 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main(["--no-tests"]), 0)
         self.assertTrue(buffer.getvalue().startswith("# Resume: Studio-Brain"))
 
+    def test_a_regenerated_checkpoint_does_not_call_itself_stale(self):
+        """A write the tree needed must not describe itself with the pre-write verdict."""
+        with stale_root() as (root, state, checkpoint):
+            for fmt in ("md", "brief"):
+                stamp = state.stat().st_mtime
+                os.utime(checkpoint, (stamp - 60, stamp - 60))
+                code = main(
+                    ["--format", fmt, "--no-tests", "--root", str(root), "--out", str(checkpoint)]
+                )
+                self.assertEqual(code, 0)
+                text = checkpoint.read_text(encoding="utf-8")
+                self.assertNotIn("STALE", text, f"{fmt}: a file it just wrote calls itself stale")
+                self.assertIn("fresh - written", text)
+                self.assertEqual(check(root)[0], 0, f"{fmt}: the document and --check disagree")
+
+    def test_a_stdout_brief_still_reports_a_stale_checkpoint(self):
+        """The override is for the document being written, not for the terminal."""
+        with stale_root() as (root, _state, _checkpoint):
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                self.assertEqual(main(["--no-tests", "--root", str(root)]), 0)
+            self.assertIn("STALE", buffer.getvalue())
+
 
 class ProtocolTests(unittest.TestCase):
     def test_the_brief_and_the_rules_state_the_same_ladder(self):
@@ -323,10 +366,6 @@ class CheckpointTests(unittest.TestCase):
     def test_coverage_and_prices_degrade_honestly_in_an_empty_root(self):
         self.assertIn("unavailable", handoff._coverage_brief(self.root))
         self.assertIn("catalogue: none", handoff._prices_brief(self.root, {}))
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 if __name__ == "__main__":

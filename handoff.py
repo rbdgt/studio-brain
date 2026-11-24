@@ -9,7 +9,10 @@ git - and prints two things:
     md     a full checkpoint document for the next session
 
 Nothing is inferred and nothing is invented: every line is a fact parsed out of
-a file or a command. The only file written is the one you name with `--out`.
+a file or a command. The only file written is the one you name with `--out`, and
+the one line that describes that write is still a fact - a checkpoint written by
+this run states that it was written (`fresh - written <time>`), while the file
+already on disk is what `--check` judges.
 
 Usage:
     python handoff.py                                  # brief on stdout
@@ -200,6 +203,19 @@ def _checkpoint_brief(root: Path) -> str:
     if fresh:
         return f"fresh (HEAD {head})"
     return f"STALE - {reason}"
+
+
+def written_checkpoint_line(book: "Handoff") -> str:
+    """The freshness line for the checkpoint *this run writes*.
+
+    `collect()` asks `checkpoint_state()` about the file on disk, which is the
+    right answer for a brief printed to a terminal and the wrong one inside a
+    document that is about to be written: a regeneration that was actually
+    needed would describe itself as STALE and contradict `--check` a second
+    later. Writing the file is what makes this line true; `--check` stays the
+    arbiter of what is on disk.
+    """
+    return f"fresh - written {book.generated} (HEAD {book.commit or '(unknown)'})"
 
 
 def _coverage_brief(root: Path) -> str:
@@ -593,6 +609,10 @@ def main(argv: Optional[list[str]] = None) -> int:
         return code
 
     book = collect(root=args.root, run_tests=not args.no_tests)
+    if args.out is not None:
+        # The line belongs to the document this run writes, not to the one on disk:
+        # otherwise a regeneration that was actually needed stamps itself STALE.
+        book.checkpoint = written_checkpoint_line(book)
     text = render_brief(book) if args.format == "brief" else render_markdown(book)
     if args.out is None:
         print(text)

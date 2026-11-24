@@ -277,6 +277,10 @@ more lines answer "where are we" without opening a file: **Checkpoint** (is `doc
 (`coverage.build_ledger` + `next_row`: done/total, next item, owned rows with no class - "unavailable" on a clone
 without the gitignored collection sheet) and **Prices** (catalogue classes/offers and oldest check, plus stale or
 unsourced class estimates).
+A checkpoint written with `--out` states in its own header that this run wrote it (`Checkpoint file: fresh - written
+<time> (HEAD ...)`), because repeating the pre-write verdict would stamp a regeneration that was actually needed as
+STALE and contradict `--check` a second later. A brief printed to a terminal still reports the file on disk, and
+`--check` remains the arbiter of what is on disk.
 `docs/HANDOFF.md` is derived - edit `PROJECT_STATE.md`, then regenerate. The ladder (50% = check fit, 70% = write
 the checkpoint, 85% = stop coding) lives in `.clinerules` rule 8 and in `handoff.PROTOCOL`, and a test keeps the
 two in step.
