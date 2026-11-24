@@ -318,16 +318,19 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
 - **Two processes while developing:** `python viewer.py --api-only` (API on 8765) and
   `npm --prefix web run dev` (Vite on 5173, proxying `/api`). No CORS, one origin in production.
 - **`viewer.py` is a passthrough.** `/api/setups/<id>/graph` returns exactly `graph.build_graph()`;
-  `/api/link-ok` returns exactly `port_link_ok()` asked with the rig's resolved settings. It writes nothing, so the
-  canvas can never become a second source of truth. `tests/test_viewer.py` proves both by comparing the payload with
-  the function it wraps.
+  `/api/link-ok` returns exactly `port_link_ok()` asked with the rig's resolved settings. The only write is the layout
+  (below), so the canvas can never become a second source of truth. `tests/test_viewer.py` proves both reads by
+  comparing the payload with the function it wraps.
 - **The drawing layer judges nothing.** `tests/test_canvas_contract.py` fails if `web/src` names a finding code,
   branches on severity outside `severity.js`, or hard-codes a colour - so a finding can only appear because the view
-  model already put it there.
-- **Nothing is saved.** Node positions are the deterministic auto-layout from `graph.py`; dragging a machine
-  rearranges the view for that session only. Persisting positions (`layout:` on the setup, ignored by the validator)
-  is phase 4. Dragging a socket onto another socket asks the validator and draws a preview edge - it never adds a
-  connection.
+  model already put it there. It also fails if the canvas writes anything but positions.
+- **Only positions are saved.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every node's position;
+  `viewer.write_layout()` builds `schema.SetupLayout` and writes `setups/<setup_id>.layout.yaml`, so the hand-curated
+  rig file is never opened. `graph.py` overlays a stored position on the derived layout, and ignores an unknown unit id,
+  an unreadable file or another rig's file - positions can therefore never break a render. `validation.py`,
+  `runbook.py` and the MCP tools do not read the file at all (`tests/test_canvas_layout.py` asserts the report and the
+  sheet are byte-identical with a layout present). Dragging a socket onto another socket still only asks the validator
+  and paints a preview; writing connections and settings is slice 1b, through the same schema model.
 - **The frontend is not part of the Python green bar.** `web/dist` is gitignored and generated; a change to
   `web/src` is verified by `npm run build` plus the contract test, never by hand-editing the build output.
 

@@ -1,0 +1,146 @@
+"""The stored canvas layout: positions beside the rig, and nowhere else.
+
+Phase 4, slice 1 (ROADMAP.md). A position is presentation, so the rules are narrow and
+mechanical: the document is built through `schema.py` (never a hand-assembled dict), a
+stored position wins over the derived one, an id the rig does not have is ignored, and
+neither `validation.py` nor `runbook.py` may be able to tell that a layout file exists.
+
+Not to be confused with `tests/test_layout.py`, which is the repository's file-geography
+contract; this module is about the canvas.
+
+Run from the repository root:
+
+    python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+import graph
+import runbook
+from schema import SetupLayout, export_schemas
+from validation import validate_setup
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def rig_root(directory: str) -> Path:
+    """A throwaway repository root holding one real rig, so a write cannot touch the checkout."""
+    root = Path(directory)
+    (root / "setups").mkdir()
+    (root / "devices").mkdir()
+    shutil.copy(ROOT / "inventory.yaml", root / "inventory.yaml")
+    shutil.copy(ROOT / "setups" / "fsh_live.yaml", root / "setups" / "fsh_live.yaml")
+    for path in (ROOT / "devices").glob("*.yaml"):
+        shutil.copy(path, root / "devices" / path.name)
+    return root
+
+
+def write_layout(root: Path, positions: dict) -> Path:
+    document = graph.layout_document("fsh_live", positions)
+    path = graph.layout_path("fsh_live", root)
+    path.write_text(graph.render_layout_yaml(document), encoding="utf-8")
+    return path
+
+
+class LayoutDocumentTests(unittest.TestCase):
+    def test_the_document_round_trips_through_the_schema(self):
+        document = graph.layout_document("fsh_live", {"octatrack_1": {"x": 10, "y": -20}})
+        text = graph.render_layout_yaml(document)
+        self.assertTrue(text.startswith(graph.LAYOUT_SCHEMA_COMMENT + "\n"), "line 1 points at the schema")
+        self.assertEqual(yaml.safe_load(text), document)
+        self.assertEqual(SetupLayout.model_validate(yaml.safe_load(text)).positions["octatrack_1"].x, 10.0)
+
+    def test_the_schema_comment_names_a_schema_that_is_generated(self):
+        self.assertEqual(
+            graph.LAYOUT_SCHEMA_COMMENT,
+            "# yaml-language-server: $schema=../schemas/setup_layout.schema.json",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            names = sorted(path.name for path in export_schemas(Path(tmp)))
+        self.assertIn("setup_layout.schema.json", names)
+
+    def test_a_dotted_key_is_refused_because_a_port_has_no_position(self):
+        with self.assertRaises(graph.GraphError):
+            graph.layout_document("fsh_live", {"octatrack_1.midi_out": {"x": 1, "y": 2}})
+
+    def test_a_position_off_the_canvas_is_refused(self):
+        with self.assertRaises(graph.GraphError):
+            graph.layout_document("fsh_live", {"octatrack_1": {"x": 10**9, "y": 0}})
+
+    def test_the_renderer_refuses_what_the_schema_rejects(self):
+        with self.assertRaises(ValueError):
+            graph.render_layout_yaml({"setup_id": "fsh_live", "positions": {"a.b": {"x": 1, "y": 2}}})
+
+
+class StoredLayoutTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _positions(self) -> dict:
+        model = graph.build_graph("fsh_live", root=self.root)
+        return {node["unit_id"]: node["layout"] for node in model["nodes"]}
+
+    def test_without_a_layout_file_the_derived_layout_is_used(self):
+        self.assertIsNone(graph.load_layout("fsh_live", self.root))
+        self.assertTrue(self._positions(), "the rig still draws")
+
+    def test_a_stored_position_wins_and_the_rest_stay_derived(self):
+        auto = self._positions()
+        write_layout(self.root, {"octatrack_1": {"x": 1234, "y": 567}})
+        moved = self._positions()
+        self.assertEqual(moved["octatrack_1"], {"x": 1234.0, "y": 567.0})
+        for unit_id, spot in auto.items():
+            if unit_id != "octatrack_1":
+                with self.subTest(unit=unit_id):
+                    self.assertEqual(moved[unit_id], spot, "an unmoved machine keeps its derived position")
+
+    def test_an_unknown_unit_id_is_ignored_not_an_error(self):
+        document = graph.layout_document("fsh_live", {"octatrack_1": {"x": 1, "y": 2}})
+        document["positions"]["ghost_1"] = {"x": 9, "y": 9}
+        graph.layout_path("fsh_live", self.root).write_text(
+            graph.render_layout_yaml(document), encoding="utf-8"
+        )
+        model = graph.build_graph("fsh_live", root=self.root)
+        self.assertNotIn("ghost_1", [node["unit_id"] for node in model["nodes"]])
+        self.assertEqual(
+            next(node for node in model["nodes"] if node["unit_id"] == "octatrack_1")["layout"],
+            {"x": 1.0, "y": 2.0},
+        )
+
+    def test_an_unreadable_layout_file_falls_back_to_the_derived_layout(self):
+        auto = self._positions()
+        graph.layout_path("fsh_live", self.root).write_text("positions: [oops\n", encoding="utf-8")
+        self.assertEqual(self._positions(), auto)
+
+    def test_a_layout_belonging_to_another_rig_is_ignored(self):
+        auto = self._positions()
+        document = graph.layout_document("fsh_live_2", {"octatrack_1": {"x": 1, "y": 2}})
+        graph.layout_path("fsh_live", self.root).write_text(
+            graph.render_layout_yaml(document), encoding="utf-8"
+        )
+        self.assertEqual(self._positions(), auto)
+
+    def test_the_validator_and_the_sheet_cannot_tell_a_layout_exists(self):
+        before_report = validate_setup("fsh_live", root=self.root).to_dict()
+        before_sheet = runbook.render_markdown(runbook.build_runbook("fsh_live", root=self.root))
+        write_layout(self.root, {"octatrack_1": {"x": 40, "y": 40}, "l6max_1": {"x": 900, "y": 10}})
+        self.assertEqual(validate_setup("fsh_live", root=self.root).to_dict(), before_report)
+        self.assertEqual(
+            runbook.render_markdown(runbook.build_runbook("fsh_live", root=self.root)), before_sheet
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
+

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from typing import Literal, Optional, Union
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # Shared option lists (used by both Pydantic validation and Streamlit dropdowns)
 CATEGORIES = [
@@ -856,6 +856,42 @@ class SetupConfiguration(FlexModel):
                 raise ValueError(f"{self.setup_id}: timebase.master {master!r} is not a participant (or 'external')")
         return self
 
+class NodePosition(FlexModel):
+    """Where the canvas draws one machine. Presentation, never rig data."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    x: float = Field(..., ge=-100000, le=100000, description="Canvas x in pixels")
+    y: float = Field(..., ge=-100000, le=100000, description="Canvas y in pixels")
+
+
+class SetupLayout(FlexModel):
+    """`setups/<setup_id>.layout.yaml` - where one rig's machines sit on the canvas.
+
+    Beside the setup, never inside it: a position is presentation, and rewriting a
+    hand-curated rig file to move a box would churn it. `graph.py` is the only reader;
+    `validation.py`, `runbook.py` and the MCP tools never see this file.
+    """
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    schema_version: str = "1.0"
+    setup_id: str = Field(..., description="The rig these positions belong to")
+    positions: dict[str, NodePosition] = Field(
+        default_factory=dict,
+        description="unit_id -> position. An id the rig does not have is ignored by the canvas.",
+    )
+
+    @field_validator("positions")
+    @classmethod
+    def _unit_keys(cls, value: dict[str, NodePosition]) -> dict[str, NodePosition]:
+        """Keys are unit ids: a dotted key is a port, which has no position of its own."""
+        for key in value:
+            if not key.strip() or "." in key:
+                raise ValueError(f"positions are keyed by unit_id, not {key!r}")
+        return value
+
+
 # ------------------------------------------------------------------ the cablebox
 
 
@@ -968,11 +1004,15 @@ def export_json_schema(output_path: Path = SCHEMA_DIR / "device.schema.json") ->
 
 
 def export_schemas(directory: Path = SCHEMA_DIR) -> list[Path]:
-    """Writes every schema so editors can validate each YAML: three layers plus the cablebox."""
+    """Writes every schema so editors can validate each YAML.
+
+    Three layers, the cablebox, and the canvas layout (presentation, not a layer).
+    """
     return [
         _write_schema(DeviceDefinition, directory / "device.schema.json"),
         _write_schema(Inventory, directory / "inventory.schema.json"),
         _write_schema(SetupConfiguration, directory / "setup.schema.json"),
+        _write_schema(SetupLayout, directory / "setup_layout.schema.json"),
         _write_schema(Cablebox, directory / "cablebox.schema.json"),
     ]
 

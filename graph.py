@@ -8,9 +8,12 @@ than a second brain - the view the CLI prints is exactly the view a UI draws.
     python graph.py --setup fsh_live --json     # the whole view model
     python graph.py --setup fsh_live --check    # one summary line; exit 1 only when it cannot build
 
-Layout is derived, never stored: columns come from the connection graph (sources ->
-middle -> sinks) and rows from `unit_id` order, so the same rig always draws the same way.
-Persisted positions stay a phase-4 decision (`layout:` on a setup).
+Layout is derived unless the rig has a stored layout beside it: columns come from the
+connection graph (sources -> middle -> sinks) and rows from `unit_id` order, so the same
+rig always draws the same way. `setups/<setup_id>.layout.yaml` holds the positions a human
+dragged, and it is read here and nowhere else - `validation.py` and `runbook.py` never see
+it, because where a card sits is presentation, not spec. A missing or unreadable layout
+file is not a fault: the derived layout is always available.
 
 The arbiter is still `validation.py`; `--check` reports what the rig looks like, not whether
 it is legal - a rig with errors still renders, with the errors painted on it.
@@ -24,8 +27,9 @@ from pathlib import Path
 from typing import Any, Optional
 
 import cablebox
+import yaml
 from runbook import Names
-from schema import DeviceDefinition, SetupConfiguration
+from schema import DeviceDefinition, SetupConfiguration, SetupLayout
 from validation import (
     Finding,
     Report,
@@ -45,6 +49,10 @@ CARD_HEIGHT_MIN = 96  # a unit whose class is missing still gets a card
 CARD_HEADER = 44  # unit label, role and badges
 CARD_PADDING = 12  # top and bottom padding, in total
 SOCKET_ROW = 22  # one port label row, matching the stylesheet
+
+#: The stored layout: a sibling file, never a block inside the setup.
+LAYOUT_SUFFIX = ".layout.yaml"
+LAYOUT_SCHEMA_COMMENT = "# yaml-language-server: $schema=../schemas/setup_layout.schema.json"
 
 
 class GraphError(Exception):
@@ -147,6 +155,60 @@ def _positions(
     return positions
 
 
+def layout_path(setup_id: str, root: Path = ROOT) -> Path:
+    """`setups/<setup_id>.layout.yaml`: beside the rig, never inside it."""
+    return root / "setups" / f"{setup_id}{LAYOUT_SUFFIX}"
+
+
+def load_layout(setup_id: str, root: Path = ROOT) -> Optional[SetupLayout]:
+    """The stored positions, or `None` when there are none to use.
+
+    A layout is presentation, so nothing here may stop a rig from being drawn: a missing
+    file, unreadable YAML, a schema violation or a file that belongs to another rig all
+    mean the same thing - fall back to the derived layout.
+    """
+    path = layout_path(setup_id, root)
+    if not path.is_file():
+        return None
+    try:
+        layout = SetupLayout.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")) or {})
+    except (OSError, yaml.YAMLError, ValueError):
+        return None
+    return layout if layout.setup_id == setup_id else None
+
+
+def _apply_layout(
+    positions: dict[str, dict[str, Any]], layout: Optional[SetupLayout]
+) -> dict[str, dict[str, Any]]:
+    """Stored positions win; ids the rig does not have are ignored, not errors.
+
+    A machine the layout has never seen keeps its derived position, so adding a unit to a
+    rig cannot push the others around and cannot make the canvas fail.
+    """
+    if layout is None:
+        return positions
+    merged = dict(positions)
+    for unit_id, spot in layout.positions.items():
+        if unit_id in merged:
+            merged[unit_id] = {"x": spot.x, "y": spot.y}
+    return merged
+
+
+def layout_document(setup_id: str, positions: dict[str, Any]) -> dict[str, Any]:
+    """The document to write, built through the schema model - never a hand-assembled dict."""
+    try:
+        model = SetupLayout(setup_id=setup_id, positions=positions)
+    except ValueError as problem:  # pydantic's ValidationError is a ValueError
+        raise GraphError(f"{setup_id}: the layout was rejected by the schema - {problem}") from problem
+    return model.model_dump(exclude_none=True)
+
+
+def render_layout_yaml(document: dict[str, Any]) -> str:
+    """Same shape as `builder.render_device_yaml`: the schema pointer, then a stable dump."""
+    SetupLayout.model_validate(document)  # never write what the schema would not accept
+    return LAYOUT_SCHEMA_COMMENT + "\n" + yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
+
+
 def build_graph(ref: str, root: Path = ROOT) -> dict[str, Any]:
     """One rig as a renderable graph. Read-only: nothing is written, nothing is judged here."""
     setup, problem = load_setup(ref, root)
@@ -158,7 +220,7 @@ def build_graph(ref: str, root: Path = ROOT) -> dict[str, Any]:
 
     units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
     names = Names(setup, units, devices)
-    positions = _positions(setup, devices, units)
+    positions = _apply_layout(_positions(setup, devices, units), load_layout(setup.setup_id, root))
     edge_findings, node_findings, rig_findings = _bucket(report)
     box = cablebox.load()
 

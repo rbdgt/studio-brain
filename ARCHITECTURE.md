@@ -140,6 +140,7 @@ Rules:
 - **`connections` are port-to-port and cable-aware.** Endpoints are `<unit_id>.<port_id>`; the cable/adapter records TRS-MIDI polarity, DIN adapters and TS/TRS, because a port pair alone cannot express whether the link physically works.
 - **`require_owned`** separates executable rigs (`true`) from planning rigs (`false`, produces an acquisitions list).
 `mode` records whether a computer is part of the signal path (`dawless` / `hybrid` / `daw_centric`). Leave it out when that has not been established: the field is nullable and `null` means "not stated", never "no computer".
+- **Presentation lives beside the rig, not in it.** `setups/<setup_id>.layout.yaml` holds only where the canvas draws each machine (`unit_id` → `x`/`y`), validated by `schemas/setup_layout.schema.json`. `graph.py` is its only reader; `validation.py`, `runbook.py` and the MCP tools never open it, so a position can never become a fact. It is optional - without it the canvas derives the layout from the connection graph - and an entry for a unit the rig does not have is ignored.
 
 ## 6. Resolution precedence
 
@@ -191,7 +192,7 @@ Checks in order: (1) references — participant → unit → class, and endpoint
 - **Unit ids** read as `<device-short>_<n>`: `cycles_1`, `l6max_1`, `nord_modular_rack_1`.
 - **Files:** `devices/<device_id>.yaml`, `setups/<setup_id>.yaml`, `inventory.yaml`. Templates start with `_` and are never real gear.
 - **Line 1 of every YAML:** `# yaml-language-server: $schema=...` pointing at the matching generated JSON schema.
-- **Generated schemas** (`schemas/device.schema.json`, `schemas/inventory.schema.json`, `schemas/setup.schema.json`, `schemas/cablebox.schema.json` — exactly what `schema.py::export_schemas()` writes) come from `schema.py`; never hand-edit them, and every YAML points at one on line 1.
+- **Generated schemas** (`schemas/device.schema.json`, `schemas/inventory.schema.json`, `schemas/setup.schema.json`, `schemas/setup_layout.schema.json`, `schemas/cablebox.schema.json` — exactly what `schema.py::export_schemas()` writes) come from `schema.py`; never hand-edit them, and every YAML points at one on line 1.
 - **One fact, one place.** Duplicated facts drift; derived facts (channel map, acquisitions, provisional rigs) are computed, never stored.
 
 ## 10. Workflows
@@ -211,9 +212,9 @@ Read §1–§6, write the class from documented facts, model every menu switch i
 
 **G. Hand a session over** - `handoff.py` derives a resume brief (and, with `--format md`, a checkpoint) from section 7 status items, section 9, git and the same three layers. It is derived data: the source is `PROJECT_STATE.md`, so edit that first and regenerate. The ladder - 50% check fit, 70% write the checkpoint, 85% stop coding - lives in `.clinerules` rule 8, and it never writes studio data.
 
-**H. See a rig (read-only)** - `graph.py --setup <id>` renders one rig as a view model: a node per participant with every class port as a socket, an edge per connection, and each validator finding attached to the connection or unit it names (rig-level findings stay in a panel). The model is pure and derived - it writes nothing, judges nothing (validation is the arbiter) and stores no positions: layout is computed from the connection graph (sources left, sinks right), with a per-column pitch that reserves each card's sockets, so the same rig always draws the same way. `--check` prints one line, `--json` prints the whole model.
+**H. See a rig** - `graph.py --setup <id>` renders one rig as a view model: a node per participant with every class port as a socket, an edge per connection, and each validator finding attached to the connection or unit it names (rig-level findings stay in a panel). The model is pure and derived - it writes nothing and judges nothing (validation is the arbiter). Layout is computed from the connection graph (sources left, sinks right) with a per-column pitch that reserves each card's sockets, **unless** `setups/<setup_id>.layout.yaml` supplies positions: that file is read here and nowhere else, a stored position beats the derived one, and an id or a file that does not fit is ignored rather than fatal. `--check` prints one line, `--json` prints the whole model.
 
-The canvas is `viewer.py` (Starlette: the model over `/api/setups/<id>/graph`, one verdict over `/api/link-ok`, which is `port_link_ok()` at the rig's resolved settings) plus `web/` (React Flow), which draws what the model says and nothing else. Both are read-only: a dragged machine moves only in the browser, a dragged cable only paints a preview, and persistence (`layout:`, write-back) remains phase 4 through `schema.py`. `web/dist` is derived and gitignored, so `viewer.py` serves it when present and names the npm command that builds it when it is missing or older than `web/src`.
+The canvas is `viewer.py` (Starlette: the model over `/api/setups/<id>/graph`, one verdict over `/api/link-ok`, which is `port_link_ok()` at the rig's resolved settings) plus `web/` (React Flow), which draws what the model says and nothing else. Every read is a passthrough; **the canvas writes exactly one thing**: dragging a machine sends its positions to `PUT /api/setups/<id>/layout`, which builds `SetupLayout` through `schema.py` and writes the sibling layout file - the rig YAML is not opened by that path, and a position for a unit the rig does not have is refused. A dragged cable only paints a preview; writing connections and settings is the rest of phase 4, through the same schema model. `web/dist` is derived and gitignored, so `viewer.py` serves it when present and names the npm command that builds it when it is missing or older than `web/src`.
 
 ## 11. Deliberately out of scope
 

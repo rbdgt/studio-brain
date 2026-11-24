@@ -98,9 +98,11 @@ MSRP/used on the class, cables on the rig. `--no-appendices` prints the one-page
 **Goal:** build a rig in the GUI and save it as the same file the validator and MCP consume.
 
 - Drag from the palette, draw cables, delete, and set participant values (class-level editing already exists in `builder.py`).
-- **Layout persistence:** node positions are presentation, not spec. Store them in an optional `layout:` block on the setup (ignored by the validator) or a sibling `setups/<id>.layout.yaml` - decide once and document it in `ARCHITECTURE.md`. Phase 3 already lets a machine be dragged; nothing is stored yet, so a reload restores the derived layout.
+- **Layout persistence:** node positions are presentation, not spec. **Decided 2026-11-24:** a sibling `setups/<setup_id>.layout.yaml` (`schemas/setup_layout.schema.json`), read only by `graph.py` - a schema rewrite of the rig to move a box would churn a hand-curated file (295 lines became ~1,200 in the measurement), and layout must never be able to touch a fact. ARCHITECTURE §5 and §10H state the rule.
 - Saving writes `setups/<setup_id>.yaml` through the schema model, never through hand-built dictionaries.
 - The legality check already exists: `web/` asks `/api/link-ok` (phase-1 `port_link_ok`) for every dropped cable, so phase 4 only has to keep the verdict and write the connection.
+
+**Slice 1 DONE 2026-11-24:** dragging a machine saves its positions. `schema.SetupLayout` + `schemas/setup_layout.schema.json`, `graph.py` overlays a stored position on the derived layout (unknown ids, unreadable files and another rig's file are all ignored), `viewer.py` gained the project's first write route (`PUT /api/setups/<id>/layout`, which builds the document through the schema and refuses a unit the rig does not have), and `web/` saves on drag-end. Proven by `tests/test_canvas_layout.py` (11 tests: round-trip, schema guards, overlay/fallback, validator **and** runbook byte-identical with a layout present) and `LayoutEndpointTests` in `tests/test_viewer.py` (7 tests: the rig file is byte-identical after a save, 404/400 paths write nothing, PUT-only), plus one new `test_canvas_contract.py` rule - the canvas may write positions and nothing else. **Still open:** the palette, drawing and deleting connections, and editing settings (slice 1b).
 
 **Done when:** a rig built only in the GUI passes `validation.py --strict`, and re-opening it restores the same canvas; the validator never reads layout data.
 
@@ -144,7 +146,7 @@ Independent of the UI, and deliberately after the model is stable:
 | Decision | Options | Recommendation |
 | :--- | :--- | :--- |
 | Frontend stack | Streamlit flow component / React or Svelte Flow + FastAPI | React Flow + FastAPI; Streamlit stays for class editing |
-| Where layout lives | `layout:` inside the setup / sibling `*.layout.yaml` | `layout:` block, ignored by the validator |
+| Where layout lives | `layout:` inside the setup / sibling `*.layout.yaml` | **DECIDED 2026-11-24: sibling `setups/<id>.layout.yaml`** - a schema-shaped rewrite of a hand-curated rig turns 295 lines into ~1,200 and drops its section comments, so moving a box must not touch the rig (ARCHITECTURE §5) |
 | GUI write path | write setups directly / export for a human to commit | Write directly, validated through `schema.py` |
 | PDF output | browser print-to-PDF / a PDF library | Browser print: no dependency, identical HTML |
 | Phase 6 timing | now / when the room is ready | When the owner says so - do not assume wiring |

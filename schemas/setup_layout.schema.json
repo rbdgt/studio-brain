@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "NodePosition": {
+      "additionalProperties": false,
+      "description": "Where the canvas draws one machine. Presentation, never rig data.",
+      "properties": {
+        "x": {
+          "description": "Canvas x in pixels",
+          "maximum": 100000,
+          "minimum": -100000,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "description": "Canvas y in pixels",
+          "maximum": 100000,
+          "minimum": -100000,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "NodePosition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "`setups/<setup_id>.layout.yaml` - where one rig's machines sit on the canvas.\n\nBeside the setup, never inside it: a position is presentation, and rewriting a\nhand-curated rig file to move a box would churn it. `graph.py` is the only reader;\n`validation.py`, `runbook.py` and the MCP tools never see this file.",
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "setup_id": {
+      "description": "The rig these positions belong to",
+      "title": "Setup Id",
+      "type": "string"
+    },
+    "positions": {
+      "additionalProperties": {
+        "$ref": "#/$defs/NodePosition"
+      },
+      "description": "unit_id -> position. An id the rig does not have is ignored by the canvas.",
+      "title": "Positions",
+      "type": "object"
+    }
+  },
+  "required": [
+    "setup_id"
+  ],
+  "title": "SetupLayout",
+  "type": "object"
+}

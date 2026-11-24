@@ -17,11 +17,14 @@ import asyncio
 import io
 import json
 import os
+import shutil
 import tempfile
 import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+
+import yaml
 
 import graph
 import viewer
@@ -31,6 +34,7 @@ from validation import (
     load_setup,
     port_link_ok,
     resolved_settings,
+    validate_setup,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -303,6 +307,92 @@ class CanvasBuildTests(unittest.TestCase):
         with redirect_stdout(out):
             self.assertEqual(viewer.main(["--check", "--root", str(self.root)]), 0)
         self.assertIn("stale", out.getvalue(), "--check has to say the page no longer matches the code")
+
+
+class LayoutEndpointTests(unittest.TestCase):
+    """Phase 4, slice 1: the canvas may save positions, and it may not save a rig.
+
+    Every test runs in a throwaway root, so a real checkout cannot be written to and the
+    write path is proven rather than assumed.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "setups").mkdir()
+        (self.root / "devices").mkdir()
+        shutil.copy(ROOT / "inventory.yaml", self.root / "inventory.yaml")
+        shutil.copy(ROOT / "setups" / "fsh_live.yaml", self.root / "setups" / "fsh_live.yaml")
+        for path in (ROOT / "devices").glob("*.yaml"):
+            shutil.copy(path, self.root / "devices" / path.name)
+        self.app = viewer.create_app(self.root, api_only=True)
+        self.rig = self.root / "setups" / "fsh_live.yaml"
+        self.saved = self.root / "setups" / "fsh_live.layout.yaml"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_a_put_saves_positions_beside_the_rig_and_never_touches_the_rig(self):
+        before = self.rig.read_bytes()
+        status, payload = call(
+            self.app,
+            "PUT",
+            "/api/setups/fsh_live/layout",
+            {"positions": {"octatrack_1": {"x": 10, "y": 20}}},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["saved"], "setups/fsh_live.layout.yaml")
+        self.assertEqual(self.rig.read_bytes(), before, "the hand-curated rig file is not opened")
+
+        text = self.saved.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith(graph.LAYOUT_SCHEMA_COMMENT + "\n"))
+        document = yaml.safe_load(text)
+        self.assertEqual(document["setup_id"], "fsh_live")
+        self.assertEqual(document["positions"], {"octatrack_1": {"x": 10.0, "y": 20.0}})
+
+        model = graph.build_graph("fsh_live", root=self.root)
+        node = next(node for node in model["nodes"] if node["unit_id"] == "octatrack_1")
+        self.assertEqual(node["layout"], {"x": 10.0, "y": 20.0}, "a reload puts the machine back")
+
+    def test_the_validator_report_is_unchanged_by_a_saved_layout(self):
+        before = validate_setup("fsh_live", root=self.root).to_dict()
+        call(self.app, "PUT", "/api/setups/fsh_live/layout", {"positions": {"l6max_1": {"x": 5, "y": 6}}})
+        self.assertEqual(validate_setup("fsh_live", root=self.root).to_dict(), before)
+
+    def test_an_unknown_rig_is_404_and_writes_nothing(self):
+        status, payload = call(self.app, "PUT", "/api/setups/no_such_rig/layout", {"positions": {"a": {"x": 1, "y": 2}}})
+        self.assertEqual(status, 404)
+        self.assertIn("error", payload)
+        self.assertFalse(self.saved.exists())
+
+    def test_a_unit_the_rig_does_not_have_is_refused(self):
+        status, payload = call(
+            self.app, "PUT", "/api/setups/fsh_live/layout", {"positions": {"ghost_1": {"x": 1, "y": 2}}}
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("ghost_1", payload["error"])
+        self.assertFalse(self.saved.exists(), "a refused write writes nothing")
+
+    def test_a_malformed_body_is_400_and_writes_nothing(self):
+        for body in ({}, {"positions": {}}, {"positions": "nope"}, ["not", "an", "object"]):
+            with self.subTest(body=body):
+                status, _payload = call(self.app, "PUT", "/api/setups/fsh_live/layout", body)
+                self.assertEqual(status, 400)
+        self.assertFalse(self.saved.exists())
+
+    def test_a_position_off_the_canvas_is_400(self):
+        status, _payload = call(
+            self.app,
+            "PUT",
+            "/api/setups/fsh_live/layout",
+            {"positions": {"octatrack_1": {"x": 1e9, "y": 0}}},
+        )
+        self.assertEqual(status, 400)
+        self.assertFalse(self.saved.exists())
+
+    def test_the_route_accepts_put_only(self):
+        status, _payload = call(self.app, "GET", "/api/setups/fsh_live/layout")
+        self.assertEqual(status, 405)
 
 
 if __name__ == "__main__":

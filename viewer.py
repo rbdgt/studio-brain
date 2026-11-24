@@ -1,17 +1,19 @@
-"""The canvas's server: read the view model, ask the validator, write nothing.
+"""The canvas's server: read the view model, ask the validator, save node positions.
 
-Phase 3, slice 2 (ROADMAP.md). `graph.py` builds the model and `validation.py` is the
-arbiter, so this module is only the seam a browser talks to and it adds no judgement of
-its own:
+Phase 3, slice 2 and phase 4, slice 1 (ROADMAP.md). `graph.py` builds the model and
+`validation.py` is the arbiter, so this module is only the seam a browser talks to and it
+adds no judgement of its own:
 
     GET  /api/setups                        which rigs exist, and which is active
     GET  /api/setups/{setup_id}/graph       exactly graph.build_graph()
     POST /api/link-ok                       "may this cable go here?" -> port_link_ok()
+    PUT  /api/setups/{setup_id}/layout      node positions -> setups/<id>.layout.yaml
     GET  /api/health                        is the SPA built?
     GET  /                                  the built canvas, or the command that builds it
 
-Every route is a passthrough, and nothing here writes a file: a canvas cannot become a
-second source of truth. Saving a rig is phase 4, through `schema.py`.
+Every read is a passthrough. There is exactly one write - the layout - and it is the
+narrowest one available: positions are presentation, the rig file is never opened, and the
+validator cannot see the result. Saving a rig itself is slice 1b, through `schema.py`.
 
 `web/dist` is derived and gitignored, so the page can legitimately be absent: `canvas_state()`
 classifies it as missing/stale/built, the CLI prints one line about it, and `/` explains the
@@ -164,6 +166,38 @@ def link_payload(
     return link_verdict(setup, devices, units, from_endpoint, to_endpoint, cable)
 
 
+def write_layout(ref: str, positions: Any, root: Path = ROOT) -> dict[str, Any]:
+    """Save node positions to `setups/<setup_id>.layout.yaml`, and touch nothing else.
+
+    The only write in the canvas, and deliberately the narrowest one: the rig file is not
+    opened, the schema model builds the document, and `validation.py` cannot see it. A
+    position for a unit the rig does not have is refused rather than dropped, because the
+    client only ever sends what it drew - an unknown id means a bug, not a preference.
+    """
+    setup, problem = load_setup(ref, root)
+    if problem is not None or setup is None:
+        raise ViewerError(problem.message if problem else f"setup {ref!r} not found", 404)
+    if not isinstance(positions, dict) or not positions:
+        raise ViewerError("positions must be a non-empty object keyed by unit_id", 400)
+    known = {participant.unit_id for participant in setup.participants}
+    unknown = sorted(str(key) for key in positions if key not in known)
+    if unknown:
+        raise ViewerError(f"not participants of {setup.setup_id}: {', '.join(unknown)}", 400)
+    try:
+        document = graph.layout_document(setup.setup_id, positions)
+    except graph.GraphError as problem:
+        raise ViewerError(str(problem), 400) from problem
+
+    path = graph.layout_path(setup.setup_id, root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(graph.render_layout_yaml(document), encoding="utf-8")
+    return {
+        "saved": path.relative_to(root).as_posix(),
+        "setup_id": setup.setup_id,
+        "positions": document["positions"],
+    }
+
+
 def canvas_built(root: Path = ROOT) -> bool:
     return (root / DIST / "index.html").is_file()
 
@@ -207,7 +241,7 @@ def startup_note(root: Path = ROOT, api_only: bool = False) -> Optional[str]:
 
 
 def create_app(root: Path = ROOT, api_only: bool = False):
-    """The ASGI app: four JSON routes, plus the built canvas when there is one."""
+    """The ASGI app: five JSON routes, plus the built canvas when there is one."""
     from starlette.applications import Starlette
     from starlette.responses import HTMLResponse, JSONResponse
     from starlette.routing import Mount, Route
@@ -256,6 +290,19 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             return failure(problem, problem.status)
         return JSONResponse(payload)
 
+    async def put_layout(request) -> JSONResponse:
+        try:
+            body = await request.json()
+        except ValueError as problem:
+            return failure(problem, 400)
+        if not isinstance(body, dict):
+            return failure(ViewerError("body must be a JSON object", 400), 400)
+        try:
+            payload = write_layout(request.path_params["setup_id"], body.get("positions"), root)
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        return JSONResponse(payload)
+
     async def unbuilt(_request) -> HTMLResponse:
         """The API is up but the page is not: a browser gets the command, not raw JSON."""
         return HTMLResponse(
@@ -274,6 +321,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         Route("/api/health", health),
         Route("/api/setups", list_rigs),
         Route("/api/setups/{setup_id}/graph", one_graph),
+        Route("/api/setups/{setup_id}/layout", put_layout, methods=["PUT"]),
         Route("/api/link-ok", link_ok, methods=["POST"]),
     ]
     if not api_only:

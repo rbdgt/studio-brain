@@ -26,8 +26,8 @@ either points at a file that exists or fails `tests/test_layout.py`.
 | `builder.py` | Pure merge/render layer behind `app.py` (round-trip safe, unit-tested) |
 | `pricing.py` | Polite price fetcher and observation ledger (`pricing/`); only `apply` edits a class |
 | `cablebox.py` | Cable catalogue: load, validate, report and price a cable by class + length; `pick_list()` is the shared need/owned/pull/buy arithmetic |
-| `graph.py` | Phase 3 view model: one rig as nodes, sockets, edges and painted findings (pure, read-only, deterministic auto-layout) |
-| `viewer.py` | Phase 3 canvas server (Starlette): `/api/setups`, `/api/setups/<id>/graph`, `/api/link-ok`, `/api/health`, and the built `web/dist`; a passthrough - it judges nothing and writes nothing |
+| `graph.py` | Phase 3 view model: one rig as nodes, sockets, edges and painted findings (pure, read-only, deterministic auto-layout, overridden by the optional stored layout) |
+| `viewer.py` | Canvas server (Starlette): `/api/setups`, `/api/setups/<id>/graph`, `/api/link-ok`, `PUT /api/setups/<id>/layout`, `/api/health`, and the built `web/dist`; it judges nothing, and its one write is the layout beside the rig |
 | `collection.py` | Owner's collection sheet → paid-price proposal for `inventory.yaml` |
 | `coverage.py` | Read-only onboarding coverage report, driven by `catalog.yaml` |
 
@@ -58,6 +58,7 @@ so it writes into the repository no matter which directory it is started from.
 | `devices/<device_id>.yaml` | **Layer 1 - the class**: ports, power, CC map, `configurable_settings`, `parts`/`part_settings`, `port_settings`, `routing` |
 | `inventory.yaml` | **Layer 2 - the units and owned cables**: `unit_id` → `device_id`, `owned`, availability, paid price, `active_setup`; `cables[]` says which cable classes exist at which length and how many |
 | `setups/<setup_id>.yaml` | **Layer 3 - one rig**: participants' settings, connections, controls, timebase |
+| `setups/<setup_id>.layout.yaml` | **Presentation, not a layer**: where the canvas draws each machine (`unit_id` → x/y). Read only by `graph.py`; optional, and ignored by the validator, the runbook and the MCP tools |
 | `catalog.yaml` | Reviewed brand-and-model → `device_id` index, read by `coverage.py` |
 | `cablebox.yaml` | The cable catalogue: classes × lengths × sourced pack price. **Not** a layer and **not** an inventory - it says what a cable costs, never which cables exist |
 | `manuals/raw/<stem>.md` | Docling transcripts - read-only, never edited |

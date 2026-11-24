@@ -76,13 +76,20 @@ class CanvasContractTests(unittest.TestCase):
     def test_the_canvas_calls_only_the_endpoints_the_viewer_serves(self):
         viewer = (ROOT / "viewer.py").read_text(encoding="utf-8")
         everything = "\n".join(sources().values())
-        for endpoint in ("/api/setups", "/graph", "/api/link-ok"):
+        for endpoint in ("/api/setups", "/graph", "/api/link-ok", "/layout"):
             with self.subTest(endpoint=endpoint):
                 self.assertIn(endpoint, everything, f"the canvas never calls {endpoint}")
-        self.assertIn("/api/link-ok", viewer)
-        for verb in ("PUT", "PATCH", "DELETE"):
-            with self.subTest(verb=verb):
-                self.assertNotIn(f'method: "{verb}"', everything, "slice 2 never writes a rig")
+                self.assertIn(endpoint, viewer, f"the canvas calls {endpoint}, which the viewer does not serve")
+
+    def test_the_canvas_writes_positions_and_nothing_else(self):
+        """Phase 4, slice 1: the only write is the layout. Connections arrive in slice 1b."""
+        everything = "\n".join(sources().values())
+        self.assertIn("method: 'PUT'", everything, "dragging a machine saves the layout")
+        self.assertNotIn("/connections", everything, "drawing cables is a later slice")
+        for verb in ("PATCH", "DELETE"):
+            for quote in ("'", '"'):
+                with self.subTest(verb=verb, quote=quote):
+                    self.assertNotIn(f"method: {quote}{verb}{quote}", everything, "only positions may be written")
 
     def test_the_toolchain_is_pinned_for_this_machine(self):
         """The pin dates from a Node 21 box, where Vite 6 refused to start; a bump is deliberate."""

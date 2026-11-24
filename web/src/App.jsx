@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState } from '@xyflow/react';
 import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
@@ -39,6 +39,15 @@ function toFlowEdges(model) {
   }));
 }
 
+/** Where every machine sits, as the layout endpoint wants it: unit_id -> {x, y}. */
+function positionsOf(drawn) {
+  const positions = {};
+  for (const node of drawn) {
+    positions[node.id] = { x: Math.round(node.position.x), y: Math.round(node.position.y) };
+  }
+  return positions;
+}
+
 function VerdictBar({ verdict, onClear }) {
   return (
     <div className={`verdict ${severityClass(verdict.severity)}`}>
@@ -62,7 +71,7 @@ function VerdictBar({ verdict, onClear }) {
           ))}
         </ul>
       )}
-      <p className="hint">Preview only — nothing is written. Connecting and saving are phase 4.</p>
+      <p className="hint">Preview only — the cable is not written. Drawing connections is the next slice.</p>
     </div>
   );
 }
@@ -75,8 +84,19 @@ export function App() {
   const [problem, setProblem] = useState(null);
   const [verdict, setVerdict] = useState(null);
   const [picked, setPicked] = useState(null);
+  const [save, setSave] = useState(null);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const nodesRef = useRef([]);
+  const saveTimer = useRef(null);
+
+  useEffect(() => {
+    nodesRef.current = nodes;
+  }, [nodes]);
+
+  useEffect(() => () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -163,6 +183,37 @@ export function App() {
     setRevision((current) => current + 1);
   }, []);
 
+  /**
+   * Save the canvas layout: positions only, beside the rig. The dragged node is taken from
+   * the event so the last frame always wins; every other node comes from the current state.
+   */
+  const savePositions = useCallback(
+    (node) => {
+      if (!model || nodesRef.current.length === 0) return;
+      const positions = positionsOf(nodesRef.current);
+      if (node) {
+        positions[node.id] = { x: Math.round(node.position.x), y: Math.round(node.position.y) };
+      }
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(async () => {
+        setSave('saving');
+        try {
+          const response = await fetch(`/api/setups/${encodeURIComponent(model.setup_id)}/layout`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ positions }),
+          });
+          await readJson(response);
+          setSave('saved');
+        } catch (error) {
+          setSave('failed');
+          setProblem(String(error));
+        }
+      }, 250);
+    },
+    [model],
+  );
+
   return (
     <div className="app">
       <main className="canvas">
@@ -177,6 +228,7 @@ export function App() {
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             onNodeClick={(_event, node) => setPicked({ kind: 'node', id: node.id })}
+            onNodeDragStop={(_event, node) => savePositions(node)}
             onEdgeClick={(_event, edge) => setPicked({ kind: 'edge', id: edge.id })}
             onPaneClick={() => setPicked(null)}
             fitView
@@ -209,9 +261,18 @@ export function App() {
             ))}
           </select>
           <p className="hint">
-            Drag a machine to rearrange the view; drag a socket onto another socket to ask the validator.
-            Nothing is saved.
+            Drag a machine to rearrange the view; positions are saved beside the rig. Drag a socket onto
+            another socket to ask the validator — a preview is never written.
           </p>
+          {save ? (
+            <p className="hint">
+              {save === 'saving'
+                ? 'saving positions…'
+                : save === 'saved'
+                  ? 'positions saved'
+                  : 'positions not saved'}
+            </p>
+          ) : null}
         </header>
 
         {problem ? <p className="problem">{problem}</p> : null}
