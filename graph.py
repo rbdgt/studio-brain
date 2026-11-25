@@ -32,9 +32,10 @@ from runbook import Names
 from schema import DeviceDefinition, SetupConfiguration, SetupLayout
 from validation import (
     Finding,
+    LAYOUT_SUFFIX,
+    Layers,
     Report,
-    load_device_classes,
-    load_inventory,
+    load_layers,
     load_setup,
     owned_cable_rows,
     resolved_settings,
@@ -51,7 +52,6 @@ CARD_PADDING = 12  # top and bottom padding, in total
 SOCKET_ROW = 22  # one port label row, matching the stylesheet
 
 #: The stored layout: a sibling file, never a block inside the setup.
-LAYOUT_SUFFIX = ".layout.yaml"
 LAYOUT_SCHEMA_COMMENT = "# yaml-language-server: $schema=../schemas/setup_layout.schema.json"
 
 
@@ -248,16 +248,27 @@ def _pool(
     return rows
 
 
-def build_graph(ref: str, root: Path = ROOT) -> dict[str, Any]:
-    """One rig as a renderable graph. Read-only: nothing is written, nothing is judged here."""
+def build_graph(
+    ref: str,
+    root: Path = ROOT,
+    *,
+    layers: Optional[Layers] = None,
+    report: Optional[Report] = None,
+) -> dict[str, Any]:
+    """One rig as a renderable graph. Read-only: nothing is written, nothing is judged here.
+
+    `layers` and `report` let a caller that already loaded and judged the rig hand its work over:
+    a canvas edit used to load the device classes twice and validate the whole rig again just to
+    answer with the graph it had already computed.
+    """
     setup, problem = load_setup(ref, root)
     if problem is not None or setup is None:
         raise GraphError(problem.message if problem else f"setup {ref!r} not found")
-    devices, _device_problems = load_device_classes(root)  # problems surface through the report
-    inventory, _inventory_problem = load_inventory(root)
-    report = validate_setup(ref, root=root)
+    layers = layers if layers is not None else load_layers(root)
+    devices, units = layers.devices, layers.units
+    report = report if report is not None else validate_setup(ref, root=root)
+    inventory = layers.inventory
 
-    units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
     names = Names(setup, units, devices)
     positions = _apply_layout(_positions(setup, devices, units), load_layout(setup.setup_id, root))
     edge_findings, node_findings, rig_findings = _bucket(report)

@@ -40,9 +40,9 @@ from pydantic import ValidationError
 from schema import SetupConfiguration, SetupConnection, SetupParticipant
 from validation import (
     Finding,
-    load_device_classes,
-    load_inventory,
-    owned_cable_rows,
+    Layers,
+    Report,
+    load_layers,
     port_link_ok,
     resolved_settings,
     validate_configuration,
@@ -208,18 +208,27 @@ def _finding_key(finding: Finding) -> tuple[str, str, str, str]:
     return (finding.code, finding.unit_id or "", finding.connection_id or "", finding.setting or "")
 
 
-def new_errors(before: SetupConfiguration, after: SetupConfiguration, *, root: Path = ROOT) -> list[Finding]:
+def judge(setup: SetupConfiguration, *, root: Path = ROOT, layers: Optional[Layers] = None) -> Report:
+    """The arbiter's verdict on one in-memory rig, with the layers loaded once."""
+    layers = layers if layers is not None else load_layers(root)
+    return validate_configuration(
+        setup, layers.devices, layers.units, allow_new_gear=False, cables=layers.cables
+    )
+
+
+def new_errors(
+    before: SetupConfiguration,
+    after: SetupConfiguration,
+    *,
+    root: Path = ROOT,
+    layers: Optional[Layers] = None,
+) -> list[Finding]:
     """The errors the candidate *adds*. A write may never make a rig worse, nor have to fix it."""
-    devices, _device_problems = load_device_classes(root)
-    inventory, _inventory_problem = load_inventory(root)
-    units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
-    cables = owned_cable_rows(inventory)
-
-    def errors(setup: SetupConfiguration) -> list[Finding]:
-        return validate_configuration(setup, devices, units, allow_new_gear=False, cables=cables).errors
-
-    known = {_finding_key(finding) for finding in errors(before)}
-    return [finding for finding in errors(after) if _finding_key(finding) not in known]
+    layers = layers if layers is not None else load_layers(root)
+    known = {_finding_key(finding) for finding in judge(before, root=root, layers=layers).errors}
+    return [
+        finding for finding in judge(after, root=root, layers=layers).errors if _finding_key(finding) not in known
+    ]
 
 
 def write(
@@ -229,15 +238,23 @@ def write(
     *,
     root: Path = ROOT,
     expected_mtime: Optional[float] = None,
-) -> Path:
-    """The one way a rig is written: no new error, no stale overwrite, no partial file."""
-    problems = new_errors(before, after, root=root)
+    layers: Optional[Layers] = None,
+) -> tuple[Path, Report]:
+    """The one way a rig is written: no new error, no stale overwrite, no partial file.
+
+    Returns the written path and the arbiter's report for the rig it just wrote, so a caller need
+    not load the layers and validate the whole rig a second time to answer with the new graph.
+    """
+    layers = layers if layers is not None else load_layers(root)
+    known = {_finding_key(finding) for finding in judge(before, root=root, layers=layers).errors}
+    report = judge(after, root=root, layers=layers)
+    problems = [finding for finding in report.errors if _finding_key(finding) not in known]
     if problems:
         raise SetupFileError(
             "; ".join(f"{finding.code}: {finding.message}" for finding in problems),
             findings=tuple(problems),
         )
-    return save(path, after, expected_mtime=expected_mtime)
+    return save(path, after, expected_mtime=expected_mtime), report
 
 
 def connection_id(setup: SetupConfiguration, signal: str) -> str:
@@ -276,9 +293,8 @@ def add_connection(
     can never create a link the arbiter would call impossible. The cable's `signal` comes from
     the source port, never from the client.
     """
-    devices, _device_problems = load_device_classes(root)
-    inventory, _inventory_problem = load_inventory(root)
-    units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
+    layers = load_layers(root)
+    devices, units = layers.devices, layers.units
     participants = {participant.unit_id: participant for participant in setup.participants}
 
     sides: dict[str, tuple[Any, Any, dict[str, Any]]] = {}
@@ -335,8 +351,7 @@ def add_participant(
     root: Path = ROOT,
 ) -> SetupConfiguration:
     """Add a machine from the inventory. `as_planning` is the visible way to accept an unowned one."""
-    inventory, _inventory_problem = load_inventory(root)
-    units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
+    units = load_layers(root).units
     if unit_id not in units:
         raise SetupFileError(f"{unit_id!r} is not a unit in inventory.yaml - add the unit, not just the class")
     if unit_id in {participant.unit_id for participant in setup.participants}:

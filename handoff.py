@@ -38,7 +38,14 @@ from typing import Optional
 
 import cablebox
 import coverage
-from validation import has_price, load_device_classes, load_inventory, price_is_stale, validate_setup
+from validation import (
+    has_price,
+    is_setup_file,
+    load_device_classes,
+    load_inventory,
+    price_is_stale,
+    validate_setup,
+)
 
 ROOT = Path(__file__).resolve().parent
 
@@ -294,10 +301,10 @@ def _test_line(root: Path, run: bool) -> str:
 
 
 def _rigs(root: Path) -> list[RigStatus]:
-    """Validate every real setup. Underscore files are templates, so they are skipped."""
+    """Validate every real setup: not a template (`_…`), not a layout beside a rig."""
     rigs: list[RigStatus] = []
     for path in sorted((root / "setups").glob("*.yaml")):
-        if path.stem.startswith("_"):
+        if not is_setup_file(path):
             continue
         report = validate_setup(path.stem, root=root)
         rigs.append(
@@ -509,7 +516,7 @@ def _newest_source(root: Path) -> tuple[Optional[Path], float]:
     """The most recently modified file the checkpoint summarises, and its timestamp."""
     candidates = [root / name for name in CHECKPOINT_SOURCES]
     candidates += sorted((root / "devices").glob("*.yaml"))
-    candidates += sorted((root / "setups").glob("*.yaml"))
+    candidates += sorted(path for path in (root / "setups").glob("*.yaml") if is_setup_file(path))
     newest: Optional[Path] = None
     newest_stamp = 0.0
     for path in candidates:

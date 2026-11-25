@@ -35,8 +35,27 @@ def _key(text: str) -> str:
     return " ".join(text.lower().split())
 
 
+_CACHE: dict[Path, tuple[int, "Cablebox"]] = {}
+
+
 def load(path: Path = CABLEBOX_FILE) -> Cablebox:
-    return Cablebox.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+    """Load the catalogue, cached until the file changes.
+
+    The validator asks for it once per connection, so parsing twelve classes per call was a
+    large slice of a canvas edit. The cache is keyed by the file's own timestamp, so an edited
+    catalogue is picked up on the next call without a restart.
+    """
+    resolved = Path(path)
+    try:
+        stamp = resolved.stat().st_mtime_ns
+    except OSError:
+        return Cablebox.model_validate(yaml.safe_load(resolved.read_text(encoding="utf-8")))
+    cached = _CACHE.get(resolved)
+    if cached is not None and cached[0] == stamp:
+        return cached[1]
+    box = Cablebox.model_validate(yaml.safe_load(resolved.read_text(encoding="utf-8")))
+    _CACHE[resolved] = (stamp, box)
+    return box
 
 
 def find(cable: Optional[str], box: Optional[Cablebox] = None) -> Optional[CableClass]:

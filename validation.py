@@ -157,6 +157,20 @@ class LinkVerdict:
 # --------------------------------------------------------------------------- io
 
 
+#: The canvas keeps node positions in `setups/<setup_id>.layout.yaml`: same folder, same suffix,
+#: never a rig. Everything that lists rigs has to agree about that, so it is decided here.
+LAYOUT_SUFFIX = ".layout.yaml"
+
+
+def is_setup_file(path: Path) -> bool:
+    """True for a rig file: not a template (`_example.yaml`), not a layout beside a rig."""
+    return (
+        path.suffix == ".yaml"
+        and not path.stem.startswith("_")
+        and not path.name.endswith(LAYOUT_SUFFIX)
+    )
+
+
 def _read_yaml(path: Path) -> Any:
     with path.open(encoding="utf-8") as fh:
         return yaml.safe_load(fh) or {}
@@ -202,6 +216,56 @@ def owned_cable_qty(inventory: Optional[Inventory], cable_id: str, length_cm: Op
     if length_cm is None:
         return 0
     return owned_cable_rows(inventory).get((cable_id, int(length_cm)), 0)
+
+
+@dataclass(frozen=True)
+class Layers:
+    """The class layer plus the inventory, loaded once and shared by a whole request.
+
+    One canvas edit used to load the twenty device classes twice and parse `cablebox.yaml` once
+    per connection - four seconds for one cable. Nothing here is mutable state: the cache is keyed
+    by the files' own timestamps, so editing a class or the inventory is picked up on the next call.
+    """
+
+    devices: dict[str, DeviceDefinition]
+    units: dict[str, InventoryUnit]
+    inventory: Optional[Inventory]
+    device_problems: tuple[Finding, ...] = ()
+    inventory_problem: Optional[Finding] = None
+
+    @property
+    def cables(self) -> dict[tuple[str, int], int]:
+        """(cable_id, length_cm) -> owned quantity, the shape `validate_configuration` wants."""
+        return owned_cable_rows(self.inventory)
+
+
+def _layers_stamp(root: Path) -> int:
+    paths = [root / "inventory.yaml", *sorted((root / "devices").glob("*.yaml"))]
+    return max((path.stat().st_mtime_ns for path in paths if path.is_file()), default=0)
+
+
+_LAYERS_CACHE: dict[Path, tuple[int, Layers]] = {}
+
+
+def load_layers(root: Path = ROOT, *, refresh: bool = False) -> Layers:
+    """The class layer and the inventory for one root, cached until one of those files changes."""
+    key = root.resolve()
+    stamp = _layers_stamp(root)
+    cached = _LAYERS_CACHE.get(key)
+    if not refresh and cached is not None and cached[0] == stamp:
+        return cached[1]
+    devices, device_problems = load_device_classes(root)
+    inventory, inventory_problem = load_inventory(root)
+    units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
+    layers = Layers(
+        devices=devices,
+        units=units,
+        inventory=inventory,
+        device_problems=tuple(device_problems),
+        inventory_problem=inventory_problem,
+    )
+    _LAYERS_CACHE[key] = (stamp, layers)
+    return layers
 
 
 def load_setup(ref: str, root: Path = ROOT) -> tuple[Optional[SetupConfiguration], Optional[Finding]]:
@@ -1245,12 +1309,14 @@ def validate_setup(
         return report
     report.setup_id = setup.setup_id
 
-    devices, device_problems = load_device_classes(root)
-    report.errors.extend(device_problems)
+    layers = load_layers(root)
+    report.errors.extend(layers.device_problems)
 
-    inventory, inv_problem = load_inventory(root)
-    if inv_problem is not None or inventory is None:
-        report.errors.append(inv_problem or Finding("error", "INVENTORY_INVALID", "unreadable inventory"))
+    inventory = layers.inventory
+    if layers.inventory_problem is not None or inventory is None:
+        report.errors.append(
+            layers.inventory_problem or Finding("error", "INVENTORY_INVALID", "unreadable inventory")
+        )
         return report
 
     known_cable_ids = {item.id for item in cablebox.load().classes}
@@ -1264,12 +1330,12 @@ def validate_setup(
 
     return validate_configuration(
         setup,
-        devices,
-        {unit.unit_id: unit for unit in inventory.units},
+        layers.devices,
+        layers.units,
         require_owned=require_owned,
         allow_new_gear=allow_new_gear,
         report=report,
-        cables=owned_cable_rows(inventory),
+        cables=layers.cables,
     )
 
 
@@ -1335,7 +1401,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     root = Path(args.root)
     if args.all:
-        refs = sorted(p.stem for p in (root / "setups").glob("*.yaml") if not p.stem.startswith("_"))
+        refs = sorted(p.stem for p in (root / "setups").glob("*.yaml") if is_setup_file(p))
         if not refs:
             print("no setups found")
             return 0

@@ -49,9 +49,11 @@ import graph
 import setupfile
 from schema import SetupConfiguration
 from validation import (
+    Layers,
     endpoint_parts,
-    load_device_classes,
+    is_setup_file,
     load_inventory,
+    load_layers,
     load_setup,
     port_link_ok,
     resolved_settings,
@@ -87,7 +89,7 @@ def setup_catalogue(root: Path = ROOT) -> dict[str, Any]:
     inventory, _problem = load_inventory(root)
     rows: list[dict[str, Any]] = []
     for path in sorted((root / "setups").glob("*.yaml")):
-        if path.stem.startswith("_"):
+        if not is_setup_file(path):
             continue
         document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         rows.append(
@@ -176,10 +178,8 @@ def link_payload(
     setup, problem = load_setup(ref, root)
     if problem is not None or setup is None:
         raise ViewerError(problem.message if problem else f"setup {ref!r} not found", 404)
-    devices, _device_problems = load_device_classes(root)
-    inventory, _inventory_problem = load_inventory(root)
-    units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
-    return link_verdict(setup, devices, units, from_endpoint, to_endpoint, cable)
+    layers = load_layers(root)
+    return link_verdict(setup, layers.devices, layers.units, from_endpoint, to_endpoint, cable)
 
 
 def write_layout(ref: str, positions: Any, root: Path = ROOT) -> dict[str, Any]:
@@ -277,14 +277,21 @@ def load_for_edit(ref: str, root: Path = ROOT) -> tuple[SetupConfiguration, floa
 
 def edit_payload(
     root: Path, history: History, setup_id: str, before: SetupConfiguration, stamp: float, path: Path,
-    after: SetupConfiguration, changed: dict[str, Any],
+    after: SetupConfiguration, changed: dict[str, Any], *, layers: Optional[Layers] = None,
 ) -> dict[str, Any]:
-    """Write through the guard, remember what it replaced, and hand the canvas the new truth."""
-    setupfile.write(path, before, after, root=root, expected_mtime=stamp)
+    """Write through the guard, remember what it replaced, and hand the canvas the new truth.
+
+    The guard already judged the candidate, so its report answers the graph: validating the whole
+    rig a second time is what made one cable take seconds.
+    """
+    layers = layers if layers is not None else load_layers(root)
+    _written, report = setupfile.write(
+        path, before, after, root=root, expected_mtime=stamp, layers=layers
+    )
     history.record(setup_id, before)
     return {
         "setup_id": setup_id,
-        "graph": graph.build_graph(setup_id, root=root),
+        "graph": graph.build_graph(setup_id, root=root, layers=layers, report=report),
         "changed": changed,
         **history.state(setup_id),
     }
@@ -292,10 +299,11 @@ def edit_payload(
 
 def travel_payload(
     root: Path, history: History, setup_id: str, before: SetupConfiguration, stamp: float, path: Path,
-    direction: str,
+    direction: str, *, layers: Optional[Layers] = None,
 ) -> dict[str, Any]:
     """Undo or redo. The restored document is written as-is: a revert must not be refused for
     reintroducing the error it was undoing - that state existed and the human may want it back."""
+    layers = layers if layers is not None else load_layers(root)
     travel = history.undo if direction == "undo" else history.redo
     restored = travel(setup_id, before)
     if restored is None:
@@ -303,7 +311,7 @@ def travel_payload(
     setupfile.save(path, restored, expected_mtime=stamp)
     return {
         "setup_id": setup_id,
-        "graph": graph.build_graph(setup_id, root=root),
+        "graph": graph.build_graph(setup_id, root=root, layers=layers),
         "changed": {direction: True},
         **history.state(setup_id),
     }
@@ -434,7 +442,10 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         try:
             before, stamp, path = load_for_edit(request.path_params["setup_id"], root)
             after, changed = await operation(before, request)
-            payload = edit_payload(root, history, before.setup_id, before, stamp, path, after, changed)
+            payload = edit_payload(
+                root, history, before.setup_id, before, stamp, path, after, changed,
+                layers=load_layers(root),
+            )
         except ViewerError as problem:
             return failure(problem, problem.status)
         except setupfile.SetupFileError as problem:
@@ -492,7 +503,10 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         async def handler(request) -> JSONResponse:
             try:
                 before, stamp, path = load_for_edit(request.path_params["setup_id"], root)
-                payload = travel_payload(root, history, before.setup_id, before, stamp, path, direction)
+                payload = travel_payload(
+                    root, history, before.setup_id, before, stamp, path, direction,
+                    layers=load_layers(root),
+                )
             except (ViewerError, setupfile.SetupFileError) as problem:
                 return failure(problem, getattr(problem, "status", 400))
             return JSONResponse(payload)

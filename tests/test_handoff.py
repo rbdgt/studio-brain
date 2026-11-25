@@ -37,6 +37,7 @@ from handoff import (
     render_markdown,
     section,
 )
+from validation import is_setup_file
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -109,7 +110,7 @@ class RealStateTests(unittest.TestCase):
 
     def test_every_real_rig_is_reported(self):
         expected = sorted(
-            path.stem for path in (ROOT / "setups").glob("*.yaml") if not path.stem.startswith("_")
+            path.stem for path in (ROOT / "setups").glob("*.yaml") if is_setup_file(path)
         )
         self.assertEqual([rig.setup_id for rig in self.book.rigs], expected)
 

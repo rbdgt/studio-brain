@@ -15,15 +15,20 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import io
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import yaml
 
 import graph
+import handoff
 import runbook
+import validation
+import viewer
 from schema import SetupLayout, export_schemas
 from validation import validate_setup
 
@@ -139,6 +144,36 @@ class StoredLayoutTests(unittest.TestCase):
         self.assertEqual(
             runbook.render_markdown(runbook.build_runbook("fsh_live", root=self.root)), before_sheet
         )
+
+
+class LayoutIsNotARigTests(unittest.TestCase):
+    """`setups/<id>.layout.yaml` shares the folder and the suffix, so listing rigs must be explicit."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        document = graph.layout_document("fsh_live", {"octatrack_1": {"x": 5, "y": 6}})
+        self.positions = graph.layout_path("fsh_live", self.root)
+        self.positions.write_text(graph.render_layout_yaml(document), encoding="utf-8")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_the_catalogue_lists_only_rigs(self):
+        self.assertTrue(self.positions.is_file(), "the fixture does hold a layout file")
+        ids = {row["setup_id"] for row in viewer.setup_catalogue(self.root)["setups"]}
+        self.assertEqual(ids, {"fsh_live"})
+
+    def test_the_validator_all_skips_a_layout_file(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = validation.main(["--all", "--root", str(self.root)])
+        self.assertEqual(code, 0)
+        self.assertIn("setup: fsh_live", out.getvalue())
+        self.assertNotIn("fsh_live.layout", out.getvalue())
+
+    def test_the_handoff_does_not_treat_a_layout_as_a_rig(self):
+        self.assertEqual({status.setup_id for status in handoff._rigs(self.root)}, {"fsh_live"})
 
 
 if __name__ == "__main__":

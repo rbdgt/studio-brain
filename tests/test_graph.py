@@ -13,13 +13,18 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import shutil
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
 import graph
+import validation
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -178,6 +183,34 @@ class PaletteDataTests(unittest.TestCase):
             with self.subTest(cable=item["id"]):
                 self.assertTrue({"id", "name", "lengths"} <= set(item))
                 self.assertTrue(item["lengths"])
+
+
+class LayerReuseTests(unittest.TestCase):
+    """The edit path hands its work over instead of redoing it - that is what made a cable slow."""
+
+    def test_handed_layers_and_a_report_are_not_recomputed(self):
+        layers = validation.load_layers(ROOT)
+        report = validation.validate_setup("fsh_live", root=ROOT)
+        with mock.patch.object(graph, "validate_setup", side_effect=AssertionError("validated again")):
+            with mock.patch.object(validation, "load_device_classes", side_effect=AssertionError("reloaded")):
+                model = graph.build_graph("fsh_live", root=ROOT, layers=layers, report=report)
+        self.assertEqual(len(model["nodes"]), 8)
+        self.assertEqual(len(model["edges"]), 17)
+
+    def test_the_layer_cache_notices_an_edited_class(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "devices").mkdir()
+            shutil.copy(ROOT / "inventory.yaml", root / "inventory.yaml")
+            target = root / "devices" / "zoom_l6max.yaml"
+            shutil.copy(ROOT / "devices" / "zoom_l6max.yaml", target)
+            self.assertEqual(validation.load_layers(root).devices["zoom_l6max"].identity.model, "L6max")
+
+            edited = target.read_text(encoding="utf-8").replace('model: "L6max"', 'model: "L6max XL"')
+            target.write_text(edited, encoding="utf-8")
+            stamp = target.stat().st_mtime + 5
+            os.utime(target, (stamp, stamp))
+            self.assertEqual(validation.load_layers(root).devices["zoom_l6max"].identity.model, "L6max XL")
 
 
 if __name__ == "__main__":

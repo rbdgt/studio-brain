@@ -47,6 +47,7 @@ from schema import (
     Port,
     SetupConfiguration,
 )
+from validation import is_setup_file
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_COMMENT = "# yaml-language-server: $schema=../schemas/device.schema.json"
@@ -480,7 +481,7 @@ class RepositoryDataTests(unittest.TestCase):
                 self.assertTrue((ROOT / "devices" / f"{unit.device_id}.yaml").exists())
 
     def test_every_setup_validates(self):
-        files = sorted(p for p in (ROOT / "setups").glob("*.yaml") if not p.stem.startswith("_"))
+        files = sorted(p for p in (ROOT / "setups").glob("*.yaml") if is_setup_file(p))
         self.assertTrue(files, "no setups found")
         for path in files:
             with self.subTest(setup=path.stem):
