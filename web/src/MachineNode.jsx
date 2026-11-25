@@ -5,9 +5,7 @@ import { severityClass, severityIcon, worstSeverity } from './severity.js';
 // handles; a `bidir` or `passive_thru` jack appears on both sides, which is what the class
 // says it is. Rows are fixed height so graph.py's card estimate matches the drawing.
 export function MachineNode({ data, selected }) {
-  const inputs = data.ports.filter((port) => port.dir !== 'out');
-  const outputs = data.ports.filter((port) => port.dir !== 'in');
-  const rows = Math.max(inputs.length, outputs.length);
+  const ports = data.ports;
   const worst = worstSeverity(data.findings);
   const detail = (data.findings || []).map((finding) => finding.message).join('\n');
 
@@ -38,39 +36,40 @@ export function MachineNode({ data, selected }) {
       </header>
 
       <div className="machine-body">
-        {Array.from({ length: rows }, (_, index) => (
-          <div className="socket-row" key={index}>
-            <div className="socket-cell is-in">
-              {inputs[index] ? (
-                <>
+        {ports.map((port) => {
+          const canReceive = port.dir !== 'out';
+          const canSend = port.dir !== 'in';
+          const labelOnRight = port.dir !== 'in';
+          return (
+            <div className="socket-row" key={port.id}>
+              <div className="socket-cell is-in">
+                {canReceive ? (
                   <Handle
                     type="target"
                     position={Position.Left}
-                    id={inputs[index].id}
-                    className={`socket${inputs[index].connected ? ' is-patched' : ''}`}
-                    title={`${inputs[index].label} (${inputs[index].signal})`}
+                    id={port.id}
+                    className={`socket${port.connected ? ' is-patched' : ''}`}
+                    title={`${port.label} (${port.signal})`}
                   />
-                  <span className="socket-name">{inputs[index].label}</span>
-                </>
-              ) : null}
-            </div>
-            <div className="socket-cell is-out">
-              {outputs[index] ? (
-                <>
-                  <span className="socket-name">{outputs[index].label}</span>
+                ) : null}
+                {labelOnRight ? null : <span className="socket-name">{port.label}</span>}
+              </div>
+              <div className="socket-cell is-out">
+                {labelOnRight ? <span className="socket-name">{port.label}</span> : null}
+                {canSend ? (
                   <Handle
                     type="source"
                     position={Position.Right}
-                    id={outputs[index].id}
-                    className={`socket${outputs[index].connected ? ' is-patched' : ''}`}
-                    title={`${outputs[index].label} (${outputs[index].signal})`}
+                    id={port.id}
+                    className={`socket${port.connected ? ' is-patched' : ''}`}
+                    title={`${port.label} (${port.signal})`}
                   />
-                </>
-              ) : null}
+                ) : null}
+              </div>
             </div>
-          </div>
-        ))}
-        {data.ports.length === 0 ? <div className="machine-note">no port list — class missing</div> : null}
+          );
+        })}
+        {ports.length === 0 ? <div className="machine-note">no port list — class missing</div> : null}
       </div>
     </div>
   );

@@ -58,6 +58,28 @@ class GraphTests(unittest.TestCase):
         self.assertTrue(ports["input_8_l"]["connected"], "audio_5 lands here")
         self.assertFalse(ports["usb"]["connected"], "nothing is patched to the mixer's USB port")
 
+    def test_a_power_inlet_is_not_a_socket(self):
+        node = next(node for node in self.model["nodes"] if node["unit_id"] == "octatrack_1")
+        self.assertEqual(len(node["ports"]), 13, "fourteen jacks minus the DC inlet")
+        self.assertNotIn("power", {port["signal"] for port in node["ports"]})
+
+    def test_a_bidirectional_jack_is_one_row(self):
+        device = validation.load_layers(ROOT).devices["cme_h4midi_wc"]
+        self.assertEqual(graph.socket_rows(device), 6, "seven jacks, one DC inlet, one row each")
+
+    def test_edge_labels_read_like_the_panel_not_like_an_id(self):
+        edge = next(edge for edge in self.model["edges"] if edge["id"] == "midi_3")
+        self.assertEqual(edge["from"]["label"], "H4MIDI WC MIDI OUT 1")
+        self.assertEqual(edge["to"]["label"], "Model:Samples MIDI IN")
+
+    def test_a_display_name_adds_a_number_only_when_a_model_repeats(self):
+        by_id = {node["unit_id"]: node for node in self.model["nodes"]}
+        self.assertEqual(by_id["drehbank_1"]["label"], "Drehbank 1")
+        self.assertEqual(by_id["l6max_1"]["label"], "L6max")
+        pool = {row["unit_id"]: row for row in self.model["panels"]["pool"]}
+        self.assertEqual(pool["drehbank_2"]["label"], "Drehbank 2")
+        self.assertEqual(pool["mpc_1"]["label"], "MPC One G2")
+
     def test_every_finding_lands_on_the_object_it_names(self):
         edges = {edge["id"]: edge for edge in self.model["edges"]}
         for edge in edges.values():
@@ -108,25 +130,26 @@ class GraphTests(unittest.TestCase):
     def test_a_card_reserves_room_for_its_sockets(self):
         """The L6max has 21 sockets, so a card is taller than any fixed row pitch.
 
-        The pitch is per column now: each card claims its estimated height plus a gap,
-        so two machines can never be drawn on top of each other.
+        Checked on the **derived** layout: a stored layout is a human's drag and is allowed to put
+        two cards wherever they like, so it says nothing about the auto-layout's pitch.
         """
-        by_unit = {node["unit_id"]: node for node in self.model["nodes"]}
-        l6max = by_unit["l6max_1"]
-        self.assertGreater(l6max["size"]["height"], 220, "the old fixed pitch would have overlapped this card")
-        columns: dict[int, list[dict]] = {}
-        for node in self.model["nodes"]:
-            columns.setdefault(node["layout"]["x"], []).append(node)
-        for x, nodes in columns.items():
-            nodes.sort(key=lambda node: node["layout"]["y"])
-            for above, below in zip(nodes, nodes[1:]):
-                with self.subTest(column=x, above=above["unit_id"], below=below["unit_id"]):
-                    gap = below["layout"]["y"] - above["layout"]["y"]
+        layers = validation.load_layers(ROOT)
+        setup, _problem = validation.load_setup("fsh_live", ROOT)
+        positions = graph._positions(setup, layers.devices, layers.units)
+        columns: dict[float, list[str]] = {}
+        for unit_id, spot in positions.items():
+            columns.setdefault(spot["x"], []).append(unit_id)
+        for column, unit_ids in columns.items():
+            ordered = sorted(unit_ids, key=lambda unit_id: positions[unit_id]["y"])
+            for above, below in zip(ordered, ordered[1:]):
+                device = layers.devices.get(layers.units[above].device_id)
+                with self.subTest(column=column, above=above, below=below):
                     self.assertGreaterEqual(
-                        gap,
-                        above["size"]["height"] + graph.COLUMN_GAP,
+                        positions[below]["y"] - positions[above]["y"],
+                        graph.card_height(device) + graph.COLUMN_GAP,
                         "the next card starts only after the previous card's sockets end",
                     )
+        self.assertGreater(graph.card_height(layers.devices["zoom_l6max"]), 220)
         for node in self.model["nodes"]:
             self.assertGreaterEqual(node["size"]["height"], graph.CARD_HEADER)
             self.assertGreaterEqual(node["size"]["width"], 240)

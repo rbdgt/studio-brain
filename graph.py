@@ -71,17 +71,25 @@ def finding_dict(finding: Finding) -> dict[str, Any]:
     }
 
 
-def socket_rows(device: Optional[DeviceDefinition]) -> int:
-    """How many label rows a card needs: inputs on the left, outputs on the right.
+def drawable_ports(device: Optional[DeviceDefinition]) -> list[Any]:
+    """The ports a canvas draws: a power inlet has nothing to connect to there.
 
-    A `bidir` or `passive_thru` jack is drawable from both sides, so it occupies a row in
-    each column; the card is as tall as its longer column.
+    Power stays in the class and in the build sheet's appendix - only the canvas has no use for it,
+    because nobody patches a DC barrel into another machine.
     """
     if device is None:
-        return 0
-    left = sum(1 for port in device.ports if port.dir in ("in", "bidir", "passive_thru"))
-    right = sum(1 for port in device.ports if port.dir in ("out", "bidir", "passive_thru"))
-    return max(left, right)
+        return []
+    return [port for port in device.ports if port.signal != "power"]
+
+
+def socket_rows(device: Optional[DeviceDefinition]) -> int:
+    """How many label rows a card needs: one per drawn port.
+
+    A `bidir` or `passive_thru` jack used to occupy a row in each column, which made one USB socket
+    look like a USB in *and* a USB out. It is one jack, so it is one row and one label, with a
+    handle on each side it can carry a cable.
+    """
+    return len(drawable_ports(device))
 
 
 def card_height(device: Optional[DeviceDefinition]) -> int:
@@ -89,6 +97,32 @@ def card_height(device: Optional[DeviceDefinition]) -> int:
     if device is None:
         return CARD_HEIGHT_MIN
     return max(CARD_HEIGHT_MIN, CARD_PADDING + CARD_HEADER + socket_rows(device) * SOCKET_ROW)
+
+
+def port_label(device: Optional[DeviceDefinition], port_id: str) -> str:
+    """The text on the chassis, falling back to the id when the class is missing or the id unknown."""
+    for port in device.ports if device is not None else []:
+        if port.id == port_id:
+            return port.label
+    return port_id
+
+
+def display_names(units: dict[str, Any], devices: dict[str, DeviceDefinition]) -> dict[str, str]:
+    """`Drehbank 2`, not `Drehbank (2nd)` and not `drehbank_2`: a number only when a model repeats.
+
+    Ordinals follow `unit_id` order within one device class, so a machine keeps the same number in
+    the palette and on the canvas.
+    """
+    per_class: dict[str, list[str]] = {}
+    for unit_id in sorted(units):
+        per_class.setdefault(units[unit_id].device_id, []).append(unit_id)
+    names: dict[str, str] = {}
+    for device_id, unit_ids in per_class.items():
+        device = devices.get(device_id)
+        model = device.identity.model if device is not None else device_id
+        for index, unit_id in enumerate(unit_ids, start=1):
+            names[unit_id] = f"{model} {index}" if len(unit_ids) > 1 else model
+    return names
 
 
 def _bucket(report: Report) -> tuple[dict[str, list[dict]], dict[str, list[dict]], list[dict]]:
@@ -210,7 +244,10 @@ def render_layout_yaml(document: dict[str, Any]) -> str:
 
 
 def _pool(
-    setup: SetupConfiguration, devices: dict[str, DeviceDefinition], units: dict[str, Any], names: Names
+    setup: SetupConfiguration,
+    devices: dict[str, DeviceDefinition],
+    units: dict[str, Any],
+    display: dict[str, str],
 ) -> list[dict[str, Any]]:
     """The inventory minus this rig: what the palette may add, with the names it groups by.
 
@@ -228,7 +265,7 @@ def _pool(
         rows.append(
             {
                 "unit_id": unit_id,
-                "label": names.unit(unit_id),
+                "label": display.get(unit_id, unit_id),
                 "device_id": unit.device_id,
                 "owned": bool(unit.owned),
                 "availability": unit.availability,
@@ -246,6 +283,20 @@ def _pool(
         )
     )
     return rows
+
+
+def _endpoint_label(
+    unit_id: str,
+    port_id: str,
+    display: dict[str, str],
+    units: dict[str, Any],
+    devices: dict[str, DeviceDefinition],
+    names: Names,
+) -> str:
+    """`Drehbank 2 MIDI OUT`, never `drehbank_2.midi_out_thru_merge`."""
+    unit = units.get(unit_id)
+    device = devices.get(unit.device_id) if unit is not None else None
+    return f"{display.get(unit_id) or names.unit(unit_id)} {port_label(device, port_id)}"
 
 
 def build_graph(
@@ -270,6 +321,7 @@ def build_graph(
     inventory = layers.inventory
 
     names = Names(setup, units, devices)
+    display = display_names(units, devices)
     positions = _apply_layout(_positions(setup, devices, units), load_layout(setup.setup_id, root))
     edge_findings, node_findings, rig_findings = _bucket(report)
     box = cablebox.load()
@@ -284,7 +336,7 @@ def build_graph(
         unit = units.get(participant.unit_id)
         device = devices.get(unit.device_id) if unit is not None else None
         ports = []
-        for port in device.ports if device is not None else []:
+        for port in drawable_ports(device):
             key = f"{participant.unit_id}.{port.id}"
             ports.append(
                 {
@@ -301,7 +353,7 @@ def build_graph(
         nodes.append(
             {
                 "unit_id": participant.unit_id,
-                "label": names.unit(participant.unit_id),
+                "label": display.get(participant.unit_id) or names.unit(participant.unit_id),
                 "device_id": unit.device_id if unit is not None else None,
                 "role": participant.role or "",
                 "owned": bool(unit.owned) if unit is not None else False,
@@ -326,12 +378,12 @@ def build_graph(
                 "from": {
                     "unit_id": sender_unit,
                     "port_id": sender_port,
-                    "label": f"{names.unit(sender_unit)} {sender_port}",
+                    "label": _endpoint_label(sender_unit, sender_port, display, units, devices, names),
                 },
                 "to": {
                     "unit_id": receiver_unit,
                     "port_id": receiver_port,
-                    "label": f"{names.unit(receiver_unit)} {receiver_port}",
+                    "label": _endpoint_label(receiver_unit, receiver_port, display, units, devices, names),
                 },
                 "cable": connection.cable,
                 "length_cm": connection.length_cm,
@@ -362,7 +414,7 @@ def build_graph(
             "channel_map": report.channel_map,
             "acquisitions": report.acquisitions,
             "cables": cablebox.pick_list(setup, owned_cable_rows(inventory), box),
-            "pool": _pool(setup, devices, units, names),
+            "pool": _pool(setup, devices, units, display),
             "cablebox": [
                 {
                     "id": item.id,
