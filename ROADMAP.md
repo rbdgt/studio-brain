@@ -128,7 +128,10 @@ Independent of the UI, and deliberately after the model is stable:
 ### Phase 7 - Backlog (unordered, not committed)
 
 - More device classes (including the Nord keyboard version as its own class).
-- The MPC One G2 as a class plus the two-operator `fsh_live_2` rig (see `PROJECT_STATE` §7 item 24).
+- **Gear onboarding wizard (owner decision 2026-11-24).** A stranger's gear must be addable without editing YAML, or the tool is only for its author: identity + category + a ports table + power -> `devices/<id>.yaml` through `builder.build_device_document`/`render_device_yaml`, then create the inventory unit so the palette offers it. Rules: at least one port (a class with none is schema-legal but useless), and CC maps, parts and per-port settings stay *absent* until enriched by hand or by an agent - never invented. Scheduled after slice 1b/1c, because the rig editing path comes first.
+- **Rig file management.** New / duplicate / rename / delete a rig. `new` is what lets someone start without copying `setups/_example.yaml`; `rename` must cascade `setup_id` -> `setups/<id>.layout.yaml` -> `inventory.active_setup`.
+- **Agent-assisted onboarding.** PDF -> class draft, and a "paste a manual, the agent enriches the skeleton" step. Inside an app this needs an API key and a cost/data-sharing decision, which is why the wizard above must stand on its own.
+- **Portable studio folder, and packaging it as an app (deferred 2026-11-24).** The data folder must be separate from the program folder - today `cablebox.load()` binds its path at import and ignores the workspace root, so `build_graph(root=…)` reads the repository's catalogue. Packaging (Electron / Tauri / a Python webview shell) changes nothing in the code while the seam stays HTTP + `create_app(root)`. Two smaller deferrals travel with it: the canvas **empty state** (with no rig it shows "loading the rig…" forever) and **safe writes for the layout file** (`PUT …/layout` still writes in place; rigs already go through `setupfile.save`).
 - Manual ingestion (`tools/ingest_manual.py`) without `docling` on the critical path.
 - Acquisition planning: compare two proposed rigs and price the delta.
 - Setup diffing / history (ARCHITECTURE 11 lists this as desirable, not designed).
