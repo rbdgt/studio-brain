@@ -8,12 +8,21 @@ adds no judgement of its own:
     GET  /api/setups/{setup_id}/graph       exactly graph.build_graph()
     POST /api/link-ok                       "may this cable go here?" -> port_link_ok()
     PUT  /api/setups/{setup_id}/layout      node positions -> setups/<id>.layout.yaml
+    POST /api/setups/{setup_id}/connections           draw a cable (gated by port_link_ok)
+    DELETE /api/setups/{setup_id}/connections/{id}    remove a cable
+    POST /api/setups/{setup_id}/participants          add a machine from the inventory
+    DELETE /api/setups/{setup_id}/participants/{unit}?cascade=true
+    POST /api/setups/{setup_id}/undo | /redo
     GET  /api/health                        is the SPA built?
     GET  /                                  the built canvas, or the command that builds it
 
-Every read is a passthrough. There is exactly one write - the layout - and it is the
-narrowest one available: positions are presentation, the rig file is never opened, and the
-validator cannot see the result. Saving a rig itself is slice 1b, through `schema.py`.
+Every read is a passthrough. **The browser sends an operation, never a rig**: an edit is
+loaded from disk, applied to that model, checked by `setupfile.write` - no new error, no stale
+overwrite, atomic replace - and written back. A canvas holding an old picture therefore cannot
+clobber a text editor's edit, and cannot create what the validator would call impossible.
+Every write answers with `{graph, changed, revision, can_undo, can_redo}`, so the canvas
+re-renders what the server says instead of composing rig state. Undo/redo is an in-memory
+`History`: the file stays the truth, git the durable record.
 
 `web/dist` is derived and gitignored, so the page can legitimately be absent: `canvas_state()`
 classifies it as missing/stale/built, the CLI prints one line about it, and `/` explains the
@@ -38,6 +47,7 @@ import yaml
 
 import graph
 import setupfile
+from schema import SetupConfiguration
 from validation import (
     endpoint_parts,
     load_device_classes,
@@ -198,6 +208,102 @@ def write_layout(ref: str, positions: Any, root: Path = ROOT) -> dict[str, Any]:
     }
 
 
+class History:
+    """Undo/redo for one server process: the file stays the truth, git is the durable record.
+
+    In memory on purpose - it dies with the process, it never becomes a second source of truth,
+    and it costs nothing when nobody edits. Depth is small because a canvas edit is cheap to redo
+    by hand and a deep stack invites the illusion of a version control system.
+    """
+
+    DEPTH = 20
+
+    def __init__(self) -> None:
+        self._past: dict[str, list[SetupConfiguration]] = {}
+        self._future: dict[str, list[SetupConfiguration]] = {}
+        self._revision: dict[str, int] = {}
+
+    def record(self, setup_id: str, before: SetupConfiguration) -> None:
+        past = self._past.setdefault(setup_id, [])
+        past.append(before)
+        del past[: max(0, len(past) - self.DEPTH)]
+        self._future[setup_id] = []
+        self._revision[setup_id] = self._revision.get(setup_id, 0) + 1
+
+    def undo(self, setup_id: str, current: SetupConfiguration) -> Optional[SetupConfiguration]:
+        past = self._past.get(setup_id) or []
+        if not past:
+            return None
+        previous = past.pop()
+        self._future.setdefault(setup_id, []).append(current)
+        self._revision[setup_id] = self._revision.get(setup_id, 0) + 1
+        return previous
+
+    def redo(self, setup_id: str, current: SetupConfiguration) -> Optional[SetupConfiguration]:
+        future = self._future.get(setup_id) or []
+        if not future:
+            return None
+        following = future.pop()
+        self._past.setdefault(setup_id, []).append(current)
+        self._revision[setup_id] = self._revision.get(setup_id, 0) + 1
+        return following
+
+    def state(self, setup_id: str) -> dict[str, Any]:
+        return {
+            "revision": self._revision.get(setup_id, 0),
+            "can_undo": bool(self._past.get(setup_id)),
+            "can_redo": bool(self._future.get(setup_id)),
+        }
+
+
+def _rig_path(setup_id: str, root: Path) -> Path:
+    return root / "setups" / f"{setup_id}.yaml"
+
+
+def load_for_edit(ref: str, root: Path = ROOT) -> tuple[SetupConfiguration, float, Path]:
+    """The rig as it is on disk right now, and the timestamp a later write must still match."""
+    setup, problem = load_setup(ref, root)
+    if problem is not None or setup is None:
+        raise ViewerError(problem.message if problem else f"setup {ref!r} not found", 404)
+    path = _rig_path(setup.setup_id, root)
+    before, stamp = setupfile.load(path)
+    return before, stamp, path
+
+
+def edit_payload(
+    root: Path, history: History, setup_id: str, before: SetupConfiguration, stamp: float, path: Path,
+    after: SetupConfiguration, changed: dict[str, Any],
+) -> dict[str, Any]:
+    """Write through the guard, remember what it replaced, and hand the canvas the new truth."""
+    setupfile.write(path, before, after, root=root, expected_mtime=stamp)
+    history.record(setup_id, before)
+    return {
+        "setup_id": setup_id,
+        "graph": graph.build_graph(setup_id, root=root),
+        "changed": changed,
+        **history.state(setup_id),
+    }
+
+
+def travel_payload(
+    root: Path, history: History, setup_id: str, before: SetupConfiguration, stamp: float, path: Path,
+    direction: str,
+) -> dict[str, Any]:
+    """Undo or redo. The restored document is written as-is: a revert must not be refused for
+    reintroducing the error it was undoing - that state existed and the human may want it back."""
+    travel = history.undo if direction == "undo" else history.redo
+    restored = travel(setup_id, before)
+    if restored is None:
+        raise ViewerError(f"nothing to {direction}", 409)
+    setupfile.save(path, restored, expected_mtime=stamp)
+    return {
+        "setup_id": setup_id,
+        "graph": graph.build_graph(setup_id, root=root),
+        "changed": {direction: True},
+        **history.state(setup_id),
+    }
+
+
 def canvas_built(root: Path = ROOT) -> bool:
     return (root / DIST / "index.html").is_file()
 
@@ -241,11 +347,13 @@ def startup_note(root: Path = ROOT, api_only: bool = False) -> Optional[str]:
 
 
 def create_app(root: Path = ROOT, api_only: bool = False):
-    """The ASGI app: five JSON routes, plus the built canvas when there is one."""
+    """The ASGI app: eleven JSON routes, plus the built canvas when there is one."""
     from starlette.applications import Starlette
     from starlette.responses import HTMLResponse, JSONResponse
     from starlette.routing import Mount, Route
     from starlette.staticfiles import StaticFiles
+
+    history = History()
 
     def failure(problem: Exception, status: int) -> JSONResponse:
         return JSONResponse({"error": str(problem)}, status_code=status)
@@ -303,6 +411,82 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             return failure(problem, problem.status)
         return JSONResponse(payload)
 
+    async def json_body(request) -> dict[str, Any]:
+        try:
+            body = await request.json()
+        except ValueError as problem:
+            raise ViewerError(str(problem), 400) from problem
+        if not isinstance(body, dict):
+            raise ViewerError("body must be a JSON object", 400)
+        return body
+
+    async def rig_edit(request, operation):
+        """One shape for every rig edit: load from disk, apply, write through the guard."""
+        try:
+            before, stamp, path = load_for_edit(request.path_params["setup_id"], root)
+            after, changed = await operation(before, request)
+            payload = edit_payload(root, history, before.setup_id, before, stamp, path, after, changed)
+        except (ViewerError, setupfile.SetupFileError) as problem:
+            return failure(problem, getattr(problem, "status", 400))
+        return JSONResponse(payload)
+
+    async def create_connection(request) -> JSONResponse:
+        async def operation(before, request):
+            body = await json_body(request)
+            after, connection = setupfile.add_connection(
+                before,
+                from_endpoint=body.get("from"),
+                to_endpoint=body.get("to"),
+                cable=body.get("cable"),
+                length_cm=body.get("length_cm"),
+                root=root,
+            )
+            return after, {"created": connection.id, "signal": connection.signal}
+
+        return await rig_edit(request, operation)
+
+    async def delete_connection(request) -> JSONResponse:
+        async def operation(before, request):
+            connection_id = request.path_params["connection_id"]
+            return setupfile.remove_connection(before, connection_id), {"deleted": connection_id}
+
+        return await rig_edit(request, operation)
+
+    async def create_participant(request) -> JSONResponse:
+        async def operation(before, request):
+            body = await json_body(request)
+            unit_id = body.get("unit_id")
+            if not isinstance(unit_id, str) or not unit_id:
+                raise ViewerError("unit_id is required", 400)
+            after = setupfile.add_participant(
+                before, unit_id, role=body.get("role"), as_planning=bool(body.get("as_planning")), root=root
+            )
+            return after, {"created": unit_id, "require_owned": after.require_owned}
+
+        return await rig_edit(request, operation)
+
+    async def delete_participant(request) -> JSONResponse:
+        async def operation(before, request):
+            unit_id = request.path_params["unit_id"]
+            cascade = request.query_params.get("cascade") == "true"
+            after, removed = setupfile.remove_participant(before, unit_id, cascade=cascade)
+            return after, {"deleted": unit_id, "connections": removed}
+
+        return await rig_edit(request, operation)
+
+    def travel(direction):
+        async def handler(request) -> JSONResponse:
+            try:
+                before, stamp, path = load_for_edit(request.path_params["setup_id"], root)
+                payload = travel_payload(root, history, before.setup_id, before, stamp, path, direction)
+            except (ViewerError, setupfile.SetupFileError) as problem:
+                return failure(problem, getattr(problem, "status", 400))
+            return JSONResponse(payload)
+
+        return handler
+
+    undo, redo = travel("undo"), travel("redo")
+
     async def unbuilt(_request) -> HTMLResponse:
         """The API is up but the page is not: a browser gets the command, not raw JSON."""
         return HTMLResponse(
@@ -322,6 +506,12 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         Route("/api/setups", list_rigs),
         Route("/api/setups/{setup_id}/graph", one_graph),
         Route("/api/setups/{setup_id}/layout", put_layout, methods=["PUT"]),
+        Route("/api/setups/{setup_id}/connections", create_connection, methods=["POST"]),
+        Route("/api/setups/{setup_id}/connections/{connection_id}", delete_connection, methods=["DELETE"]),
+        Route("/api/setups/{setup_id}/participants", create_participant, methods=["POST"]),
+        Route("/api/setups/{setup_id}/participants/{unit_id}", delete_participant, methods=["DELETE"]),
+        Route("/api/setups/{setup_id}/undo", undo, methods=["POST"]),
+        Route("/api/setups/{setup_id}/redo", redo, methods=["POST"]),
         Route("/api/link-ok", link_ok, methods=["POST"]),
     ]
     if not api_only:

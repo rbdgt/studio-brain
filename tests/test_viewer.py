@@ -49,15 +49,16 @@ def call(app, method: str, path: str, payload: dict | None = None) -> tuple[int,
     fetched from `/` is HTML, not JSON.
     """
     body = b"" if payload is None else json.dumps(payload).encode("utf-8")
+    route, _, query = path.partition("?")
     scope = {
         "type": "http",
         "asgi": {"version": "3.0"},
         "http_version": "1.1",
         "method": method,
         "scheme": "http",
-        "path": path,
-        "raw_path": path.encode("utf-8"),
-        "query_string": b"",
+        "path": route,
+        "raw_path": route.encode("utf-8"),
+        "query_string": query.encode("utf-8"),
         "root_path": "",
         "headers": [
             (b"host", b"testserver"),
@@ -414,6 +415,99 @@ class LayoutEndpointTests(unittest.TestCase):
     def test_the_route_accepts_put_only(self):
         status, _payload = call(self.app, "GET", "/api/setups/fsh_live/layout")
         self.assertEqual(status, 405)
+
+
+class EditEndpointTests(unittest.TestCase):
+    """Phase 4, slice 1b: the canvas edits a rig through operations, and the server judges."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "setups").mkdir()
+        (self.root / "devices").mkdir()
+        shutil.copy(ROOT / "inventory.yaml", self.root / "inventory.yaml")
+        shutil.copy(ROOT / "setups" / "fsh_live.yaml", self.root / "setups" / "fsh_live.yaml")
+        for path in (ROOT / "devices").glob("*.yaml"):
+            shutil.copy(path, self.root / "devices" / path.name)
+        self.app = viewer.create_app(self.root, api_only=True)
+        self.rig = self.root / "setups" / "fsh_live.yaml"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def cable(self):
+        return {"from": "octatrack_1.cue_out_l", "to": "l6max_1.input_6_l", "cable": "TS 1/4", "length_cm": 60}
+
+    def test_drawing_a_legal_cable_writes_it_and_returns_the_graph(self):
+        status, payload = call(self.app, "POST", "/api/setups/fsh_live/connections", self.cable())
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["changed"]["created"], "audio_13")
+        self.assertEqual(payload["revision"], 1)
+        self.assertTrue(payload["can_undo"])
+        self.assertFalse(payload["can_redo"])
+        self.assertIn("audio_13", {edge["id"] for edge in payload["graph"]["edges"]})
+        self.assertIn("id: audio_13", self.rig.read_text(encoding="utf-8"))
+
+    def test_an_illegal_cable_is_refused_and_the_file_is_untouched(self):
+        before = self.rig.read_bytes()
+        status, payload = call(
+            self.app,
+            "POST",
+            "/api/setups/fsh_live/connections",
+            {"from": "octatrack_1.cue_out_l", "to": "samples_1.midi_in"},
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("SIGNAL_MISMATCH", payload["error"])
+        self.assertEqual(self.rig.read_bytes(), before)
+
+    def test_deleting_a_cable_removes_exactly_one_edge(self):
+        status, payload = call(self.app, "DELETE", "/api/setups/fsh_live/connections/midi_5")
+        self.assertEqual(status, 200)
+        self.assertNotIn("midi_5", {edge["id"] for edge in payload["graph"]["edges"]})
+        self.assertEqual(payload["changed"]["deleted"], "midi_5")
+
+    def test_an_unowned_unit_needs_as_planning(self):
+        status, payload = call(self.app, "POST", "/api/setups/fsh_live/participants", {"unit_id": "mpc_1"})
+        self.assertEqual(status, 400)
+        self.assertIn("NOT_OWNED", payload["error"])
+
+        status, payload = call(
+            self.app, "POST", "/api/setups/fsh_live/participants", {"unit_id": "mpc_1", "as_planning": True}
+        )
+        self.assertEqual(status, 200)
+        self.assertFalse(payload["changed"]["require_owned"])
+        self.assertIn("mpc_1", {node["unit_id"] for node in payload["graph"]["nodes"]})
+
+    def test_removing_a_cabled_machine_says_which_cables_it_would_take(self):
+        status, payload = call(self.app, "DELETE", "/api/setups/fsh_live/participants/samples_1")
+        self.assertEqual(status, 400)
+        self.assertIn("still has cables", payload["error"])
+
+        status, payload = call(
+            self.app, "DELETE", "/api/setups/fsh_live/participants/samples_1?cascade=true"
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["changed"]["connections"])
+        self.assertNotIn("samples_1", {node["unit_id"] for node in payload["graph"]["nodes"]})
+
+    def test_undo_restores_the_previous_rig_and_redo_reapplies_it(self):
+        original = self.rig.read_text(encoding="utf-8")
+        call(self.app, "POST", "/api/setups/fsh_live/connections", self.cable())
+
+        status, payload = call(self.app, "POST", "/api/setups/fsh_live/undo")
+        self.assertEqual(status, 200)
+        self.assertNotIn("audio_13", {edge["id"] for edge in payload["graph"]["edges"]})
+        self.assertEqual(self.rig.read_text(encoding="utf-8"), original)
+        self.assertTrue(payload["can_redo"])
+
+        status, payload = call(self.app, "POST", "/api/setups/fsh_live/redo")
+        self.assertEqual(status, 200)
+        self.assertIn("audio_13", {edge["id"] for edge in payload["graph"]["edges"]})
+
+    def test_nothing_to_undo_is_a_conflict(self):
+        status, payload = call(self.app, "POST", "/api/setups/fsh_live/undo")
+        self.assertEqual(status, 409)
+        self.assertIn("nothing to undo", payload["error"])
 
 
 if __name__ == "__main__":

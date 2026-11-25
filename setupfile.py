@@ -35,12 +35,16 @@ from typing import Any, Optional
 
 import yaml
 
-from schema import SetupConfiguration
+from pydantic import ValidationError
+
+from schema import SetupConfiguration, SetupConnection, SetupParticipant
 from validation import (
     Finding,
     load_device_classes,
     load_inventory,
     owned_cable_rows,
+    port_link_ok,
+    resolved_settings,
     validate_configuration,
 )
 
@@ -215,6 +219,146 @@ def write(
     if problems:
         raise SetupFileError("; ".join(f"{finding.code}: {finding.message}" for finding in problems))
     return save(path, after, expected_mtime=expected_mtime)
+
+
+def connection_id(setup: SetupConfiguration, signal: str) -> str:
+    """`<signal>_<n>` at the next free integer, the ids the rigs already use (`midi_6`, `audio_13`)."""
+    taken = {connection.id for connection in setup.connections}
+    numbers = [
+        int(item.rsplit("_", 1)[-1])
+        for item in taken
+        if item.startswith(f"{signal}_") and item.rsplit("_", 1)[-1].isdigit()
+    ]
+    candidate = max(numbers, default=0) + 1
+    while f"{signal}_{candidate}" in taken:
+        candidate += 1
+    return f"{signal}_{candidate}"
+
+
+def _port(device: Any, port_id: str) -> Any:
+    for port in device.ports:
+        if port.id == port_id:
+            return port
+    raise SetupFileError(f"{device.identity.model} has no port {port_id!r}")
+
+
+def add_connection(
+    setup: SetupConfiguration,
+    *,
+    from_endpoint: str,
+    to_endpoint: str,
+    cable: Optional[str] = None,
+    length_cm: Optional[int] = None,
+    root: Path = ROOT,
+) -> tuple[SetupConfiguration, SetupConnection]:
+    """One legal cable, or a refusal that names the rule it broke.
+
+    The validator decides - `port_link_ok` at the settings this rig resolves to - so the canvas
+    can never create a link the arbiter would call impossible. The cable's `signal` comes from
+    the source port, never from the client.
+    """
+    devices, _device_problems = load_device_classes(root)
+    inventory, _inventory_problem = load_inventory(root)
+    units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
+    participants = {participant.unit_id: participant for participant in setup.participants}
+
+    sides: dict[str, tuple[Any, Any, dict[str, Any]]] = {}
+    for side, endpoint in (("from", from_endpoint), ("to", to_endpoint)):
+        unit_id, _, port_id = (endpoint or "").partition(".")
+        participant = participants.get(unit_id)
+        unit = units.get(unit_id)
+        if participant is None or unit is None:
+            raise SetupFileError(f"{side}: {endpoint!r} is not a participant of {setup.setup_id}")
+        device = devices.get(unit.device_id)
+        if device is None:
+            raise SetupFileError(
+                f"{side}: {unit_id} names device class {unit.device_id!r}, which does not load"
+            )
+        sides[side] = (device, _port(device, port_id), resolved_settings(device, participant))
+
+    (device_a, port_a, settings_a), (device_b, port_b, settings_b) = sides["from"], sides["to"]
+    verdict = port_link_ok(
+        device_a, port_a, device_b, port_b, cable=cable, settings_a=settings_a, settings_b=settings_b
+    )
+    if not verdict.ok:
+        codes = ", ".join(sorted({finding.code for finding in verdict.findings})) or "not legal"
+        raise SetupFileError(f"{from_endpoint} -> {to_endpoint}: {codes}")
+
+    try:
+        connection = SetupConnection(
+            id=connection_id(setup, port_a.signal),
+            signal=port_a.signal,
+            **{"from": from_endpoint, "to": to_endpoint},
+            cable=cable,
+            length_cm=length_cm,
+        )
+    except ValidationError as problem:
+        raise SetupFileError(
+            f"{from_endpoint} -> {to_endpoint}: {problem.error_count()} invalid field(s)"
+        ) from problem
+    return setup.model_copy(update={"connections": [*setup.connections, connection]}), connection
+
+
+def remove_connection(setup: SetupConfiguration, connection_id_value: str) -> SetupConfiguration:
+    """Delete one cable. Nothing else stores it, so nothing else has to be cleaned up."""
+    remaining = [connection for connection in setup.connections if connection.id != connection_id_value]
+    if len(remaining) == len(setup.connections):
+        raise SetupFileError(f"{setup.setup_id} has no connection {connection_id_value!r}")
+    return setup.model_copy(update={"connections": remaining})
+
+
+def add_participant(
+    setup: SetupConfiguration,
+    unit_id: str,
+    *,
+    role: Optional[str] = None,
+    as_planning: bool = False,
+    root: Path = ROOT,
+) -> SetupConfiguration:
+    """Add a machine from the inventory. `as_planning` is the visible way to accept an unowned one."""
+    inventory, _inventory_problem = load_inventory(root)
+    units = {unit.unit_id: unit for unit in inventory.units} if inventory is not None else {}
+    if unit_id not in units:
+        raise SetupFileError(f"{unit_id!r} is not a unit in inventory.yaml - add the unit, not just the class")
+    if unit_id in {participant.unit_id for participant in setup.participants}:
+        raise SetupFileError(f"{unit_id} is already part of {setup.setup_id}")
+    participant = SetupParticipant.model_validate({"unit_id": unit_id, "role": role})
+    update: dict[str, Any] = {"participants": [*setup.participants, participant]}
+    if as_planning:
+        update["require_owned"] = False
+    return setup.model_copy(update=update)
+
+
+def remove_participant(
+    setup: SetupConfiguration, unit_id: str, *, cascade: bool = False
+) -> tuple[SetupConfiguration, list[str]]:
+    """Remove a machine; its cables go with it, but only when the caller says so.
+
+    A machine cannot be unplugged by deleting it quietly, so one that is still cabled is refused
+    unless `cascade` is set - and the clock master is cleared, because a rig whose master is not
+    a participant is invalid by construction.
+    """
+    if unit_id not in {participant.unit_id for participant in setup.participants}:
+        raise SetupFileError(f"{unit_id} is not part of {setup.setup_id}")
+    touching = [
+        connection.id
+        for connection in setup.connections
+        if unit_id in {connection.from_endpoint.partition(".")[0], connection.to_endpoint.partition(".")[0]}
+    ]
+    if touching and not cascade:
+        raise SetupFileError(
+            f"{unit_id} still has cables ({', '.join(touching)}) - pass cascade to remove them"
+        )
+
+    doomed = set(touching)
+    update: dict[str, Any] = {
+        "participants": [participant for participant in setup.participants if participant.unit_id != unit_id],
+        "connections": [connection for connection in setup.connections if connection.id not in doomed],
+    }
+    timebase = setup.timebase
+    if timebase is not None and timebase.master == unit_id:
+        update["timebase"] = timebase.model_copy(update={"master": None})
+    return setup.model_copy(update=update), touching
 
 
 def main(argv: Optional[list[str]] = None) -> int:

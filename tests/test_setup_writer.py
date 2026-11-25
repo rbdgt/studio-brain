@@ -218,6 +218,95 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(setupfile.main(["--setup", "fsh_live", "--root", str(self.root), "--check"]), 0)
 
 
+class EditOperationTests(unittest.TestCase):
+    """The three edits a canvas makes, without HTTP: a cable, a machine, a removal."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        self.path = self.root / "setups" / "fsh_live.yaml"
+        self.setup, self.stamp = setupfile.load(self.path)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_a_legal_cable_gets_a_generated_id_and_the_sources_signal(self):
+        candidate, connection = setupfile.add_connection(
+            self.setup,
+            from_endpoint="octatrack_1.cue_out_l",
+            to_endpoint="l6max_1.input_6_l",
+            cable="TS 1/4",
+            length_cm=60,
+            root=self.root,
+        )
+        self.assertEqual(connection.id, "audio_13", "ids continue the rig's own numbering")
+        self.assertEqual(connection.signal, "audio", "the signal comes from the source port")
+        setupfile.write(self.path, self.setup, candidate, root=self.root, expected_mtime=self.stamp)
+        self.assertFalse(validate_setup("fsh_live", root=self.root).errors)
+
+    def test_an_illegal_cable_is_refused_with_its_code(self):
+        with self.assertRaises(setupfile.SetupFileError) as caught:
+            setupfile.add_connection(
+                self.setup,
+                from_endpoint="octatrack_1.cue_out_l",
+                to_endpoint="samples_1.midi_in",
+                root=self.root,
+            )
+        self.assertIn("SIGNAL_MISMATCH", str(caught.exception))
+
+    def test_a_cable_that_is_not_there_cannot_be_deleted(self):
+        with self.assertRaises(setupfile.SetupFileError):
+            setupfile.remove_connection(self.setup, "audio_999")
+
+    def test_a_cabled_machine_needs_the_cascade(self):
+        with self.assertRaises(setupfile.SetupFileError) as caught:
+            setupfile.remove_participant(self.setup, "samples_1")
+        self.assertIn("midi_3", str(caught.exception))
+
+        candidate, removed = setupfile.remove_participant(self.setup, "samples_1", cascade=True)
+        expected = sorted(
+            connection.id
+            for connection in self.setup.connections
+            if connection.from_endpoint.startswith("samples_1.")
+            or connection.to_endpoint.startswith("samples_1.")
+        )
+        self.assertEqual(sorted(removed), expected, "every cable touching the machine, and no other")
+        self.assertNotIn("samples_1", [participant.unit_id for participant in candidate.participants])
+        setupfile.write(self.path, self.setup, candidate, root=self.root, expected_mtime=self.stamp)
+        self.assertFalse(validate_setup("fsh_live", root=self.root).errors)
+
+    def test_removing_the_clock_master_clears_the_master(self):
+        candidate, removed = setupfile.remove_participant(self.setup, "octatrack_1", cascade=True)
+        self.assertTrue(removed)
+        self.assertIsNotNone(candidate.timebase)
+        self.assertIsNone(candidate.timebase.master, "a master that is not a participant is invalid")
+        setupfile.write(self.path, self.setup, candidate, root=self.root, expected_mtime=self.stamp)
+        self.assertFalse(
+            [finding for finding in validate_setup("fsh_live", root=self.root).errors if "master" in finding.code.lower()]
+        )
+
+    def test_an_unowned_unit_needs_as_planning_on_an_executable_rig(self):
+        plain = setupfile.add_participant(self.setup, "mpc_1", root=self.root)
+        with self.assertRaises(setupfile.SetupFileError) as caught:
+            setupfile.write(self.path, self.setup, plain, root=self.root, expected_mtime=self.stamp)
+        self.assertIn("NOT_OWNED", str(caught.exception))
+
+        planning = setupfile.add_participant(self.setup, "mpc_1", as_planning=True, root=self.root)
+        self.assertFalse(planning.require_owned, "accepting unowned gear makes the rig a planning rig")
+        setupfile.write(self.path, self.setup, planning, root=self.root, expected_mtime=self.stamp)
+        self.assertFalse(validate_setup("fsh_live", root=self.root).errors)
+
+    def test_a_class_without_a_unit_cannot_be_added(self):
+        with self.assertRaises(setupfile.SetupFileError) as caught:
+            setupfile.add_participant(self.setup, "cme_h12midi_pro", root=self.root)
+        self.assertIn("not a unit in inventory.yaml", str(caught.exception))
+
+    def test_the_same_machine_cannot_be_added_twice(self):
+        with self.assertRaises(setupfile.SetupFileError) as caught:
+            setupfile.add_participant(self.setup, "l6max_1", root=self.root)
+        self.assertIn("already part of", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
 
