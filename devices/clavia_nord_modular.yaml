@@ -3,6 +3,7 @@ schema_version: "1.0"
 
 identity:
   manufacturer: "Clavia DMI"
+  brand: "Clavia"
   model: "Nord Modular (rack version)"
   category:
     - "synthesizer"

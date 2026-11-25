@@ -3,6 +3,7 @@ schema_version: "1.0"
 
 identity:
   manufacturer: "Doepfer Musikelektronik"
+  brand: "Doepfer"
   model: "Drehbank"
   category:
     - "midi_controller"

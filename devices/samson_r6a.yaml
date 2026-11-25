@@ -3,6 +3,7 @@ schema_version: "1.0"
 
 identity:
   manufacturer: "Samson Technologies"
+  brand: "Samson"
   model: "Rubicon R6a"
   category: ["monitor"]
   manual_ref: "manuals/samson_r6a.md"

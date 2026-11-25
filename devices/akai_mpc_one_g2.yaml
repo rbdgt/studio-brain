@@ -8,6 +8,7 @@ schema_version: "1.0"
 
 identity:
   manufacturer: "Akai Professional"
+  brand: "Akai"
   model: "MPC One G2"
   category: ["sampler", "drum_machine", "sequencer", "groovebox"]
   manual_ref: "manuals/akai_mpc_one_g2.md"

@@ -458,6 +458,19 @@
           "title": "Manufacturer",
           "type": "string"
         },
+        "brand": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Short display name for menus and cards (e.g. \"Elektron\"); falls back to `manufacturer`.",
+          "title": "Brand"
+        },
         "model": {
           "title": "Model",
           "type": "string"

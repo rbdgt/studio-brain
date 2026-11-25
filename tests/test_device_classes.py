@@ -178,6 +178,46 @@ class RealClassTests(unittest.TestCase):
                     self.assertFalse(outside, f"{setting['id']} defaults target undeclared lanes {outside}")
 
 
+class BrandTests(unittest.TestCase):
+    """The palette's brand level reads the *display* name, so a legal entity has to be shortened.
+
+    `identity.brand` is optional and falls back to `manufacturer`: a class whose manufacturer
+    already reads as a brand ("Korg", "Yamaha") says nothing extra, and one that does not
+    ("Elektron Music Machines MAV AB") must supply the short form rather than be truncated at
+    render time by a rule nobody can see.
+    """
+
+    def effective(self):
+        for path in device_files():
+            identity = load_raw(path).get("identity") or {}
+            yield path.stem, identity.get("manufacturer", ""), identity.get("brand")
+
+    def test_every_effective_brand_fits_a_menu(self):
+        for device_id, manufacturer, brand in self.effective():
+            effective = brand or manufacturer
+            with self.subTest(device=device_id):
+                self.assertTrue(effective, "a class needs a manufacturer")
+                self.assertLessEqual(len(effective), 20, f"'{effective}' is too long for a brand level")
+
+    def test_a_long_legal_name_must_supply_a_short_brand(self):
+        for device_id, manufacturer, brand in self.effective():
+            if len(manufacturer) > 20:
+                with self.subTest(device=device_id):
+                    self.assertTrue(brand, f"{manufacturer!r} is a legal entity - add identity.brand")
+
+    def test_a_brand_is_never_the_manufacturer_repeated(self):
+        for device_id, manufacturer, brand in self.effective():
+            if brand is not None:
+                with self.subTest(device=device_id):
+                    self.assertNotEqual(brand, manufacturer, "the fallback already says that")
+
+    def test_a_blank_brand_is_rejected_by_the_schema(self):
+        raw = load_raw(device_files()[0])
+        raw.setdefault("identity", {})["brand"] = "   "
+        with self.assertRaises(ValidationError):
+            DeviceDefinition.model_validate(raw)
+
+
 class NordModularClassTests(unittest.TestCase):
     """Two owner-confirmed globals that the manual left under-specified."""
 

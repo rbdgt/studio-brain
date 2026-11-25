@@ -3,6 +3,7 @@ schema_version: "1.0"
 
 identity:
   manufacturer: "Elektron Music Machines MAV AB"
+  brand: "Elektron"
   model: "Model:Cycles"
   category:
     - "groovebox"

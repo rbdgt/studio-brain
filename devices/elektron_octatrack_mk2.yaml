@@ -3,6 +3,7 @@ schema_version: "1.0"
 
 identity:
   manufacturer: "Elektron Music Machines MAV AB"
+  brand: "Elektron"
   model: "Octatrack MKII"
   category: ["sampler", "sequencer", "groovebox"]
   manual_ref: "manuals/elektron_octatrack_mk2.md"

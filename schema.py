@@ -35,9 +35,24 @@ class FlexModel(BaseModel):
 
 class Identity(FlexModel):
     manufacturer: str
+    brand: Optional[str] = Field(
+        default=None,
+        description='Short display name for menus and cards (e.g. "Elektron"); falls back to `manufacturer`.',
+    )
     model: str
     category: list[str] = Field(default_factory=list)
     manual_ref: Optional[str] = None
+
+    @field_validator("brand")
+    @classmethod
+    def _brand_is_a_name(cls, value: Optional[str]) -> Optional[str]:
+        """Omit the field instead of leaving it blank; a brand is a name, not whitespace."""
+        if value is None:
+            return None
+        text = value.strip()
+        if not text:
+            raise ValueError("brand is a display name - omit the field when there is nothing to say")
+        return text
 
 
 class Port(FlexModel):
