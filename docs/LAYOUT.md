@@ -27,7 +27,7 @@ either points at a file that exists or fails `tests/test_layout.py`.
 | `pricing.py` | Polite price fetcher and observation ledger (`pricing/`); only `apply` edits a class |
 | `cablebox.py` | Cable catalogue: load, validate, report and price a cable by class + length; `pick_list()` is the shared need/owned/pull/buy arithmetic |
 | `graph.py` | Phase 3 view model: one rig as nodes, sockets, edges and painted findings (pure, read-only, deterministic auto-layout, overridden by the optional stored layout) |
-| `viewer.py` | Canvas server (Starlette): `/api/setups`, `/api/setups/<id>/graph`, `/api/link-ok`, `PUT /api/setups/<id>/layout`, `/api/health`, and the built `web/dist`; it judges nothing, and its one write is the layout beside the rig |
+| `viewer.py` | Canvas server (Starlette): the graph, `link-ok`, `PUT …/layout`, `POST/DELETE …/connections` and `…/participants`, `POST …/undo|redo`, health, and the built `web/dist`. Its writes go through `setupfile`: operations only, never a document |
 | `setupfile.py` | The only writer for a rig: canonical text (compact style, `# --- <signal>` headings), a guard that refuses a write introducing an error, atomic save, stale-file refusal; `--check` / `--write` |
 | `collection.py` | Owner's collection sheet → paid-price proposal for `inventory.yaml` |
 | `coverage.py` | Read-only onboarding coverage report, driven by `catalog.yaml` |
