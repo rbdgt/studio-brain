@@ -3,6 +3,7 @@ import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState 
 import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
 import { Acquisitions, Cables, ChannelMap, Counts, Detail, Findings, Timebase } from './panels.jsx';
+import { CablePrompt, CanvasMenu, DevicePalette } from './editing.jsx';
 import { SIGNAL_DASH, severityClass, severityIcon } from './severity.js';
 
 const NODE_TYPES = { machine: MachineNode };
@@ -11,7 +12,9 @@ const EDGE_TYPES = { cable: CableEdge };
 async function readJson(response) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload.error || `HTTP ${response.status}`);
+    const error = new Error(payload.error || `HTTP ${response.status}`);
+    error.payload = payload;
+    throw error;
   }
   return payload;
 }
@@ -71,7 +74,7 @@ function VerdictBar({ verdict, onClear }) {
           ))}
         </ul>
       )}
-      <p className="hint">Preview only — the cable is not written. Drawing connections is the next slice.</p>
+      <p className="hint">A preview only — the cable is written when you save it, and an illegal one is never written.</p>
     </div>
   );
 }
@@ -85,6 +88,12 @@ export function App() {
   const [verdict, setVerdict] = useState(null);
   const [picked, setPicked] = useState(null);
   const [save, setSave] = useState(null);
+  const [history, setHistory] = useState({ revision: 0, can_undo: false, can_redo: false });
+  const [menuAt, setMenuAt] = useState(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const nodesRef = useRef([]);
@@ -165,11 +174,16 @@ export function App() {
         });
         const payload = await readJson(response);
         setVerdict(payload);
-        setEdges((current) =>
-          current.map((edge) =>
-            edge.id === ghostId ? { ...edge, data: { ...edge.data, findings: payload.findings } } : edge,
-          ),
-        );
+        if (payload.ok) {
+          setDraft({ from, to });
+          setEdges((current) => current.filter((edge) => edge.id !== ghostId));
+        } else {
+          setEdges((current) =>
+            current.map((edge) =>
+              edge.id === ghostId ? { ...edge, data: { ...edge.data, findings: payload.findings } } : edge,
+            ),
+          );
+        }
       } catch (error) {
         setProblem(String(error));
         setEdges((current) => current.filter((edge) => edge.id !== ghostId));
@@ -182,6 +196,130 @@ export function App() {
     setVerdict(null);
     setRevision((current) => current + 1);
   }, []);
+
+  /** Every write answers with the whole graph, so the canvas re-renders the server's truth. */
+  const applyGraph = useCallback(
+    (payload) => {
+      setModel(payload.graph);
+      setNodes(toFlowNodes(payload.graph));
+      setEdges(toFlowEdges(payload.graph));
+      setHistory({ revision: payload.revision, can_undo: payload.can_undo, can_redo: payload.can_redo });
+      setPicked(null);
+      setDraft(null);
+      setNotice(null);
+    },
+    [setNodes, setEdges],
+  );
+
+  const send = useCallback(async (method, path, body) => {
+    setBusy(true);
+    try {
+      const response = await fetch(path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      return await readJson(response);
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const rigUrl = useCallback(
+    (tail = '') => `/api/setups/${encodeURIComponent(model.setup_id)}${tail}`,
+    [model],
+  );
+
+  const addDevice = useCallback(
+    async (row, asPlanning = false) => {
+      if (!model) return;
+      try {
+        applyGraph(
+          await send('POST', rigUrl('/participants'), { unit_id: row.unit_id, as_planning: asPlanning }),
+        );
+        setPaletteOpen(false);
+        setMenuAt(null);
+      } catch (error) {
+        if (!asPlanning && error.payload?.hint?.as_planning) {
+          const agreed = window.confirm(
+            `${row.label} is not owned yet.\n\nAdd it and turn this rig into a planning rig? ` +
+              'It will show as unowned, with an acquisition estimate instead of a price.',
+          );
+          if (agreed) await addDevice(row, true);
+          return;
+        }
+        setNotice(String(error.message || error));
+      }
+    },
+    [model, send, rigUrl, applyGraph],
+  );
+
+  const removeDevice = useCallback(
+    async (unitId, cascade = false) => {
+      if (!model) return;
+      try {
+        applyGraph(
+          await send(
+            'DELETE',
+            rigUrl(`/participants/${encodeURIComponent(unitId)}${cascade ? '?cascade=true' : ''}`),
+          ),
+        );
+      } catch (error) {
+        if (!cascade && error.payload?.hint?.cascade) {
+          if (window.confirm(`${error.message}\n\nRemove those cables with it?`)) {
+            await removeDevice(unitId, true);
+          }
+          return;
+        }
+        setNotice(String(error.message || error));
+      }
+    },
+    [model, send, rigUrl, applyGraph],
+  );
+
+  const removeCable = useCallback(
+    async (connectionId) => {
+      if (!model) return;
+      try {
+        applyGraph(await send('DELETE', rigUrl(`/connections/${encodeURIComponent(connectionId)}`)));
+      } catch (error) {
+        setNotice(String(error.message || error));
+      }
+    },
+    [model, send, rigUrl, applyGraph],
+  );
+
+  const saveCable = useCallback(
+    async (choice) => {
+      if (!model || !draft) return;
+      try {
+        applyGraph(
+          await send('POST', rigUrl('/connections'), {
+            from: draft.from,
+            to: draft.to,
+            cable: choice.cable,
+            length_cm: choice.length_cm,
+          }),
+        );
+        setVerdict(null);
+      } catch (error) {
+        setNotice(String(error.message || error));
+      }
+    },
+    [model, draft, send, rigUrl, applyGraph],
+  );
+
+  const travel = useCallback(
+    async (direction) => {
+      if (!model) return;
+      try {
+        applyGraph(await send('POST', rigUrl(`/${direction}`)));
+      } catch (error) {
+        setNotice(String(error.message || error));
+      }
+    },
+    [model, send, rigUrl, applyGraph],
+  );
 
   /**
    * Save the canvas layout: positions only, beside the rig. The dragged node is taken from
@@ -231,6 +369,10 @@ export function App() {
             onNodeDragStop={(_event, node) => savePositions(node)}
             onEdgeClick={(_event, edge) => setPicked({ kind: 'edge', id: edge.id })}
             onPaneClick={() => setPicked(null)}
+            onPaneContextMenu={(event) => {
+              event.preventDefault();
+              setMenuAt({ x: event.clientX, y: event.clientY });
+            }}
             fitView
             minZoom={0.1}
             nodesConnectable
@@ -240,9 +382,35 @@ export function App() {
             <MiniMap pannable zoomable />
           </ReactFlow>
         ) : (
-          <p className="loading">{problem || 'loading the rig…'}</p>
+          <p className="loading">
+            {catalogue && catalogue.setups.length === 0
+              ? 'No rigs yet — creating and renaming rigs is the next slice. The canvas edits an existing setups/<id>.yaml.'
+              : problem || 'loading the rig…'}
+          </p>
         )}
         {verdict ? <VerdictBar verdict={verdict} onClear={clearPreview} /> : null}
+        {draft ? (
+          <CablePrompt
+            draft={draft}
+            cablebox={model.panels.cablebox}
+            busy={busy}
+            onSave={saveCable}
+            onCancel={() => setDraft(null)}
+          />
+        ) : null}
+        {menuAt ? (
+          <CanvasMenu
+            at={menuAt}
+            onClose={() => setMenuAt(null)}
+            onAddDevice={() => {
+              setMenuAt(null);
+              setPaletteOpen(true);
+            }}
+          />
+        ) : null}
+        {paletteOpen && model ? (
+          <DevicePalette pool={model.panels.pool} onPick={(row) => addDevice(row)} onClose={() => setPaletteOpen(false)} />
+        ) : null}
       </main>
 
       <aside className="panel">
@@ -260,9 +428,20 @@ export function App() {
               </option>
             ))}
           </select>
+          <div className="toolbar">
+            <button type="button" className="primary" onClick={() => setPaletteOpen(true)} disabled={!model || busy}>
+              + Add device
+            </button>
+            <button type="button" onClick={() => travel('undo')} disabled={!history.can_undo || busy}>
+              undo
+            </button>
+            <button type="button" onClick={() => travel('redo')} disabled={!history.can_redo || busy}>
+              redo
+            </button>
+          </div>
           <p className="hint">
-            Drag a machine to rearrange the view; positions are saved beside the rig. Drag a socket onto
-            another socket to ask the validator — a preview is never written.
+            Right-click the canvas to add a machine; drag a socket onto another socket to draw a cable.
+            Positions are saved beside the rig.
           </p>
           {save ? (
             <p className="hint">
@@ -276,6 +455,7 @@ export function App() {
         </header>
 
         {problem ? <p className="problem">{problem}</p> : null}
+        {notice ? <p className="problem">{notice}</p> : null}
 
         {model ? (
           <>
@@ -300,6 +480,16 @@ export function App() {
             <section>
               <h2>Detail</h2>
               <Detail picked={picked} model={model} onClear={() => setPicked(null)} />
+              {picked?.kind === 'node' ? (
+                <button type="button" className="danger" disabled={busy} onClick={() => removeDevice(picked.id)}>
+                  remove machine
+                </button>
+              ) : null}
+              {picked?.kind === 'edge' ? (
+                <button type="button" className="danger" disabled={busy} onClick={() => removeCable(picked.id)}>
+                  remove cable
+                </button>
+              ) : null}
             </section>
 
             <section>

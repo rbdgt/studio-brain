@@ -209,6 +209,45 @@ def render_layout_yaml(document: dict[str, Any]) -> str:
     return LAYOUT_SCHEMA_COMMENT + "\n" + yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
 
 
+def _pool(
+    setup: SetupConfiguration, devices: dict[str, DeviceDefinition], units: dict[str, Any], names: Names
+) -> list[dict[str, Any]]:
+    """The inventory minus this rig: what the palette may add, with the names it groups by.
+
+    Derived here rather than joined in the browser - the canvas draws what the model says, so a
+    palette that could disagree with the rig would be a second source of truth.
+    """
+    taken = {participant.unit_id for participant in setup.participants}
+    rows: list[dict[str, Any]] = []
+    for unit_id in sorted(units):
+        if unit_id in taken:
+            continue
+        unit = units[unit_id]
+        device = devices.get(unit.device_id)
+        identity = device.identity if device is not None else None
+        rows.append(
+            {
+                "unit_id": unit_id,
+                "label": names.unit(unit_id),
+                "device_id": unit.device_id,
+                "owned": bool(unit.owned),
+                "availability": unit.availability,
+                "brand": (identity.brand or identity.manufacturer) if identity else unit.device_id,
+                "model": identity.model if identity else unit.device_id,
+                "category": list(identity.category) if identity else [],
+            }
+        )
+    rows.sort(
+        key=lambda row: (
+            row["category"][0] if row["category"] else "zzz",
+            row["brand"].lower(),
+            row["model"].lower(),
+            row["unit_id"],
+        )
+    )
+    return rows
+
+
 def build_graph(ref: str, root: Path = ROOT) -> dict[str, Any]:
     """One rig as a renderable graph. Read-only: nothing is written, nothing is judged here."""
     setup, problem = load_setup(ref, root)
@@ -312,6 +351,15 @@ def build_graph(ref: str, root: Path = ROOT) -> dict[str, Any]:
             "channel_map": report.channel_map,
             "acquisitions": report.acquisitions,
             "cables": cablebox.pick_list(setup, owned_cable_rows(inventory), box),
+            "pool": _pool(setup, devices, units, names),
+            "cablebox": [
+                {
+                    "id": item.id,
+                    "name": item.name,
+                    "lengths": [offer.length_cm for offer in item.offers],
+                }
+                for item in box.classes
+            ],
             "timebase": setup.timebase.model_dump(exclude_none=True) if setup.timebase is not None else None,
         },
     }

@@ -66,11 +66,16 @@ BUILD_INPUTS = ("src", "index.html", "vite.config.js", "package.json")
 
 
 class ViewerError(Exception):
-    """A request the canvas got wrong; it becomes a JSON error with this status."""
+    """A request the canvas got wrong; it becomes a JSON error with this status.
 
-    def __init__(self, message: str, status: int = 400):
+    `hint` is a permission the client may retry with - never a finding code, so the renderer
+    stays unable to judge anything the validator did not say.
+    """
+
+    def __init__(self, message: str, status: int = 400, hint: Optional[dict[str, Any]] = None):
         super().__init__(message)
         self.status = status
+        self.hint = hint
 
 
 def setup_catalogue(root: Path = ROOT) -> dict[str, Any]:
@@ -356,7 +361,11 @@ def create_app(root: Path = ROOT, api_only: bool = False):
     history = History()
 
     def failure(problem: Exception, status: int) -> JSONResponse:
-        return JSONResponse({"error": str(problem)}, status_code=status)
+        body: dict[str, Any] = {"error": str(problem)}
+        hint = getattr(problem, "hint", None)
+        if hint:
+            body["hint"] = hint
+        return JSONResponse(body, status_code=status)
 
     async def health(_request) -> JSONResponse:
         return JSONResponse(
@@ -426,8 +435,13 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             before, stamp, path = load_for_edit(request.path_params["setup_id"], root)
             after, changed = await operation(before, request)
             payload = edit_payload(root, history, before.setup_id, before, stamp, path, after, changed)
-        except (ViewerError, setupfile.SetupFileError) as problem:
-            return failure(problem, getattr(problem, "status", 400))
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        except setupfile.SetupFileError as problem:
+            hint = problem.hint
+            if hint is None and any(finding.code == "NOT_OWNED" for finding in problem.findings):
+                hint = {"as_planning": True}
+            return failure(ViewerError(str(problem), 400, hint), 400)
         return JSONResponse(payload)
 
     async def create_connection(request) -> JSONResponse:

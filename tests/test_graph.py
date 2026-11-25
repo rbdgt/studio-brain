@@ -150,5 +150,35 @@ class GraphTests(unittest.TestCase):
         self.assertIn("error:", out.getvalue())
 
 
+class PaletteDataTests(unittest.TestCase):
+    """The palette is served by the model, so the canvas never joins tables of its own."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.model = graph.build_graph("fsh_live", root=ROOT)
+
+    def test_the_pool_is_the_inventory_minus_the_rig(self):
+        pool = self.model["panels"]["pool"]
+        participants = {node["unit_id"] for node in self.model["nodes"]}
+        self.assertFalse({row["unit_id"] for row in pool} & participants)
+        self.assertIn("mpc_1", {row["unit_id"] for row in pool}, "an unowned unit is offered")
+        mpc = next(row for row in pool if row["unit_id"] == "mpc_1")
+        self.assertFalse(mpc["owned"])
+        self.assertEqual(mpc["brand"], "Akai", "the palette groups by the short brand")
+
+    def test_the_pool_is_ordered_by_type_then_brand(self):
+        rows = self.model["panels"]["pool"]
+        keys = [(row["category"][0] if row["category"] else "zzz", row["brand"].lower()) for row in rows]
+        self.assertEqual(keys, sorted(keys))
+
+    def test_the_cablebox_lists_classes_with_their_sold_lengths(self):
+        box = self.model["panels"]["cablebox"]
+        self.assertGreaterEqual(len(box), 10, "the picker needs the catalogue, not this rig's BOM")
+        for item in box:
+            with self.subTest(cable=item["id"]):
+                self.assertTrue({"id", "name", "lengths"} <= set(item))
+                self.assertTrue(item["lengths"])
+
+
 if __name__ == "__main__":
     unittest.main()

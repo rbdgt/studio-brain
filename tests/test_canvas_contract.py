@@ -76,20 +76,23 @@ class CanvasContractTests(unittest.TestCase):
     def test_the_canvas_calls_only_the_endpoints_the_viewer_serves(self):
         viewer = (ROOT / "viewer.py").read_text(encoding="utf-8")
         everything = "\n".join(sources().values())
-        for endpoint in ("/api/setups", "/graph", "/api/link-ok", "/layout"):
+        for endpoint in ("/api/setups", "/graph", "/api/link-ok", "/layout", "/connections", "/participants"):
             with self.subTest(endpoint=endpoint):
                 self.assertIn(endpoint, everything, f"the canvas never calls {endpoint}")
                 self.assertIn(endpoint, viewer, f"the canvas calls {endpoint}, which the viewer does not serve")
+        for route in ("/undo", "/redo"):
+            self.assertIn(route, viewer, "undo and redo are served, even though the path is built")
 
-    def test_the_canvas_writes_positions_and_nothing_else(self):
-        """Phase 4, slice 1: the only write is the layout. Connections arrive in slice 1b."""
+    def test_the_canvas_writes_edit_operations_and_nothing_else(self):
+        """Phase 4, slice 1b: layout, connections and participants. Editing settings is not here."""
         everything = "\n".join(sources().values())
         self.assertIn("method: 'PUT'", everything, "dragging a machine saves the layout")
-        self.assertNotIn("/connections", everything, "drawing cables is a later slice")
-        for verb in ("PATCH", "DELETE"):
-            for quote in ("'", '"'):
-                with self.subTest(verb=verb, quote=quote):
-                    self.assertNotIn(f"method: {quote}{verb}{quote}", everything, "only positions may be written")
+        for verb in ("POST", "DELETE"):
+            with self.subTest(verb=verb):
+                self.assertIn(f"send('{verb}'", everything)
+        for forbidden in ("PATCH", "/settings"):
+            with self.subTest(forbidden=forbidden):
+                self.assertNotIn(forbidden, everything)
 
     def test_the_toolchain_is_pinned_for_this_machine(self):
         """The pin dates from a Node 21 box, where Vite 6 refused to start; a bump is deliberate."""

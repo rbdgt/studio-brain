@@ -57,7 +57,23 @@ WIDTH = 1000
 
 
 class SetupFileError(Exception):
-    """The rig cannot be written: it would add an error, or it changed under us."""
+    """The rig cannot be written: it would add an error, or it changed under us.
+
+    `findings` carries the errors a refused write would have introduced, and `hint` is a
+    permission the caller may act on (`{"cascade": true}`, `{"as_planning": true}`) - so a UI
+    can offer the retry without ever learning a finding code.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        findings: tuple[Finding, ...] = (),
+        hint: Optional[dict[str, Any]] = None,
+    ) -> None:
+        super().__init__(message)
+        self.findings = tuple(findings)
+        self.hint = hint
 
 
 class SetupFileChanged(SetupFileError):
@@ -217,7 +233,10 @@ def write(
     """The one way a rig is written: no new error, no stale overwrite, no partial file."""
     problems = new_errors(before, after, root=root)
     if problems:
-        raise SetupFileError("; ".join(f"{finding.code}: {finding.message}" for finding in problems))
+        raise SetupFileError(
+            "; ".join(f"{finding.code}: {finding.message}" for finding in problems),
+            findings=tuple(problems),
+        )
     return save(path, after, expected_mtime=expected_mtime)
 
 
@@ -347,7 +366,8 @@ def remove_participant(
     ]
     if touching and not cascade:
         raise SetupFileError(
-            f"{unit_id} still has cables ({', '.join(touching)}) - pass cascade to remove them"
+            f"{unit_id} still has cables ({', '.join(touching)}) - pass cascade to remove them",
+            hint={"cascade": True},
         )
 
     doomed = set(touching)

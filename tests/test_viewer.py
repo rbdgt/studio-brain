@@ -469,7 +469,7 @@ class EditEndpointTests(unittest.TestCase):
     def test_an_unowned_unit_needs_as_planning(self):
         status, payload = call(self.app, "POST", "/api/setups/fsh_live/participants", {"unit_id": "mpc_1"})
         self.assertEqual(status, 400)
-        self.assertIn("NOT_OWNED", payload["error"])
+        self.assertEqual(payload["hint"], {"as_planning": True}, "the client is given a retry, not a code")
 
         status, payload = call(
             self.app, "POST", "/api/setups/fsh_live/participants", {"unit_id": "mpc_1", "as_planning": True}
@@ -482,6 +482,7 @@ class EditEndpointTests(unittest.TestCase):
         status, payload = call(self.app, "DELETE", "/api/setups/fsh_live/participants/samples_1")
         self.assertEqual(status, 400)
         self.assertIn("still has cables", payload["error"])
+        self.assertEqual(payload["hint"], {"cascade": True}, "the client is given a retry, not a code")
 
         status, payload = call(
             self.app, "DELETE", "/api/setups/fsh_live/participants/samples_1?cascade=true"
