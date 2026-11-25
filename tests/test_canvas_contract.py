@@ -90,9 +90,8 @@ class CanvasContractTests(unittest.TestCase):
         for verb in ("POST", "DELETE"):
             with self.subTest(verb=verb):
                 self.assertIn(f"send('{verb}'", everything)
-        for forbidden in ("PATCH", "/settings"):
-            with self.subTest(forbidden=forbidden):
-                self.assertNotIn(forbidden, everything)
+        self.assertIn("send('PATCH'", everything, "the panel retypes and measures a cable")
+        self.assertNotIn("/settings", everything)
 
     def test_the_toolchain_is_pinned_for_this_machine(self):
         """The pin dates from a Node 21 box, where Vite 6 refused to start; a bump is deliberate."""

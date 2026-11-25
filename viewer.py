@@ -497,6 +497,20 @@ def create_app(root: Path = ROOT, api_only: bool = False):
 
         return await rig_edit(request, operation)
 
+    async def update_connection(request) -> JSONResponse:
+        async def operation(before, request):
+            body = await json_body(request)
+            connection_id = request.path_params["connection_id"]
+            after = setupfile.update_connection(
+                before,
+                connection_id,
+                cable=body.get("cable", ...),
+                length_cm=body.get("length_cm", ...),
+            )
+            return after, {"updated": connection_id}
+
+        return await rig_edit(request, operation)
+
     async def delete_participant(request) -> JSONResponse:
         async def operation(before, request):
             unit_id = request.path_params["unit_id"]
@@ -543,6 +557,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         Route("/api/setups/{setup_id}/layout", put_layout, methods=["PUT"]),
         Route("/api/setups/{setup_id}/connections", create_connection, methods=["POST"]),
         Route("/api/setups/{setup_id}/connections/{connection_id}", delete_connection, methods=["DELETE"]),
+        Route("/api/setups/{setup_id}/connections/{connection_id}", update_connection, methods=["PATCH"]),
         Route("/api/setups/{setup_id}/participants", create_participant, methods=["POST"]),
         Route("/api/setups/{setup_id}/participants/{unit_id}", delete_participant, methods=["DELETE"]),
         Route("/api/setups/{setup_id}/undo", undo, methods=["POST"]),

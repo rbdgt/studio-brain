@@ -255,6 +255,43 @@ class EditOperationTests(unittest.TestCase):
             )
         self.assertIn("SIGNAL_MISMATCH", str(caught.exception))
 
+    def test_a_new_cable_takes_the_type_the_catalogue_implies(self):
+        candidate, connection = setupfile.add_connection(
+            self.setup,
+            from_endpoint="octatrack_1.midi_thru",
+            to_endpoint="drehbank_1.midi_in",
+            root=self.root,
+        )
+        self.assertEqual(connection.cable, "5-pin DIN", "DIN to DIN is the catalogue's own answer")
+        self.assertIsNone(connection.length_cm, "a length nobody measured is not written")
+        # Not written here: this particular pair closes a MIDI loop in fsh_live, and the guard is
+        # right to refuse it - the guard has its own tests, this one is about the cable.
+
+    def test_a_pair_the_catalogue_does_not_model_saves_with_no_cable(self):
+        _candidate, connection = setupfile.add_connection(
+            self.setup,
+            from_endpoint="octatrack_1.cue_out_l",
+            to_endpoint="l6max_1.input_6_l",
+            root=self.root,
+        )
+        self.assertIsNone(connection.cable, "no TS-to-TRS class exists, so nothing is guessed")
+
+    def test_a_cable_can_be_retyped_and_measured(self):
+        after = setupfile.update_connection(self.setup, "audio_1", cable="TRS 1/4", length_cm=100)
+        connection = next(item for item in after.connections if item.id == "audio_1")
+        self.assertEqual((connection.cable, connection.length_cm), ("TRS 1/4", 100))
+        untouched = next(item for item in after.connections if item.id == "audio_2")
+        self.assertEqual(untouched.cable, "TRS 1/4", "only the named cable changes")
+
+    def test_a_length_the_schema_rejects_is_refused(self):
+        with self.assertRaises(setupfile.SetupFileError):
+            setupfile.update_connection(self.setup, "audio_1", length_cm=5)
+
+    def test_a_cable_that_is_not_there_cannot_be_retyped(self):
+        with self.assertRaises(setupfile.SetupFileError) as caught:
+            setupfile.update_connection(self.setup, "audio_999", cable="TS 1/4")
+        self.assertEqual(caught.exception.hint, {"reload": True})
+
     def test_a_cable_that_is_not_there_cannot_be_deleted(self):
         with self.assertRaises(setupfile.SetupFileError):
             setupfile.remove_connection(self.setup, "audio_999")

@@ -519,6 +519,17 @@ class EditEndpointTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertNotIn("midi_5", {edge["id"] for edge in payload["graph"]["edges"]})
 
+    def test_a_cable_can_be_retyped_and_measured_from_the_panel(self):
+        status, payload = call(
+            self.app,
+            "PATCH",
+            "/api/setups/fsh_live/connections/audio_1",
+            {"cable": "TS 1/4", "length_cm": 100},
+        )
+        self.assertEqual(status, 200)
+        edge = next(edge for edge in payload["graph"]["edges"] if edge["id"] == "audio_1")
+        self.assertEqual((edge["cable"], edge["length_cm"]), ("TS 1/4", 100))
+
     def test_removing_a_cable_that_is_gone_asks_for_a_reload(self):
         status, payload = call(self.app, "DELETE", "/api/setups/fsh_live/connections/audio_999")
         self.assertEqual(status, 400)

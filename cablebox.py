@@ -58,6 +58,40 @@ def load(path: Path = CABLEBOX_FILE) -> Cablebox:
     return box
 
 
+def infer(from_connector: str, to_connector: str, *, signal: Optional[str] = None, trs_type: Optional[str] = None):
+    """Which cable *class* the catalogue says joins these two jacks - or None when it says nothing.
+
+    Derived, not authored: every class already names its two connectors, its signal and (for the
+    MIDI adapters) its TRS wiring, so "DIN to DIN is a 5-pin DIN" is the catalogue's own answer.
+    A pair it does not model (a TS jack into a TRS jack, USB-B into USB-C) returns None, and the
+    connection is saved with no cable declared rather than with a guess. Only one-to-one classes
+    count: an insert (Y) cable or a stereo RCA pair also 'matches' a connector pair on paper, and
+    neither is what a single link between two jacks is.
+    """
+    def normalise(connector: str) -> str:
+        # A 3.5 mm MIDI jack is a plain TRS jack as far as the cable is concerned.
+        return "trs_3_5" if connector in ("trs_3_5_midi_a", "trs_3_5_midi_b") else connector
+
+    wanted = {normalise(from_connector), normalise(to_connector)}
+    matches = [
+        item
+        for item in load().classes
+        if {item.connector_a, item.connector_b} == wanted
+        and item.connector_b_count == 1
+        and (signal is None or item.signal == signal)
+    ]
+    if not matches:
+        return None
+    if len(matches) > 1:
+        wiring = trs_type or (
+            "A" if "trs_3_5_midi_a" in (from_connector, to_connector)
+            else "B" if "trs_3_5_midi_b" in (from_connector, to_connector)
+            else None
+        )
+        matches = [item for item in matches if getattr(item, "midi_trs_type", None) == wiring] or matches
+    return sorted(matches, key=lambda item: (not item.default, item.id))[0]
+
+
 def find(cable: Optional[str], box: Optional[Cablebox] = None) -> Optional[CableClass]:
     """The class a setup's `cable` string names, or None when it names no class."""
     if not cable:

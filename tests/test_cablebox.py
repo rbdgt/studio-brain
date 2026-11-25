@@ -346,6 +346,24 @@ class OwnershipTests(unittest.TestCase):
             self.assertIn("CABLE_INVENTORY_UNKNOWN_CLASS", [finding.code for finding in report.errors])
 
 
+class InferenceTests(unittest.TestCase):
+    """`infer` answers from the catalogue itself: class by class, connector pair by connector pair."""
+
+    def test_the_catalogue_answers_for_a_pair_it_models(self):
+        self.assertEqual(cablebox.infer("din_5", "din_5").name, "5-pin DIN")
+        self.assertEqual(cablebox.infer("ts_1_4", "ts_1_4").name, "TS 1/4")
+        self.assertEqual(cablebox.infer("xlr", "xlr").name, "XLR male-female")
+        self.assertEqual(cablebox.infer("usb_a", "usb_c").name, "USB A-C")
+
+    def test_a_3_5_mm_midi_jack_is_a_trs_jack_to_the_cable(self):
+        self.assertEqual(cablebox.infer("trs_3_5_midi_a", "din_5").name, "MIDI Type A adapter")
+        self.assertEqual(cablebox.infer("trs_3_5_midi_b", "din_5").name, "MIDI Type B adapter")
+
+    def test_a_pair_the_catalogue_does_not_model_is_left_to_the_human(self):
+        self.assertIsNone(cablebox.infer("ts_1_4", "trs_1_4"))
+        self.assertIsNone(cablebox.infer("usb_b", "usb_c"), "no USB-B to USB-C class exists")
+
+
 if __name__ == "__main__":
     unittest.main()
 

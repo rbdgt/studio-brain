@@ -3,7 +3,7 @@ import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState 
 import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
 import { Acquisitions, Cables, Counts, Detail, Findings } from './panels.jsx';
-import { CablePrompt, CanvasMenu, DevicePalette } from './editing.jsx';
+import { CanvasMenu, DevicePalette } from './editing.jsx';
 import { SIGNAL_DASH, severityClass, severityIcon } from './severity.js';
 
 const NODE_TYPES = { machine: MachineNode };
@@ -91,7 +91,7 @@ export function App() {
   const [history, setHistory] = useState({ revision: 0, can_undo: false, can_redo: false });
   const [menuAt, setMenuAt] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [draft, setDraft] = useState(null);
+  const [edgeDraft, setEdgeDraft] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -142,56 +142,6 @@ export function App() {
     };
   }, [setupId, revision, setNodes, setEdges]);
 
-  const onConnect = useCallback(
-    async (connection) => {
-      if (!model) return;
-      const from = `${connection.source}.${connection.sourceHandle}`;
-      const to = `${connection.target}.${connection.targetHandle}`;
-      const ghostId = `preview:${from}->${to}`;
-      const ghost = {
-        id: ghostId,
-        type: 'cable',
-        source: connection.source,
-        target: connection.target,
-        sourceHandle: connection.sourceHandle,
-        targetHandle: connection.targetHandle,
-        selectable: false,
-        data: {
-          cable: null,
-          length_cm: null,
-          from: { label: from },
-          to: { label: to },
-          findings: [],
-          pending: true,
-        },
-      };
-      setEdges((current) => [...current.filter((edge) => !edge.data?.pending), ghost]);
-      try {
-        const response = await fetch('/api/link-ok', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ setup_id: model.setup_id, from, to }),
-        });
-        const payload = await readJson(response);
-        setVerdict(payload);
-        if (payload.ok) {
-          setDraft({ from, to });
-          setEdges((current) => current.filter((edge) => edge.id !== ghostId));
-        } else {
-          setEdges((current) =>
-            current.map((edge) =>
-              edge.id === ghostId ? { ...edge, data: { ...edge.data, findings: payload.findings } } : edge,
-            ),
-          );
-        }
-      } catch (error) {
-        setProblem(String(error));
-        setEdges((current) => current.filter((edge) => edge.id !== ghostId));
-      }
-    },
-    [model, setEdges],
-  );
-
   const clearPreview = useCallback(() => {
     setVerdict(null);
     setRevision((current) => current + 1);
@@ -205,7 +155,6 @@ export function App() {
       setEdges(toFlowEdges(payload.graph));
       setHistory({ revision: payload.revision, can_undo: payload.can_undo, can_redo: payload.can_redo });
       setPicked(null);
-      setDraft(null);
       setNotice(null);
     },
     [setNodes, setEdges],
@@ -294,26 +243,6 @@ export function App() {
     [model, send, rigUrl, applyGraph],
   );
 
-  const saveCable = useCallback(
-    async (choice) => {
-      if (!model || !draft) return;
-      try {
-        applyGraph(
-          await send('POST', rigUrl('/connections'), {
-            from: draft.from,
-            to: draft.to,
-            cable: choice.cable,
-            length_cm: choice.length_cm,
-          }),
-        );
-        setVerdict(null);
-      } catch (error) {
-        setNotice(String(error.message || error));
-      }
-    },
-    [model, draft, send, rigUrl, applyGraph],
-  );
-
   const travel = useCallback(
     async (direction) => {
       if (!model) return;
@@ -325,6 +254,74 @@ export function App() {
     },
     [model, send, rigUrl, applyGraph],
   );
+
+  /** A cable's type comes from the catalogue, so a legal drop is saved at once - no prompt. */
+  const onConnect = useCallback(
+    async (connection) => {
+      if (!model) return;
+      const from = `${connection.source}.${connection.sourceHandle}`;
+      const to = `${connection.target}.${connection.targetHandle}`;
+      const ghost = {
+        id: `preview:${from}->${to}`,
+        type: 'cable',
+        source: connection.source,
+        target: connection.target,
+        sourceHandle: connection.sourceHandle,
+        targetHandle: connection.targetHandle,
+        selectable: false,
+        data: { cable: null, length_cm: null, from: { label: from }, to: { label: to }, findings: [], pending: true },
+      };
+      setEdges((current) => [...current.filter((edge) => !edge.data?.pending), ghost]);
+      try {
+        const verdict = await readJson(
+          await fetch('/api/link-ok', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ setup_id: model.setup_id, from, to }),
+          }),
+        );
+        setVerdict(verdict);
+        if (!verdict.ok) {
+          setEdges((current) =>
+            current.map((edge) =>
+              edge.id === ghost.id ? { ...edge, data: { ...edge.data, findings: verdict.findings } } : edge,
+            ),
+          );
+          return;
+        }
+        applyGraph(await send('POST', rigUrl('/connections'), { from, to }));
+        setVerdict(null);
+      } catch (error) {
+        setEdges((current) => current.filter((edge) => !edge.data?.pending));
+        setNotice(String(error.message || error));
+      }
+    },
+    [model, send, rigUrl, applyGraph, setEdges],
+  );
+
+  const saveEdgeCable = useCallback(async () => {
+    if (!model || !edgeDraft || picked?.kind !== 'edge') return;
+    try {
+      applyGraph(
+        await send('PATCH', rigUrl(`/connections/${encodeURIComponent(picked.id)}`), {
+          cable: edgeDraft.cable || null,
+          length_cm: edgeDraft.length === '' ? null : Number(edgeDraft.length),
+        }),
+      );
+      setPicked({ kind: 'edge', id: picked.id });
+    } catch (error) {
+      setNotice(String(error.message || error));
+    }
+  }, [model, edgeDraft, picked, send, rigUrl, applyGraph]);
+
+  useEffect(() => {
+    if (picked?.kind !== 'edge' || !model) {
+      setEdgeDraft(null);
+      return;
+    }
+    const edge = model.edges.find((item) => item.id === picked.id);
+    setEdgeDraft(edge ? { cable: edge.cable || '', length: edge.length_cm ?? '' } : null);
+  }, [picked, model]);
 
   /**
    * Save the canvas layout: positions only, beside the rig. The dragged node is taken from
@@ -394,15 +391,6 @@ export function App() {
           </p>
         )}
         {verdict ? <VerdictBar verdict={verdict} onClear={clearPreview} /> : null}
-        {draft ? (
-          <CablePrompt
-            draft={draft}
-            cablebox={model.panels.cablebox}
-            busy={busy}
-            onSave={saveCable}
-            onCancel={() => setDraft(null)}
-          />
-        ) : null}
         {menuAt ? (
           <CanvasMenu
             at={menuAt}
@@ -492,6 +480,43 @@ export function App() {
                 <button type="button" className="danger" disabled={busy} onClick={() => removeCable(picked.id)}>
                   remove cable
                 </button>
+              ) : null}
+              {picked?.kind === 'edge' && edgeDraft ? (
+                <div className="cable-edit">
+                  <label>
+                    Cable
+                    <select
+                      value={edgeDraft.cable}
+                      onChange={(event) => setEdgeDraft({ ...edgeDraft, cable: event.target.value })}
+                    >
+                      <option value="">no cable declared</option>
+                      {model.panels.cablebox.map((item) => (
+                        <option key={item.id} value={item.name}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Length
+                    <select
+                      value={edgeDraft.length}
+                      onChange={(event) => setEdgeDraft({ ...edgeDraft, length: event.target.value })}
+                    >
+                      <option value="">not stated</option>
+                      {[60, ...(model.panels.cablebox.find((item) => item.name === edgeDraft.cable)?.lengths || [])]
+                        .filter((cm, index, all) => all.indexOf(cm) === index)
+                        .map((cm) => (
+                          <option key={cm} value={cm}>
+                            {cm} cm
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <button type="button" className="primary" disabled={busy} onClick={saveEdgeCable}>
+                    save cable
+                  </button>
+                </div>
               ) : null}
             </section>
 

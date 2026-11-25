@@ -35,6 +35,7 @@ from typing import Any, Optional
 
 import yaml
 
+import cablebox
 from pydantic import ValidationError
 
 from schema import SetupConfiguration, SetupConnection, SetupParticipant
@@ -278,6 +279,16 @@ def _port(device: Any, port_id: str) -> Any:
     raise SetupFileError(f"{device.identity.model} has no port {port_id!r}")
 
 
+def _inferred_cable(port_a: Any, port_b: Any) -> Optional[str]:
+    """The catalogue's answer to 'what joins these jacks', as the cable string a rig stores.
+
+    `None` when the catalogue models no such cable: an unnamed cable is honest, and the sheet says
+    it is unpriced, where a guessed name would be a fact nobody checked.
+    """
+    item = cablebox.infer(port_a.connector, port_b.connector, signal=port_a.signal)
+    return item.name if item is not None else None
+
+
 def add_connection(
     setup: SetupConfiguration,
     *,
@@ -324,7 +335,7 @@ def add_connection(
             id=connection_id(setup, port_a.signal),
             signal=port_a.signal,
             **{"from": from_endpoint, "to": to_endpoint},
-            cable=cable,
+            cable=cable if cable is not None else _inferred_cable(port_a, port_b),
             length_cm=length_cm,
         )
     except ValidationError as problem:
@@ -343,6 +354,39 @@ def remove_connection(setup: SetupConfiguration, connection_id_value: str) -> Se
             hint={"reload": True},
         )
     return setup.model_copy(update={"connections": remaining})
+
+
+def update_connection(
+    setup: SetupConfiguration,
+    connection_id_value: str,
+    *,
+    cable: Any = ...,
+    length_cm: Any = ...,
+) -> SetupConfiguration:
+    """Set a cable's type and length. `...` means "leave it", `None` means "not stated"."""
+    for index, connection in enumerate(setup.connections):
+        if connection.id != connection_id_value:
+            continue
+        update: dict[str, Any] = {}
+        if cable is not ...:
+            update["cable"] = cable
+        if length_cm is not ...:
+            update["length_cm"] = length_cm
+        try:
+            replacement = SetupConnection.model_validate(
+                {**connection.model_dump(by_alias=True), **update}
+            )
+        except ValidationError as problem:
+            raise SetupFileError(
+                f"{connection_id_value}: {problem.error_count()} invalid field(s)"
+            ) from problem
+        connections = list(setup.connections)
+        connections[index] = replacement
+        return setup.model_copy(update={"connections": connections})
+    raise SetupFileError(
+        f"{setup.setup_id} has no connection {connection_id_value!r} - it is no longer in the file",
+        hint={"reload": True},
+    )
 
 
 def add_participant(
