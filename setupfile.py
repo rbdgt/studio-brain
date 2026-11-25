@@ -163,15 +163,24 @@ def _moved(actual: float, expected: float) -> bool:
     return abs(actual - expected) > 1e-6
 
 
-def save(path: Path, setup: SetupConfiguration, *, expected_mtime: Optional[float] = None) -> Path:
-    """Write the rig atomically, refusing to overwrite a file that moved since it was read."""
-    if expected_mtime is not None and path.exists() and _moved(path.stat().st_mtime, expected_mtime):
-        raise SetupFileChanged(f"{path.name} changed on disk since it was read - reload before saving")
-    text = render(setup)
+def atomic_write(path: Path, text: str) -> Path:
+    """Write beside `path`, then replace it: a crash can never leave half a file behind.
+
+    The one way this project puts text on disk, so a rig and its layout cannot disagree about
+    what "saved" means.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + TEMP_SUFFIX)
     temporary.write_text(text, encoding="utf-8", newline="\n")
     os.replace(temporary, path)
     return path
+
+
+def save(path: Path, setup: SetupConfiguration, *, expected_mtime: Optional[float] = None) -> Path:
+    """Write the rig atomically, refusing to overwrite a file that moved since it was read."""
+    if expected_mtime is not None and path.exists() and _moved(path.stat().st_mtime, expected_mtime):
+        raise SetupFileChanged(f"{path.name} changed on disk since it was read - reload before saving")
+    return atomic_write(path, render(setup))
 
 
 def _finding_key(finding: Finding) -> tuple[str, str, str, str]:

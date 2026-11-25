@@ -37,6 +37,7 @@ from typing import Any, Optional
 import yaml
 
 import graph
+import setupfile
 from validation import (
     endpoint_parts,
     load_device_classes,
@@ -189,8 +190,7 @@ def write_layout(ref: str, positions: Any, root: Path = ROOT) -> dict[str, Any]:
         raise ViewerError(str(problem), 400) from problem
 
     path = graph.layout_path(setup.setup_id, root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(graph.render_layout_yaml(document), encoding="utf-8")
+    setupfile.atomic_write(path, graph.render_layout_yaml(document))
     return {
         "saved": path.relative_to(root).as_posix(),
         "setup_id": setup.setup_id,

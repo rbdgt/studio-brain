@@ -23,10 +23,12 @@ import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
 import graph
+import setupfile
 import viewer
 from validation import (
     load_device_classes,
@@ -353,6 +355,25 @@ class LayoutEndpointTests(unittest.TestCase):
         model = graph.build_graph("fsh_live", root=self.root)
         node = next(node for node in model["nodes"] if node["unit_id"] == "octatrack_1")
         self.assertEqual(node["layout"], {"x": 10.0, "y": 20.0}, "a reload puts the machine back")
+
+    def test_a_layout_save_goes_through_the_atomic_writer(self):
+        """One write path: a position is saved the way a rig is, so neither can be half-written."""
+        original = setupfile.atomic_write
+        calls: list[Path] = []
+
+        def spy(path: Path, text: str) -> Path:
+            calls.append(Path(path))
+            return original(path, text)
+
+        with mock.patch.object(setupfile, "atomic_write", spy):
+            status, _payload = call(
+                self.app,
+                "PUT",
+                "/api/setups/fsh_live/layout",
+                {"positions": {"octatrack_1": {"x": 3, "y": 4}}},
+            )
+        self.assertEqual(status, 200)
+        self.assertEqual(calls, [self.root / "setups" / "fsh_live.layout.yaml"])
 
     def test_the_validator_report_is_unchanged_by_a_saved_layout(self):
         before = validate_setup("fsh_live", root=self.root).to_dict()
