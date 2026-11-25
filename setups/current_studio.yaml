@@ -1,19 +1,38 @@
 # yaml-language-server: $schema=../schemas/setup.schema.json
-schema_version: "1.0"
-setup_id: "current_studio"
-name: "Current studio"
+schema_version: '1.0'
+setup_id: current_studio
+name: Current studio
 require_owned: true
-
-# Participants confirmed by the owner (all five units are owned).
-# Roles, per-participant settings, timebase and cabling are deliberately empty:
-# they describe reality and must be captured from the room, not assumed.
 participants:
-  - unit_id: "cycles_1"
-  - unit_id: "samples_1"
-  - unit_id: "l6max_1"
-  - unit_id: "nord_modular_rack_1"
-  - unit_id: "drehbank_1"
-
+  - unit_id: cycles_1
+    settings: {}
+    port_labels: {}
+    routing: []
+    controls: []
+    filters: []
+  - unit_id: samples_1
+    settings: {}
+    port_labels: {}
+    routing: []
+    controls: []
+    filters: []
+  - unit_id: l6max_1
+    settings: {}
+    port_labels: {}
+    routing: []
+    controls: []
+    filters: []
+  - unit_id: nord_modular_rack_1
+    settings: {}
+    port_labels: {}
+    routing: []
+    controls: []
+    filters: []
+  - unit_id: drehbank_1
+    settings: {}
+    port_labels: {}
+    routing: []
+    controls: []
+    filters: []
 connections: []
-
-notes: "Skeleton rig: membership only. Add roles/settings/connections once the desk wiring is confirmed; validation currently reports no errors because nothing is claimed."
+notes: 'Skeleton rig: membership only. The participants are confirmed by the owner (all five units are owned); roles, per-participant settings, timebase and cabling are deliberately empty because they describe reality and must be captured from the room, not assumed. Add them once the desk wiring is confirmed - validation currently reports no errors because nothing is claimed.'

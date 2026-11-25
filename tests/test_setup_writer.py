@@ -1,0 +1,223 @@
+"""The rig writer: canonical text, a guard against making a rig worse, and no partial files.
+
+Phase 4, slice 1b (ROADMAP.md). `setupfile.py` is the only module that writes a rig, so it
+carries three promises worth pinning: the file is the schema model, adding one cable changes
+one line, and a write can never introduce an error or overwrite a newer file.
+
+Run from the repository root:
+
+    python -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import difflib
+import os
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+import setupfile
+from schema import SetupConfiguration, SetupConnection, SetupParticipant
+from validation import validate_setup
+
+ROOT = Path(__file__).resolve().parents[1]
+RIGS = ("fsh_live", "fsh_live_2", "current_studio")
+
+
+def rig_root(directory: str) -> Path:
+    """A throwaway repository root with every class and the three rigs, so writes stay in temp."""
+    root = Path(directory)
+    (root / "setups").mkdir()
+    (root / "devices").mkdir()
+    shutil.copy(ROOT / "inventory.yaml", root / "inventory.yaml")
+    for path in (ROOT / "devices").glob("*.yaml"):
+        shutil.copy(path, root / "devices" / path.name)
+    for setup_id in RIGS:
+        shutil.copy(ROOT / "setups" / f"{setup_id}.yaml", root / "setups" / f"{setup_id}.yaml")
+    return root
+
+
+def _next_id(prefix: str, taken: set[str]) -> str:
+    numbers = [
+        int(item.split("_")[-1])
+        for item in taken
+        if item.startswith(f"{prefix}_") and item.split("_")[-1].isdigit()
+    ]
+    candidate = max(numbers, default=0) + 1
+    while f"{prefix}_{candidate}" in taken:
+        candidate += 1
+    return f"{prefix}_{candidate}"
+
+
+def with_connection(setup: SetupConfiguration) -> SetupConfiguration:
+    """A candidate rig with one extra legal cable: the Octatrack's free cue out into a free TS input."""
+    taken = {connection.id for connection in setup.connections}
+    extra = SetupConnection(
+        id=_next_id("audio", taken),
+        signal="audio",
+        **{"from": "octatrack_1.cue_out_l", "to": "l6max_1.input_6_l"},
+    )
+    return setup.model_copy(update={"connections": [*setup.connections, extra]})
+
+
+class CanonicalFormTests(unittest.TestCase):
+    """What the file looks like - the part a human has to read in a diff."""
+
+    def test_the_three_real_rigs_are_exactly_what_the_writer_produces(self):
+        for setup_id in RIGS:
+            with self.subTest(setup=setup_id):
+                path = ROOT / "setups" / f"{setup_id}.yaml"
+                setup, _stamp = setupfile.load(path)
+                self.assertEqual(
+                    path.read_text(encoding="utf-8"),
+                    setupfile.render(setup),
+                    f"setups/{setup_id}.yaml is not canonical - run `python setupfile.py --setup {setup_id} --write`",
+                )
+
+    def test_render_reloads_to_the_same_rig(self):
+        for setup_id in RIGS:
+            with self.subTest(setup=setup_id):
+                setup, _stamp = setupfile.load(ROOT / "setups" / f"{setup_id}.yaml")
+                reloaded = SetupConfiguration.model_validate(yaml.safe_load(setupfile.render(setup)))
+                self.assertEqual(
+                    setupfile.document(reloaded), setupfile.document(setup), "the text lost a fact"
+                )
+
+    def test_line_1_is_the_schema_comment(self):
+        setup, _stamp = setupfile.load(ROOT / "setups" / "fsh_live.yaml")
+        self.assertEqual(setupfile.render(setup).splitlines()[0], setupfile.SCHEMA_COMMENT)
+
+    def test_a_compact_rig_stays_compact(self):
+        setup, _stamp = setupfile.load(ROOT / "setups" / "fsh_live.yaml")
+        lines = setupfile.render(setup).splitlines()
+        self.assertLess(len(lines), 400, "a writer that expands every control is not usable")
+        self.assertEqual(
+            sum(1 for line in lines if "- {bank:" in line), 122, "one line per Drehbank knob"
+        )
+
+    def test_settings_stay_a_block_while_a_connection_stays_one_line(self):
+        setup, _stamp = setupfile.load(ROOT / "setups" / "fsh_live.yaml")
+        lines = setupfile.render(setup).splitlines()
+        index = next(i for i, line in enumerate(lines) if line.strip() == "settings:")
+        self.assertTrue(lines[index + 1].startswith("    "), "settings are one delta per line")
+        self.assertTrue(any(line.startswith("  - {id: midi_1,") for line in lines))
+
+    def test_each_signal_group_gets_a_heading(self):
+        setup, _stamp = setupfile.load(ROOT / "setups" / "fsh_live.yaml")
+        lines = setupfile.render(setup).splitlines()
+        headings = [line.strip() for line in lines if line.strip().startswith("# --- ")]
+        self.assertEqual(headings, ["# --- midi", "# --- audio"])
+
+    def test_adding_one_connection_changes_exactly_one_line(self):
+        """The promise that makes GUI editing reviewable: no reformat, no reshuffle."""
+        setup, _stamp = setupfile.load(ROOT / "setups" / "fsh_live.yaml")
+        before = setupfile.render(setup).splitlines()
+        after = setupfile.render(with_connection(setup)).splitlines()
+        diff = [line for line in difflib.unified_diff(before, after, lineterm="", n=0)]
+        changed = [line for line in diff if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
+        self.assertEqual(len(changed), 1, f"one cable should be one line, got {changed}")
+        self.assertIn("audio_13", changed[0])
+
+
+class WriteGuardTests(unittest.TestCase):
+    """A write may never make a rig worse - and never has to fix one that already is."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        self.path = self.root / "setups" / "fsh_live.yaml"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_a_write_that_would_add_an_error_is_refused_and_writes_nothing(self):
+        before, stamp = setupfile.load(self.path)
+        original = self.path.read_bytes()
+        after = before.model_copy(
+            update={"participants": [*before.participants, SetupParticipant(unit_id="mpc_1")]}
+        )
+        with self.assertRaises(setupfile.SetupFileError) as caught:
+            setupfile.write(self.path, before, after, root=self.root, expected_mtime=stamp)
+        self.assertIn("NOT_OWNED", str(caught.exception))
+        self.assertEqual(self.path.read_bytes(), original, "a refused write touches nothing")
+
+    def test_the_same_add_is_allowed_once_the_rig_is_a_planning_rig(self):
+        before, stamp = setupfile.load(self.path)
+        after = before.model_copy(
+            update={
+                "require_owned": False,
+                "participants": [*before.participants, SetupParticipant(unit_id="mpc_1")],
+            }
+        )
+        setupfile.write(self.path, before, after, root=self.root, expected_mtime=stamp)
+        reloaded, _stamp = setupfile.load(self.path)
+        self.assertFalse(reloaded.require_owned)
+        self.assertIn("mpc_1", [participant.unit_id for participant in reloaded.participants])
+
+    def test_a_rig_that_is_already_red_can_still_be_edited(self):
+        """The guard refuses *new* errors only: a rig somebody broke by hand stays editable."""
+        path = self.root / "setups" / "fsh_live_2.yaml"
+        before, _stamp = setupfile.load(path)
+        # fsh_live_2 is a planning rig, so its unowned MPC is only a warning; make it executable
+        # to get a rig that is genuinely red, which is the state this test is about.
+        setupfile.save(path, before.model_copy(update={"require_owned": True}))
+        self.assertTrue(validate_setup("fsh_live_2", root=self.root).errors, "the fixture is red")
+
+        staged, stamp = setupfile.load(path)
+        setupfile.write(path, staged, with_connection(staged), root=self.root, expected_mtime=stamp)
+        after = validate_setup("fsh_live_2", root=self.root)
+        self.assertEqual(
+            {finding.code for finding in after.errors},
+            {"NOT_OWNED"},
+            "the edit neither fixed the rig nor added an error",
+        )
+
+    def test_an_unrelated_legal_edit_is_allowed_on_a_green_rig(self):
+        before, stamp = setupfile.load(self.path)
+        setupfile.write(self.path, before, with_connection(before), root=self.root, expected_mtime=stamp)
+        reloaded, _stamp = setupfile.load(self.path)
+        self.assertEqual(len(reloaded.connections), len(before.connections) + 1)
+        self.assertFalse(validate_setup("fsh_live", root=self.root).errors)
+
+
+class SaveTests(unittest.TestCase):
+    """Atomic, and honest about a file that moved underneath the session."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        self.path = self.root / "setups" / "fsh_live.yaml"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_a_save_is_canonical_keeps_the_facts_and_leaves_no_temporary_file(self):
+        before, stamp = setupfile.load(self.path)
+        setupfile.save(self.path, before, expected_mtime=stamp)
+        self.assertTrue(self.path.read_text(encoding="utf-8").startswith(setupfile.SCHEMA_COMMENT))
+        self.assertEqual([path.name for path in self.path.parent.glob("*.tmp")], [])
+        again, _stamp = setupfile.load(self.path)
+        self.assertEqual(setupfile.document(again), setupfile.document(before))
+
+    def test_a_file_that_moved_since_it_was_read_is_not_overwritten(self):
+        before, stamp = setupfile.load(self.path)
+        os.utime(self.path, (stamp + 10, stamp + 10))
+        edited = self.path.read_bytes()
+        with self.assertRaises(setupfile.SetupFileChanged):
+            setupfile.save(self.path, before, expected_mtime=stamp)
+        self.assertEqual(self.path.read_bytes(), edited, "the other edit survived")
+
+    def test_the_cli_reports_and_rewrites_a_non_canonical_rig(self):
+        self.path.write_text(self.path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+        self.assertEqual(setupfile.main(["--setup", "fsh_live", "--root", str(self.root), "--check"]), 1)
+        self.assertEqual(setupfile.main(["--setup", "fsh_live", "--root", str(self.root), "--write"]), 0)
+        self.assertEqual(setupfile.main(["--setup", "fsh_live", "--root", str(self.root), "--check"]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
