@@ -329,8 +329,15 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   rig file is never opened. `graph.py` overlays a stored position on the derived layout, and ignores an unknown unit id,
   an unreadable file or another rig's file - positions can therefore never break a render. `validation.py`,
   `runbook.py` and the MCP tools do not read the file at all (`tests/test_canvas_layout.py` asserts the report and the
-  sheet are byte-identical with a layout present). Dragging a socket onto another socket still only asks the validator
-  and paints a preview; writing connections and settings is slice 1b, through the same schema model.
+  sheet are byte-identical with a layout present). A dragged socket asks the validator: a **legal** drop opens the
+  cable prompt (class + length from the catalogue, or "no cable yet" - an unnamed cable still saves and the sheet marks
+  it unpriced) and writes through `POST /api/setups/<id>/connections`; an **illegal** one is refused and never written.
+  Right-click the canvas, or the "+ Add device" button, opens the palette built from `panels.pool` (the inventory minus
+  this rig), grouped type -> brand -> unit; adding an unowned unit to a `require_owned` rig offers to turn the rig into a
+  planning rig. Clicking a machine or a cable offers removal, with the cable cascade confirmed first, and undo/redo sits
+  beside the rig select. Every write answers with the whole graph, so the canvas never composes rig state, and a refusal
+  carries a `hint` (`{"cascade": true}`, `{"as_planning": true}`) instead of a finding code. Still out: editing settings,
+  rig management (new / duplicate / rename / delete) and a palette entry for gear that has a class but no unit.
 - **The frontend is not part of the Python green bar.** `web/dist` is gitignored and generated; a change to
   `web/src` is verified by `npm run build` plus the contract test, never by hand-editing the build output.
 
