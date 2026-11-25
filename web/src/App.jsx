@@ -283,6 +283,11 @@ export function App() {
       try {
         applyGraph(await send('DELETE', rigUrl(`/connections/${encodeURIComponent(connectionId)}`)));
       } catch (error) {
+        if (error.payload?.hint?.reload) {
+          setNotice(`${error.message} Reloading the canvas.`);
+          setRevision((current) => current + 1);
+          return;
+        }
         setNotice(String(error.message || error));
       }
     },

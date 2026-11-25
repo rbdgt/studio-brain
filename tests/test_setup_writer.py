@@ -17,6 +17,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
@@ -305,6 +306,26 @@ class EditOperationTests(unittest.TestCase):
         with self.assertRaises(setupfile.SetupFileError) as caught:
             setupfile.add_participant(self.setup, "l6max_1", root=self.root)
         self.assertIn("already part of", str(caught.exception))
+
+
+class RemovalTests(unittest.TestCase):
+    """A removal is never blocked: unplugging something is how you fix a rig."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        self.path = self.root / "setups" / "fsh_live.yaml"
+        self.setup, self.stamp = setupfile.load(self.path)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_a_removal_does_not_go_through_the_guard(self):
+        after = setupfile.remove_connection(self.setup, "midi_1")
+        with mock.patch.object(setupfile, "write", side_effect=AssertionError("guarded write")):
+            written, report = setupfile.remove(self.path, after, root=self.root, expected_mtime=self.stamp)
+        self.assertTrue(written.is_file())
+        self.assertEqual(report.errors, [], "the report describes the smaller rig, it does not block it")
 
 
 if __name__ == "__main__":

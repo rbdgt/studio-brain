@@ -338,7 +338,10 @@ def remove_connection(setup: SetupConfiguration, connection_id_value: str) -> Se
     """Delete one cable. Nothing else stores it, so nothing else has to be cleaned up."""
     remaining = [connection for connection in setup.connections if connection.id != connection_id_value]
     if len(remaining) == len(setup.connections):
-        raise SetupFileError(f"{setup.setup_id} has no connection {connection_id_value!r}")
+        raise SetupFileError(
+            f"{setup.setup_id} has no connection {connection_id_value!r} - it is no longer in the file",
+            hint={"reload": True},
+        )
     return setup.model_copy(update={"connections": remaining})
 
 
@@ -373,7 +376,10 @@ def remove_participant(
     a participant is invalid by construction.
     """
     if unit_id not in {participant.unit_id for participant in setup.participants}:
-        raise SetupFileError(f"{unit_id} is not part of {setup.setup_id}")
+        raise SetupFileError(
+            f"{unit_id} is not part of {setup.setup_id} - it is no longer in the file",
+            hint={"reload": True},
+        )
     touching = [
         connection.id
         for connection in setup.connections
@@ -394,6 +400,25 @@ def remove_participant(
     if timebase is not None and timebase.master == unit_id:
         update["timebase"] = timebase.model_copy(update={"master": None})
     return setup.model_copy(update=update), touching
+
+
+def remove(
+    path: Path,
+    after: SetupConfiguration,
+    *,
+    root: Path = ROOT,
+    expected_mtime: Optional[float] = None,
+    layers: Optional[Layers] = None,
+) -> tuple[Path, Report]:
+    """A removal is never blocked: fewer cables cannot make a rig physically impossible.
+
+    The write is still atomic and still refuses a stale overwrite, and the report is the arbiter's
+    verdict on the smaller rig - so the canvas paints what the removal caused instead of being
+    refused by it. That is the difference from `write()`, which refuses anything that would *add*
+    an error.
+    """
+    layers = layers if layers is not None else load_layers(root)
+    return save(path, after, expected_mtime=expected_mtime), judge(after, root=root, layers=layers)
 
 
 def main(argv: Optional[list[str]] = None) -> int:

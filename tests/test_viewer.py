@@ -30,6 +30,7 @@ import yaml
 import graph
 import setupfile
 import viewer
+from schema import SetupParticipant
 from validation import (
     load_device_classes,
     load_inventory,
@@ -504,6 +505,24 @@ class EditEndpointTests(unittest.TestCase):
         status, payload = call(self.app, "POST", "/api/setups/fsh_live/redo")
         self.assertEqual(status, 200)
         self.assertIn("audio_13", {edge["id"] for edge in payload["graph"]["edges"]})
+
+    def test_a_cable_can_be_removed_from_a_rig_that_is_already_red(self):
+        """Someone else may have broken the rig; unplugging must still work."""
+        before, _stamp = setupfile.load(self.rig)
+        broken = before.model_copy(
+            update={"participants": [*before.participants, SetupParticipant(unit_id="mpc_1")]}
+        )
+        setupfile.save(self.rig, broken)  # a hand-edited red state, exactly what a refusal must not block
+        self.assertTrue(validate_setup("fsh_live", root=self.root).errors)
+
+        status, payload = call(self.app, "DELETE", "/api/setups/fsh_live/connections/midi_5")
+        self.assertEqual(status, 200)
+        self.assertNotIn("midi_5", {edge["id"] for edge in payload["graph"]["edges"]})
+
+    def test_removing_a_cable_that_is_gone_asks_for_a_reload(self):
+        status, payload = call(self.app, "DELETE", "/api/setups/fsh_live/connections/audio_999")
+        self.assertEqual(status, 400)
+        self.assertEqual(payload["hint"], {"reload": True}, "a stale canvas is told to reload, not argued with")
 
     def test_nothing_to_undo_is_a_conflict(self):
         status, payload = call(self.app, "POST", "/api/setups/fsh_live/undo")

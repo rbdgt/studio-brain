@@ -278,16 +278,23 @@ def load_for_edit(ref: str, root: Path = ROOT) -> tuple[SetupConfiguration, floa
 def edit_payload(
     root: Path, history: History, setup_id: str, before: SetupConfiguration, stamp: float, path: Path,
     after: SetupConfiguration, changed: dict[str, Any], *, layers: Optional[Layers] = None,
+    guarded: bool = True,
 ) -> dict[str, Any]:
-    """Write through the guard, remember what it replaced, and hand the canvas the new truth.
+    """Write the edit, remember what it replaced, and hand the canvas the new truth.
 
-    The guard already judged the candidate, so its report answers the graph: validating the whole
-    rig a second time is what made one cable take seconds.
+    `guarded=False` is for removals: they may never be blocked, because fewer cables cannot make a
+    rig physically impossible (see `setupfile.remove`). The guard already judged a guarded write, so
+    its report answers the graph - validating the rig twice is what made one cable take seconds.
     """
     layers = layers if layers is not None else load_layers(root)
-    _written, report = setupfile.write(
-        path, before, after, root=root, expected_mtime=stamp, layers=layers
-    )
+    if guarded:
+        _written, report = setupfile.write(
+            path, before, after, root=root, expected_mtime=stamp, layers=layers
+        )
+    else:
+        _written, report = setupfile.remove(
+            path, after, root=root, expected_mtime=stamp, layers=layers
+        )
     history.record(setup_id, before)
     return {
         "setup_id": setup_id,
@@ -437,14 +444,14 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             raise ViewerError("body must be a JSON object", 400)
         return body
 
-    async def rig_edit(request, operation):
-        """One shape for every rig edit: load from disk, apply, write through the guard."""
+    async def rig_edit(request, operation, *, guarded: bool = True):
+        """One shape for every rig edit: load from disk, apply, write it back."""
         try:
             before, stamp, path = load_for_edit(request.path_params["setup_id"], root)
             after, changed = await operation(before, request)
             payload = edit_payload(
                 root, history, before.setup_id, before, stamp, path, after, changed,
-                layers=load_layers(root),
+                layers=load_layers(root), guarded=guarded,
             )
         except ViewerError as problem:
             return failure(problem, problem.status)
@@ -475,7 +482,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             connection_id = request.path_params["connection_id"]
             return setupfile.remove_connection(before, connection_id), {"deleted": connection_id}
 
-        return await rig_edit(request, operation)
+        return await rig_edit(request, operation, guarded=False)
 
     async def create_participant(request) -> JSONResponse:
         async def operation(before, request):
@@ -497,7 +504,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             after, removed = setupfile.remove_participant(before, unit_id, cascade=cascade)
             return after, {"deleted": unit_id, "connections": removed}
 
-        return await rig_edit(request, operation)
+        return await rig_edit(request, operation, guarded=False)
 
     def travel(direction):
         async def handler(request) -> JSONResponse:
