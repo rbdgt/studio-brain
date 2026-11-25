@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState } from '@xyflow/react';
 import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
-import { Acquisitions, Cables, ChannelMap, Counts, Detail, Findings, Timebase } from './panels.jsx';
+import { Acquisitions, Cables, Counts, Detail, Findings } from './panels.jsx';
 import { CablePrompt, CanvasMenu, DevicePalette } from './editing.jsx';
 import { SIGNAL_DASH, severityClass, severityIcon } from './severity.js';
 
@@ -413,9 +413,6 @@ export function App() {
             }}
           />
         ) : null}
-        {paletteOpen && model ? (
-          <DevicePalette pool={model.panels.pool} onPick={(row) => addDevice(row)} onClose={() => setPaletteOpen(false)} />
-        ) : null}
       </main>
 
       <aside className="panel">
@@ -448,6 +445,12 @@ export function App() {
             Right-click the canvas to add a machine; drag a socket onto another socket to draw a cable.
             Positions are saved beside the rig.
           </p>
+          {model ? (
+            <details className="palette-panel" open={paletteOpen} onToggle={(event) => setPaletteOpen(event.currentTarget.open)}>
+              <summary>Add device</summary>
+              <DevicePalette pool={model.panels.pool} onPick={(row) => addDevice(row)} />
+            </details>
+          ) : null}
           {save ? (
             <p className="hint">
               {save === 'saving'
@@ -478,11 +481,6 @@ export function App() {
             </section>
 
             <section>
-              <h2>Clock</h2>
-              <Timebase timebase={model.panels.timebase} />
-            </section>
-
-            <section>
               <h2>Detail</h2>
               <Detail picked={picked} model={model} onClear={() => setPicked(null)} />
               {picked?.kind === 'node' ? (
@@ -495,11 +493,6 @@ export function App() {
                   remove cable
                 </button>
               ) : null}
-            </section>
-
-            <section>
-              <h2>Channel map</h2>
-              <ChannelMap map={model.panels.channel_map} />
             </section>
 
             <section>

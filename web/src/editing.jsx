@@ -16,7 +16,7 @@ export function CanvasMenu({ at, onAddDevice, onClose }) {
  * with several categories appears under each of them, so nothing hides behind an accident of tag
  * order. Units already in the rig are not in `pool` at all - the server removed them.
  */
-export function DevicePalette({ pool, onPick, onClose }) {
+export function DevicePalette({ pool, onPick }) {
   const [query, setQuery] = useState('');
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -50,9 +50,6 @@ export function DevicePalette({ pool, onPick, onClose }) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <button type="button" className="link" onClick={onClose}>
-          close
-        </button>
       </header>
       {pool.length === 0 ? <p className="muted">Every machine in the inventory is already in this rig.</p> : null}
       {pool.length > 0 && groups.length === 0 ? <p className="muted">Nothing matches that.</p> : null}
