@@ -326,20 +326,23 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
 - **The drawing layer judges nothing.** `tests/test_canvas_contract.py` fails if `web/src` names a finding code, branches
   on severity outside `severity.js`, or hard-codes a colour - so a finding can only appear because the view model already
   put it there. It also fails if the canvas calls an endpoint the viewer does not serve, or writes anything but layout,
-  connections and participants.
-- **The panel is the left column**, and everything the canvas offers lives there: the rig select, the collapsible
-  **Add device** palette (from `panels.pool`, grouped type -> brand -> unit, with a search box), the selected item, the
-  cable editor, the findings list, acquisitions and the cable pick list. The canvas itself only draws. A machine card
-  shows **one row per jack** - a `bidir` jack is one socket with a handle on each side, and a power inlet is not drawn at
-  all (it stays in the class and in the sheet's power appendix). Edges are orthogonal with rounded corners and carry no
-  label: the cable's facts belong in the panel, and the pill used to swallow the click that selects a cable.
-- **Positions are saved beside the rig.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every node's
-  position; `viewer.write_layout()` builds `schema.SetupLayout` and writes `setups/<setup_id>.layout.yaml` through
-  `setupfile.atomic_write`, so the hand-curated rig file is never opened. `graph.py` overlays a stored position on the
-  derived layout and ignores an unknown unit id, an unreadable file or another rig's file; `validation.py`, `runbook.py`
-  and the MCP tools never read it (`tests/test_canvas_layout.py` asserts the report and the sheet are byte-identical with
-  a layout present). A layout file is **not a rig**: `validation.is_setup_file()` is the one place that decides, and the
-  CLI, the handoff and the catalogue use it.
+  connections, participants and settings.
+- **The panel is the left column, in four tabs**: **Rig** (summary, clock, acquisitions, cable pick list, the Runbook and
+  Download `.md` buttons), **Device** (the selected machine, its findings and the editable settings form), **Cable** (the
+  selected cable, its findings, type/length editor and colour) and **Findings** (the rig's findings and the readable
+  channel plan). The counts sit in the header, always visible, and open the Findings tab; a click on the bare canvas
+  clears selection, verdict and context menu. The pre-tab panel held the same content as one long scroll, which hid
+  exactly the things a rig needs at a glance.
+- **Positions and colours are saved beside the rig.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every
+  node's position; choosing a swatch sends one `device_colors`/`cable_colors` token. `viewer.write_layout()` reads the
+  stored layout, merges the change under a lock, builds `schema.SetupLayout` and writes `setups/<setup_id>.layout.yaml`
+  through `setupfile.atomic_write`, so the hand-curated rig file is never opened and a colour click cannot erase a
+  position. `graph.py` overlays a stored position on the derived layout, carries the tokens as `node.tone`/`edge.tone`,
+  and ignores an unknown id, an unreadable file or another rig's file; `validation.py`, `runbook.py` and the MCP tools
+  never read it (`tests/test_canvas_layout.py` asserts the report and the sheet are byte-identical with a layout
+  present). A colour is a **token** from `schema.TONE_TOKENS`, never a hex in the app: `web/src/theme.css` maps it, and a
+  finding's severity still wins on an error cable. A layout file is **not a rig**: `validation.is_setup_file()` is the
+  one place that decides, and the CLI, the handoff and the catalogue use it.
 - **A legal drop saves itself.** The dragged socket is judged by `/api/link-ok`; a legal pair is written through
   `POST /api/setups/<id>/connections` with the cable **type inferred from the catalogue** (`cablebox.infer` reads each
   class's own connectors, signal and MIDI wiring, and only considers one-to-one classes - an insert Y-cable matches a

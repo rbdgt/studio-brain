@@ -19,12 +19,14 @@ export function CableEdge({ id, sourceX, sourceY, targetX, targetY, sourcePositi
     borderRadius: 16,
   });
 
+  const tone = data.tone ? ` has-tone tone-${data.tone}` : '';
+
   return (
     <BaseEdge
       id={id}
       path={path}
       style={style}
-      className={`cable ${severityClass(worstSeverity(data.findings))}${selected ? ' is-selected' : ''}`}
+      className={`cable ${severityClass(worstSeverity(data.findings))}${tone}${selected ? ' is-selected' : ''}`}
     />
   );
 }

@@ -372,6 +372,52 @@ export function App() {
     [model, send, rigUrl, applyGraph],
   );
 
+  /** A colour lives in the layout file; the server echoes the saved map, so paint that. */
+  const paintTone = useCallback(
+    (kind, id, tone) => {
+      setModel((current) =>
+        current
+          ? {
+              ...current,
+              nodes:
+                kind === 'device'
+                  ? current.nodes.map((node) => (node.unit_id === id ? { ...node, tone } : node))
+                  : current.nodes,
+              edges:
+                kind === 'cable'
+                  ? current.edges.map((edge) => (edge.id === id ? { ...edge, tone } : edge))
+                  : current.edges,
+            }
+          : current,
+      );
+      if (kind === 'device') {
+        setNodes((current) =>
+          current.map((node) => (node.id === id ? { ...node, data: { ...node.data, tone } } : node)),
+        );
+      } else {
+        setEdges((current) =>
+          current.map((edge) => (edge.id === id ? { ...edge, data: { ...edge.data, tone } } : edge)),
+        );
+      }
+    },
+    [setNodes, setEdges],
+  );
+
+  const saveTone = useCallback(
+    async (kind, id, tone) => {
+      if (!model) return;
+      const body =
+        kind === 'device' ? { device_colors: { [id]: tone } } : { cable_colors: { [id]: tone } };
+      try {
+        await send('PUT', rigUrl('/layout'), body);
+        paintTone(kind, id, tone);
+      } catch (error) {
+        setNotice(String(error.message || error));
+      }
+    },
+    [model, send, rigUrl, paintTone],
+  );
+
   useEffect(() => {
     if (picked?.kind !== 'node' || !model) {
       setForm(null);
@@ -556,8 +602,10 @@ export function App() {
                       : null
                   }
                   form={form}
+                  tones={model.panels.tones}
                   busy={busy}
                   onPickSetting={(key, value) => saveSetting(picked.id, key, value)}
+                  onPickTone={saveTone}
                   onRemove={() => removeDevice(picked.id)}
                   onClear={() => setPicked(null)}
                 />
@@ -571,10 +619,12 @@ export function App() {
                       : null
                   }
                   cablebox={model.panels.cablebox}
+                  tones={model.panels.tones}
                   draft={edgeDraft}
                   busy={busy}
                   onDraft={setEdgeDraft}
                   onSave={saveEdgeCable}
+                  onPickTone={saveTone}
                   onRemove={() => removeCable(picked.id)}
                   onClear={() => setPicked(null)}
                 />

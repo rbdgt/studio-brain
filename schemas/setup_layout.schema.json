@@ -47,6 +47,38 @@
       "description": "unit_id -> position. An id the rig does not have is ignored by the canvas.",
       "title": "Positions",
       "type": "object"
+    },
+    "device_colors": {
+      "additionalProperties": {
+        "enum": [
+          "slate",
+          "teal",
+          "amber",
+          "violet",
+          "rose",
+          "green"
+        ],
+        "type": "string"
+      },
+      "description": "unit_id -> colour token. Presentation only; a finding's severity still wins.",
+      "title": "Device Colors",
+      "type": "object"
+    },
+    "cable_colors": {
+      "additionalProperties": {
+        "enum": [
+          "slate",
+          "teal",
+          "amber",
+          "violet",
+          "rose",
+          "green"
+        ],
+        "type": "string"
+      },
+      "description": "connection id -> colour token. Presentation only; an error cable keeps its severity.",
+      "title": "Cable Colors",
+      "type": "object"
     }
   },
   "required": [

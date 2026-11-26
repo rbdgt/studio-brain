@@ -8,9 +8,10 @@ export function MachineNode({ data, selected }) {
   const ports = data.ports;
   const worst = worstSeverity(data.findings);
   const detail = (data.findings || []).map((finding) => finding.message).join('\n');
+  const tone = data.tone ? ` has-tone tone-${data.tone}` : '';
 
   return (
-    <div className={`machine ${severityClass(worst)}${selected ? ' is-selected' : ''}`}>
+    <div className={`machine ${severityClass(worst)}${tone}${selected ? ' is-selected' : ''}`}>
       <header className="machine-head">
         <div className="machine-title">
           <span className="machine-name" title={data.device_id || data.unit_id}>

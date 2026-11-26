@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Literal, Optional, Union
+from typing import Literal, Optional, Union, get_args
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # Shared option lists (used by both Pydantic validation and Streamlit dropdowns)
@@ -28,6 +28,11 @@ DISPLAY_TYPES = ["none", "led_segments", "small_monochrome_lcd", "oled", "color_
 MIDI_THRU_MODES = ["hardware_thru_jack", "configurable_soft_thru", "switchable_out_thru", "merged_out", "none"]
 PRICE_TIERS = ["utility_under_100", "budget_100_300", "mid_300_800", "flagship_800_plus"]
 MARKET_STATUSES = ["in_production", "discontinued_used_only"]
+
+#: The canvas's colour tokens. A token, never a hex: colour lives in CSS, and a theme can
+#: remap the same name without touching a rig.
+Tone = Literal["slate", "teal", "amber", "violet", "rose", "green"]
+TONE_TOKENS = list(get_args(Tone))
 
 class FlexModel(BaseModel):
     model_config = ConfigDict(extra="allow", populate_by_name=True)
@@ -896,14 +901,30 @@ class SetupLayout(FlexModel):
         default_factory=dict,
         description="unit_id -> position. An id the rig does not have is ignored by the canvas.",
     )
+    device_colors: dict[str, Tone] = Field(
+        default_factory=dict,
+        description="unit_id -> colour token. Presentation only; a finding's severity still wins.",
+    )
+    cable_colors: dict[str, Tone] = Field(
+        default_factory=dict,
+        description="connection id -> colour token. Presentation only; an error cable keeps its severity.",
+    )
 
-    @field_validator("positions")
+    @field_validator("positions", "device_colors")
     @classmethod
-    def _unit_keys(cls, value: dict[str, NodePosition]) -> dict[str, NodePosition]:
-        """Keys are unit ids: a dotted key is a port, which has no position of its own."""
+    def _unit_keys(cls, value: dict[str, object]) -> dict[str, object]:
+        """Keys are unit ids: a dotted key is a port, which has no position or colour of its own."""
         for key in value:
             if not key.strip() or "." in key:
-                raise ValueError(f"positions are keyed by unit_id, not {key!r}")
+                raise ValueError(f"positions and device colours are keyed by unit_id, not {key!r}")
+        return value
+
+    @field_validator("cable_colors")
+    @classmethod
+    def _cable_keys(cls, value: dict[str, Tone]) -> dict[str, Tone]:
+        for key in value:
+            if not key.strip():
+                raise ValueError("cable colours are keyed by connection id")
         return value
 
 

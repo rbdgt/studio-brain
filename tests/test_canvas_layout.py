@@ -29,7 +29,7 @@ import handoff
 import runbook
 import validation
 import viewer
-from schema import SetupLayout, export_schemas
+from schema import SetupLayout, TONE_TOKENS, export_schemas
 from validation import validate_setup
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,6 +140,75 @@ class StoredLayoutTests(unittest.TestCase):
         before_report = validate_setup("fsh_live", root=self.root).to_dict()
         before_sheet = runbook.render_markdown(runbook.build_runbook("fsh_live", root=self.root))
         write_layout(self.root, {"octatrack_1": {"x": 40, "y": 40}, "l6max_1": {"x": 900, "y": 10}})
+        self.assertEqual(validate_setup("fsh_live", root=self.root).to_dict(), before_report)
+        self.assertEqual(
+            runbook.render_markdown(runbook.build_runbook("fsh_live", root=self.root)), before_sheet
+        )
+
+
+class ToneTests(unittest.TestCase):
+    """A colour is presentation too: stored beside the rig, ignored by every arbiter."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        self.path = graph.layout_path("fsh_live", self.root)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_a_tone_is_saved_and_painted_on_node_and_cable(self):
+        payload = viewer.write_layout(
+            "fsh_live",
+            {"device_colors": {"octatrack_1": "teal"}, "cable_colors": {"midi_3": "rose"}},
+            self.root,
+        )
+        self.assertEqual(payload["device_colors"], {"octatrack_1": "teal"})
+        model = graph.build_graph("fsh_live", root=self.root)
+        node = next(item for item in model["nodes"] if item["unit_id"] == "octatrack_1")
+        edge = next(item for item in model["edges"] if item["id"] == "midi_3")
+        self.assertEqual((node["tone"], edge["tone"]), ("teal", "rose"))
+
+    def test_a_colour_write_keeps_the_positions_it_does_not_touch(self):
+        viewer.write_layout("fsh_live", {"positions": {"octatrack_1": {"x": 12, "y": 34}}}, self.root)
+        viewer.write_layout("fsh_live", {"device_colors": {"octatrack_1": "teal"}}, self.root)
+        document = yaml.safe_load(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(document["positions"]["octatrack_1"], {"x": 12.0, "y": 34.0})
+        self.assertEqual(document["device_colors"], {"octatrack_1": "teal"})
+
+    def test_none_clears_a_colour(self):
+        viewer.write_layout("fsh_live", {"device_colors": {"octatrack_1": "teal"}}, self.root)
+        payload = viewer.write_layout(
+            "fsh_live", {"device_colors": {"octatrack_1": None}}, self.root
+        )
+        self.assertEqual(payload["device_colors"], {})
+        document = yaml.safe_load(self.path.read_text(encoding="utf-8"))
+        self.assertNotIn("device_colors", document, "an empty map is not written")
+
+    def test_an_unknown_tone_unit_or_cable_is_refused_and_writes_nothing(self):
+        for body in (
+            {"device_colors": {"octatrack_1": "chartreuse"}},
+            {"device_colors": {"ghost_1": "teal"}},
+            {"cable_colors": {"cable_999": "teal"}},
+        ):
+            with self.subTest(body=body):
+                with self.assertRaises(viewer.ViewerError):
+                    viewer.write_layout("fsh_live", body, self.root)
+                self.assertFalse(self.path.exists(), "a refused write writes nothing")
+
+    def test_the_tones_are_the_schemas_own_list(self):
+        model = graph.build_graph("fsh_live", root=self.root)
+        self.assertEqual(model["panels"]["tones"], list(TONE_TOKENS))
+        self.assertIn("teal", TONE_TOKENS)
+
+    def test_a_tone_does_not_change_the_verdict_or_the_sheet(self):
+        before_report = validate_setup("fsh_live", root=self.root).to_dict()
+        before_sheet = runbook.render_markdown(runbook.build_runbook("fsh_live", root=self.root))
+        viewer.write_layout(
+            "fsh_live",
+            {"device_colors": {"octatrack_1": "teal"}, "cable_colors": {"midi_3": "rose"}},
+            self.root,
+        )
         self.assertEqual(validate_setup("fsh_live", root=self.root).to_dict(), before_report)
         self.assertEqual(
             runbook.render_markdown(runbook.build_runbook("fsh_live", root=self.root)), before_sheet

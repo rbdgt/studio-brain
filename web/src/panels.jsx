@@ -348,7 +348,34 @@ export function SettingsForm({ form, busy, onPick, onClear }) {
   );
 }
 
-export function DeviceTab({ node, form, busy, onPickSetting, onRemove, onClear }) {
+/** The colour tokens a rig may set; a finding's severity still wins on an error cable. */
+export function TonePicker({ value, tones, busy, onPick }) {
+  return (
+    <div className="tones" role="group" aria-label="Colour">
+      <button
+        type="button"
+        className={`tone-swatch tone-none${value ? '' : ' is-active'}`}
+        disabled={busy}
+        onClick={() => onPick(null)}
+      >
+        none
+      </button>
+      {tones.map((tone) => (
+        <button
+          key={tone}
+          type="button"
+          title={tone}
+          aria-label={tone}
+          disabled={busy}
+          className={`tone-swatch tone-${tone}${value === tone ? ' is-active' : ''}`}
+          onClick={() => onPick(tone)}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function DeviceTab({ node, form, tones, busy, onPickSetting, onPickTone, onRemove, onClear }) {
   if (!node) {
     return <p className="muted">Click a machine on the canvas to see and change its settings.</p>;
   }
@@ -372,6 +399,13 @@ export function DeviceTab({ node, form, busy, onPickSetting, onRemove, onClear }
           {node.ports.filter((port) => port.connected).length} patched of {node.ports.length}
         </dd>
       </dl>
+      <h4>Colour</h4>
+      <TonePicker
+        value={node.tone}
+        tones={tones}
+        busy={busy}
+        onPick={(tone) => onPickTone(node.unit_id, tone)}
+      />
       <h4>Findings</h4>
       <Findings findings={node.findings} />
       <h4>Settings</h4>
@@ -384,7 +418,7 @@ export function DeviceTab({ node, form, busy, onPickSetting, onRemove, onClear }
 }
 
 
-export function CableTab({ edge, cablebox, draft, busy, onDraft, onSave, onRemove, onClear }) {
+export function CableTab({ edge, cablebox, tones, draft, busy, onDraft, onSave, onPickTone, onRemove, onClear }) {
   if (!edge) {
     return <p className="muted">Click a cable on the canvas to see and change it.</p>;
   }
@@ -409,6 +443,13 @@ export function CableTab({ edge, cablebox, draft, busy, onDraft, onSave, onRemov
         <dt>signal</dt>
         <dd>{edge.signal}</dd>
       </dl>
+      <h4>Colour</h4>
+      <TonePicker
+        value={edge.tone}
+        tones={tones}
+        busy={busy}
+        onPick={(tone) => onPickTone(edge.id, tone)}
+      />
       <h4>Findings</h4>
       <Findings findings={edge.findings} />
       {draft ? (

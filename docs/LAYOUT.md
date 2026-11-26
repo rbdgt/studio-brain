@@ -27,7 +27,7 @@ either points at a file that exists or fails `tests/test_layout.py`.
 | `pricing.py` | Polite price fetcher and observation ledger (`pricing/`); only `apply` edits a class |
 | `cablebox.py` | Cable catalogue: load, validate, report and price a cable by class + length; `pick_list()` is the shared need/owned/pull/buy arithmetic |
 | `graph.py` | Phase 3 view model: one rig as nodes, sockets, edges and painted findings (pure, read-only, deterministic auto-layout, overridden by the optional stored layout) |
-| `viewer.py` | Canvas server (Starlette): the graph, `link-ok`, `PUT …/layout`, `POST/DELETE …/connections` and `…/participants`, `POST …/undo|redo`, health, and the built `web/dist`. Its writes go through `setupfile`: operations only, never a document |
+| `viewer.py` | Canvas server (Starlette): the graph, `link-ok`, `PUT …/layout` (positions and colour tokens), `POST/DELETE …/connections` and `…/participants`, `GET/PATCH …/settings`, `GET …/runbook.{html,md}`, `POST …/undo|redo`, health, and the built `web/dist`. Its writes go through `setupfile`: operations only, never a document |
 | `setupfile.py` | The only writer for a rig: canonical text (compact style, `# --- <signal>` headings), a guard that refuses a write introducing an error, atomic save, stale-file refusal; `--check` / `--write` |
 | `collection.py` | Owner's collection sheet → paid-price proposal for `inventory.yaml` |
 | `coverage.py` | Read-only onboarding coverage report, driven by `catalog.yaml` |
@@ -59,7 +59,7 @@ so it writes into the repository no matter which directory it is started from.
 | `devices/<device_id>.yaml` | **Layer 1 - the class**: ports, power, CC map, `configurable_settings`, `parts`/`part_settings`, `port_settings`, `routing` |
 | `inventory.yaml` | **Layer 2 - the units and owned cables**: `unit_id` → `device_id`, `owned`, availability, paid price, `active_setup`; `cables[]` says which cable classes exist at which length and how many |
 | `setups/<setup_id>.yaml` | **Layer 3 - one rig**: participants' settings, connections, controls, timebase |
-| `setups/<setup_id>.layout.yaml` | **Presentation, not a layer**: where the canvas draws each machine (`unit_id` → x/y). Read only by `graph.py`; optional, and ignored by the validator, the runbook and the MCP tools |
+| `setups/<setup_id>.layout.yaml` | **Presentation, not a layer**: where the canvas draws each machine (`unit_id` → x/y) and the optional colour tokens for machines and cables. Read only by `graph.py`; optional, and ignored by the validator, the runbook and the MCP tools |
 | `catalog.yaml` | Reviewed brand-and-model → `device_id` index, read by `coverage.py` |
 | `cablebox.yaml` | The cable catalogue: classes × lengths × sourced pack price. **Not** a layer and **not** an inventory - it says what a cable costs, never which cables exist |
 | `manuals/raw/<stem>.md` | Docling transcripts - read-only, never edited |

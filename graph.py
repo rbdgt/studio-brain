@@ -29,7 +29,7 @@ from typing import Any, Optional
 import cablebox
 import yaml
 from runbook import Names
-from schema import DeviceDefinition, SetupConfiguration, SetupLayout
+from schema import DeviceDefinition, SetupConfiguration, SetupLayout, TONE_TOKENS
 from validation import (
     Finding,
     LAYOUT_SUFFIX,
@@ -231,13 +231,27 @@ def _apply_layout(
     return merged
 
 
-def layout_document(setup_id: str, positions: dict[str, Any]) -> dict[str, Any]:
+def layout_document(
+    setup_id: str,
+    positions: dict[str, Any],
+    device_colors: Optional[dict[str, str]] = None,
+    cable_colors: Optional[dict[str, str]] = None,
+) -> dict[str, Any]:
     """The document to write, built through the schema model - never a hand-assembled dict."""
     try:
-        model = SetupLayout(setup_id=setup_id, positions=positions)
+        model = SetupLayout(
+            setup_id=setup_id,
+            positions=positions,
+            device_colors=device_colors or {},
+            cable_colors=cable_colors or {},
+        )
     except ValueError as problem:  # pydantic's ValidationError is a ValueError
         raise GraphError(f"{setup_id}: the layout was rejected by the schema - {problem}") from problem
-    return model.model_dump(exclude_none=True)
+    document = model.model_dump(exclude_none=True)
+    for key in ("device_colors", "cable_colors"):
+        if not document.get(key):
+            document.pop(key, None)
+    return document
 
 
 def render_layout_yaml(document: dict[str, Any]) -> str:
@@ -435,7 +449,10 @@ def build_graph(
 
     names = Names(setup, units, devices)
     display = display_names(units, devices)
-    positions = _apply_layout(_positions(setup, devices, units), load_layout(setup.setup_id, root))
+    layout = load_layout(setup.setup_id, root)
+    positions = _apply_layout(_positions(setup, devices, units), layout)
+    device_colors = layout.device_colors if layout is not None else {}
+    cable_colors = layout.cable_colors if layout is not None else {}
     edge_findings, node_findings, rig_findings = _bucket(report)
     box = cablebox.load()
 
@@ -474,6 +491,7 @@ def build_graph(
                 "settings": resolved_settings(device, participant) if device is not None else {},
                 "ports": ports,
                 "findings": node_findings.get(participant.unit_id, []),
+                "tone": device_colors.get(participant.unit_id),
                 "layout": positions.get(participant.unit_id, {"x": 0, "y": 0}),
                 "size": {"width": CARD_WIDTH, "height": card_height(device)},
             }
@@ -505,6 +523,7 @@ def build_graph(
                 "cable_priced": offer is not None,
                 "notes": connection.notes,
                 "gain_staging": connection.gain_staging,
+                "tone": cable_colors.get(connection.id),
                 "findings": edge_findings.get(connection.id, []),
             }
         )
@@ -538,6 +557,7 @@ def build_graph(
                 for item in box.classes
             ],
             "timebase": setup.timebase.model_dump(exclude_none=True) if setup.timebase is not None else None,
+            "tones": list(TONE_TOKENS),
         },
     }
 

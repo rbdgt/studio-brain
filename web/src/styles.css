@@ -1,19 +1,3 @@
-:root {
-  --ink: #1d1d1f;
-  --muted: #5a5f66;
-  --line: #d6d9dd;
-  --bg: #eceef0;
-  --paper: #fff;
-  --accent: #1f5f8b;
-  --sev-error: #b3261e;
-  --sev-error-soft: #fdecea;
-  --sev-warning: #8a5a00;
-  --sev-warning-soft: #fff5dd;
-  --sev-info: #1f5f8b;
-  --sev-info-soft: #eaf3f9;
-  --sev-none: #9aa0a6;
-}
-
 /* Colour is a finding's severity, and severity is the model's. One place maps it. */
 .sev-error { --sev: var(--sev-error); --sev-soft: var(--sev-error-soft); }
 .sev-warning { --sev: var(--sev-warning); --sev-soft: var(--sev-warning-soft); }
@@ -50,6 +34,10 @@ body {
 }
 
 .machine.is-selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* A chosen colour tints the card; severity keeps the left border and the badge. */
+.machine.has-tone { box-shadow: inset 0 3px 0 var(--tone), 0 1px 3px rgba(0, 0, 0, 0.12); }
+.machine.has-tone .machine-head { background: var(--tone-soft); }
 
 .machine-head {
   display: flex;
@@ -126,6 +114,9 @@ body {
 /* ------------------------------------------------------------------ cables */
 
 .cable { stroke: var(--sev, var(--line)); stroke-width: 2; fill: none; }
+.cable.has-tone { stroke: var(--tone); }
+/* Severity wins where it matters: an error cable is never repainted as decoration. */
+.cable.has-tone.sev-error { stroke: var(--sev-error); }
 .cable.is-selected { stroke-width: 3.5; }
 
 .cable-label {
@@ -226,6 +217,20 @@ body {
   background: var(--paper); color: var(--ink); font-size: 11.5px;
 }
 .setting-meta, .setting-note { grid-column: 1 / -1; font-size: 10.5px; color: var(--muted); }
+
+/* ------------------------------------------------------------- appearance swatches */
+
+.tones { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 4px 0 6px; }
+.tone-swatch {
+  width: 18px; height: 18px; padding: 0; border: 2px solid var(--line); border-radius: 50%;
+  background: var(--tone, var(--bg)); cursor: pointer;
+}
+.tone-swatch.tone-none {
+  width: auto; padding: 0 6px; border-radius: 99px; background: var(--bg);
+  color: var(--muted); font-size: 10px;
+}
+.tone-swatch.is-active { border-color: var(--ink); box-shadow: 0 0 0 2px var(--tone-soft, transparent); }
+.tone-swatch:disabled { opacity: 0.5; cursor: default; }
 
 /* ------------------------------------------------------- channel plan (Findings) */
 

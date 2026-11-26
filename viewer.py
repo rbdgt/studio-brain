@@ -7,7 +7,7 @@ adds no judgement of its own:
     GET  /api/setups                        which rigs exist, and which is active
     GET  /api/setups/{setup_id}/graph       exactly graph.build_graph()
     POST /api/link-ok                       "may this cable go here?" -> port_link_ok()
-    PUT  /api/setups/{setup_id}/layout      node positions -> setups/<id>.layout.yaml
+    PUT  /api/setups/{setup_id}/layout      positions and colour tokens -> setups/<id>.layout.yaml
     POST /api/setups/{setup_id}/connections           draw a cable (gated by port_link_ok)
     DELETE /api/setups/{setup_id}/connections/{id}    remove a cable
     POST /api/setups/{setup_id}/participants          add a machine from the inventory
@@ -43,6 +43,7 @@ frontend in `web/` brings a toolchain.
 from __future__ import annotations
 
 import argparse
+import threading
 from pathlib import Path
 from typing import Any, Optional
 
@@ -206,34 +207,85 @@ def runbook_payload(ref: str, fmt: str, root: Path = ROOT) -> str:
     return runbook.render_html(book) if fmt == "html" else runbook.render_markdown(book)
 
 
-def write_layout(ref: str, positions: Any, root: Path = ROOT) -> dict[str, Any]:
-    """Save node positions to `setups/<setup_id>.layout.yaml`, and touch nothing else.
+#: One layout file, two writers (a drag and a swatch): read-merge-write under one lock.
+LAYOUT_LOCK = threading.Lock()
 
-    The only write in the canvas, and deliberately the narrowest one: the rig file is not
-    opened, the schema model builds the document, and `validation.py` cannot see it. A
-    position for a unit the rig does not have is refused rather than dropped, because the
-    client only ever sends what it drew - an unknown id means a bug, not a preference.
+
+def write_layout(ref: str, payload: Any, root: Path = ROOT) -> dict[str, Any]:
+    """Save what the canvas changed about how the rig looks: positions and/or colour tokens.
+
+    The stored file is read, merged and written as one step, so a colour click can never erase the
+    positions another request just saved, and the rig file is never opened. An id the rig does not
+    have is refused (the client only sends what it drew); an unknown tone is refused by the schema.
     """
     setup, problem = load_setup(ref, root)
     if problem is not None or setup is None:
         raise ViewerError(problem.message if problem else f"setup {ref!r} not found", 404)
-    if not isinstance(positions, dict) or not positions:
-        raise ViewerError("positions must be a non-empty object keyed by unit_id", 400)
-    known = {participant.unit_id for participant in setup.participants}
-    unknown = sorted(str(key) for key in positions if key not in known)
-    if unknown:
-        raise ViewerError(f"not participants of {setup.setup_id}: {', '.join(unknown)}", 400)
-    try:
-        document = graph.layout_document(setup.setup_id, positions)
-    except graph.GraphError as problem:
-        raise ViewerError(str(problem), 400) from problem
+    if not isinstance(payload, dict):
+        raise ViewerError("body must be a JSON object", 400)
 
-    path = graph.layout_path(setup.setup_id, root)
-    setupfile.atomic_write(path, graph.render_layout_yaml(document))
+    positions = payload.get("positions")
+    device_colors = payload.get("device_colors")
+    cable_colors = payload.get("cable_colors")
+    if positions is None and device_colors is None and cable_colors is None:
+        raise ViewerError("send positions, device_colors or cable_colors", 400)
+    if positions is not None and (not isinstance(positions, dict) or not positions):
+        raise ViewerError("positions must be a non-empty object keyed by unit_id", 400)
+
+    known_units = {participant.unit_id for participant in setup.participants}
+    known_cables = {connection.id for connection in setup.connections}
+    for field, block, known in (
+        ("positions", positions, known_units),
+        ("device_colors", device_colors, known_units),
+        ("cable_colors", cable_colors, known_cables),
+    ):
+        if block is None:
+            continue
+        if not isinstance(block, dict):
+            raise ViewerError(f"{field} must be an object keyed by id", 400)
+        unknown = sorted(str(key) for key in block if key not in known)
+        if unknown:
+            raise ViewerError(f"{field}: not in {setup.setup_id}: {', '.join(unknown)}", 400)
+
+    with LAYOUT_LOCK:
+        existing = graph.load_layout(setup.setup_id, root)
+        merged_positions = (
+            {unit_id: spot.model_dump() for unit_id, spot in existing.positions.items()}
+            if existing is not None
+            else {}
+        )
+        merged_devices = dict(existing.device_colors) if existing is not None else {}
+        merged_cables = dict(existing.cable_colors) if existing is not None else {}
+
+        if positions is not None:
+            merged_positions.update(positions)
+        for unit_id, tone in (device_colors or {}).items():
+            if tone is None:
+                merged_devices.pop(unit_id, None)
+            else:
+                merged_devices[unit_id] = tone
+        for connection_id, tone in (cable_colors or {}).items():
+            if tone is None:
+                merged_cables.pop(connection_id, None)
+            else:
+                merged_cables[connection_id] = tone
+
+        try:
+            document = graph.layout_document(
+                setup.setup_id, merged_positions, merged_devices, merged_cables
+            )
+        except graph.GraphError as problem:
+            raise ViewerError(str(problem), 400) from problem
+
+        path = graph.layout_path(setup.setup_id, root)
+        setupfile.atomic_write(path, graph.render_layout_yaml(document))
+
     return {
         "saved": path.relative_to(root).as_posix(),
         "setup_id": setup.setup_id,
         "positions": document["positions"],
+        "device_colors": document.get("device_colors", {}),
+        "cable_colors": document.get("cable_colors", {}),
     }
 
 
@@ -454,7 +506,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         if not isinstance(body, dict):
             return failure(ViewerError("body must be a JSON object", 400), 400)
         try:
-            payload = write_layout(request.path_params["setup_id"], body.get("positions"), root)
+            payload = write_layout(request.path_params["setup_id"], body, root)
         except ViewerError as problem:
             return failure(problem, problem.status)
         return JSONResponse(payload)

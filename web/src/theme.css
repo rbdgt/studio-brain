@@ -1,0 +1,23 @@
+:root {
+  --ink: #1d1d1f;
+  --muted: #5a5f66;
+  --line: #d6d9dd;
+  --bg: #eceef0;
+  --paper: #fff;
+  --accent: #1f5f8b;
+  --sev-error: #b3261e;
+  --sev-error-soft: #fdecea;
+  --sev-warning: #8a5a00;
+  --sev-warning-soft: #fff5dd;
+  --sev-info: #1f5f8b;
+  --sev-info-soft: #eaf3f9;
+  --sev-none: #9aa0a6;
+}
+
+/* A machine's or cable's own colour. Tokens, never hex in the app: a theme can remap a name. */
+.tone-slate { --tone: #64748b; --tone-soft: #eef1f5; }
+.tone-teal { --tone: #0f766e; --tone-soft: #e6f4f2; }
+.tone-amber { --tone: #b45309; --tone-soft: #fdf3e3; }
+.tone-violet { --tone: #6d28d9; --tone-soft: #f1ecfb; }
+.tone-rose { --tone: #be123c; --tone-soft: #fcebf0; }
+.tone-green { --tone: #15803d; --tone-soft: #e9f5ee; }
