@@ -317,27 +317,43 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   `web/src`). A missing or stale build is a warning, never a refusal - the API never depends on it.
 - **Two processes while developing:** `python viewer.py --api-only` (API on 8765) and
   `npm --prefix web run dev` (Vite on 5173, proxying `/api`). No CORS, one origin in production.
-- **`viewer.py` is a passthrough.** `/api/setups/<id>/graph` returns exactly `graph.build_graph()`;
-  `/api/link-ok` returns exactly `port_link_ok()` asked with the rig's resolved settings. The only write is the layout
-  (below), so the canvas can never become a second source of truth. `tests/test_viewer.py` proves both reads by
-  comparing the payload with the function it wraps.
-- **The drawing layer judges nothing.** `tests/test_canvas_contract.py` fails if `web/src` names a finding code,
-  branches on severity outside `severity.js`, or hard-codes a colour - so a finding can only appear because the view
-  model already put it there. It also fails if the canvas writes anything but positions.
-- **Only positions are saved.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every node's position;
-  `viewer.write_layout()` builds `schema.SetupLayout` and writes `setups/<setup_id>.layout.yaml`, so the hand-curated
-  rig file is never opened. `graph.py` overlays a stored position on the derived layout, and ignores an unknown unit id,
-  an unreadable file or another rig's file - positions can therefore never break a render. `validation.py`,
-  `runbook.py` and the MCP tools do not read the file at all (`tests/test_canvas_layout.py` asserts the report and the
-  sheet are byte-identical with a layout present). A dragged socket asks the validator: a **legal** drop opens the
-  cable prompt (class + length from the catalogue, or "no cable yet" - an unnamed cable still saves and the sheet marks
-  it unpriced) and writes through `POST /api/setups/<id>/connections`; an **illegal** one is refused and never written.
-  Right-click the canvas, or the "+ Add device" button, opens the palette built from `panels.pool` (the inventory minus
-  this rig), grouped type -> brand -> unit; adding an unowned unit to a `require_owned` rig offers to turn the rig into a
-  planning rig. Clicking a machine or a cable offers removal, with the cable cascade confirmed first, and undo/redo sits
-  beside the rig select. Every write answers with the whole graph, so the canvas never composes rig state, and a refusal
-  carries a `hint` (`{"cascade": true}`, `{"as_planning": true}`) instead of a finding code. Still out: editing settings,
-  rig management (new / duplicate / rename / delete) and a palette entry for gear that has a class but no unit.
+- **`viewer.py` is a passthrough for reads.** `/api/setups/<id>/graph` returns exactly `graph.build_graph()`;
+  `/api/link-ok` returns exactly `port_link_ok()` asked with the rig's resolved settings. Every **write** is an
+  *operation* the server applies to the rig it has just loaded (`setupfile.add_connection`, `remove_participant`, ...),
+  never a document the browser composed - so the canvas can never become a second source of truth, and a stale tab cannot
+  overwrite an edit made elsewhere. `tests/test_viewer.py` proves the reads by comparing the payload with the function it
+  wraps, and the writes by comparing the file on disk.
+- **The drawing layer judges nothing.** `tests/test_canvas_contract.py` fails if `web/src` names a finding code, branches
+  on severity outside `severity.js`, or hard-codes a colour - so a finding can only appear because the view model already
+  put it there. It also fails if the canvas calls an endpoint the viewer does not serve, or writes anything but layout,
+  connections and participants.
+- **The panel is the left column**, and everything the canvas offers lives there: the rig select, the collapsible
+  **Add device** palette (from `panels.pool`, grouped type -> brand -> unit, with a search box), the selected item, the
+  cable editor, the findings list, acquisitions and the cable pick list. The canvas itself only draws. A machine card
+  shows **one row per jack** - a `bidir` jack is one socket with a handle on each side, and a power inlet is not drawn at
+  all (it stays in the class and in the sheet's power appendix). Edges are orthogonal with rounded corners and carry no
+  label: the cable's facts belong in the panel, and the pill used to swallow the click that selects a cable.
+- **Positions are saved beside the rig.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every node's
+  position; `viewer.write_layout()` builds `schema.SetupLayout` and writes `setups/<setup_id>.layout.yaml` through
+  `setupfile.atomic_write`, so the hand-curated rig file is never opened. `graph.py` overlays a stored position on the
+  derived layout and ignores an unknown unit id, an unreadable file or another rig's file; `validation.py`, `runbook.py`
+  and the MCP tools never read it (`tests/test_canvas_layout.py` asserts the report and the sheet are byte-identical with
+  a layout present). A layout file is **not a rig**: `validation.is_setup_file()` is the one place that decides, and the
+  CLI, the handoff and the catalogue use it.
+- **A legal drop saves itself.** The dragged socket is judged by `/api/link-ok`; a legal pair is written through
+  `POST /api/setups/<id>/connections` with the cable **type inferred from the catalogue** (`cablebox.infer` reads each
+  class's own connectors, signal and MIDI wiring, and only considers one-to-one classes - an insert Y-cable matches a
+  TS/TRS pair on paper and is a different cable) and **no length**, because a length nobody measured must not be priced.
+  An illegal pair is refused and never written. Click the cable for the editor: type and length (one-click 60 cm) through
+  `PATCH .../connections/{id}`. Clicking a machine offers removal, with the cable cascade confirmed first, and undo/redo
+  sits beside the rig select.
+- **A removal is never refused.** Deleting a cable or a machine writes through `setupfile.remove`: still atomic, still
+  stale-checked, but without the no-new-error guard, because fewer cables cannot make a rig impossible - and being unable
+  to unplug the cable that caused a warning is the worst possible behaviour.
+- Every write answers with the whole graph plus `revision`/`can_undo`/`can_redo`, so the canvas never composes rig state;
+  a refusal carries a `hint` (`{"cascade": true}`, `{"as_planning": true}`, `{"reload": true}`) instead of a finding code,
+  and the UI acts on it. Still out: editing settings or roles (the Device tab is its home), rig management
+  (new / duplicate / rename / delete) and a palette entry for gear that has a class but no unit.
 - **The frontend is not part of the Python green bar.** `web/dist` is gitignored and generated; a change to
   `web/src` is verified by `npm run build` plus the contract test, never by hand-editing the build output.
 
