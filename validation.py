@@ -386,6 +386,21 @@ def value_is_legal(setting: Any, value: Scalar) -> bool:
     return False
 
 
+def setting_default(setting: Any, lane: Any = None) -> Any:
+    """The documented factory value for one setting key, or `None` when none is documented.
+
+    `lane` is the Part/Port the key names (or its id): a per-part schema may carry a value per
+    lane (`defaults`), otherwise the uniform `default` applies. Used by the canvas form and by the
+    writer, which drops a value that merely repeats the factory state instead of storing it.
+    """
+    lane_id = lane if isinstance(lane, str) else getattr(lane, "id", None)
+    if lane_id is not None:
+        defaults = getattr(setting, "defaults", None) or {}
+        if lane_id in defaults:
+            return defaults[lane_id]
+    return getattr(setting, "default", None)
+
+
 def resolved_settings(device: DeviceDefinition, participant: SetupParticipant) -> dict[str, Any]:
     """Participant settings win; anything omitted falls back to the class default."""
     resolved: dict[str, Any] = dict(participant.settings)

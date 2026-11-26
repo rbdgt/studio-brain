@@ -2,12 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState } from '@xyflow/react';
 import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
-import { Acquisitions, Cables, Counts, Detail, Findings } from './panels.jsx';
+import { CableTab, DeviceTab, FindingsTab, RigTab, Tabs } from './panels.jsx';
 import { CanvasMenu, DevicePalette } from './editing.jsx';
 import { SIGNAL_DASH, severityClass, severityIcon } from './severity.js';
 
 const NODE_TYPES = { machine: MachineNode };
 const EDGE_TYPES = { cable: CableEdge };
+const TABS = [
+  ['rig', 'Rig'],
+  ['device', 'Device'],
+  ['cable', 'Cable'],
+  ['findings', 'Findings'],
+];
 
 async function readJson(response) {
   const payload = await response.json().catch(() => ({}));
@@ -87,6 +93,8 @@ export function App() {
   const [problem, setProblem] = useState(null);
   const [verdict, setVerdict] = useState(null);
   const [picked, setPicked] = useState(null);
+  const [tab, setTab] = useState('rig');
+  const [form, setForm] = useState(null);
   const [save, setSave] = useState(null);
   const [history, setHistory] = useState({ revision: 0, can_undo: false, can_redo: false });
   const [menuAt, setMenuAt] = useState(null);
@@ -133,6 +141,8 @@ export function App() {
         setNodes(toFlowNodes(data));
         setEdges(toFlowEdges(data));
         setPicked(null);
+        setTab('rig');
+        setForm(null);
         setVerdict(null);
         setProblem(null);
       })
@@ -149,12 +159,12 @@ export function App() {
 
   /** Every write answers with the whole graph, so the canvas re-renders the server's truth. */
   const applyGraph = useCallback(
-    (payload) => {
+    (payload, pick = null) => {
       setModel(payload.graph);
       setNodes(toFlowNodes(payload.graph));
       setEdges(toFlowEdges(payload.graph));
       setHistory({ revision: payload.revision, can_undo: payload.can_undo, can_redo: payload.can_redo });
-      setPicked(null);
+      setPicked(pick);
       setNotice(null);
     },
     [setNodes, setEdges],
@@ -301,18 +311,61 @@ export function App() {
 
   const saveEdgeCable = useCallback(async () => {
     if (!model || !edgeDraft || picked?.kind !== 'edge') return;
+    const edgeId = picked.id;
     try {
       applyGraph(
-        await send('PATCH', rigUrl(`/connections/${encodeURIComponent(picked.id)}`), {
+        await send('PATCH', rigUrl(`/connections/${encodeURIComponent(edgeId)}`), {
           cable: edgeDraft.cable || null,
           length_cm: edgeDraft.length === '' ? null : Number(edgeDraft.length),
         }),
+        { kind: 'edge', id: edgeId },
       );
-      setPicked({ kind: 'edge', id: picked.id });
     } catch (error) {
       setNotice(String(error.message || error));
     }
   }, [model, edgeDraft, picked, send, rigUrl, applyGraph]);
+
+  /** The form is the server's: a setting edit is one PATCH, and the answer is the whole graph. */
+  const saveSetting = useCallback(
+    async (unitId, key, value) => {
+      if (!model) return;
+      try {
+        applyGraph(
+          await send('PATCH', rigUrl(`/participants/${encodeURIComponent(unitId)}/settings`), {
+            key,
+            value,
+          }),
+          { kind: 'node', id: unitId },
+        );
+      } catch (error) {
+        if (error.payload?.hint?.reload) {
+          setNotice(`${error.message} Reloading the canvas.`);
+          setRevision((current) => current + 1);
+          return;
+        }
+        setNotice(String(error.message || error));
+      }
+    },
+    [model, send, rigUrl, applyGraph],
+  );
+
+  useEffect(() => {
+    if (picked?.kind !== 'node' || !model) {
+      setForm(null);
+      return undefined;
+    }
+    let live = true;
+    setForm((current) => (current?.unit_id === picked.id ? current : null));
+    fetch(
+      `/api/setups/${encodeURIComponent(model.setup_id)}/participants/${encodeURIComponent(picked.id)}/settings`,
+    )
+      .then(readJson)
+      .then((data) => live && setForm(data))
+      .catch((error) => live && setNotice(String(error.message || error)));
+    return () => {
+      live = false;
+    };
+  }, [picked, model]);
 
   useEffect(() => {
     if (picked?.kind !== 'edge' || !model) {
@@ -367,9 +420,15 @@ export function App() {
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
-            onNodeClick={(_event, node) => setPicked({ kind: 'node', id: node.id })}
+            onNodeClick={(_event, node) => {
+              setPicked({ kind: 'node', id: node.id });
+              setTab('device');
+            }}
             onNodeDragStop={(_event, node) => savePositions(node)}
-            onEdgeClick={(_event, edge) => setPicked({ kind: 'edge', id: edge.id })}
+            onEdgeClick={(_event, edge) => {
+              setPicked({ kind: 'edge', id: edge.id });
+              setTab('cable');
+            }}
             onPaneClick={() => setPicked(null)}
             onPaneContextMenu={(event) => {
               event.preventDefault();
@@ -455,80 +514,44 @@ export function App() {
 
         {model ? (
           <>
-            {model.summary ? <p className="lede">{model.summary}</p> : null}
-            <p className="meta">
-              {model.mode || 'no mode'} · require_owned {String(model.require_owned)}
-            </p>
+            <Tabs tabs={TABS} active={tab} onPick={setTab} />
+            <div className="tab-body">
+              {tab === 'rig' ? <RigTab model={model} /> : null}
 
-            <section>
-              <h2>Findings</h2>
-              <Counts counts={model.panels.counts} />
-              <div className="scroll">
-                <Findings findings={model.panels.rig_findings} />
-              </div>
-            </section>
-
-            <section>
-              <h2>Detail</h2>
-              <Detail picked={picked} model={model} onClear={() => setPicked(null)} />
-              {picked?.kind === 'node' ? (
-                <button type="button" className="danger" disabled={busy} onClick={() => removeDevice(picked.id)}>
-                  remove machine
-                </button>
+              {tab === 'device' ? (
+                <DeviceTab
+                  node={
+                    picked?.kind === 'node'
+                      ? model.nodes.find((item) => item.unit_id === picked.id)
+                      : null
+                  }
+                  form={form}
+                  busy={busy}
+                  onPickSetting={(key, value) => saveSetting(picked.id, key, value)}
+                  onRemove={() => removeDevice(picked.id)}
+                  onClear={() => setPicked(null)}
+                />
               ) : null}
-              {picked?.kind === 'edge' ? (
-                <button type="button" className="danger" disabled={busy} onClick={() => removeCable(picked.id)}>
-                  remove cable
-                </button>
-              ) : null}
-              {picked?.kind === 'edge' && edgeDraft ? (
-                <div className="cable-edit">
-                  <label>
-                    Cable
-                    <select
-                      value={edgeDraft.cable}
-                      onChange={(event) => setEdgeDraft({ ...edgeDraft, cable: event.target.value })}
-                    >
-                      <option value="">no cable declared</option>
-                      {model.panels.cablebox.map((item) => (
-                        <option key={item.id} value={item.name}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Length
-                    <select
-                      value={edgeDraft.length}
-                      onChange={(event) => setEdgeDraft({ ...edgeDraft, length: event.target.value })}
-                    >
-                      <option value="">not stated</option>
-                      {[60, ...(model.panels.cablebox.find((item) => item.name === edgeDraft.cable)?.lengths || [])]
-                        .filter((cm, index, all) => all.indexOf(cm) === index)
-                        .map((cm) => (
-                          <option key={cm} value={cm}>
-                            {cm} cm
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  <button type="button" className="primary" disabled={busy} onClick={saveEdgeCable}>
-                    save cable
-                  </button>
-                </div>
-              ) : null}
-            </section>
 
-            <section>
-              <h2>Acquisitions</h2>
-              <Acquisitions rows={model.panels.acquisitions} />
-            </section>
+              {tab === 'cable' ? (
+                <CableTab
+                  edge={
+                    picked?.kind === 'edge'
+                      ? model.edges.find((item) => item.id === picked.id)
+                      : null
+                  }
+                  cablebox={model.panels.cablebox}
+                  draft={edgeDraft}
+                  busy={busy}
+                  onDraft={setEdgeDraft}
+                  onSave={saveEdgeCable}
+                  onRemove={() => removeCable(picked.id)}
+                  onClear={() => setPicked(null)}
+                />
+              ) : null}
 
-            <section>
-              <h2>Cables</h2>
-              <Cables rows={model.panels.cables} />
-            </section>
+              {tab === 'findings' ? <FindingsTab panels={model.panels} /> : null}
+            </div>
           </>
         ) : null}
       </aside>

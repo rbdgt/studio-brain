@@ -40,31 +40,6 @@ export function Findings({ findings }) {
   );
 }
 
-export function SettingsTable({ settings }) {
-  const entries = Object.entries(settings || {});
-  if (entries.length === 0) {
-    return <p className="muted">No resolved settings.</p>;
-  }
-  return (
-    <table className="mini">
-      <thead>
-        <tr>
-          <th>Setting</th>
-          <th>Value</th>
-        </tr>
-      </thead>
-      <tbody>
-        {entries.map(([key, value]) => (
-          <tr key={key}>
-            <td>{key}</td>
-            <td>{String(value)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 export function Timebase({ timebase }) {
   if (!timebase) {
     return <p className="muted">No timebase declared.</p>;
@@ -148,44 +123,162 @@ export function Cables({ rows }) {
   );
 }
 
-export function Detail({ picked, model, onClear }) {
-  if (!picked) {
-    return <p className="muted">Click a machine or a cable to see its detail.</p>;
-  }
-  if (picked.kind === 'edge') {
-    const edge = model.edges.find((item) => item.id === picked.id);
-    if (!edge) {
-      return <p className="muted">That cable is no longer in the rig.</p>;
-    }
-    return (
-      <div className="detail">
-        <div className="detail-head">
-          <strong>{edge.id}</strong>
-          <button type="button" className="link" onClick={onClear}>
-            clear
-          </button>
-        </div>
-        <dl className="facts">
-          <dt>from</dt>
-          <dd>{edge.from.label}</dd>
-          <dt>to</dt>
-          <dd>{edge.to.label}</dd>
-          <dt>cable</dt>
-          <dd>
-            {edge.cable || '—'}
-            {edge.length_cm ? ` · ${edge.length_cm} cm` : ''}
-          </dd>
-          <dt>signal</dt>
-          <dd>{edge.signal}</dd>
-        </dl>
-        <Findings findings={edge.findings} />
+/** The tab bar: the panel's one piece of navigation, and the only state it keeps. */
+export function Tabs({ tabs, active, onPick }) {
+  return (
+    <nav className="tabs" role="tablist">
+      {tabs.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={active === id}
+          className={`tab${active === id ? ' is-active' : ''}`}
+          onClick={() => onPick(id)}
+        >
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+export function RigTab({ model }) {
+  return (
+    <>
+      {model.summary ? <p className="lede">{model.summary}</p> : null}
+      <p className="meta">
+        {model.mode || 'no mode'} · require_owned {String(model.require_owned)}
+      </p>
+      <h4>Clock</h4>
+      <Timebase timebase={model.panels.timebase} />
+      <h4>Acquisitions</h4>
+      <Acquisitions rows={model.panels.acquisitions} />
+      <h4>Cable pick list</h4>
+      <Cables rows={model.panels.cables} />
+    </>
+  );
+}
+
+export function FindingsTab({ panels }) {
+  return (
+    <>
+      <Counts counts={panels.counts} />
+      <div className="scroll">
+        <Findings findings={panels.rig_findings} />
       </div>
+      <h4>Channel map</h4>
+      <ChannelMap map={panels.channel_map} />
+    </>
+  );
+}
+
+/** One row per declared setting; `inherit` is the absence of a rig value, never a copy. */
+function SettingControl({ entry, busy, onPick }) {
+  const inherit = entry.default == null ? 'inherit — no documented default' : `inherit — ${entry.default}`;
+  const choose = (raw) => onPick(entry.key, raw === '' ? null : raw);
+
+  if (entry.kind === 'int') {
+    return (
+      <input
+        type="number"
+        key={`${entry.key}:${entry.value}`}
+        defaultValue={entry.set ? entry.value : ''}
+        min={entry.minimum ?? undefined}
+        max={entry.maximum ?? undefined}
+        step={entry.step ?? undefined}
+        disabled={busy}
+        onBlur={(event) => {
+          const raw = event.target.value;
+          if (raw === '') {
+            if (entry.set) onPick(entry.key, null);
+            return;
+          }
+          const next = Number(raw);
+          if (entry.set && Number(entry.value) === next) return;
+          onPick(entry.key, next);
+        }}
+      />
     );
   }
 
-  const node = model.nodes.find((item) => item.unit_id === picked.id);
+  let options = entry.options || [];
+  if (entry.kind === 'bool') {
+    options = ['on', 'off'];
+  } else if (entry.kind === 'channel') {
+    const lo = entry.minimum ?? 1;
+    const hi = entry.maximum ?? 16;
+    options = Array.from({ length: hi - lo + 1 }, (_value, index) => String(lo + index));
+    if (entry.off_allowed) options.push('OFF');
+    if (entry.auto_allowed) options.push('AUTO');
+  }
+
+  return (
+    <select
+      key={`${entry.key}:${entry.set}:${entry.value}`}
+      value={entry.set ? String(entry.value) : ''}
+      disabled={busy}
+      onChange={(event) => choose(event.target.value)}
+    >
+      <option value="">{inherit}</option>
+      {options.map((option) => (
+        <option key={option} value={option}>
+          {option}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function settingsByLane(settings) {
+  const groups = new Map();
+  for (const entry of settings) {
+    const lane = entry.scope === 'device' ? 'Globals' : entry.lane_label || entry.lane;
+    if (!groups.has(lane)) groups.set(lane, []);
+    groups.get(lane).push(entry);
+  }
+  return [...groups.entries()];
+}
+
+export function SettingsForm({ form, busy, onPick, onClear }) {
+  if (!form) {
+    return <p className="muted">Loading the settings form…</p>;
+  }
+  if (form.settings.length === 0) {
+    return <p className="muted">This class declares no configurable settings.</p>;
+  }
+  return (
+    <div className="settings-form">
+      {settingsByLane(form.settings).map(([lane, entries]) => (
+        <details className="setting-group" key={lane} open={lane === 'Globals'}>
+          <summary>{lane}</summary>
+          {entries.map((entry) => (
+            <label className="setting" key={entry.key}>
+              <span className="setting-name" title={entry.menu_path || entry.key}>
+                {entry.label}
+                {entry.direction === 'out' ? <span className="muted"> · sends</span> : null}
+              </span>
+              <SettingControl entry={entry} busy={busy} onPick={onPick} />
+              <span className="setting-meta">
+                {entry.set
+                  ? 'set here'
+                  : entry.default != null
+                    ? `factory ${entry.default}`
+                    : 'not set — no documented default'}
+                {entry.menu_path ? ` · ${entry.menu_path}` : ''}
+              </span>
+              {entry.notes ? <span className="setting-note">{entry.notes}</span> : null}
+            </label>
+          ))}
+        </details>
+      ))}
+    </div>
+  );
+}
+
+export function DeviceTab({ node, form, busy, onPickSetting, onRemove, onClear }) {
   if (!node) {
-    return <p className="muted">That machine is no longer in the rig.</p>;
+    return <p className="muted">Click a machine on the canvas to see and change its settings.</p>;
   }
   return (
     <div className="detail">
@@ -207,9 +300,83 @@ export function Detail({ picked, model, onClear }) {
           {node.ports.filter((port) => port.connected).length} patched of {node.ports.length}
         </dd>
       </dl>
+      <h4>Findings</h4>
       <Findings findings={node.findings} />
-      <h4>Effective settings</h4>
-      <SettingsTable settings={node.settings} />
+      <h4>Settings</h4>
+      <SettingsForm form={form} busy={busy} onPick={onPickSetting} onClear={onClear} />
+      <button type="button" className="danger" disabled={busy} onClick={onRemove}>
+        remove machine
+      </button>
     </div>
   );
 }
+
+
+export function CableTab({ edge, cablebox, draft, busy, onDraft, onSave, onRemove, onClear }) {
+  if (!edge) {
+    return <p className="muted">Click a cable on the canvas to see and change it.</p>;
+  }
+  return (
+    <div className="detail">
+      <div className="detail-head">
+        <strong>{edge.id}</strong>
+        <button type="button" className="link" onClick={onClear}>
+          clear
+        </button>
+      </div>
+      <dl className="facts">
+        <dt>from</dt>
+        <dd>{edge.from.label}</dd>
+        <dt>to</dt>
+        <dd>{edge.to.label}</dd>
+        <dt>cable</dt>
+        <dd>
+          {edge.cable || '—'}
+          {edge.length_cm ? ` · ${edge.length_cm} cm` : ''}
+        </dd>
+        <dt>signal</dt>
+        <dd>{edge.signal}</dd>
+      </dl>
+      <h4>Findings</h4>
+      <Findings findings={edge.findings} />
+      {draft ? (
+        <div className="cable-edit">
+          <label>
+            Cable
+            <select value={draft.cable} onChange={(event) => onDraft({ ...draft, cable: event.target.value })}>
+              <option value="">no cable declared</option>
+              {cablebox.map((item) => (
+                <option key={item.id} value={item.name}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Length
+            <select
+              value={draft.length}
+              onChange={(event) => onDraft({ ...draft, length: event.target.value })}
+            >
+              <option value="">not stated</option>
+              {[60, ...(cablebox.find((item) => item.name === draft.cable)?.lengths || [])]
+                .filter((cm, index, all) => all.indexOf(cm) === index)
+                .map((cm) => (
+                  <option key={cm} value={cm}>
+                    {cm} cm
+                  </option>
+                ))}
+            </select>
+          </label>
+          <button type="button" className="primary" disabled={busy} onClick={onSave}>
+            save cable
+          </button>
+        </div>
+      ) : null}
+      <button type="button" className="danger" disabled={busy} onClick={onRemove}>
+        remove cable
+      </button>
+    </div>
+  );
+}
+

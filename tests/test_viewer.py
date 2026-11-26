@@ -541,5 +541,92 @@ class EditEndpointTests(unittest.TestCase):
         self.assertIn("nothing to undo", payload["error"])
 
 
+class SettingsEndpointTests(unittest.TestCase):
+    """The Device tab's form and its one-setting write, driven through the ASGI app."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "setups").mkdir()
+        (self.root / "devices").mkdir()
+        shutil.copy(ROOT / "inventory.yaml", self.root / "inventory.yaml")
+        shutil.copy(ROOT / "setups" / "fsh_live.yaml", self.root / "setups" / "fsh_live.yaml")
+        for path in (ROOT / "devices").glob("*.yaml"):
+            shutil.copy(path, self.root / "devices" / path.name)
+        self.app = viewer.create_app(self.root, api_only=True)
+        self.rig = self.root / "setups" / "fsh_live.yaml"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_the_form_endpoint_is_a_pure_passthrough(self):
+        status, payload = call(self.app, "GET", "/api/setups/fsh_live/participants/octatrack_1/settings")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, graph.setting_form("fsh_live", "octatrack_1", root=self.root))
+
+    def test_an_unknown_unit_or_rig_is_404(self):
+        status, payload = call(self.app, "GET", "/api/setups/fsh_live/participants/ur824_1/settings")
+        self.assertEqual(status, 404)
+        self.assertIn("ur824_1", payload["error"])
+        status, _payload = call(self.app, "GET", "/api/setups/no_such_rig/participants/x/settings")
+        self.assertEqual(status, 404)
+
+    def test_a_setting_is_written_and_the_new_graph_comes_back(self):
+        status, payload = call(
+            self.app,
+            "PATCH",
+            "/api/setups/fsh_live/participants/octatrack_1/settings",
+            {"key": "t1.trig_channel", "value": 9},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["changed"], {"setting": "t1.trig_channel"})
+        node = next(node for node in payload["graph"]["nodes"] if node["unit_id"] == "octatrack_1")
+        self.assertEqual(node["settings"]["t1.trig_channel"], 9)
+        self.assertIn("t1.trig_channel: 9", self.rig.read_text(encoding="utf-8"))
+        self.assertTrue(payload["can_undo"])
+
+    def test_null_removes_the_override_and_the_file_no_longer_states_it(self):
+        status, payload = call(
+            self.app,
+            "PATCH",
+            "/api/setups/fsh_live/participants/samples_1/settings",
+            {"key": "out_pol", "value": None},
+        )
+        self.assertEqual(status, 200)
+        node = next(node for node in payload["graph"]["nodes"] if node["unit_id"] == "samples_1")
+        self.assertNotIn("out_pol", node["settings"], "the class states no default, so it is floating")
+        self.assertNotIn("out_pol:", self.rig.read_text(encoding="utf-8"))
+
+    def test_an_illegal_setting_is_refused_and_the_file_is_untouched(self):
+        before = self.rig.read_bytes()
+        status, payload = call(
+            self.app,
+            "PATCH",
+            "/api/setups/fsh_live/participants/l6max_1/settings",
+            {"key": "midi_out_mode", "value": "Nope"},
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("midi_out_mode", payload["error"])
+        self.assertEqual(self.rig.read_bytes(), before)
+
+    def test_a_missing_key_or_unknown_unit_is_refused(self):
+        status, payload = call(
+            self.app, "PATCH", "/api/setups/fsh_live/participants/l6max_1/settings", {"value": "Out"}
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("key", payload["error"])
+        status, _payload = call(
+            self.app,
+            "PATCH",
+            "/api/setups/fsh_live/participants/ur824_1/settings",
+            {"key": "midi_channel", "value": 1},
+        )
+        self.assertEqual(status, 400)
+
+    def test_the_settings_route_answers_get_and_patch_only(self):
+        status, _payload = call(self.app, "PUT", "/api/setups/fsh_live/participants/octatrack_1/settings", {})
+        self.assertEqual(status, 405)
+
+
 if __name__ == "__main__":
     unittest.main()

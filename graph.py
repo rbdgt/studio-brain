@@ -39,6 +39,7 @@ from validation import (
     load_setup,
     owned_cable_rows,
     resolved_settings,
+    setting_default,
     validate_setup,
 )
 
@@ -241,6 +242,73 @@ def render_layout_yaml(document: dict[str, Any]) -> str:
     """Same shape as `builder.render_device_yaml`: the schema pointer, then a stable dump."""
     SetupLayout.model_validate(document)  # never write what the schema would not accept
     return LAYOUT_SCHEMA_COMMENT + "\n" + yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
+
+
+def setting_form(ref: str, unit_id: str, root: Path = ROOT) -> dict[str, Any]:
+    """One machine's declared settings, resolved for this rig: what the Device tab's form shows.
+
+    Pure and derived: the class owns every option and the lane a setting applies to, the rig owns
+    the value, and `set` says which of the two answered. Nothing is written and nothing is judged.
+    """
+    setup, problem = load_setup(ref, root)
+    if problem is not None or setup is None:
+        raise GraphError(problem.message if problem else f"setup {ref!r} not found")
+    layers = load_layers(root)
+    participant = next((item for item in setup.participants if item.unit_id == unit_id), None)
+    if participant is None:
+        raise GraphError(f"{unit_id} is not a participant of {setup.setup_id}")
+    unit = layers.units.get(unit_id)
+    if unit is None:
+        raise GraphError(f"{unit_id!r} is not a unit in inventory.yaml")
+    device = layers.devices.get(unit.device_id)
+    if device is None:
+        raise GraphError(f"{unit_id} names device class {unit.device_id!r}, which does not load")
+
+    resolved = resolved_settings(device, participant)
+
+    def entry(scope: str, lane: Any, setting: Any) -> dict[str, Any]:
+        key = setting.id if lane is None else f"{lane.id}.{setting.id}"
+        return {
+            "key": key,
+            "label": setting.label or setting.id,
+            "menu_path": getattr(setting, "menu_path", None),
+            "kind": setting.kind,
+            "options": list(setting.options) if setting.options else None,
+            "minimum": getattr(setting, "minimum", None),
+            "maximum": getattr(setting, "maximum", None),
+            "step": getattr(setting, "step", None),
+            "unit": getattr(setting, "unit", None),
+            "off_allowed": bool(getattr(setting, "off_allowed", False)),
+            "auto_allowed": bool(getattr(setting, "auto_allowed", False)),
+            "direction": getattr(setting, "direction", None),
+            "scope": scope,
+            "lane": lane.id if lane is not None else None,
+            "lane_label": lane.label if lane is not None else None,
+            "default": setting_default(setting, lane),
+            "value": resolved.get(key),
+            "set": key in participant.settings,
+            "notes": getattr(setting, "notes", None),
+        }
+
+    entries = [entry("device", None, setting) for setting in device.configurable_settings]
+    for part in device.parts:
+        for setting in device.part_settings:
+            if setting.parts and part.id not in setting.parts:
+                continue
+            entries.append(entry("part", part, setting))
+    for port in device.ports:
+        for setting in device.port_settings:
+            if setting.ports and port.id not in setting.ports:
+                continue
+            entries.append(entry("port", port, setting))
+
+    return {
+        "setup_id": setup.setup_id,
+        "unit_id": unit_id,
+        "device_id": unit.device_id,
+        "model": device.identity.model,
+        "settings": entries,
+    }
 
 
 def _pool(

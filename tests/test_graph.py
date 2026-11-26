@@ -178,6 +178,52 @@ class GraphTests(unittest.TestCase):
         self.assertIn("error:", out.getvalue())
 
 
+class SettingFormTests(unittest.TestCase):
+    """The Device tab's form is derived from the class: the canvas never invents an option."""
+
+    def test_the_form_lists_globals_and_only_the_lanes_a_setting_applies_to(self):
+        form = graph.setting_form("fsh_live", "octatrack_1", root=ROOT)
+        keys = {entry["key"] for entry in form["settings"]}
+        self.assertIn("auto_channel", keys)
+        self.assertIn("t1.trig_channel", keys, "audio tracks answer a channel")
+        self.assertNotIn("m1.trig_channel", keys, "trig_channel is filtered to the audio tracks")
+        self.assertIn("m1.midi_channel", keys, "MIDI tracks send on a channel")
+        self.assertNotIn("t1.midi_channel", keys)
+
+    def test_a_rig_value_and_an_inherited_one_are_told_apart(self):
+        form = graph.setting_form("fsh_live", "octatrack_1", root=ROOT)
+        entry = next(item for item in form["settings"] if item["key"] == "t1.trig_channel")
+        self.assertTrue(entry["set"])
+        self.assertEqual(entry["value"], 1)
+        self.assertEqual(entry["scope"], "part")
+        self.assertEqual(entry["lane"], "t1")
+        self.assertEqual(entry["lane_label"], "Audio Track 1")
+        self.assertEqual(entry["direction"], "in")
+        self.assertIsNone(entry["default"], "the manual states no factory default, so none is invented")
+
+    def test_a_part_filter_is_honoured_for_every_lane(self):
+        form = graph.setting_form("fsh_live", "l6max_1", root=ROOT)
+        keys = {entry["key"] for entry in form["settings"]}
+        self.assertIn("ch1.phantom", keys)
+        self.assertNotIn("ch5.phantom", keys, "phantom exists on INPUT 1-4 only")
+        self.assertIn("ch5.mono", keys)
+        self.assertNotIn("ch7.mono", keys)
+
+    def test_the_form_carries_the_enum_options_and_its_scope(self):
+        form = graph.setting_form("fsh_live", "l6max_1", root=ROOT)
+        entry = next(item for item in form["settings"] if item["key"] == "midi_out_mode")
+        self.assertEqual(entry["kind"], "enum")
+        self.assertEqual(entry["options"], ["Out", "Thru"])
+        self.assertEqual(entry["scope"], "device")
+        self.assertEqual(entry["menu_path"], "MENU > MIDI > MIDI Out Mode")
+
+    def test_an_unknown_rig_or_unit_is_a_graph_error(self):
+        with self.assertRaises(graph.GraphError):
+            graph.setting_form("no_such_rig", "octatrack_1", root=ROOT)
+        with self.assertRaises(graph.GraphError):
+            graph.setting_form("fsh_live", "ur824_1", root=ROOT)
+
+
 class PaletteDataTests(unittest.TestCase):
     """The palette is served by the model, so the canvas never joins tables of its own."""
 

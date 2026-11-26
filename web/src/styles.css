@@ -169,6 +169,34 @@ body {
 .panel h2 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .panel h4 { margin: 10px 0 4px; font-size: 11px; color: var(--muted); }
 
+/* ------------------------------------------------- tabs: the panel's navigation */
+
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tab {
+  flex: 1 1 auto; padding: 5px 4px; border: 1px solid transparent; border-bottom: 0;
+  border-radius: 4px 4px 0 0; background: transparent; color: var(--muted);
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer;
+}
+.tab:hover { color: var(--ink); }
+.tab.is-active { color: var(--ink); font-weight: 600; background: var(--bg); border-color: var(--line); }
+.tab-body { display: flex; flex-direction: column; gap: 6px; }
+
+/* --------------------------------------------------- settings: one row per delta */
+
+.settings-form { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.setting-group { border-top: 1px solid var(--line); padding: 2px 0 4px; }
+.setting-group > summary {
+  cursor: pointer; padding: 3px 0; font-size: 11px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.setting { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 1px 8px; padding: 3px 0; }
+.setting-name { align-self: center; font-size: 11.5px; }
+.setting select, .setting input {
+  width: 100%; padding: 3px 4px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--paper); color: var(--ink); font-size: 11.5px;
+}
+.setting-meta, .setting-note { grid-column: 1 / -1; font-size: 10.5px; color: var(--muted); }
+
 .lede { margin: 6px 0 2px; }
 .meta, .hint, .muted { color: var(--muted); font-size: 11.5px; margin: 2px 0; }
 .problem { color: var(--sev-error); font-size: 12px; }

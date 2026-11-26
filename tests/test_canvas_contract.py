@@ -76,7 +76,15 @@ class CanvasContractTests(unittest.TestCase):
     def test_the_canvas_calls_only_the_endpoints_the_viewer_serves(self):
         viewer = (ROOT / "viewer.py").read_text(encoding="utf-8")
         everything = "\n".join(sources().values())
-        for endpoint in ("/api/setups", "/graph", "/api/link-ok", "/layout", "/connections", "/participants"):
+        for endpoint in (
+            "/api/setups",
+            "/graph",
+            "/api/link-ok",
+            "/layout",
+            "/connections",
+            "/participants",
+            "/settings",
+        ):
             with self.subTest(endpoint=endpoint):
                 self.assertIn(endpoint, everything, f"the canvas never calls {endpoint}")
                 self.assertIn(endpoint, viewer, f"the canvas calls {endpoint}, which the viewer does not serve")
@@ -84,14 +92,14 @@ class CanvasContractTests(unittest.TestCase):
             self.assertIn(route, viewer, "undo and redo are served, even though the path is built")
 
     def test_the_canvas_writes_edit_operations_and_nothing_else(self):
-        """Phase 4, slice 1b: layout, connections and participants. Editing settings is not here."""
+        """Phase 4: layout, connections, participants and settings - each an operation, never a rig."""
         everything = "\n".join(sources().values())
         self.assertIn("method: 'PUT'", everything, "dragging a machine saves the layout")
         for verb in ("POST", "DELETE"):
             with self.subTest(verb=verb):
                 self.assertIn(f"send('{verb}'", everything)
-        self.assertIn("send('PATCH'", everything, "the panel retypes and measures a cable")
-        self.assertNotIn("/settings", everything)
+        self.assertIn("send('PATCH'", everything, "the panel retypes a cable and edits a setting")
+        self.assertIn("/settings", everything, "the Device tab edits settings through the server")
 
     def test_the_toolchain_is_pinned_for_this_machine(self):
         """The pin dates from a Node 21 box, where Vite 6 refused to start; a bump is deliberate."""

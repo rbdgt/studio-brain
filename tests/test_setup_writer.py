@@ -345,6 +345,81 @@ class EditOperationTests(unittest.TestCase):
         self.assertIn("already part of", str(caught.exception))
 
 
+class SettingEditTests(unittest.TestCase):
+    """A settings edit is a delta: only the rig's own values are stored, never a class default."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        self.path = self.root / "setups" / "fsh_live.yaml"
+        self.setup, self.stamp = setupfile.load(self.path)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def participant(self, setup: SetupConfiguration, unit_id: str) -> SetupParticipant:
+        return next(item for item in setup.participants if item.unit_id == unit_id)
+
+    def test_a_legal_channel_moves_only_the_named_lane(self):
+        after = setupfile.set_setting(self.setup, "samples_1", "t1.in_channel", 9, root=self.root)
+        settings = self.participant(after, "samples_1").settings
+        self.assertEqual(settings["t1.in_channel"], 9)
+        self.assertEqual(settings["t2.in_channel"], 2, "only the named setting moves")
+        setupfile.write(self.path, self.setup, after, root=self.root, expected_mtime=self.stamp)
+        self.assertFalse(validate_setup("fsh_live", root=self.root).errors)
+
+    def test_null_removes_an_override_and_leaves_the_default_to_the_class(self):
+        after = setupfile.set_setting(self.setup, "samples_1", "out_pol", None, root=self.root)
+        self.assertNotIn("out_pol", self.participant(after, "samples_1").settings)
+
+    def test_a_value_equal_to_the_factory_default_is_not_stored(self):
+        """The Wavestation's documented MIDI channel default is 16; a rig that says 16 stores nothing."""
+        probe = SetupConfiguration(
+            setup_id="probe",
+            name="Probe",
+            participants=[SetupParticipant(unit_id="wavestation_ex_1")],
+        )
+        after = setupfile.set_setting(probe, "wavestation_ex_1", "midi_channel", 16, root=self.root)
+        self.assertNotIn("midi_channel", self.participant(after, "wavestation_ex_1").settings)
+        changed = setupfile.set_setting(probe, "wavestation_ex_1", "midi_channel", 3, root=self.root)
+        self.assertEqual(self.participant(changed, "wavestation_ex_1").settings["midi_channel"], 3)
+
+    def test_a_bool_is_stored_in_the_panels_own_vocabulary(self):
+        after = setupfile.set_setting(self.setup, "l6max_1", "ch1.phantom", True, root=self.root)
+        self.assertEqual(self.participant(after, "l6max_1").settings["ch1.phantom"], "on")
+
+    def test_an_unknown_setting_lane_or_value_is_refused(self):
+        for key, value in (
+            ("no_such_setting", "x"),
+            ("t9.in_channel", 1),
+            ("ch5.phantom", "on"),
+            ("midi_out_mode", "Nope"),
+        ):
+            with self.subTest(key=key):
+                with self.assertRaises(setupfile.SetupFileError):
+                    setupfile.set_setting(self.setup, "l6max_1", key, value, root=self.root)
+
+    def test_a_unit_that_is_not_a_participant_cannot_be_configured(self):
+        with self.assertRaises(setupfile.SetupFileError):
+            setupfile.set_setting(self.setup, "ur824_1", "midi_channel", 1, root=self.root)
+
+    def test_a_value_that_crosses_a_paired_range_is_refused_by_the_write_guard(self):
+        probe = SetupConfiguration(
+            setup_id="probe",
+            name="Probe",
+            participants=[
+                SetupParticipant(unit_id="nord_modular_rack_1", settings={"vel_scale_max": 100})
+            ],
+        )
+        after = setupfile.set_setting(
+            probe, "nord_modular_rack_1", "vel_scale_min", 110, root=self.root
+        )
+        path = self.root / "setups" / "probe.yaml"
+        with self.assertRaises(setupfile.SetupFileError):
+            setupfile.write(path, probe, after, root=self.root)
+        self.assertFalse(path.exists(), "a refused write writes nothing")
+
+
 class RemovalTests(unittest.TestCase):
     """A removal is never blocked: unplugging something is how you fix a rig."""
 

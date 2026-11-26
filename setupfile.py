@@ -43,10 +43,15 @@ from validation import (
     Finding,
     Layers,
     Report,
+    as_bool,
+    as_int,
+    declared_setting,
     load_layers,
     port_link_ok,
     resolved_settings,
+    setting_default,
     validate_configuration,
+    value_is_legal,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -387,6 +392,104 @@ def update_connection(
         f"{setup.setup_id} has no connection {connection_id_value!r} - it is no longer in the file",
         hint={"reload": True},
     )
+
+
+def _canonical_setting_value(setting: Any, value: Any) -> Any:
+    """Normalise a JSON scalar to the vocabulary the rig stores: `on`/`off`, an int, a channel."""
+    if setting.kind == "bool":
+        flag = as_bool(value)
+        if flag is None:
+            raise ValueError(f"{value!r} is not on/off")
+        return "on" if flag else "off"
+    if setting.kind == "int":
+        number = as_int(value)
+        if number is None:
+            raise ValueError(f"{value!r} is not an integer")
+        return number
+    if setting.kind == "channel":
+        if isinstance(value, str):
+            token = value.strip().upper()
+            return int(token) if token.isdigit() else token
+        return value
+    return value
+
+
+def _same_setting_value(setting: Any, left: Any, right: Any) -> bool:
+    """True when two scalars are the same value, despite JSON's `True` vs the panel's `on`."""
+    if left is None or right is None:
+        return left is None and right is None
+    if setting.kind == "bool":
+        return as_bool(left) == as_bool(right)
+    if setting.kind in ("int", "channel"):
+        return str(left).strip().upper() == str(right).strip().upper()
+    return left == right
+
+
+def set_setting(
+    setup: SetupConfiguration,
+    unit_id: str,
+    key: str,
+    value: Any,
+    *,
+    root: Path = ROOT,
+) -> SetupConfiguration:
+    """Set one participant setting for this rig, or clear it with `None`.
+
+    The class owns the schema, so the operation refuses an undeclared key, a lane the setting is
+    not available on, and an illegal value before anything is built. A value equal to the
+    documented factory default is **removed** rather than stored: a rig keeps deltas only, so a
+    corrected class default is never shadowed by a stale copy.
+    """
+    if not isinstance(key, str) or not key:
+        raise SetupFileError("a setting key is required")
+    layers = load_layers(root)
+    participant = next((item for item in setup.participants if item.unit_id == unit_id), None)
+    if participant is None:
+        raise SetupFileError(f"{unit_id} is not part of {setup.setup_id}")
+    unit = layers.units.get(unit_id)
+    if unit is None:
+        raise SetupFileError(f"{unit_id!r} is not a unit in inventory.yaml - add the unit, not just the class")
+    device = layers.devices.get(unit.device_id)
+    if device is None:
+        raise SetupFileError(f"{unit_id} names device class {unit.device_id!r}, which does not load")
+
+    lane_id = key.split(".")[0] if "." in key else None
+    scope, lane, setting = declared_setting(device, key)
+    if scope == "part" and lane is None:
+        raise SetupFileError(f"{key}: {unit.device_id} does not declare part {lane_id!r}")
+    if scope == "port" and lane is None:
+        raise SetupFileError(f"{key}: {unit.device_id} does not have port {lane_id!r}")
+    if setting is None:
+        raise SetupFileError(f"{key}: not declared by {unit.device_id}")
+    if scope == "part" and setting.parts and lane.id not in setting.parts:
+        raise SetupFileError(f"{key}: {setting.id} exists only for parts {', '.join(setting.parts)}")
+    if scope == "port" and setting.ports and lane.id not in setting.ports:
+        raise SetupFileError(f"{key}: {setting.id} exists only for ports {', '.join(setting.ports)}")
+
+    stored: Any = None
+    if value is not None:
+        try:
+            stored = _canonical_setting_value(setting, value)
+        except ValueError as problem:
+            raise SetupFileError(f"{key}: {problem}") from problem
+        if not value_is_legal(setting, stored):
+            raise SetupFileError(
+                f"{key} = {value!r} is not legal (kind={setting.kind}"
+                + (f", options={setting.options}" if setting.options else "")
+                + (f", range={setting.minimum}..{setting.maximum}" if setting.kind in ("int", "channel") else "")
+                + ")"
+            )
+        if _same_setting_value(setting, stored, setting_default(setting, lane)):
+            stored = None
+
+    settings = dict(participant.settings)
+    if stored is None:
+        settings.pop(key, None)
+    else:
+        settings[key] = stored
+    updated = participant.model_copy(update={"settings": settings})
+    participants = [updated if item.unit_id == unit_id else item for item in setup.participants]
+    return setup.model_copy(update={"participants": participants})
 
 
 def add_participant(
