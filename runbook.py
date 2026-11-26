@@ -877,7 +877,11 @@ def _quick_check(setup: SetupConfiguration, names: Names) -> list[str]:
 def _finding_rows(
     setup: SetupConfiguration, report: Report, names: Names, *, deliberate: bool
 ) -> list[tuple[str, str]]:
-    """One row per finding class: faults as symptom -> check, notes as label -> where."""
+    """One row per finding class: faults as symptom -> check, notes as label -> where.
+
+    A deliberate note keeps one place per line (the renderers turn the newline into a break);
+    a fault's places stay inline because its check is the sentence that matters.
+    """
     connections = {
         connection.id: f"{names.endpoint(connection.from_endpoint)} → {names.endpoint(connection.to_endpoint)}"
         for connection in setup.connections
@@ -905,13 +909,15 @@ def _finding_rows(
                 place = ", ".join(f"channel {number}" for number in unique)
             if place and place not in places:
                 places.append(place)
-        where = ", ".join(places[:6]) + (" …" if len(places) > 6 else "")
+        shown = places[:6] + (["…"] if len(places) > 6 else [])
         if deliberate:
             label = NOTE_LABELS.get(code, code.replace("_", " ").capitalize())
-            rows.append((label, f"[{code}] {where or 'whole rig'}"))
+            body = "\n".join(shown) if shown else "whole rig"
+            rows.append((label, f"[{code}] {body}"))
         else:
             symptom, action = SYMPTOMS.get(code, (code.replace("_", " ").capitalize(), findings[0].message))
-            rows.append((symptom, f"[{code}] {action}" + (f" - {where}" if where else "")))
+            inline = ", ".join(shown)
+            rows.append((symptom, f"[{code}] {action}" + (f" - {inline}" if inline else "")))
     return rows
 
 
@@ -1050,7 +1056,7 @@ def _markdown_appendices(book: Runbook) -> list[str]:
         add("| Finding | Where |")
         add("| :--- | :--- |")
         for label, where in book.deliberate:
-            add(f"| {label} | {where} |")
+            add(f"| {label} | {_cell_lines(where)} |")
         add("")
     add("## Appendix E — Notes & provenance")
     add("")
@@ -1075,6 +1081,11 @@ def _lane_header(title: str) -> str:
 def _inline_html(text: str) -> str:
     """Escape, then honour **bold** - the only inline markup the sheet emits."""
     return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(text))
+
+
+def _cell_lines(text: str) -> str:
+    """A table cell may hold several places; the sheet puts each on its own line."""
+    return text.replace("\n", "<br>")
 
 
 # One grid per column count: two tables with four columns share their column boundaries.
@@ -1333,7 +1344,7 @@ def _html_appendices(book: Runbook) -> list[str]:
         out.extend(
             _html_table(
                 ["Finding", "Where"],
-                [[esc(label), esc(where)] for label, where in book.deliberate],
+                [[esc(label), _cell_lines(esc(where))] for label, where in book.deliberate],
             )
         )
     add('<div class="page-break"></div>')

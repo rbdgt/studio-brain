@@ -314,6 +314,21 @@ class RunbookTests(unittest.TestCase):
         self.assertIn("[BALANCE_MISMATCH]", appendix)
         self.assertNotIn("[CHANNEL_SHARED]", body_of(self.markdown))
 
+    def test_each_deliberate_place_gets_its_own_line(self):
+        """A note that names eight channels reads as eight lines, not one comma-run."""
+        appendix = self.markdown.split("## Appendix D — Troubleshooting", 1)[1].split("## Appendix E", 1)[0]
+        legal = appendix.split("**Legal, deliberate (nothing to do)**", 1)[1]
+        self.assertIn("<br>", legal)
+        self.assertNotIn("channel 1, channel 2", legal)
+        faults = appendix.split("**Fix first**", 1)[1].split("**Legal, deliberate", 1)[0]
+        self.assertNotIn("<br>", faults, "a fault line stays one line")
+
+        html = render_html(self.book)
+        section = html.split("Appendix D — Troubleshooting", 1)[1].split("Appendix E", 1)[0]
+        legal_html = section.split("Legal, deliberate (nothing to do)", 1)[1]
+        self.assertIn("<br>", legal_html)
+        self.assertNotIn("channel 1, channel 2", legal_html)
+
     def test_rig_notes_and_provenance_close_the_sheet(self):
         appendix = self.markdown.split("## Appendix E — Notes & provenance", 1)[1]
         self.assertIn("Derived from `setups/sample_desk.yaml`", appendix)

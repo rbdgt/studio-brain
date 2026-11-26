@@ -181,12 +181,12 @@ _Only channels something listens on are listed - a send cannot collide. Send-onl
 
 | Finding | Where |
 | :--- | :--- |
-| Balanced into unbalanced | [BALANCE_MISMATCH] Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L, Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R, Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO), Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R |
+| Balanced into unbalanced | [BALANCE_MISMATCH] Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L<br>Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R<br>Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO)<br>Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R |
 | Adapter in use | [ADAPTER_DECLARED] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN |
-| MIDI polarity not promised | [MIDI_POLARITY_AGNOSTIC] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN, Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN |
-| Cable not in cablebox | [CABLE_NOT_IN_CABLEBOX] Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN, Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN |
+| MIDI polarity not promised | [MIDI_POLARITY_AGNOSTIC] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN<br>Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN |
+| Cable not in cablebox | [CABLE_NOT_IN_CABLEBOX] Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN<br>Model:Samples MIDI OUT / THRU → ZOOM L6max MIDI IN |
 | Cable shortage | [CABLE_SHORTAGE] whole rig |
-| Channel shared | [CHANNEL_SHARED] channel 1, channel 2, channel 3, channel 4 |
+| Channel shared | [CHANNEL_SHARED] channel 1<br>channel 2<br>channel 3<br>channel 4 |
 
 ## Appendix E — Notes & provenance
 
