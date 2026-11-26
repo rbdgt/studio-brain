@@ -4,6 +4,7 @@ import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
 import { CableTab, Counts, DeviceTab, FindingsTab, RigTab, Tabs } from './panels.jsx';
 import { CanvasMenu, DevicePalette } from './editing.jsx';
+import { MenuBar, ShortcutsDialog } from './menu.jsx';
 import { SIGNAL_DASH, severityClass, severityIcon } from './severity.js';
 
 const NODE_TYPES = { machine: MachineNode };
@@ -102,9 +103,11 @@ export function App() {
   const [edgeDraft, setEdgeDraft] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const nodesRef = useRef([]);
+  const flowRef = useRef(null);
   const saveTimer = useRef(null);
   const saveNoteTimer = useRef(null);
 
@@ -169,15 +172,8 @@ export function App() {
     setTab((current) => (current === 'device' || current === 'cable' ? 'rig' : current));
   }, [setEdges]);
 
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setMenuAt(null);
-        setVerdict(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+  const fitView = useCallback(() => {
+    flowRef.current?.fitView({ duration: 300, padding: 0.15 });
   }, []);
 
   /** Every write answers with the whole graph, so the canvas re-renders the server's truth. */
@@ -418,6 +414,139 @@ export function App() {
     [model, send, rigUrl, paintTone],
   );
 
+  /** The window's commands: every entry does something the app already does, nothing new. */
+  const runbookUrl = useCallback(
+    (format) => `/api/setups/${encodeURIComponent(model.setup_id)}/runbook.${format}`,
+    [model],
+  );
+
+  const menus = [
+    [
+      'Rig',
+      [
+        {
+          label: 'Add device…',
+          hint: 'Ctrl+Shift+A',
+          run: () => setPaletteOpen(true),
+          disabled: !model || busy,
+        },
+        null,
+        {
+          label: 'Runbook',
+          hint: 'Print → Save as PDF',
+          run: () => window.open(runbookUrl('html'), '_blank', 'noreferrer'),
+          disabled: !model,
+        },
+        {
+          label: 'Download .md',
+          run: () => {
+            window.location.href = runbookUrl('md');
+          },
+          disabled: !model,
+        },
+      ],
+    ],
+    [
+      'Edit',
+      [
+        { label: 'Undo', hint: 'Ctrl+Z', run: () => travel('undo'), disabled: !history.can_undo || busy },
+        {
+          label: 'Redo',
+          hint: 'Ctrl+Shift+Z',
+          run: () => travel('redo'),
+          disabled: !history.can_redo || busy,
+        },
+        null,
+        {
+          label:
+            picked?.kind === 'edge'
+              ? 'Remove cable'
+              : picked?.kind === 'node'
+                ? 'Remove machine'
+                : 'Remove selected',
+          hint: 'Delete',
+          run: () => {
+            if (picked?.kind === 'edge') removeCable(picked.id);
+            if (picked?.kind === 'node') removeDevice(picked.id);
+          },
+          disabled: !picked || busy,
+        },
+        { label: 'Clear selection', hint: 'Esc', run: () => setPicked(null), disabled: !picked },
+      ],
+    ],
+    [
+      'View',
+      [
+        { label: 'Rig', hint: '1', run: () => setTab('rig') },
+        { label: 'Device', hint: '2', run: () => setTab('device') },
+        { label: 'Cable', hint: '3', run: () => setTab('cable') },
+        { label: 'Findings', hint: '4', run: () => setTab('findings') },
+        null,
+        { label: 'Fit the rig to the window', hint: 'F', run: fitView, disabled: !model },
+      ],
+    ],
+    ['Help', [{ label: 'Keyboard shortcuts', hint: '?', run: () => setShortcutsOpen(true) }]],
+  ];
+
+  useEffect(() => {
+    const isTyping = (target) =>
+      target instanceof HTMLElement &&
+      (['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable);
+
+    const onKeyDown = (event) => {
+      if (isTyping(event.target)) return;
+      const key = event.key;
+      const command = event.ctrlKey || event.metaKey;
+
+      if (shortcutsOpen) {
+        if (key === 'Escape') setShortcutsOpen(false);
+        return;
+      }
+      if (command && key.toLowerCase() === 'z') {
+        event.preventDefault();
+        if (event.shiftKey ? history.can_redo : history.can_undo) {
+          travel(event.shiftKey ? 'redo' : 'undo');
+        }
+        return;
+      }
+      if (command && key.toLowerCase() === 'y') {
+        event.preventDefault();
+        if (history.can_redo) travel('redo');
+        return;
+      }
+      if (command && event.shiftKey && key.toLowerCase() === 'a') {
+        event.preventDefault();
+        if (model) setPaletteOpen(true);
+        return;
+      }
+      if (key === 'Escape') {
+        setShortcutsOpen(false);
+        setMenuAt(null);
+        setVerdict(null);
+        return;
+      }
+      if (key === '?') {
+        setShortcutsOpen((current) => !current);
+        return;
+      }
+      if (key === 'Delete' && picked && !busy) {
+        if (picked.kind === 'edge') removeCable(picked.id);
+        else removeDevice(picked.id);
+        return;
+      }
+      if (key === 'f' || key === 'F') {
+        fitView();
+        return;
+      }
+      if (['1', '2', '3', '4'].includes(key)) {
+        setTab({ 1: 'rig', 2: 'device', 3: 'cable', 4: 'findings' }[key]);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [travel, picked, busy, removeCable, removeDevice, fitView, history, model, shortcutsOpen]);
+
   useEffect(() => {
     if (picked?.kind !== 'node' || !model) {
       setForm(null);
@@ -479,7 +608,9 @@ export function App() {
   );
 
   return (
-    <div className="app">
+    <div className="shell">
+      <MenuBar menus={menus} />
+      <div className="app">
       <main className="canvas">
         {model ? (
           <ReactFlow
@@ -490,6 +621,9 @@ export function App() {
             edgeTypes={EDGE_TYPES}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            onInit={(instance) => {
+              flowRef.current = instance;
+            }}
             onConnect={onConnect}
             onNodeClick={(_event, node) => {
               setMenuAt(null);
@@ -562,17 +696,6 @@ export function App() {
             ))}
           </select>
           {model ? <Counts counts={model.panels.counts} onPick={() => setTab('findings')} /> : null}
-          <div className="toolbar">
-            <button type="button" className="primary" onClick={() => setPaletteOpen(true)} disabled={!model || busy}>
-              + Add device
-            </button>
-            <button type="button" onClick={() => travel('undo')} disabled={!history.can_undo || busy}>
-              undo
-            </button>
-            <button type="button" onClick={() => travel('redo')} disabled={!history.can_redo || busy}>
-              redo
-            </button>
-          </div>
           <p className="hint">
             Right-click the canvas to add a machine; drag a socket onto another socket to draw a cable.
             Positions are saved beside the rig.
@@ -635,6 +758,8 @@ export function App() {
           </>
         ) : null}
       </aside>
+      </div>
+      {shortcutsOpen ? <ShortcutsDialog onClose={() => setShortcutsOpen(false)} /> : null}
     </div>
   );
 }

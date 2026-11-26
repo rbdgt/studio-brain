@@ -29,7 +29,7 @@ CODE = re.compile(r'"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"')
 def missing() -> list[str]:
     """Everything the canvas is built from, so a half-deleted frontend fails loudly."""
     required = ["package.json", "index.html", "vite.config.js"]
-    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "severity.js")]
+    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "menu.jsx", "severity.js")]
     return [path for path in required if not (WEB / path).is_file()]
 
 

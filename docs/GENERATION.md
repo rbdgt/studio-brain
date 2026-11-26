@@ -327,12 +327,18 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   on severity outside `severity.js`, or hard-codes a colour - so a finding can only appear because the view model already
   put it there. It also fails if the canvas calls an endpoint the viewer does not serve, or writes anything but layout,
   connections, participants and settings.
-- **The panel is the left column, in four tabs**: **Rig** (summary, clock, acquisitions, cable pick list, the Runbook and
-  Download `.md` buttons), **Device** (the selected machine, its findings and the editable settings form), **Cable** (the
-  selected cable, its findings, type/length editor and colour) and **Findings** (the rig's findings and the readable
-  channel plan). The counts sit in the header, always visible, and open the Findings tab; a click on the bare canvas
-  clears selection, verdict and context menu. The pre-tab panel held the same content as one long scroll, which hid
-  exactly the things a rig needs at a glance.
+- **The panel is the left column, in four tabs**: **Rig** (summary, clock, acquisitions, cable pick list), **Device** (the
+  selected machine, its findings and the editable settings form), **Cable** (the selected cable, its findings,
+  type/length editor and colour) and **Findings** (the rig's findings and the readable channel plan). The counts sit in
+  the header, always visible, and open the Findings tab; a click on the bare canvas clears selection, verdict and
+  context menu. The pre-tab panel held the same content as one long scroll, which hid exactly the things a rig needs at
+  a glance.
+- **The window's commands live in a menu bar**, not as buttons in the panel: **Rig** (Add device, Runbook, Download
+  `.md`), **Edit** (Undo, Redo, Remove selected, Clear selection), **View** (the four tabs, Fit the rig) and **Help**
+  (keyboard shortcuts). Every entry calls an operation the app already performs; moving a command here removed the
+  duplicate control from the panel, which is what keeps the panel state-only. The same operations have shortcuts -
+  `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Shift+A`, `1-4`, `F`, `Delete`, `Esc`, `?` - documented in the Help dialog and
+  ignored while a form field has focus.
 - **Positions and colours are saved beside the rig.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every
   node's position; choosing a swatch sends one `device_colors`/`cable_colors` token. `viewer.write_layout()` reads the
   stored layout, merges the change under a lock, builds `schema.SetupLayout` and writes `setups/<setup_id>.layout.yaml`

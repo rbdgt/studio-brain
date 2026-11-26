@@ -80,12 +80,14 @@ so it writes into the repository no matter which directory it is started from.
 | :--- | :--- |
 | `web/package.json` | React 19 + `@xyflow/react` 13, built by Vite **5.4** from the committed lockfile (Node >= 20; the pin dates from a Node 21 machine, where Vite 6 refused to start) |
 | `web/vite.config.js` | Dev server on 5173 proxying `/api` to `python viewer.py --api-only` on 8765; `build.outDir` is `web/dist` |
-| `web/src/App.jsx` | The graph: machines at `node.layout`, cables labelled with the model's cable facts, the side panels |
+| `web/src/App.jsx` | The shell: the menu bar, the graph (machines at `node.layout`, cables from the model), the four-tab panel, the keyboard shortcuts |
+| `web/src/menu.jsx` | The window's command bar and the shortcuts dialog - each entry runs an operation the app already has |
 | `web/src/MachineNode.jsx` | One machine card: every class port as a socket, inputs left / outputs right, findings badge |
-| `web/src/CableEdge.jsx` | One cable: type + length, painted by the findings the model already attached |
-| `web/src/panels.jsx` | Counts, findings, channel map, acquisitions, cable pick list - read straight from `panels` |
+| `web/src/CableEdge.jsx` | One cable: severity or its colour token, painted from the data the model already attached |
+| `web/src/panels.jsx` | The four tabs: rig summary, device facts + settings form + colour, cable editor, findings + channel plan |
 | `web/src/severity.js` | The one place a severity becomes a colour class or an icon |
-| `web/src/styles.css` | Every colour; a `.js`/`.jsx` file hard-codes none |
+| `web/src/theme.css` | The palette: ink/line/paper, severity tokens, and the colour tokens a rig may choose |
+| `web/src/styles.css` | Layout only; a `.js`/`.jsx` file hard-codes no colour |
 
 `tests/test_canvas_contract.py` is the rule made mechanical: the frontend may not name a finding code, may not
 branch on severity outside `severity.js`, and may not hard-code a colour.
