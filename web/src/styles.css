@@ -227,6 +227,14 @@ body {
 }
 .setting-meta, .setting-note { grid-column: 1 / -1; font-size: 10.5px; color: var(--muted); }
 
+/* ------------------------------------------------------- channel plan (Findings) */
+
+.channel-plan { display: flex; flex-direction: column; gap: 6px; }
+.channel-unit h4 { margin: 4px 0 2px; }
+.channel-unit .badge.shared { margin-left: 6px; color: var(--sev-info); border-color: var(--sev-info); }
+.raw-map { margin-top: 6px; }
+.raw-map summary { cursor: pointer; font-size: 11px; color: var(--muted); }
+
 .lede { margin: 6px 0 2px; }
 .meta, .hint, .muted { color: var(--muted); font-size: 11.5px; margin: 2px 0; }
 .problem { color: var(--sev-error); font-size: 12px; }

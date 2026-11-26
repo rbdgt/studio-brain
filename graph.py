@@ -35,6 +35,8 @@ from validation import (
     LAYOUT_SUFFIX,
     Layers,
     Report,
+    channel_rows,
+    channel_sharing,
     load_layers,
     load_setup,
     owned_cable_rows,
@@ -311,6 +313,49 @@ def setting_form(ref: str, unit_id: str, root: Path = ROOT) -> dict[str, Any]:
     }
 
 
+def _channel_plan(
+    setup: SetupConfiguration,
+    devices: dict[str, DeviceDefinition],
+    units: dict[str, Any],
+    display: dict[str, str],
+) -> dict[str, Any]:
+    """The channel map as rows plus the sharing it implies, for a table instead of one long line.
+
+    Derived from the same `channel_rows()` the validator renders its string from, so the two can
+    never disagree; the labels here are presentation and nothing is stored.
+    """
+    devices_by_unit: dict[str, DeviceDefinition] = {}
+    resolved_by_unit: dict[str, dict[str, Any]] = {}
+    for participant in setup.participants:
+        unit = units.get(participant.unit_id)
+        device = devices.get(unit.device_id) if unit is not None else None
+        if device is None:
+            continue
+        devices_by_unit[participant.unit_id] = device
+        resolved_by_unit[participant.unit_id] = resolved_settings(device, participant)
+
+    rows = channel_rows(setup.participants, resolved_by_unit, devices_by_unit)
+    sharing = channel_sharing(rows)
+    for row in rows:
+        device = devices_by_unit[row["unit_id"]]
+        lane = next(
+            (item for item in [*device.parts, *device.ports] if item.id == row["lane"]), None
+        )
+        setting = next(
+            (
+                item
+                for item in [*device.part_settings, *device.port_settings]
+                if item.id == row["setting"]
+            ),
+            None,
+        )
+        row["unit_label"] = display.get(row["unit_id"], row["unit_id"])
+        row["lane_label"] = getattr(lane, "label", None) or row["lane"]
+        row["setting_label"] = getattr(setting, "label", None) or row["setting"]
+        row["shared"] = row["channel"] is not None and str(row["channel"]) in sharing
+    return {"rows": rows, "shared": sharing}
+
+
 def _pool(
     setup: SetupConfiguration,
     devices: dict[str, DeviceDefinition],
@@ -480,6 +525,7 @@ def build_graph(
             },
             "rig_findings": rig_findings,
             "channel_map": report.channel_map,
+            "channel_plan": _channel_plan(setup, devices, units, display),
             "acquisitions": report.acquisitions,
             "cables": cablebox.pick_list(setup, owned_cable_rows(inventory), box),
             "pool": _pool(setup, devices, units, display),

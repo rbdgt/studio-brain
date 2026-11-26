@@ -224,6 +224,52 @@ class SettingFormTests(unittest.TestCase):
             graph.setting_form("fsh_live", "ur824_1", root=ROOT)
 
 
+class ChannelPlanTests(unittest.TestCase):
+    """The readable channel plan and the validator's string come from one set of rows."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.model = graph.build_graph("fsh_live", root=ROOT)
+        cls.plan = cls.model["panels"]["channel_plan"]
+
+    def test_every_row_matches_the_string_it_summarises(self):
+        line = self.model["panels"]["channel_map"]
+        self.assertTrue(self.plan["rows"])
+        for row in self.plan["rows"]:
+            with self.subTest(key=row["key"]):
+                self.assertEqual(row["key"], f"{row['lane']}.{row['setting']}")
+                self.assertIn(f"{row['key']}={row['token']}", line)
+
+    def test_a_send_and_an_answer_keep_their_direction(self):
+        by_key = {row["key"]: row for row in self.plan["rows"]}
+        self.assertEqual(by_key["m1.midi_channel"]["direction"], "out")
+        self.assertEqual(by_key["t1.trig_channel"]["direction"], "in")
+
+    def test_sharing_is_the_same_set_the_validator_reports(self):
+        shared = self.plan["shared"]
+        self.assertIn("9", shared)
+        self.assertEqual(
+            shared["9"], ["octatrack_1.m1", "octatrack_1.m5", "nord_modular_rack_1.slot_a"]
+        )
+        row = next(item for item in self.plan["rows"] if item["key"] == "m1.midi_channel")
+        self.assertTrue(row["shared"])
+        reporting = [
+            finding
+            for finding in self.model["panels"]["rig_findings"]
+            if finding["code"] == "CHANNEL_SHARED"
+        ]
+        self.assertEqual(len(reporting), len(shared), "one shared channel, one finding")
+
+    def test_lanes_and_units_are_named_for_people(self):
+        row = next(item for item in self.plan["rows"] if item["key"] == "m1.midi_channel")
+        self.assertEqual(row["lane_label"], "MIDI Track 1")
+        self.assertEqual(row["setting_label"], "CHANNEL")
+        node_label = next(
+            node["label"] for node in self.model["nodes"] if node["unit_id"] == "octatrack_1"
+        )
+        self.assertEqual(row["unit_label"], node_label)
+
+
 class PaletteDataTests(unittest.TestCase):
     """The palette is served by the model, so the canvas never joins tables of its own."""
 

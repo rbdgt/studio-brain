@@ -70,6 +70,48 @@ export function ChannelMap({ map }) {
   return <pre className="channel-map">{map}</pre>;
 }
 
+/** The channel plan as a table per machine: who answers which channel, and who sends on one. */
+export function ChannelPlan({ plan }) {
+  if (!plan || !plan.rows || plan.rows.length === 0) {
+    return <p className="muted">No channel settings in this rig.</p>;
+  }
+  const groups = new Map();
+  for (const row of plan.rows) {
+    if (!groups.has(row.unit_label)) groups.set(row.unit_label, []);
+    groups.get(row.unit_label).push(row);
+  }
+  return (
+    <div className="channel-plan">
+      {[...groups.entries()].map(([unit, rows]) => (
+        <div className="channel-unit" key={unit}>
+          <h4>{unit}</h4>
+          <table className="mini">
+            <thead>
+              <tr>
+                <th>Lane</th>
+                <th>Channel</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.key}>
+                  <td>{row.lane_label}</td>
+                  <td>{row.token}</td>
+                  <td>
+                    {row.direction === 'out' ? 'sends' : 'answers'}
+                    {row.shared ? <span className="badge shared">shared</span> : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Acquisitions({ rows }) {
   if (!rows || rows.length === 0) {
     return <p className="muted">Nothing to acquire — every unit this rig names is owned.</p>;
@@ -190,8 +232,12 @@ export function FindingsTab({ panels }) {
       <div className="scroll">
         <Findings findings={panels.rig_findings} />
       </div>
-      <h4>Channel map</h4>
-      <ChannelMap map={panels.channel_map} />
+      <h4>Channel plan</h4>
+      <ChannelPlan plan={panels.channel_plan} />
+      <details className="raw-map">
+        <summary>Raw map, as the validator prints it</summary>
+        <ChannelMap map={panels.channel_map} />
+      </details>
     </>
   );
 }

@@ -771,33 +771,71 @@ def midi_cycles(connections: list[Any]) -> list[list[str]]:
 # ---------------------------------------------------------------- channel map
 
 
+def channel_rows(
+    participants: list[Any],
+    resolved_by_unit: dict[str, dict[str, Any]],
+    devices_by_unit: Optional[dict[str, DeviceDefinition]] = None,
+) -> list[dict[str, Any]]:
+    """One row per lane that owns a MIDI channel: unit, lane, setting, channel and direction.
+
+    The map string is rendered from these rows and the canvas draws them, so neither can invent a
+    channel the class did not declare as `kind: channel`. `direction` is the setting's own
+    answer/send meaning (`None` is treated as in).
+    """
+    rows: list[dict[str, Any]] = []
+    for participant in participants:
+        device = (devices_by_unit or {}).get(participant.unit_id)
+        channel_settings: set[str] = set()
+        directions: dict[str, Optional[str]] = {}
+        if device is not None:
+            for setting in [*device.part_settings, *device.port_settings]:
+                if setting.kind != "channel":
+                    continue
+                channel_settings.add(setting.id)
+                directions[setting.id] = getattr(setting, "direction", None)
+        for key, value in sorted(resolved_by_unit[participant.unit_id].items()):
+            if "." not in key:
+                continue
+            lane_id, _, setting_id = key.partition(".")
+            if device is not None and setting_id not in channel_settings:
+                continue
+            token = str(value).strip().upper()
+            rows.append(
+                {
+                    "unit_id": participant.unit_id,
+                    "lane": lane_id,
+                    "setting": setting_id,
+                    "key": key,
+                    "token": token,
+                    "channel": int(token) if token.isdigit() else None,
+                    "direction": directions.get(setting_id),
+                    "owner": f"{participant.unit_id}.{lane_id}",
+                }
+            )
+    return rows
+
+
+def channel_sharing(rows: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """channel -> the lanes that answer or send on it, only where more than one does."""
+    owners: dict[str, list[str]] = {}
+    for row in rows:
+        if row["channel"] is not None:
+            owners.setdefault(str(row["channel"]), []).append(row["owner"])
+    return {channel: who for channel, who in owners.items() if len(who) > 1}
+
+
 def build_channel_map(
     participants: list[Any],
     resolved_by_unit: dict[str, dict[str, Any]],
     report: Report,
     devices_by_unit: Optional[dict[str, DeviceDefinition]] = None,
 ) -> str:
+    rows = channel_rows(participants, resolved_by_unit, devices_by_unit)
     per_unit: dict[str, list[str]] = {}
-    owners: dict[str, list[str]] = {}
+    for row in rows:
+        per_unit.setdefault(row["unit_id"], []).append(f"{row['key']}={row['token']}")
 
-    for participant in participants:
-        entries: list[str] = []
-        device = (devices_by_unit or {}).get(participant.unit_id)
-        channel_settings = {s.id for s in (device.part_settings if device else []) if s.kind == "channel"}
-        channel_settings |= {s.id for s in (device.port_settings if device else []) if s.kind == "channel"}
-        for key, value in sorted(resolved_by_unit[participant.unit_id].items()):
-            if "." not in key:
-                continue
-            if device is not None and key.partition(".")[2] not in channel_settings:
-                continue
-            token = str(value).strip().upper()
-            entries.append(f"{key}={token}")
-            if token.isdigit():
-                owners.setdefault(token, []).append(f"{participant.unit_id}.{key.split('.')[0]}")
-        if entries:
-            per_unit[participant.unit_id] = entries
-
-    shared = {channel: who for channel, who in owners.items() if len(who) > 1}
+    shared = channel_sharing(rows)
     for channel, who in sorted(shared.items()):
         report.add(
             "info",
