@@ -4,21 +4,28 @@ import { severityClass, severityIcon } from './severity.js';
 // acquisitions and the cable pick list. Nothing is recomputed, nothing is re-judged.
 
 const LEVELS = [
-  ['error', 'errors'],
-  ['warning', 'warnings'],
-  ['info', 'info'],
+  ['error', 'errors', 'error', 'errors'],
+  ['warning', 'warnings', 'warning', 'warnings'],
+  ['info', 'info', 'info', 'info'],
 ];
 
-export function Counts({ counts }) {
+/** The rig's own counts; in the header they double as the way into the Findings tab. */
+export function Counts({ counts, onPick }) {
+  const chips = LEVELS.map(([level, key, one, many]) => {
+    const count = counts[key] ?? 0;
+    return (
+      <span key={level} className={`chip ${severityClass(level)}`}>
+        {severityIcon(level)} {count} {count === 1 ? one : many}
+      </span>
+    );
+  });
+  if (!onPick) {
+    return <div className="chips">{chips}</div>;
+  }
   return (
-    <div className="chips">
-      {LEVELS.map(([level, key]) => (
-        <span key={level} className={`chip ${severityClass(level)}`}>
-          {severityIcon(level)} {counts[key] ?? 0} {level}
-          {(counts[key] ?? 0) === 1 ? '' : 's'}
-        </span>
-      ))}
-    </div>
+    <button type="button" className="chips counts-link" onClick={onPick} title="Open the Findings tab">
+      {chips}
+    </button>
   );
 }
 
@@ -163,7 +170,6 @@ export function RigTab({ model }) {
 export function FindingsTab({ panels }) {
   return (
     <>
-      <Counts counts={panels.counts} />
       <div className="scroll">
         <Findings findings={panels.rig_findings} />
       </div>
@@ -250,8 +256,11 @@ export function SettingsForm({ form, busy, onPick, onClear }) {
   return (
     <div className="settings-form">
       {settingsByLane(form.settings).map(([lane, entries]) => (
-        <details className="setting-group" key={lane} open={lane === 'Globals'}>
-          <summary>{lane}</summary>
+        <details className="setting-group" key={lane}>
+          <summary>
+            {lane}
+            <span className="muted"> · {entries.filter((entry) => entry.set).length} set</span>
+          </summary>
           {entries.map((entry) => (
             <label className="setting" key={entry.key}>
               <span className="setting-name" title={entry.menu_path || entry.key}>

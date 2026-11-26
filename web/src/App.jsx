@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState } from '@xyflow/react';
 import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
-import { CableTab, DeviceTab, FindingsTab, RigTab, Tabs } from './panels.jsx';
+import { CableTab, Counts, DeviceTab, FindingsTab, RigTab, Tabs } from './panels.jsx';
 import { CanvasMenu, DevicePalette } from './editing.jsx';
 import { SIGNAL_DASH, severityClass, severityIcon } from './severity.js';
 
@@ -65,8 +65,8 @@ function VerdictBar({ verdict, onClear }) {
         <span className="verdict-route">
           {verdict.from.unit_id}.{verdict.from.port_id} &rarr; {verdict.to.unit_id}.{verdict.to.port_id}
         </span>
-        <button type="button" className="link" onClick={onClear}>
-          clear
+        <button type="button" className="verdict-dismiss" onClick={onClear}>
+          Dismiss
         </button>
       </div>
       {verdict.findings.length === 0 ? (
@@ -106,6 +106,7 @@ export function App() {
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const nodesRef = useRef([]);
   const saveTimer = useRef(null);
+  const saveNoteTimer = useRef(null);
 
   useEffect(() => {
     nodesRef.current = nodes;
@@ -113,6 +114,7 @@ export function App() {
 
   useEffect(() => () => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (saveNoteTimer.current) clearTimeout(saveNoteTimer.current);
   }, []);
 
   useEffect(() => {
@@ -152,9 +154,30 @@ export function App() {
     };
   }, [setupId, revision, setNodes, setEdges]);
 
+  /** Dismiss a drag verdict and its ghost edge - locally, without reloading the rig. */
   const clearPreview = useCallback(() => {
     setVerdict(null);
-    setRevision((current) => current + 1);
+    setEdges((current) => current.filter((edge) => !edge.data?.pending));
+  }, [setEdges]);
+
+  /** A click on the bare canvas: nothing stays selected, and no popover outlives it. */
+  const clearCanvas = useCallback(() => {
+    setPicked(null);
+    setVerdict(null);
+    setMenuAt(null);
+    setEdges((current) => current.filter((edge) => !edge.data?.pending));
+    setTab((current) => (current === 'device' || current === 'cable' ? 'rig' : current));
+  }, [setEdges]);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMenuAt(null);
+        setVerdict(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   /** Every write answers with the whole graph, so the canvas re-renders the server's truth. */
@@ -398,6 +421,8 @@ export function App() {
           });
           await readJson(response);
           setSave('saved');
+          if (saveNoteTimer.current) clearTimeout(saveNoteTimer.current);
+          saveNoteTimer.current = setTimeout(() => setSave(null), 2000);
         } catch (error) {
           setSave('failed');
           setProblem(String(error));
@@ -421,15 +446,17 @@ export function App() {
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             onNodeClick={(_event, node) => {
+              setMenuAt(null);
               setPicked({ kind: 'node', id: node.id });
               setTab('device');
             }}
             onNodeDragStop={(_event, node) => savePositions(node)}
             onEdgeClick={(_event, edge) => {
+              setMenuAt(null);
               setPicked({ kind: 'edge', id: edge.id });
               setTab('cable');
             }}
-            onPaneClick={() => setPicked(null)}
+            onPaneClick={clearCanvas}
             onPaneContextMenu={(event) => {
               event.preventDefault();
               setMenuAt({ x: event.clientX, y: event.clientY });
@@ -464,7 +491,18 @@ export function App() {
 
       <aside className="panel">
         <header className="panel-head">
-          <h1>Studio-Brain</h1>
+          <div className="panel-title">
+            <h1>Studio-Brain</h1>
+            {save ? (
+              <span className={`save-chip is-${save}`}>
+                {save === 'saving'
+                  ? 'saving positions…'
+                  : save === 'saved'
+                    ? 'positions saved'
+                    : 'positions not saved'}
+              </span>
+            ) : null}
+          </div>
           <select
             aria-label="Rig"
             value={setupId || ''}
@@ -477,6 +515,7 @@ export function App() {
               </option>
             ))}
           </select>
+          {model ? <Counts counts={model.panels.counts} onPick={() => setTab('findings')} /> : null}
           <div className="toolbar">
             <button type="button" className="primary" onClick={() => setPaletteOpen(true)} disabled={!model || busy}>
               + Add device
@@ -497,15 +536,6 @@ export function App() {
               <summary>Add device</summary>
               <DevicePalette pool={model.panels.pool} onPick={(row) => addDevice(row)} />
             </details>
-          ) : null}
-          {save ? (
-            <p className="hint">
-              {save === 'saving'
-                ? 'saving positions…'
-                : save === 'saved'
-                  ? 'positions saved'
-                  : 'positions not saved'}
-            </p>
           ) : null}
         </header>
 
