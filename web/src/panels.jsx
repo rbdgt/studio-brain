@@ -157,6 +157,23 @@ export function RigTab({ model }) {
       <p className="meta">
         {model.mode || 'no mode'} · require_owned {String(model.require_owned)}
       </p>
+      <div className="toolbar">
+        <a
+          className="button-link primary"
+          href={`/api/setups/${encodeURIComponent(model.setup_id)}/runbook.html`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Runbook
+        </a>
+        <a className="button-link" href={`/api/setups/${encodeURIComponent(model.setup_id)}/runbook.md`}>
+          Download .md
+        </a>
+      </div>
+      <p className="hint">
+        The runbook opens as an A4 page — use the browser&rsquo;s Print and choose &ldquo;Save as
+        PDF&rdquo;. It is built from the saved rig, so it always matches the YAML.
+      </p>
       <h4>Clock</h4>
       <Timebase timebase={model.panels.timebase} />
       <h4>Acquisitions</h4>

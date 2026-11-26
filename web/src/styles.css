@@ -323,6 +323,11 @@ button.link {
 }
 .toolbar button:disabled { opacity: 0.45; cursor: default; }
 .toolbar button.primary { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+a.button-link {
+  display: inline-block; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--bg); color: var(--ink); text-decoration: none; font-size: 13px; cursor: pointer;
+}
+a.button-link.primary { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 button.danger {
   margin-top: 6px; padding: 4px 8px; border: 1px solid var(--sev-error); border-radius: 4px;
   background: transparent; color: var(--sev-error); cursor: pointer;

@@ -28,6 +28,7 @@ from unittest import mock
 import yaml
 
 import graph
+import runbook
 import setupfile
 import viewer
 from schema import SetupParticipant
@@ -43,11 +44,11 @@ from validation import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def call(app, method: str, path: str, payload: dict | None = None) -> tuple[int, object]:
-    """Drive the ASGI app once. No test client, so no extra dependency.
+def call_full(app, method: str, path: str, payload: dict | None = None) -> tuple[int, dict, object]:
+    """Drive the ASGI app once and return status, headers and the parsed body.
 
-    JSON responses come back parsed; the built canvas comes back as text, because a page
-    fetched from `/` is HTML, not JSON.
+    JSON responses come back parsed; the built canvas and a generated sheet come back as text,
+    because a page fetched from `/` is HTML, not JSON.
     """
     body = b"" if payload is None else json.dumps(payload).encode("utf-8")
     route, _, query = path.partition("?")
@@ -78,13 +79,21 @@ def call(app, method: str, path: str, payload: dict | None = None) -> tuple[int,
         messages.append(message)
 
     asyncio.run(app(scope, receive, send))
-    status = next(m["status"] for m in messages if m["type"] == "http.response.start")
+    start = next(m for m in messages if m["type"] == "http.response.start")
+    headers = {key.decode("utf-8", "replace"): value.decode("utf-8", "replace") for key, value in start.get("headers", [])}
     raw = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
     text = raw.decode("utf-8", "replace")
     try:
-        return status, json.loads(text) if text else None
+        parsed = json.loads(text) if text else None
     except json.JSONDecodeError:
-        return status, text
+        parsed = text
+    return start["status"], headers, parsed
+
+
+def call(app, method: str, path: str, payload: dict | None = None) -> tuple[int, object]:
+    """Status and body only - what most endpoints need; `call_full` adds the headers."""
+    status, _headers, body = call_full(app, method, path, payload)
+    return status, body
 
 
 class CatalogueTests(unittest.TestCase):
@@ -626,6 +635,58 @@ class SettingsEndpointTests(unittest.TestCase):
     def test_the_settings_route_answers_get_and_patch_only(self):
         status, _payload = call(self.app, "PUT", "/api/setups/fsh_live/participants/octatrack_1/settings", {})
         self.assertEqual(status, 405)
+
+
+class RunbookEndpointTests(unittest.TestCase):
+    """The build sheet is runbook.py's own output, streamed - the browser prints it to PDF."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "setups").mkdir()
+        (self.root / "devices").mkdir()
+        shutil.copy(ROOT / "inventory.yaml", self.root / "inventory.yaml")
+        shutil.copy(ROOT / "setups" / "fsh_live.yaml", self.root / "setups" / "fsh_live.yaml")
+        for path in (ROOT / "devices").glob("*.yaml"):
+            shutil.copy(path, self.root / "devices" / path.name)
+        self.app = viewer.create_app(self.root, api_only=True)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_the_html_sheet_is_the_generators_own_output(self):
+        status, headers, body = call_full(self.app, "GET", "/api/setups/fsh_live/runbook.html")
+        self.assertEqual(status, 200)
+        self.assertIn("text/html", headers["content-type"])
+        expected = runbook.render_html(runbook.build_runbook("fsh_live", root=self.root))
+        self.assertEqual(body, expected, "the endpoint adds nothing to the sheet")
+        self.assertTrue(body.startswith("<!DOCTYPE html>"))
+
+    def test_the_markdown_sheet_downloads_with_its_name(self):
+        status, headers, body = call_full(self.app, "GET", "/api/setups/fsh_live/runbook.md")
+        self.assertEqual(status, 200)
+        self.assertIn("text/markdown", headers["content-type"])
+        self.assertIn("attachment", headers["content-disposition"])
+        self.assertIn("fsh_live", headers["content-disposition"])
+        self.assertTrue(body.startswith("# "))
+
+    def test_generating_a_sheet_writes_nothing(self):
+        def tree() -> list[str]:
+            return sorted(path.relative_to(self.root).as_posix() for path in self.root.rglob("*") if path.is_file())
+
+        before = tree()
+        call(self.app, "GET", "/api/setups/fsh_live/runbook.html")
+        call(self.app, "GET", "/api/setups/fsh_live/runbook.md")
+        self.assertEqual(tree(), before)
+        self.assertFalse((self.root / "runbooks").exists(), "the endpoint streams; it does not create the file")
+
+    def test_an_unknown_rig_or_format_is_404(self):
+        status, payload = call(self.app, "GET", "/api/setups/no_such_rig/runbook.html")
+        self.assertEqual(status, 404)
+        self.assertIn("no_such_rig", payload["error"])
+        status, payload = call(self.app, "GET", "/api/setups/fsh_live/runbook.pdf")
+        self.assertEqual(status, 404)
+        self.assertIn("html", payload["error"])
 
 
 if __name__ == "__main__":

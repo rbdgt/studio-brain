@@ -84,6 +84,7 @@ class CanvasContractTests(unittest.TestCase):
             "/connections",
             "/participants",
             "/settings",
+            "/runbook",
         ):
             with self.subTest(endpoint=endpoint):
                 self.assertIn(endpoint, everything, f"the canvas never calls {endpoint}")

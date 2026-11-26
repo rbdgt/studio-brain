@@ -15,6 +15,7 @@ adds no judgement of its own:
     GET  /api/setups/{setup_id}/participants/{unit}/settings    the Device tab's form
     PATCH /api/setups/{setup_id}/participants/{unit}/settings   one setting, or null to clear it
     POST /api/setups/{setup_id}/undo | /redo
+    GET  /api/setups/{setup_id}/runbook.{html,md}     the build sheet, streamed (never written)
     GET  /api/health                        is the SPA built?
     GET  /                                  the built canvas, or the command that builds it
 
@@ -48,6 +49,7 @@ from typing import Any, Optional
 import yaml
 
 import graph
+import runbook
 import setupfile
 from schema import SetupConfiguration
 from validation import (
@@ -187,6 +189,21 @@ def link_payload(
 def settings_payload(ref: str, unit_id: str, root: Path = ROOT) -> dict[str, Any]:
     """One machine's settings form, as the view model derives it - a read, never a judgement."""
     return graph.setting_form(ref, unit_id, root=root)
+
+
+def runbook_payload(ref: str, fmt: str, root: Path = ROOT) -> str:
+    """One rig's build sheet, rendered in memory by `runbook.py` - never a second writer.
+
+    `html` is the A4 page the browser prints to PDF; `md` is the field guide for a file. Nothing
+    is written: the CLI keeps its one home in `runbooks/`, and the canvas streams the same text.
+    """
+    if fmt not in ("html", "md"):
+        raise ViewerError(f"unknown sheet format {fmt!r}; use 'html' or 'md'", 404)
+    try:
+        book = runbook.build_runbook(ref, root=root)
+    except runbook.RunbookError as problem:
+        raise ViewerError(str(problem), 404) from problem
+    return runbook.render_html(book) if fmt == "html" else runbook.render_markdown(book)
 
 
 def write_layout(ref: str, positions: Any, root: Path = ROOT) -> dict[str, Any]:
@@ -376,7 +393,7 @@ def startup_note(root: Path = ROOT, api_only: bool = False) -> Optional[str]:
 def create_app(root: Path = ROOT, api_only: bool = False):
     """The ASGI app: the JSON routes, plus the built canvas when there is one."""
     from starlette.applications import Starlette
-    from starlette.responses import HTMLResponse, JSONResponse
+    from starlette.responses import HTMLResponse, JSONResponse, Response
     from starlette.routing import Mount, Route
     from starlette.staticfiles import StaticFiles
 
@@ -536,6 +553,23 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             return failure(problem, 404)
         return JSONResponse(payload)
 
+    async def one_runbook(request) -> Response:
+        """The build sheet, streamed from the generator: HTML to print, Markdown to download."""
+        setup_id = request.path_params["setup_id"]
+        fmt = request.path_params["format"]
+        try:
+            text = runbook_payload(setup_id, fmt, root)
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        if fmt == "md":
+            safe = "".join(char for char in setup_id if char.isalnum() or char in "-_")
+            return Response(
+                text,
+                media_type="text/markdown",
+                headers={"Content-Disposition": f'attachment; filename="{safe}-runbook.md"'},
+            )
+        return HTMLResponse(text)
+
     async def update_setting(request) -> JSONResponse:
         async def operation(before, request):
             body = await json_body(request)
@@ -591,6 +625,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         Route("/api/setups/{setup_id}/participants/{unit_id}", delete_participant, methods=["DELETE"]),
         Route("/api/setups/{setup_id}/participants/{unit_id}/settings", one_settings),
         Route("/api/setups/{setup_id}/participants/{unit_id}/settings", update_setting, methods=["PATCH"]),
+        Route("/api/setups/{setup_id}/runbook.{format}", one_runbook),
         Route("/api/setups/{setup_id}/undo", undo, methods=["POST"]),
         Route("/api/setups/{setup_id}/redo", redo, methods=["POST"]),
         Route("/api/link-ok", link_ok, methods=["POST"]),
