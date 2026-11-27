@@ -57,7 +57,7 @@ PROTOCOL = (
     ("85", "stop coding", "commit what works, regenerate the handoff, hand over."),
 )
 
-CLOSED_MARKERS = ("DONE", "RESOLVED", "FIXED", "CLOSED", "NOTE")
+CLOSED_MARKERS = ("DONE", "RESOLVED", "FIXED", "CLOSED", "NOTE", "MOVED")
 OPEN_MARKERS = ("OPEN", "PENDING", "TODO", "BLOCKED")
 
 #: The generated checkpoint. Gitignored on purpose: it is derived, so the sources

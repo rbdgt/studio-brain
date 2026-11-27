@@ -71,7 +71,8 @@ ISSUES = textwrap.dedent(
     5. **NOTE 2026-11-04 - a recorded fact.** closed
     6. **FIXED 2026-11-05 - patched.** closed
     7. **TODO something**
-    - a bullet that mentions 8. but is not an item
+    8. **MOVED 2026-11-06 - it lives with the unit now.** closed
+    - a bullet that mentions 9. but is not an item
     """
 )
 
@@ -79,7 +80,7 @@ ISSUES = textwrap.dedent(
 class ItemParsingTests(unittest.TestCase):
     def test_labels_decide_what_is_open(self):
         items = numbered_items(ISSUES)
-        self.assertEqual([number for number, _ in items], [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual([number for number, _ in items], [1, 2, 3, 4, 5, 6, 7, 8])
         self.assertEqual([number for number, headline in items if is_open_item(headline)], [2, 4, 7])
 
     def test_a_continuation_line_is_not_a_second_item(self):
