@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 323 tests
+python -m unittest discover -s tests -v          # the full suite
 ```
 
 ## 1. Quick reference
