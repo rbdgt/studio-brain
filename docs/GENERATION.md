@@ -343,12 +343,14 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   node's position; choosing a swatch sends one `device_colors`/`cable_colors` token. `viewer.write_layout()` reads the
   stored layout, merges the change under a lock, builds `schema.SetupLayout` and writes `setups/<setup_id>.layout.yaml`
   through `setupfile.atomic_write`, so the hand-curated rig file is never opened and a colour click cannot erase a
-  position. `graph.py` overlays a stored position on the derived layout, carries the tokens as `node.tone`/`edge.tone`,
-  and ignores an unknown id, an unreadable file or another rig's file; `validation.py`, `runbook.py` and the MCP tools
-  never read it (`tests/test_canvas_layout.py` asserts the report and the sheet are byte-identical with a layout
-  present). A colour is a **token** from `schema.TONE_TOKENS`, never a hex in the app: `web/src/theme.css` maps it, and a
-  finding's severity still wins on an error cable. A layout file is **not a rig**: `validation.is_setup_file()` is the
-  one place that decides, and the CLI, the handoff and the catalogue use it.
+  position. A stored entry for a machine or cable the rig no longer has is dropped on that save - presentation follows
+  the rig, so an add-then-undo cannot leave a position behind forever. `graph.py` overlays a stored position on the
+  derived layout, carries the tokens as `node.tone`/`edge.tone`, and ignores an unknown id, an unreadable file or
+  another rig's file; `validation.py`, `runbook.py` and the MCP tools never read it (`tests/test_canvas_layout.py`
+  asserts the report and the sheet are byte-identical with a layout present). A colour is a **token** from
+  `schema.TONE_TOKENS`, never a hex in the app: `web/src/theme.css` maps it, and a finding's severity still wins on an
+  error cable. A layout file is **not a rig**: `validation.is_setup_file()` is the one place that decides, and the CLI,
+  the handoff and the catalogue use it.
 - **A legal drop saves itself.** The dragged socket is judged by `/api/link-ok`; a legal pair is written through
   `POST /api/setups/<id>/connections` with the cable **type inferred from the catalogue** (`cablebox.infer` reads each
   class's own connectors, signal and MIDI wiring, and only considers one-to-one classes - an insert Y-cable matches a

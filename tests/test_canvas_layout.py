@@ -215,6 +215,56 @@ class ToneTests(unittest.TestCase):
         )
 
 
+class PruneOnWriteTests(unittest.TestCase):
+    """A save writes what the rig still has - a machine it lost keeps no position.
+
+    An add-then-undo used to leave the position (and any colour) in the file forever:
+    the merge copied every stored id forward and nothing ever removed one. The rig is
+    the truth, so the write path drops what the rig no longer has.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        self.path = graph.layout_path("fsh_live", self.root)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _stale_document(self) -> None:
+        """A stored layout naming a machine and a cable this rig does not have."""
+        document = graph.layout_document(
+            "fsh_live",
+            {"octatrack_1": {"x": 1, "y": 2}, "ghost_1": {"x": 9, "y": 9}},
+            device_colors={"octatrack_1": "rose", "ghost_1": "teal"},
+            cable_colors={"cable_999": "teal"},
+        )
+        self.path.write_text(graph.render_layout_yaml(document), encoding="utf-8")
+
+    def test_a_stored_entry_for_a_unit_the_rig_lost_is_dropped_on_the_next_save(self):
+        self._stale_document()
+        viewer.write_layout("fsh_live", {"positions": {"l6max_1": {"x": 10, "y": 20}}}, self.root)
+        document = yaml.safe_load(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(document["positions"]), ["l6max_1", "octatrack_1"])
+        self.assertEqual(document["device_colors"], {"octatrack_1": "rose"})
+        self.assertNotIn("cable_colors", document, "the stale colour went with the stale cable")
+
+    def test_a_colour_write_prunes_too(self):
+        """Pruning is not bolted onto the positions branch: any save reconciles the file."""
+        self._stale_document()
+        viewer.write_layout("fsh_live", {"device_colors": {"octatrack_1": "amber"}}, self.root)
+        document = yaml.safe_load(self.path.read_text(encoding="utf-8"))
+        self.assertNotIn("ghost_1", document["positions"])
+        self.assertEqual(document["device_colors"], {"octatrack_1": "amber"})
+
+    def test_a_refused_write_still_writes_nothing(self):
+        self._stale_document()
+        before = self.path.read_bytes()
+        with self.assertRaises(viewer.ViewerError):
+            viewer.write_layout("fsh_live", {"positions": {"ghost_1": {"x": 1, "y": 2}}}, self.root)
+        self.assertEqual(self.path.read_bytes(), before, "a refused write leaves the file alone")
+
+
 class LayoutIsNotARigTests(unittest.TestCase):
     """`setups/<id>.layout.yaml` shares the folder and the suffix, so listing rigs must be explicit."""
 
