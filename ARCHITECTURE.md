@@ -19,7 +19,7 @@ Both need the same facts, separated by **scope**: what a *model* can do, which *
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Class** | `devices/<device_id>.yaml` | What can this model do? | ports, signal types, levels, power, CC/NRPN map, `configurable_settings`, `parts`, `economics` | any current value, any wiring |
 | **2. Inventory** | `inventory.yaml` | Which machines exist? | `units[]` (`unit_id` → `device_id`, `owned`, label, firmware, availability, `price_paid_eur`), `cables[]` (owned cable units: `cable_id` → a cablebox class, `length_cm`, `qty`, `condition`), `active_setup` | settings, wiring, roles, estimates |
-| **3. Setup** | `setups/<setup_id>.yaml` | How does *this rig* work? | participants + per-participant `settings`, `connections`, `timebase`, `require_owned`, `mode`, `summary`, `costs` | device specs, patch/project content, device prices |
+| **3. Setup** | `setups/<setup_id>.yaml` | How does *this rig* work? | participants + per-participant `settings`, `connections`, `timebase`, `mode`, `summary`, `costs` | device specs, patch/project content, device prices |
 
 ```
 manuals/*.md  ──►  devices/<id>.yaml  ──►  inventory.yaml  ──►  setups/<id>.yaml
@@ -107,7 +107,6 @@ schema_version: "1.0"
 setup_id: "current_studio"
 name: "Desk rig"
 mode: "dawless"                       # dawless | hybrid | daw_centric
-require_owned: true
 timebase:
   master: "cycles_1"                  # or null = external / free
   bpm: 120
@@ -138,7 +137,7 @@ Rules:
 - **Only deltas are stored.** Never copy a class default into a setup — a corrected default would otherwise go stale in every rig.
 - **No patches, projects, samples or plugin state.** A setup describes the rig, not its content. Loading a project is an operational step, not part of this model.
 - **`connections` are port-to-port and cable-aware.** Endpoints are `<unit_id>.<port_id>`; the cable/adapter records TRS-MIDI polarity, DIN adapters and TS/TRS, because a port pair alone cannot express whether the link physically works.
-- **`require_owned`** separates executable rigs (`true`) from planning rigs (`false`, produces an acquisitions list).
+- **A rig is either possible or theoretical, and that is computed, never declared.** If every participant is owned and present the rig is possible; otherwise it is **theoretical** - reported as `info` (`UNIT_UNOWNED` / `UNIT_UNAVAILABLE`), priced into an acquisitions list, and still rendered as a sheet. Absence is a fact about the room, not a fault in the file, so it never blocks a run and never reddens `--strict`.
 `mode` records whether a computer is part of the signal path (`dawless` / `hybrid` / `daw_centric`). Leave it out when that has not been established: the field is nullable and `null` means "not stated", never "no computer".
 - **Presentation lives beside the rig, not in it.** `setups/<setup_id>.layout.yaml` holds only presentation: where the canvas draws each machine (`unit_id` → `x`/`y`) and the optional colour tokens for machines and cables (`device_colors`, `cable_colors`), validated by `schemas/setup_layout.schema.json`. `graph.py` is its only reader; `validation.py`, `runbook.py` and the MCP tools never open it, so a position or a colour can never become a fact. A colour is a **token** (`slate`, `teal`, `amber`, `violet`, `rose`, `green`), never a hex - the CSS theme maps it, and a finding's severity still wins on an error cable. It is optional - without it the canvas derives the layout from the connection graph - and an entry for a unit or cable the rig does not have is ignored.
 
@@ -176,13 +175,13 @@ channel map: cycles_1 t1=1 t2=3 t3=OFF | cycles_2 t2=3 | shared ch 3: cycles_1.t
 
 | Severity | Meaning | Examples |
 | :--- | :--- | :--- |
-| **error** | impossible or silently broken; blocks the setup | unknown `unit_id`; `device_id` without a class file; undeclared setting key; a value on a lane outside its `parts:` filter; a paired range crossing its `less_than` bound; a routing link on a device that is not programmable, or one that references an unknown port or the wrong direction; value outside `options`/range; dangling `<unit>.<port>`; `out`→`out`; audio↔MIDI; TRS Type A↔B on one cable; `require_owned: true` with an unowned unit; a MIDI cycle with a hop that would forward data (a real loop) |
-| **warning** | legal but almost certainly unintended *here* | two clock masters; an inert MIDI cycle that nothing in the setup explains (no thru, no declared route); unowned unit in a planning rig; a cabled programmable router with no route declared |
-| **info** | legal, documented, often deliberate | all channel sharing; a part set to `OFF`; an output feeding several inputs through a real thru; an inert cycle that the rig's own `routing` declaration closes |
+| **error** | impossible or silently broken; blocks the setup | unknown `unit_id`; `device_id` without a class file; undeclared setting key; a value on a lane outside its `parts:` filter; a paired range crossing its `less_than` bound; a routing link on a device that is not programmable, or one that references an unknown port or the wrong direction; value outside `options`/range; dangling `<unit>.<port>`; `out`→`out`; audio↔MIDI; TRS Type A↔B on one cable; a MIDI cycle with a hop that would forward data (a real loop) |
+| **warning** | legal but almost certainly unintended *here* | two clock masters; an inert MIDI cycle that nothing in the setup explains (no thru, no declared route); a cabled programmable router with no route declared |
+| **info** | legal, documented, often deliberate | all channel sharing; a part set to `OFF`; an output feeding several inputs through a real thru; an inert cycle that the rig's own `routing` declaration closes; a participant that is not owned or not present, which makes the rig **theoretical** |
 
 A two-jack loop is the normal shape of a router rig - Octatrack OUT -> router IN 1, router OUT 2 -> Octatrack IN - so a cable cycle alone says nothing about faults. What matters is whether data can travel round it: if any hop forwards (a hardware THRU, a soft-thru/thru setting, a declared route) it is an `error`; if nothing forwards, it is `info` when the setup's own `routing` list is what closes the cycle (the preset is recorded, so the closure is documented) and a `warning` when nothing explains it. The rule is conservative on purpose: over-reporting a loop is cheaper than a flooded MIDI bus.
 
-Checks in order: (1) references — participant → unit → class, and endpoint → port; (2) settings — key exists on the class, value legal for its `kind`, lane applicable when the key is per part **or per port**, precedence resolved; (3) connections — direction and signal compatibility, connector/adapter reality, TRS-MIDI polarity; (4) clock/timebase — one master, no unclocked slave, no feedback loop; (5) ownership — `require_owned`, plus acquisitions priced from `economics` (estimate, never invented).
+Checks in order: (1) references — participant → unit → class, and endpoint → port; (2) settings — key exists on the class, value legal for its `kind`, lane applicable when the key is per part **or per port**, precedence resolved; (3) connections — direction and signal compatibility, connector/adapter reality, TRS-MIDI polarity; (4) clock/timebase — one master, no unclocked slave, no feedback loop; (5) presence — every participant owned and available (otherwise the rig is theoretical, `info`), plus acquisitions priced from `economics` (estimate, never invented).
 
 `--strict` may promote **warnings** for CI. It must never promote channel sharing.
 
@@ -193,7 +192,7 @@ Checks in order: (1) references — participant → unit → class, and endpoint
 - **Files:** `devices/<device_id>.yaml`, `setups/<setup_id>.yaml`, `inventory.yaml`. Templates start with `_` and are never real gear.
 - **Line 1 of every YAML:** `# yaml-language-server: $schema=...` pointing at the matching generated JSON schema.
 - **Generated schemas** (`schemas/device.schema.json`, `schemas/inventory.schema.json`, `schemas/setup.schema.json`, `schemas/setup_layout.schema.json`, `schemas/cablebox.schema.json` — exactly what `schema.py::export_schemas()` writes) come from `schema.py`; never hand-edit them, and every YAML points at one on line 1.
-- **One fact, one place.** Duplicated facts drift; derived facts (channel map, acquisitions, provisional rigs) are computed, never stored.
+- **One fact, one place.** Duplicated facts drift; derived facts (channel map, acquisitions, theoretical rigs) are computed, never stored.
 
 ## 10. Workflows
 
@@ -206,7 +205,7 @@ Read §1–§6, write the class from documented facts, model every menu switch i
 
 **D. Apply a setup** — a human changes hardware menus and cables. The runbook resolves each participant's effective settings (precedence §6) and groups the work: patching & adapters, gain staging, menu/clock config, computer routing. Once confirmed, `active_setup` in the inventory points at it. Because nothing else stores state, this pointer *is* the sync.
 
-**E. Acquire / retire** — flip `owned` when gear arrives or leaves; adjust `availability` for loans and faults. Setups that reference the unit keep working; `require_owned` rigs start/stop passing.
+**E. Acquire / retire** — flip `owned` when gear arrives or leaves; adjust `availability` for loans and faults. Setups that reference the unit keep working: a rig containing an unowned or unavailable unit reports as **theoretical** (`info`) and is possible again the moment the inventory is right.
 
 **F. Print the setup guide** - `runbook.py --setup <id> [--format html] [--no-appendices]` derives a field guide from the same layers: what you need (machines with roles and prices, then cable quantities with unit and line totals), the patch list in human names with the clock chain master-first, one configuration card per device (the router included, its preset and routes treated as that machine's settings), then appendices for power, channel plan, controller maps, troubleshooting and provenance. Prices are two-tier - a paid price from the inventory unit, an MSRP/used estimate from the class, cable prices from the rig's `costs` - and the total names how many lines are still unpriced instead of guessing. It never invents a cable or a value, it prints only what the rig sets, and it writes exactly one file, `runbooks/<setup_id>.<md|html>` - `--out` names a directory, `--stdout` prints instead. The canvas asks for the same sheet over `GET /api/setups/{id}/runbook.{html,md}`: both formats are rendered **in memory** from this generator and streamed, so the endpoint writes nothing and the HTML is the A4 page a browser prints to PDF.
 

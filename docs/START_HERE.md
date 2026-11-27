@@ -55,7 +55,7 @@ are `docs/GENERATION.md`.
 - **One concern per task = one commit.** The post-commit hook refreshes the checkpoint, so a short task hands over
   cleanly for free.
 - **Say which green bar you expect.** `validation.py --all` OK is the normal bar; `--strict` adds warnings-as-failures
-  and is red for `fsh_live_2` by design (the unowned MPC), so "strict green" means fixing the inventory, not the rig.
+  and is green today: an absent machine is not a warning to clear but a fact (`info`), so a **theoretical** rig stays legal.
 
 ## 5. Where every rule actually lives
 

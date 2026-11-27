@@ -57,7 +57,6 @@ def _report(device, settings):
             "schema_version": "1.0",
             "setup_id": "port_case",
             "name": "port case",
-            "require_owned": False,
             "participants": [{"unit_id": "box_1", "settings": settings}],
         }
     )

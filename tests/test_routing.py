@@ -76,7 +76,6 @@ class RoutingFixture:
             "schema_version": "1.0",
             "setup_id": "rig",
             "name": "routing rig",
-            "require_owned": True,
             "participants": participants,
             "connections": connections,
         }

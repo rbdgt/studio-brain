@@ -139,41 +139,66 @@ class WriteGuardTests(unittest.TestCase):
         before, stamp = setupfile.load(self.path)
         original = self.path.read_bytes()
         after = before.model_copy(
-            update={"participants": [*before.participants, SetupParticipant(unit_id="mpc_1")]}
+            update={
+                "connections": [
+                    *before.connections,
+                    SetupConnection(
+                        id="audio_999",
+                        signal="audio",
+                        **{"from": "samples_1.main_out_l", "to": "octatrack_1.main_out_l"},
+                    ),
+                ]
+            }
         )
         with self.assertRaises(setupfile.SetupFileError) as caught:
             setupfile.write(self.path, before, after, root=self.root, expected_mtime=stamp)
-        self.assertIn("NOT_OWNED", str(caught.exception))
+        self.assertIn("DIRECTION_INVALID", str(caught.exception))
         self.assertEqual(self.path.read_bytes(), original, "a refused write touches nothing")
 
-    def test_the_same_add_is_allowed_once_the_rig_is_a_planning_rig(self):
+    def test_adding_an_unowned_unit_is_allowed_and_the_rig_is_theoretical(self):
+        """No flag to flip: a machine in the inventory may be added, and the rig says it is theoretical."""
         before, stamp = setupfile.load(self.path)
         after = before.model_copy(
-            update={
-                "require_owned": False,
-                "participants": [*before.participants, SetupParticipant(unit_id="mpc_1")],
-            }
+            update={"participants": [*before.participants, SetupParticipant(unit_id="mpc_1")]}
         )
         setupfile.write(self.path, before, after, root=self.root, expected_mtime=stamp)
         reloaded, _stamp = setupfile.load(self.path)
-        self.assertFalse(reloaded.require_owned)
         self.assertIn("mpc_1", [participant.unit_id for participant in reloaded.participants])
+        report = validate_setup("fsh_live", root=self.root)
+        self.assertFalse(report.errors, "absence is not an error")
+        self.assertIn("UNIT_UNOWNED", {finding.code for finding in report.info})
 
     def test_a_rig_that_is_already_red_can_still_be_edited(self):
         """The guard refuses *new* errors only: a rig somebody broke by hand stays editable."""
         path = self.root / "setups" / "fsh_live_2.yaml"
         before, _stamp = setupfile.load(path)
-        # fsh_live_2 is a planning rig, so its unowned MPC is only a warning; make it executable
-        # to get a rig that is genuinely red, which is the state this test is about.
-        setupfile.save(path, before.model_copy(update={"require_owned": True}))
-        self.assertTrue(validate_setup("fsh_live_2", root=self.root).errors, "the fixture is red")
+        # Break it by hand: two outputs joined. The guard would refuse to add this now,
+        # which is exactly why `save` (unguarded) is the tool for staging a red fixture.
+        broken = before.model_copy(
+            update={
+                "connections": [
+                    *before.connections,
+                    SetupConnection(
+                        id="audio_999",
+                        signal="audio",
+                        **{"from": "samples_1.main_out_l", "to": "octatrack_1.main_out_l"},
+                    ),
+                ]
+            }
+        )
+        setupfile.save(path, broken)
+        self.assertEqual(
+            {finding.code for finding in validate_setup("fsh_live_2", root=self.root).errors},
+            {"DIRECTION_INVALID"},
+            "the fixture is red",
+        )
 
         staged, stamp = setupfile.load(path)
         setupfile.write(path, staged, with_connection(staged), root=self.root, expected_mtime=stamp)
         after = validate_setup("fsh_live_2", root=self.root)
         self.assertEqual(
             {finding.code for finding in after.errors},
-            {"NOT_OWNED"},
+            {"DIRECTION_INVALID"},
             "the edit neither fixed the rig nor added an error",
         )
 
@@ -323,16 +348,17 @@ class EditOperationTests(unittest.TestCase):
             [finding for finding in validate_setup("fsh_live", root=self.root).errors if "master" in finding.code.lower()]
         )
 
-    def test_an_unowned_unit_needs_as_planning_on_an_executable_rig(self):
-        plain = setupfile.add_participant(self.setup, "mpc_1", root=self.root)
-        with self.assertRaises(setupfile.SetupFileError) as caught:
-            setupfile.write(self.path, self.setup, plain, root=self.root, expected_mtime=self.stamp)
-        self.assertIn("NOT_OWNED", str(caught.exception))
-
-        planning = setupfile.add_participant(self.setup, "mpc_1", as_planning=True, root=self.root)
-        self.assertFalse(planning.require_owned, "accepting unowned gear makes the rig a planning rig")
-        setupfile.write(self.path, self.setup, planning, root=self.root, expected_mtime=self.stamp)
-        self.assertFalse(validate_setup("fsh_live", root=self.root).errors)
+    def test_an_unowned_unit_can_be_added_and_the_rig_becomes_theoretical(self):
+        self.assertNotIn(
+            "UNIT_UNOWNED",
+            {finding.code for finding in validate_setup("fsh_live", root=self.root).info},
+            "the fixture starts with every machine in the room",
+        )
+        candidate = setupfile.add_participant(self.setup, "mpc_1", root=self.root)
+        setupfile.write(self.path, self.setup, candidate, root=self.root, expected_mtime=self.stamp)
+        report = validate_setup("fsh_live", root=self.root)
+        self.assertFalse(report.errors, "adding absent gear is never refused")
+        self.assertIn("UNIT_UNOWNED", {finding.code for finding in report.info})
 
     def test_a_class_without_a_unit_cannot_be_added(self):
         with self.assertRaises(setupfile.SetupFileError) as caught:

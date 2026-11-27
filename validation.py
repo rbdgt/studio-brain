@@ -920,7 +920,6 @@ def validate_configuration(
     devices: dict[str, DeviceDefinition],
     units: dict[str, InventoryUnit],
     *,
-    require_owned: Optional[bool] = None,
     allow_new_gear: bool = False,
     report: Optional[Report] = None,
     today: Optional[date] = None,
@@ -935,7 +934,6 @@ def validate_configuration(
     if report is None:
         report = Report()
     report.setup_id = setup.setup_id
-    owned_required = setup.require_owned if require_owned is None else require_owned
 
     resolved_by_unit: dict[str, dict[str, Any]] = {}
     participant_devices: dict[str, tuple[InventoryUnit, DeviceDefinition]] = {}
@@ -1098,28 +1096,24 @@ def validate_configuration(
                             setting=port_filter.port,
                         )
 
+        # Absence is a fact about the room, not a fault in the rig: a machine that is not
+        # owned (or not present) makes the rig *theoretical* - info, never blocking, and the
+        # sheet still prints. Whether to close that gap is the owner's decision, not the file's.
         if not unit.owned:
-            if owned_required:
-                report.add(
-                    "error",
-                    "NOT_OWNED",
-                    f"unit '{unit.unit_id}' ({device.identity.model}) is not owned, and this setup requires owned gear",
-                    unit_id=unit.unit_id,
-                )
-            else:
-                report.acquisitions.append(acquisition_entry(unit, device))
-                report.add(
-                    "warning",
-                    "UNIT_UNOWNED",
-                    f"unit '{unit.unit_id}' is not owned - this setup is provisional",
-                    unit_id=unit.unit_id,
-                )
+            report.acquisitions.append(acquisition_entry(unit, device))
+            report.add(
+                "info",
+                "UNIT_UNOWNED",
+                f"unit '{unit.unit_id}' is not owned - the rig is theoretical until it is",
+                unit_id=unit.unit_id,
+            )
 
         if unit.availability not in (None, "present"):
             report.add(
-                "warning",
+                "info",
                 "UNIT_UNAVAILABLE",
-                f"unit '{unit.unit_id}' is marked availability={unit.availability}",
+                f"unit '{unit.unit_id}' is marked availability={unit.availability} - "
+                "the rig is theoretical until it is present",
                 unit_id=unit.unit_id,
             )
 
@@ -1218,7 +1212,7 @@ def validate_configuration(
                 )
 
     # --- cable ownership ------------------------------------------------------
-    # Info only: a planning rig is allowed to be short. The sheet turns this into a
+    # Info only: a theoretical rig is allowed to be short. The sheet turns this into a
     # pull/buy split; the catalogue prices only what actually has to be bought.
     if cables is not None:
         needed: dict[tuple[str, int], int] = {}
@@ -1347,7 +1341,6 @@ def validate_setup(
     ref: str,
     *,
     root: Path = ROOT,
-    require_owned: Optional[bool] = None,
     allow_new_gear: bool = False,
 ) -> Report:
     """Validate one saved setup against the inventory and device classes. Read-only.
@@ -1385,7 +1378,6 @@ def validate_setup(
         setup,
         layers.devices,
         layers.units,
-        require_owned=require_owned,
         allow_new_gear=allow_new_gear,
         report=report,
         cables=layers.cables,

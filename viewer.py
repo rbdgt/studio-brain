@@ -102,7 +102,6 @@ def setup_catalogue(root: Path = ROOT) -> dict[str, Any]:
                 "setup_id": document.get("setup_id") or path.stem,
                 "name": document.get("name") or path.stem,
                 "mode": document.get("mode"),
-                "require_owned": bool(document.get("require_owned", False)),
             }
         )
     active = inventory.active_setup if inventory is not None else None
@@ -544,10 +543,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         except ViewerError as problem:
             return failure(problem, problem.status)
         except setupfile.SetupFileError as problem:
-            hint = problem.hint
-            if hint is None and any(finding.code == "NOT_OWNED" for finding in problem.findings):
-                hint = {"as_planning": True}
-            return failure(ViewerError(str(problem), 400, hint), 400)
+            return failure(ViewerError(str(problem), 400, problem.hint), 400)
         return JSONResponse(payload)
 
     async def create_connection(request) -> JSONResponse:
@@ -579,9 +575,9 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             if not isinstance(unit_id, str) or not unit_id:
                 raise ViewerError("unit_id is required", 400)
             after = setupfile.add_participant(
-                before, unit_id, role=body.get("role"), as_planning=bool(body.get("as_planning")), root=root
+                before, unit_id, role=body.get("role"), root=root
             )
-            return after, {"created": unit_id, "require_owned": after.require_owned}
+            return after, {"created": unit_id}
 
         return await rig_edit(request, operation)
 

@@ -31,7 +31,7 @@ import graph
 import runbook
 import setupfile
 import viewer
-from schema import SetupParticipant
+from schema import SetupConnection, SetupParticipant
 from validation import (
     load_device_classes,
     load_inventory,
@@ -476,16 +476,10 @@ class EditEndpointTests(unittest.TestCase):
         self.assertNotIn("midi_5", {edge["id"] for edge in payload["graph"]["edges"]})
         self.assertEqual(payload["changed"]["deleted"], "midi_5")
 
-    def test_an_unowned_unit_needs_as_planning(self):
+    def test_an_unowned_unit_is_added_without_a_flag(self):
+        """Absence is reported as info, so adding absent gear needs no confirmation dance."""
         status, payload = call(self.app, "POST", "/api/setups/fsh_live/participants", {"unit_id": "mpc_1"})
-        self.assertEqual(status, 400)
-        self.assertEqual(payload["hint"], {"as_planning": True}, "the client is given a retry, not a code")
-
-        status, payload = call(
-            self.app, "POST", "/api/setups/fsh_live/participants", {"unit_id": "mpc_1", "as_planning": True}
-        )
         self.assertEqual(status, 200)
-        self.assertFalse(payload["changed"]["require_owned"])
         self.assertIn("mpc_1", {node["unit_id"] for node in payload["graph"]["nodes"]})
 
     def test_removing_a_cabled_machine_says_which_cables_it_would_take(self):
@@ -518,8 +512,18 @@ class EditEndpointTests(unittest.TestCase):
     def test_a_cable_can_be_removed_from_a_rig_that_is_already_red(self):
         """Someone else may have broken the rig; unplugging must still work."""
         before, _stamp = setupfile.load(self.rig)
+        # Two outputs joined: an error the guard would refuse to add, staged with `save`.
         broken = before.model_copy(
-            update={"participants": [*before.participants, SetupParticipant(unit_id="mpc_1")]}
+            update={
+                "connections": [
+                    *before.connections,
+                    SetupConnection(
+                        id="audio_999",
+                        signal="audio",
+                        **{"from": "samples_1.main_out_l", "to": "octatrack_1.main_out_l"},
+                    ),
+                ]
+            }
         )
         setupfile.save(self.rig, broken)  # a hand-edited red state, exactly what a refusal must not block
         self.assertTrue(validate_setup("fsh_live", root=self.root).errors)

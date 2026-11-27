@@ -533,7 +533,6 @@ def build_graph(
         "name": setup.name,
         "summary": (setup.summary or "").strip(),
         "mode": setup.mode,
-        "require_owned": setup.require_owned,
         "nodes": nodes,
         "edges": edges,
         "panels": {

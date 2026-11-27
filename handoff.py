@@ -89,6 +89,7 @@ class RigStatus:
     warnings: int
     info: int
     codes: list[str] = field(default_factory=list)
+    absent: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -315,6 +316,11 @@ def _rigs(root: Path) -> list[RigStatus]:
                 warnings=len(report.warnings),
                 info=len(report.info),
                 codes=[finding.code for finding in report.errors + report.warnings],
+                absent=[
+                    finding.unit_id
+                    for finding in report.info
+                    if finding.code in ("UNIT_UNOWNED", "UNIT_UNAVAILABLE") and finding.unit_id
+                ],
             )
         )
     return rigs
@@ -404,12 +410,22 @@ def _strict(book: Handoff) -> str:
     return "RED - " + "; ".join(parts)
 
 
+def _theoretical(book: Handoff) -> str:
+    """Rigs whose participants are not all in the room: a fact about the studio, not a fault."""
+    parts = [f"{rig.setup_id} ({', '.join(rig.absent)})" for rig in book.rigs if rig.absent]
+    return "; ".join(parts)
+
+
 def render_brief(book: Handoff) -> str:
     """Fifteen lines for a terminal: facts only, no prose."""
     tree = "clean" if not book.dirty else f"{len(book.dirty)} uncommitted: {', '.join(book.dirty[:4])}"
     if len(book.dirty) > 4:
         tree += f" (+{len(book.dirty) - 4} more)"
-    green = "; ".join(f"{rig.setup_id} {'OK' if rig.ok else 'FAILED'}" for rig in book.rigs) or "no rigs"
+    green = "; ".join(
+        f"{rig.setup_id} {'OK' if rig.ok else 'FAILED'}"
+        + (f" (theoretical: {', '.join(rig.absent)})" if rig.absent else "")
+        for rig in book.rigs
+    ) or "no rigs"
     open_numbers = ", ".join(str(number) for number, _ in book.open_items) or "none"
     protocol = " | ".join(f"{share}% {label}" for share, label, _ in PROTOCOL)
     return "\n".join(
@@ -437,6 +453,7 @@ def render_brief(book: Handoff) -> str:
 
 def render_markdown(book: Handoff) -> str:
     """The full checkpoint: everything a fresh session needs, already resolved."""
+    theoretical = _theoretical(book)
     lines = [
         "# Studio-Brain checkpoint",
         "",
@@ -469,6 +486,7 @@ def render_markdown(book: Handoff) -> str:
     lines += [
         "",
         f"Strict bar: {_strict(book)}",
+        *([f"- Theoretical: {theoretical}"] if theoretical else []),
         f"- Checkpoint file: {book.checkpoint or 'unknown'}",
         f"- Coverage: {book.coverage or 'unknown'}",
         f"- Prices: {book.prices or 'unknown'}",

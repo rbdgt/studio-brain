@@ -197,7 +197,7 @@ export function RigTab({ model }) {
     <>
       {model.summary ? <p className="lede">{model.summary}</p> : null}
       <p className="meta">
-        {model.mode || 'no mode'} · require_owned {String(model.require_owned)}
+        {model.mode || 'no mode'}
       </p>
       <h4>Clock</h4>
       <Timebase timebase={model.panels.timebase} />

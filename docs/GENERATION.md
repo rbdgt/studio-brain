@@ -163,7 +163,7 @@ Copy-Item setups/_example.yaml setups/my_rig.yaml
 ```
 
 Then edit `setup_id`, `participants` (only the settings this rig changes), `connections`
-(`from`/`to` are `<unit_id>.<port_id>`, plus `cable` and optional `gain_staging`), `timebase`, `require_owned`,
+(`from`/`to` are `<unit_id>.<port_id>`, plus `cable` and optional `gain_staging`), `timebase`,
 `mode`. A controller's deployed assignments are rig data too: `participants[].controls` takes `bank`, `knob`,
 `channel`, `cc` and optional `range` (with `label`), one entry per assigned knob. Keep the vendor's own config text
 in `docs/` (the Drehbank's is `docs/FSH_LiveSetup.txt`) and let a test compare the two, so the setup cannot drift

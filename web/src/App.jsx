@@ -269,12 +269,10 @@ export function App() {
   );
 
   const addDevice = useCallback(
-    async (row, asPlanning = false) => {
+    async (row) => {
       if (!model) return;
       try {
-        applyGraph(
-          await send('POST', rigUrl('/participants'), { unit_id: row.unit_id, as_planning: asPlanning }),
-        );
+        applyGraph(await send('POST', rigUrl('/participants'), { unit_id: row.unit_id }));
         setPaletteOpen(false);
         setMenuAt(null);
         // Land it where the person is looking, not at its derived spot (item 64b).
@@ -286,14 +284,6 @@ export function App() {
           await saveLayout({ [row.unit_id]: spot });
         }
       } catch (error) {
-        if (!asPlanning && error.payload?.hint?.as_planning) {
-          const agreed = window.confirm(
-            `${row.label} is not owned yet.\n\nAdd it and turn this rig into a planning rig? ` +
-              'It will show as unowned, with an acquisition estimate instead of a price.',
-          );
-          if (agreed) await addDevice(row, true);
-          return;
-        }
         setNotice(String(error.message || error));
       }
     },
