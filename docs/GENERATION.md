@@ -340,7 +340,8 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Shift+A`, `1-4`, `F`, `Delete`, `Esc`, `?` - documented in the Help dialog and
   ignored while a form field has focus.
 - **Positions and colours are saved beside the rig.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every
-  node's position; choosing a swatch sends one `device_colors`/`cable_colors` token. `viewer.write_layout()` reads the
+  node's position; choosing a swatch sends one `device_colors`/`cable_colors` token; and adding a machine places it at
+  the centre of the visible canvas and saves that one position at once. `viewer.write_layout()` reads the
   stored layout, merges the change under a lock, builds `schema.SetupLayout` and writes `setups/<setup_id>.layout.yaml`
   through `setupfile.atomic_write`, so the hand-curated rig file is never opened and a colour click cannot erase a
   position. A stored entry for a machine or cable the rig no longer has is dropped on that save - presentation follows

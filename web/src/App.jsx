@@ -58,6 +58,25 @@ function positionsOf(drawn) {
   return positions;
 }
 
+/** The layout schema's coordinate limit, so a far-panned view cannot be refused (schema.NodePosition). */
+const LAYOUT_LIMIT = 100000;
+
+/**
+ * The middle of the visible canvas, in flow coordinates - where a machine added from the
+ * palette lands. Without it the new card appears at its derived spot, which is wherever the
+ * connection graph happens to put it, not where the person is looking.
+ */
+function canvasCentre(instance, element) {
+  if (!instance || !element) return null;
+  const rect = element.getBoundingClientRect();
+  const point = instance.screenToFlowPosition({
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  });
+  const clamp = (value) => Math.max(-LAYOUT_LIMIT, Math.min(LAYOUT_LIMIT, Math.round(value)));
+  return { x: clamp(point.x), y: clamp(point.y) };
+}
+
 function VerdictBar({ verdict, onClear }) {
   return (
     <div className={`verdict ${severityClass(verdict.severity)}`}>
@@ -108,6 +127,7 @@ export function App() {
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const nodesRef = useRef([]);
   const flowRef = useRef(null);
+  const canvasRef = useRef(null);
   const saveTimer = useRef(null);
   const saveNoteTimer = useRef(null);
 
@@ -208,6 +228,46 @@ export function App() {
     [model],
   );
 
+  /** Write positions beside the rig - one PUT, presentation only, the rig file is never opened. */
+  const saveLayout = useCallback(
+    async (positions) => {
+      if (!model) return;
+      setSave('saving');
+      try {
+        const response = await fetch(`/api/setups/${encodeURIComponent(model.setup_id)}/layout`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ positions }),
+        });
+        await readJson(response);
+        setSave('saved');
+        if (saveNoteTimer.current) clearTimeout(saveNoteTimer.current);
+        saveNoteTimer.current = setTimeout(() => setSave(null), 2000);
+      } catch (error) {
+        setSave('failed');
+        setProblem(String(error));
+      }
+    },
+    [model],
+  );
+
+  /**
+   * Save the canvas layout after a drag: positions only, beside the rig. The dragged node is
+   * taken from the event so the last frame always wins; every other node comes from state.
+   */
+  const savePositions = useCallback(
+    (node) => {
+      if (!model || nodesRef.current.length === 0) return;
+      const positions = positionsOf(nodesRef.current);
+      if (node) {
+        positions[node.id] = { x: Math.round(node.position.x), y: Math.round(node.position.y) };
+      }
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => saveLayout(positions), 250);
+    },
+    [model, saveLayout],
+  );
+
   const addDevice = useCallback(
     async (row, asPlanning = false) => {
       if (!model) return;
@@ -217,6 +277,14 @@ export function App() {
         );
         setPaletteOpen(false);
         setMenuAt(null);
+        // Land it where the person is looking, not at its derived spot (item 64b).
+        const spot = canvasCentre(flowRef.current, canvasRef.current);
+        if (spot) {
+          setNodes((drawn) =>
+            drawn.map((node) => (node.id === row.unit_id ? { ...node, position: spot } : node)),
+          );
+          await saveLayout({ [row.unit_id]: spot });
+        }
       } catch (error) {
         if (!asPlanning && error.payload?.hint?.as_planning) {
           const agreed = window.confirm(
@@ -229,7 +297,7 @@ export function App() {
         setNotice(String(error.message || error));
       }
     },
-    [model, send, rigUrl, applyGraph],
+    [model, send, rigUrl, applyGraph, saveLayout, setNodes],
   );
 
   const removeDevice = useCallback(
@@ -574,44 +642,11 @@ export function App() {
     setEdgeDraft(edge ? { cable: edge.cable || '', length: edge.length_cm ?? '' } : null);
   }, [picked, model]);
 
-  /**
-   * Save the canvas layout: positions only, beside the rig. The dragged node is taken from
-   * the event so the last frame always wins; every other node comes from the current state.
-   */
-  const savePositions = useCallback(
-    (node) => {
-      if (!model || nodesRef.current.length === 0) return;
-      const positions = positionsOf(nodesRef.current);
-      if (node) {
-        positions[node.id] = { x: Math.round(node.position.x), y: Math.round(node.position.y) };
-      }
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(async () => {
-        setSave('saving');
-        try {
-          const response = await fetch(`/api/setups/${encodeURIComponent(model.setup_id)}/layout`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ positions }),
-          });
-          await readJson(response);
-          setSave('saved');
-          if (saveNoteTimer.current) clearTimeout(saveNoteTimer.current);
-          saveNoteTimer.current = setTimeout(() => setSave(null), 2000);
-        } catch (error) {
-          setSave('failed');
-          setProblem(String(error));
-        }
-      }, 250);
-    },
-    [model],
-  );
-
   return (
     <div className="shell">
       <MenuBar menus={menus} />
       <div className="app">
-      <main className="canvas">
+      <main className="canvas" ref={canvasRef}>
         {model ? (
           <ReactFlow
             key={model.setup_id}
