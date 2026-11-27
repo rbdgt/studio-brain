@@ -34,7 +34,14 @@ CORE_CLIS = (
 TOOLS = ("ingest_manual.py", "getstuff.py")
 
 # Files that quote commands a human or an agent is expected to run.
-COMMAND_DOCS = ("README.md", "ROADMAP.md", "docs/GENERATION.md", "docs/PRICING.md", "docs/LAYOUT.md")
+COMMAND_DOCS = (
+    "README.md",
+    "ROADMAP.md",
+    "docs/GENERATION.md",
+    "docs/PRICING.md",
+    "docs/LAYOUT.md",
+    "docs/START_HERE.md",
+)
 
 
 class LayoutTest(unittest.TestCase):
@@ -100,6 +107,31 @@ class LayoutTest(unittest.TestCase):
         ):
             with self.subTest(path=rel):
                 self.assertTrue((ROOT / rel).exists(), f"docs/START_HERE.md names {rel}, which is missing")
+
+    def test_the_start_page_only_quotes_commands_that_exist(self):
+        """The ritual is the page's whole point, so no line may lose its command.
+
+        A one-line edit once replaced `python handoff.py --check` with a bare `@` and the
+        suite stayed green, because this page was not under any command check. Every line
+        of every ```powershell fence must be `python <script>` and the script must exist.
+        """
+        text = (ROOT / "docs" / "START_HERE.md").read_text(encoding="utf-8")
+        blocks = re.findall(r"```powershell\r?\n(.*?)```", text, re.S)
+        self.assertTrue(blocks, "docs/START_HERE.md has no ```powershell block to check")
+        commands = [line.strip() for block in blocks for line in block.splitlines() if line.strip()]
+        self.assertGreaterEqual(len(commands), 2, "the ritual quotes at least two commands")
+        for command in commands:
+            with self.subTest(command=command):
+                match = re.match(r"python ([A-Za-z0-9_.\\/]+\.py)\b", command)
+                self.assertIsNotNone(
+                    match,
+                    f"docs/START_HERE.md quotes {command!r}, which is not a 'python <script>' command",
+                )
+                script = match.group(1)
+                self.assertTrue(
+                    (ROOT / script).is_file(),
+                    f"docs/START_HERE.md runs {script}, which does not exist at the repository root",
+                )
 
     def test_ingest_writes_into_the_repository_raw_folder(self):
         source = (ROOT / "tools" / "ingest_manual.py").read_text(encoding="utf-8")
