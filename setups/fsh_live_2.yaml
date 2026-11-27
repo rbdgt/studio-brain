@@ -2,6 +2,7 @@
 schema_version: '1.0'
 setup_id: fsh_live_2
 name: FSH live 2 (MPC One G2, two operators)
+summary: Design rig around an MPC One G2 that is not in the room - theoretical until it arrives, and the sheet says so.
 mode: dawless
 timebase: {master: octatrack_1, bpm: 145, transport: start_stop}
 participants:

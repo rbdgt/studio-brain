@@ -128,7 +128,7 @@ units:
     owned: false
     label: "Akai MPC One G2"
     firmware: "3.10.1"
-    notes: "Not in the room yet (2026-11-20). The class comes from the v3.9 guide plus the 3.10.1 release notes; nothing has been verified on the unit, and whether it enumerates the H4MIDI WC's virtual ports over USB-A is still untested."
+    notes: "Not in the room yet (2026-11-20), so fsh_live_2 is theoretical until it is - a note about this machine, not a task for anyone. The class is manual-derived (v3.9 guide plus the 3.10.1 release notes): nothing in it is verified on hardware. On arrival: set owned: true, measure the CV/Gate span (cv_gate_1..4 carry level: null, no figure is claimed), then confirm the USB-A enumeration - whether the H4MIDI WC's four virtual ports appear and which pair the Octatrack clock lands on - against the rig's runbook."
 
   - unit_id: "ur824_1"
     device_id: "steinberg_ur824"
