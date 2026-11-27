@@ -593,6 +593,29 @@ def install_hook(root: Path = ROOT) -> Path:
     return hook
 
 
+def _emit(text: str) -> None:
+    """Print without depending on the console codepage.
+
+    A redirected stdout on Windows encodes with the console codepage (cp1252), and the
+    brief quotes the repository verbatim, arrows and all - `python handoff.py > brief.txt`
+    used to die with UnicodeEncodeError inside `print`. Reconfigure the stream to UTF-8
+    when it can be (a real pipe can); otherwise write the characters that codepage knows
+    and replace the rest, because a handoff that loses one glyph is still a handoff.
+    """
+    stream = sys.stdout
+    reconfigure = getattr(stream, "reconfigure", None)
+    if reconfigure is not None:
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (LookupError, OSError, ValueError):
+            pass
+    try:
+        print(text, file=stream)
+    except UnicodeEncodeError:
+        encoding = getattr(stream, "encoding", None) or "ascii"
+        print(text.encode(encoding, "replace").decode(encoding, "replace"), file=stream)
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Hand the session over without losing the thread.")
     parser.add_argument("--format", choices=("brief", "md"), default="brief")
@@ -608,11 +631,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     if args.install_hook:
-        print(f"installed {install_hook(args.root)}")
+        _emit(f"installed {install_hook(args.root)}")
         return 0
     if args.check:
         code, line = check(args.root)
-        print(line)
+        _emit(line)
         return code
 
     book = collect(root=args.root, run_tests=not args.no_tests)
@@ -622,11 +645,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         book.checkpoint = written_checkpoint_line(book)
     text = render_brief(book) if args.format == "brief" else render_markdown(book)
     if args.out is None:
-        print(text)
+        _emit(text)
         return 0
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text + "\n", encoding="utf-8")
-    print(f"wrote {args.out}")
+    _emit(f"wrote {args.out}")
     return 0
 
 

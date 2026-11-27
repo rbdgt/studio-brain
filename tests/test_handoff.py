@@ -217,6 +217,27 @@ class RenderTests(unittest.TestCase):
             self.assertIn("uncommitted", render_brief(self.book))
 
 
+class Cp1252Pipe:
+    """A redirected Windows stdout: the console codepage, and no `reconfigure()`.
+
+    `python handoff.py > brief.txt` gave the brief exactly this stream, so `write`
+    raises on a character cp1252 lacks instead of quietly dropping it.
+    """
+
+    encoding = "cp1252"
+
+    def __init__(self):
+        self.parts: list[str] = []
+
+    def write(self, text: str) -> int:
+        text.encode(self.encoding)  # UnicodeEncodeError for the arrow, like the real pipe
+        self.parts.append(text)
+        return len(text)
+
+    def flush(self) -> None:
+        pass
+
+
 class CliTests(unittest.TestCase):
     def test_main_writes_the_checkpoint_where_asked(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -252,6 +273,26 @@ class CliTests(unittest.TestCase):
             with contextlib.redirect_stdout(buffer):
                 self.assertEqual(main(["--no-tests", "--root", str(root)]), 0)
             self.assertIn("STALE", buffer.getvalue())
+
+    def test_the_brief_survives_a_cp1252_pipe(self):
+        """`python handoff.py > brief.txt` used to die on the arrow (item 70)."""
+        pipe = Cp1252Pipe()
+        with contextlib.redirect_stdout(pipe):
+            self.assertEqual(main(["--no-tests", "--root", str(ROOT)]), 0)
+        text = "".join(pipe.parts)
+        self.assertIn("# Resume: Studio-Brain", text)
+        self.assertNotIn("\u2192", text, "an unencodable character is degraded, never written blindly")
+
+    def test_a_real_pipe_is_reconfigured_to_utf8(self):
+        """A redirected stream that CAN reconfigure keeps the arrow - as UTF-8 bytes."""
+        buffer = io.BytesIO()
+        pipe = io.TextIOWrapper(buffer, encoding="cp1252")
+        with contextlib.redirect_stdout(pipe):
+            self.assertEqual(main(["--no-tests", "--root", str(ROOT)]), 0)
+            pipe.flush()
+        written = buffer.getvalue().decode("utf-8")  # mojibake or a raise if still cp1252
+        self.assertIn("# Resume: Studio-Brain", written)
+        self.assertIn("\u2192", written)
 
 
 class ProtocolTests(unittest.TestCase):
