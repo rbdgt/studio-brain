@@ -426,6 +426,24 @@ def _endpoint_label(
     return f"{display.get(unit_id) or names.unit(unit_id)} {port_label(device, port_id)}"
 
 
+def cable_totals(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Sum the pick list here, once, so the panel prints numbers instead of adding them.
+
+    Cable costs are real catalogue prices and may be summed. A machine's price is an
+    estimate or a range, which is why acquisitions are counted and never totalled.
+    """
+    priced = [row["cost_eur"] for row in rows if row.get("cost_eur") is not None]
+    return {
+        "lines": len(rows),
+        "packs": sum(row.get("packs") or 0 for row in rows),
+        "need": sum(row.get("need") or 0 for row in rows),
+        "buy": sum(row.get("buy") or 0 for row in rows),
+        "pull": sum(row.get("pull") or 0 for row in rows),
+        "eur": round(sum(priced), 2) if priced else None,
+        "unpriced": sum(1 for row in rows if row.get("cost_eur") is None),
+    }
+
+
 def build_graph(
     ref: str,
     root: Path = ROOT,
@@ -528,6 +546,8 @@ def build_graph(
             }
         )
 
+    cable_rows = cablebox.pick_list(setup, owned_cable_rows(inventory), box)
+
     return {
         "setup_id": setup.setup_id,
         "name": setup.name,
@@ -545,7 +565,8 @@ def build_graph(
             "channel_map": report.channel_map,
             "channel_plan": _channel_plan(setup, devices, units, display),
             "acquisitions": report.acquisitions,
-            "cables": cablebox.pick_list(setup, owned_cable_rows(inventory), box),
+            "cables": cable_rows,
+            "cable_totals": cable_totals(cable_rows),
             "pool": _pool(setup, devices, units, display),
             "cablebox": [
                 {

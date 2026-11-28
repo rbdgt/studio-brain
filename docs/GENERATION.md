@@ -327,12 +327,14 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   on severity outside `severity.js`, or hard-codes a colour - so a finding can only appear because the view model already
   put it there. It also fails if the canvas calls an endpoint the viewer does not serve, or writes anything but layout,
   connections, participants and settings.
-- **The panel is the left column, in four tabs**: **Rig** (summary, clock, acquisitions, cable pick list), **Device** (the
-  selected machine, its findings and the editable settings form), **Cable** (the selected cable, its findings,
-  type/length editor and colour) and **Findings** (the rig's findings and the readable channel plan). The counts sit in
-  the header, always visible, and open the Findings tab; a click on the bare canvas clears selection, verdict and
-  context menu. The pre-tab panel held the same content as one long scroll, which hid exactly the things a rig needs at
-  a glance.
+- **The panel is the left column, in four tabs**: **Rig** (summary, clock, a **To buy** line, machines to acquire, the
+  cable pick list with its own total), **Device** (the selected machine, its findings and the editable settings form),
+  **Cable** (the selected cable, its findings, type/length editor and colour) and **Findings** (the rig's findings and
+  the readable channel plan). The counts sit in the header, always visible, and open the Findings tab; a click on the
+  bare canvas clears selection, verdict and context menu. The pre-tab panel held the same content as one long scroll,
+  which hid exactly the things a rig needs at a glance. **To buy counts machines and sums cable euros only** - a
+  machine's price is an estimate or a range and is never totalled - and while `inventory.yaml` has no cable rows the
+  cable line reads `nothing on the cable shelf yet, so every run is a buy` (item 48f).
 - **The window's commands live in a menu bar**, not as buttons in the panel: **Rig** (Add device, Runbook, Download
   `.md`), **Edit** (Undo, Redo, Remove selected, Clear selection), **View** (the four tabs, Fit the rig) and **Help**
   (keyboard shortcuts). Every entry calls an operation the app already performs; moving a command here removed the

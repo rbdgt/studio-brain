@@ -114,7 +114,7 @@ export function ChannelPlan({ plan }) {
 
 export function Acquisitions({ rows }) {
   if (!rows || rows.length === 0) {
-    return <p className="muted">Nothing to acquire — every unit this rig names is owned.</p>;
+    return <p className="muted">Every machine this rig names is owned.</p>;
   }
   return (
     <table className="mini">
@@ -138,38 +138,66 @@ export function Acquisitions({ rows }) {
   );
 }
 
-export function Cables({ rows }) {
+export function Cables({ rows, totals }) {
   if (!rows || rows.length === 0) {
     return <p className="muted">No cables to price.</p>;
   }
+  const sum = totals || {};
+  const count = (value, word) => `${value} ${value === 1 ? word : `${word}s`}`;
+  const money = sum.eur == null ? 'no price yet' : `≈ EUR ${sum.eur.toFixed(2)}`;
+  const shelf =
+    sum.pull === 0
+      ? 'nothing on the cable shelf yet, so every run is a buy'
+      : `${sum.pull} to pull, ${sum.buy} to buy`;
   return (
-    <table className="mini">
-      <thead>
-        <tr>
-          <th>Cable</th>
-          <th>cm</th>
-          <th>Need</th>
-          <th>Own</th>
-          <th>Pull</th>
-          <th>Buy</th>
-          <th>EUR</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={`${row.class_id || row.cable}:${row.length_cm}`}>
-            <td title={row.price_source || ''}>{row.cable}</td>
-            <td>{row.length_cm}</td>
-            <td>{row.need}</td>
-            <td>{row.owned}</td>
-            <td>{row.pull}</td>
-            <td>{row.buy}</td>
-            <td>{row.cost_eur == null ? '—' : row.cost_eur}</td>
+    <>
+      <table className="mini">
+        <thead>
+          <tr>
+            <th>Cable</th>
+            <th>cm</th>
+            <th>Need</th>
+            <th>Own</th>
+            <th>Pull</th>
+            <th>Buy</th>
+            <th>EUR</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={`${row.class_id || row.cable}:${row.length_cm}`}>
+              <td title={row.price_source || ''}>{row.cable}</td>
+              <td>{row.length_cm}</td>
+              <td>{row.need}</td>
+              <td>{row.owned}</td>
+              <td>{row.pull}</td>
+              <td>{row.buy}</td>
+              <td>{row.cost_eur == null ? '—' : row.cost_eur}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted">
+        {count(sum.lines, 'line')} · {count(sum.packs, 'pack')} · {money} — {shelf}
+        {sum.unpriced ? ` · ${count(sum.unpriced, 'line')} unpriced` : ''}
+      </p>
+    </>
   );
+}
+
+/** One line for what is missing: machines are counted, cable euros are summed. */
+function toBuy(rows, totals) {
+  const machines = rows ? rows.length : 0;
+  const cables = totals.lines || 0;
+  if (machines === 0 && cables === 0) {
+    return 'To buy: nothing — every machine and cable is in the room.';
+  }
+  const parts = [machines === 0 ? 'no machines' : `${machines} machine${machines === 1 ? '' : 's'}`];
+  if (cables > 0) {
+    const money = totals.eur == null ? 'no price yet' : `≈ EUR ${totals.eur.toFixed(2)}`;
+    parts.push(`${cables} cable line${cables === 1 ? '' : 's'} (${money})`);
+  }
+  return `To buy: ${parts.join(' · ')}`;
 }
 
 /** The tab bar: the panel's one piece of navigation, and the only state it keeps. */
@@ -193,18 +221,20 @@ export function Tabs({ tabs, active, onPick }) {
 }
 
 export function RigTab({ model }) {
+  const totals = model.panels.cable_totals || {};
   return (
     <>
       {model.summary ? <p className="lede">{model.summary}</p> : null}
       <p className="meta">
         {model.mode || 'no mode'}
       </p>
+      <p className="meta">{toBuy(model.panels.acquisitions, totals)}</p>
       <h4>Clock</h4>
       <Timebase timebase={model.panels.timebase} />
-      <h4>Acquisitions</h4>
+      <h4>Machines to acquire</h4>
       <Acquisitions rows={model.panels.acquisitions} />
       <h4>Cable pick list</h4>
-      <Cables rows={model.panels.cables} />
+      <Cables rows={model.panels.cables} totals={totals} />
     </>
   );
 }
