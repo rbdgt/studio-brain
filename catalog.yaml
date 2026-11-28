@@ -120,3 +120,9 @@ devices:
     manual: "manuals/neutrik_nys_spp_l1.md"
     pdf: "nys-spp-l1.pdf"
     notes: "Three units owned. 24 channels x four 1/4-inch jacks, 1U, bottom row half-normalled; no power or MIDI."
+  roland_jv_1080:
+    sheet: "roland|jv-1080"
+    family: jv
+    raw: "Roland-JV-1080 OM"
+    pdf: "Roland-JV-1080 OM.pdf"
+    notes: "Owner's scan with an OCR text layer (186 pp). The manual prints no plug type for the audio jacks or the AC inlet, so those are owner-confirmed (2026-11-28); its implementation chart is OCR-damaged, see manuals/roland_jv_1080.md section 4/5."
