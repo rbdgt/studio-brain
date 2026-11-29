@@ -22,6 +22,7 @@ units:
   "yamaha|sy77": sy77_1
   "yamaha|tg77": tg77_1
   "roland|jv-1080": jv1080_1
+  "arturia|microfreak": microfreak_1
   # Two identical machines: first row in the sheet -> drehbank_1, second -> drehbank_2.
   "doepfer|drehbank": [drehbank_1, drehbank_2]
 

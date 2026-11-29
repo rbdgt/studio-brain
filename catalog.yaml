@@ -126,3 +126,9 @@ devices:
     raw: "Roland-JV-1080 OM"
     pdf: "Roland-JV-1080 OM.pdf"
     notes: "Owner's scan with an OCR text layer (186 pp). The manual prints no plug type for the audio jacks or the AC inlet, so those are owner-confirmed (2026-11-28); its implementation chart is OCR-damaged, see manuals/roland_jv_1080.md section 4/5."
+  arturia_microfreak:
+    sheet: "arturia|microfreak"
+    family: microfreak
+    raw: "MicroFreak_Manual_3_0_EN"
+    pdf: "MicroFreak_Manual_3_0_EN.pdf"
+    notes: "User Manual 3.0 (revision date 9 February 2021) with a real text layer - no OCR needed. Covers the standard and Vocoder editions; prints no MIDI implementation chart and no specification page, so jack sizes and the DC supply rating are owner-confirmed (2026-11-29)."

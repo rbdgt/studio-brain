@@ -159,6 +159,12 @@ units:
     owned: true
     label: "Neutrik NYS-SPP-L1 (3)"
 
+  - unit_id: "microfreak_1"
+    device_id: "arturia_microfreak"
+    owned: true
+    label: "Arturia MicroFreak"
+    notes: "Owner-confirmed 2026-11-29: the CV / Gate / Pressure / Clock jacks are 3.5 mm and the supplied grey 1/8\" TRS to 5-pin DIN adapter is TRS MIDI Type B - the manual prints neither. Edition (standard vs Vocoder) not yet recorded; firmware not yet read from the unit."
+
 
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
