@@ -10,8 +10,10 @@ from pathlib import Path
 import yaml
 
 from collection import (
+    DEFAULT_CSV,
     CollectionError,
     SheetRow,
+    _context,
     apply_proposal,
     build_proposal,
     load_mapping,
@@ -289,6 +291,34 @@ class LastUnitAndSeparatorTests(unittest.TestCase):
     def test_the_blank_lines_before_the_cables_section_survive(self):
         text = set_unit_fields(self.INVENTORY, "last_1", {"price_paid_eur": 200})
         self.assertIn('    price_paid_eur: 200\n\n\n# Cables the studio owns.', text)
+
+
+class InventoryMatchesSheetTests(unittest.TestCase):
+    """The committed inventory must already agree with the owner's sheet.
+
+    A paid price written onto the wrong unit appears as TWO proposal changes (one unit losing a value,
+    another gaining one), so this is the guard for the class of mistake that briefly put the MS2000's
+    price on the MioXL. It also catches ordinary drift after the sheet is edited.
+
+    A clone without the gitignored sheet still passes: the check simply cannot run there.
+    """
+
+    def setUp(self):
+        if not DEFAULT_CSV.exists():
+            self.skipTest("the owner's collection sheet is not in this clone (it is gitignored)")
+
+    def test_the_committed_inventory_has_no_pending_price_changes(self):
+        # `_context` is the same inventory+devices loader the CLI uses, so the test judges the real files.
+        inventory, devices = _context(ROOT)
+        plan = plan_collection(read_sheet(DEFAULT_CSV), inventory, devices, load_mapping())
+        proposal = build_proposal(plan, inventory, today=date.today(), source=DEFAULT_CSV.name)
+        self.assertEqual([], proposal["errors"], "the mapping has errors")
+        self.assertEqual([], proposal["ambiguous"], "a row is ambiguous - it cannot be imported")
+        self.assertEqual(
+            {},
+            proposal["changes"],
+            "inventory.yaml disagrees with the collection sheet - run `collection.py import` and review",
+        )
 
 
 if __name__ == "__main__":

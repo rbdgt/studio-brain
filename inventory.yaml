@@ -197,6 +197,14 @@ units:
     price_paid_eur: 350
     price_paid_date: '2014'
 
+  - unit_id: "mio_xl_1"
+    device_id: "iconnectivity_mioxl"
+    owned: true
+    label: "iConnectivity MioXL"
+    notes: "Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml. Its 32 routing presets are NOT modelled in the class (owner decision 2026-11-29): a rig that uses this unit must state its routes in the setup, drawn from the Auracle preset."
+    price_paid_eur: 345
+    price_paid_date: '2022'
+
 
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:

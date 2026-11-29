@@ -144,3 +144,9 @@ devices:
     raw: "MS2000_R_OM_E"
     pdf: "MS2000_R_OM_E.pdf"
     notes: "MS2000/MS2000R Owner's Manual with a real text layer - no OCR needed, despite the _R in the filename. Carries a full specification page, but prints no plug types and no supply polarity (both owner-confirmed 2026-11-29) and its MIDI implementation chart page is an image that extracts no text."
+  iconnectivity_mioxl:
+    sheet: "iconnectivity|mioxl"
+    family: mioxl
+    raw: "mio+X-Series+User+Guide+v20200408"
+    pdf: "mio+X-Series+User+Guide+v20200408.pdf"
+    notes: "mio X-Series User Guide (covers mioXM and mioXL) with a real text layer. Documents the mioXL's 8 DIN in / 12 DIN out, 10 USB host ports, USB-DAW and RTP-MIDI, and its 32 presets - but the front/rear DIN numbering is inconsistent in its own prose, so the class records totals only."
