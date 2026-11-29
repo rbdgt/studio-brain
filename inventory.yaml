@@ -181,6 +181,14 @@ units:
     price_paid_eur: 200
     price_paid_date: '2021'
 
+  - unit_id: "nord_drum_3p_1"
+    device_id: "clavia_nord_drum_3p"
+    owned: true
+    label: "Clavia Nord Drum 3P"
+    notes: "Owner corrected the collection sheet on 2026-11-29: the model is the Nord Drum 3P (the sheet had the words transposed). Manual is OS 1.x Edition C; installed OS not yet read from the unit."
+    price_paid_eur: 500
+    price_paid_date: '2022-01-13'
+
 
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:

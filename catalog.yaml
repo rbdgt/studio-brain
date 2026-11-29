@@ -132,3 +132,9 @@ devices:
     raw: "MicroFreak_Manual_3_0_EN"
     pdf: "MicroFreak_Manual_3_0_EN.pdf"
     notes: "User Manual 3.0 (revision date 9 February 2021) with a real text layer - no OCR needed. Covers the standard and Vocoder editions; prints no MIDI implementation chart and no specification page, so jack sizes and the DC supply rating are owner-confirmed (2026-11-29)."
+  clavia_nord_drum_3p:
+    sheet: "clavia|nord drum 3p"
+    family: nord_drum
+    raw: "Nord Drum 3P English User Manual v1.x Edition C"
+    pdf: "Nord Drum 3P English User Manual v1.x Edition C.pdf"
+    notes: "User Manual, OS 1.x Edition C, with a real text layer - no OCR needed. Prints every connector type and the 12 V DC / 500 mA supply, but has no specification page (no weight, dimensions or consumption) and documents no MIDI clock or THRU."
