@@ -213,6 +213,14 @@ units:
     price_paid_eur: 350
     price_paid_date: '2014'
 
+  - unit_id: "tr626_1"
+    device_id: "roland_tr_626"
+    owned: true
+    label: "Roland TR-626"
+    notes: "Owner-confirmed 2026-11-29: the mix outputs are an L/R pair of 1/4-inch jacks, the headphones are 1/4-inch stereo TRS, the multi-outs, trigger, tape-sync and footswitch jacks are all 1/4-inch, and the unit runs on a 9 V DC / 50 mA centre-negative adaptor. The manual is an OCR of the owner's scan (no text layer). Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 100
+    price_paid_date: '2009'
+
 
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:

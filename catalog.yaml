@@ -156,3 +156,9 @@ devices:
     raw: "novaownersmanualversion4_1"
     pdf: "novaownersmanualversion4_1.pdf"
     notes: "Owner's Manual v4.1 (for OS 4.1) with a real text layer - no OCR needed. Prints no specification page: no polyphony, dimensions, weight or consumption figure, and only the supply's model number, so the all-TS jack types and the triple-rail KA60A (5-pin DIN, +5 V / +12 V / -12 V) are owner-confirmed (2026-11-29)."
+  roland_tr_626:
+    sheet: "roland|tr-626"
+    family: tr_626
+    raw: "rolandtr-626ownersmanual"
+    pdf: "rolandtr-626ownersmanual.pdf"
+    notes: "Image-only scan of a 1987 photocopy - probed on pages 1-2, no text layer, so it was ingested with GPU OCR (the tail needed --scale 2.0) and the transcript is noisy. The PDF contains the manual twice: the second copy carries the specification page, the exclusive-message format and the MIDI implementation chart. That page supplies the 8 voice groups / 30 voices, 400 x 194 x 55 mm, 48+48 patterns, 16 steps and the 9 V adaptor socket; it prints no CC/NRPN table and the weight, tempo range and consumption are illegible. Jack types (L/R mix pair, 1/4-inch headphones, multi-outs, trigger, tape-sync, footswitch) and 50 mA centre-negative are owner-confirmed (2026-11-29)."
