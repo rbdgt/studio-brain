@@ -128,7 +128,8 @@ units:
     owned: true
     label: "Roland JV-1080"
     notes: "All four SR-JV80 expansion slots empty (owner, 2026-11-28), so only the internal wave ROM is fitted. Rear panel owner-confirmed: 1/4-inch TS on MIX OUT / OUTPUT 1 / OUTPUT 2, 1/4-inch stereo TRS on PHONES, IEC C14 inlet with a detachable cord - the manual prints only \"Jack\" and \"AC Inlet\"."
-
+    price_paid_eur: 150
+    price_paid_date: '2025-09-19'
   - unit_id: "mpc_1"
     device_id: "akai_mpc_one_g2"
     owned: false
