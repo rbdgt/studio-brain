@@ -205,6 +205,14 @@ units:
     price_paid_eur: 345
     price_paid_date: '2022'
 
+  - unit_id: "nova_1"
+    device_id: "novation_nova"
+    owned: true
+    label: "Novation Nova"
+    notes: "Owner-confirmed 2026-11-29: the unit is the Nova (not a Supernova), every 1/4-inch jack is TS, and the supply is the triple-rail KA60A on a 5-pin DIN lead. Installed OS is not read from the unit; the manual documents OS 4.1. Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 350
+    price_paid_date: '2014'
+
 
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:

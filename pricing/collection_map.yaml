@@ -26,6 +26,7 @@ units:
   "clavia|nord drum 3p": nord_drum_3p_1
   "korg|ms2000": ms2000_1
   "iconnectivity|mioxl": mio_xl_1
+  "novation|nova": nova_1
   # Two identical machines: first row in the sheet -> drehbank_1, second -> drehbank_2.
   "doepfer|drehbank": [drehbank_1, drehbank_2]
 

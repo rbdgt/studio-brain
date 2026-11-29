@@ -150,3 +150,9 @@ devices:
     raw: "mio+X-Series+User+Guide+v20200408"
     pdf: "mio+X-Series+User+Guide+v20200408.pdf"
     notes: "mio X-Series User Guide (covers mioXM and mioXL) with a real text layer. Documents the mioXL's 8 DIN in / 12 DIN out, 10 USB host ports, USB-DAW and RTP-MIDI, and its 32 presets - but the front/rear DIN numbering is inconsistent in its own prose, so the class records totals only."
+  novation_nova:
+    sheet: "novation|nova"
+    family: nova
+    raw: "novaownersmanualversion4_1"
+    pdf: "novaownersmanualversion4_1.pdf"
+    notes: "Owner's Manual v4.1 (for OS 4.1) with a real text layer - no OCR needed. Prints no specification page: no polyphony, dimensions, weight or consumption figure, and only the supply's model number, so the all-TS jack types and the triple-rail KA60A (5-pin DIN, +5 V / +12 V / -12 V) are owner-confirmed (2026-11-29)."
