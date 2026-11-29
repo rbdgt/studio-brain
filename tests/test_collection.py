@@ -293,6 +293,35 @@ class LastUnitAndSeparatorTests(unittest.TestCase):
         self.assertIn('    price_paid_eur: 200\n\n\n# Cables the studio owns.', text)
 
 
+class FieldOrderTests(unittest.TestCase):
+    """Item 87: a price correction must be a one-line diff, not a reshuffle of the unit block."""
+
+    INVENTORY = (
+        'schema_version: "1.0"\n'
+        "units:\n"
+        '  - unit_id: "u1"\n'
+        '    device_id: "d"\n'
+        "    owned: true\n"
+        "    price_paid_eur: 300\n"
+        "    price_paid_date: '2020'\n"
+        '    notes: "keep me"\n'
+        "\n"
+        "cables: []\n"
+    )
+
+    def test_a_changed_price_stays_where_it_was(self):
+        text = set_unit_fields(self.INVENTORY, "u1", {"price_paid_eur": 350})
+        self.assertIn(
+            "    price_paid_eur: 350\n    price_paid_date: '2020'\n    notes: \"keep me\"\n",
+            text,
+            "the corrected price must stay above the date and the notes it belongs with",
+        )
+
+    def test_reapplying_the_same_values_changes_nothing(self):
+        once = set_unit_fields(self.INVENTORY, "u1", {"price_paid_eur": 300, "price_paid_date": "2020"})
+        self.assertEqual(self.INVENTORY, once, "an unchanged value must not rewrite the block")
+
+
 class InventoryMatchesSheetTests(unittest.TestCase):
     """The committed inventory must already agree with the owner's sheet.
 

@@ -358,8 +358,17 @@ def _unit_pattern(unit_id: str) -> re.Pattern[str]:
     return re.compile(r'^\s*-\s+unit_id:\s*"?' + re.escape(unit_id) + r'"?\s*$')
 
 
+def _render_field(field_name: str, value: Any) -> list[str]:
+    rendered = yaml.safe_dump({field_name: value}, sort_keys=False, allow_unicode=True)
+    return ["    " + line for line in rendered.rstrip("\n").splitlines()]
+
+
 def set_unit_fields(text: str, unit_id: str, values: dict[str, Any]) -> str:
-    """Rewrite only the whitelisted keys inside one unit's block, keeping comments."""
+    """Rewrite only the whitelisted keys inside one unit's block, keeping comments.
+
+    A field the unit already has is replaced **in place**, so a price correction is a one-line diff
+    and re-applying identical values changes nothing; only genuinely new fields are appended.
+    """
     lines = text.splitlines()
     pattern = _unit_pattern(unit_id)
     start = next((index for index, line in enumerate(lines) if pattern.match(line)), None)
@@ -376,23 +385,28 @@ def set_unit_fields(text: str, unit_id: str, values: dict[str, Any]) -> str:
             break
         end += 1
 
-    kept: list[str] = []
-    for line in lines[start:end]:
-        match = re.match(r"^    ([a-z_]+):", line)
-        if match and match.group(1) in values:
-            continue
-        kept.append(line)
+    block = lines[start:end]
     # Blank lines at the end are the separator before whatever follows, not part of the block.
     trailing: list[str] = []
-    while kept and not kept[-1].strip():
-        trailing.append(kept.pop())
+    while block and not block[-1].strip():
+        trailing.append(block.pop())
+
+    kept: list[str] = []
+    written: set[str] = set()
+    for line in block:
+        match = re.match(r"^    ([a-z_]+):", line)
+        if match and match.group(1) in values:
+            name = match.group(1)
+            if name not in written:  # replace here; a duplicate key later in the block is dropped
+                kept.extend(_render_field(name, values[name]))
+                written.add(name)
+            continue
+        kept.append(line)
 
     added: list[str] = []
     for field_name in UNIT_FIELDS:
-        if field_name not in values:
-            continue
-        rendered = yaml.safe_dump({field_name: values[field_name]}, sort_keys=False, allow_unicode=True)
-        added.extend("    " + line for line in rendered.rstrip("\n").splitlines())
+        if field_name in values and field_name not in written:
+            added.extend(_render_field(field_name, values[field_name]))
 
     lines[start:end] = kept + added + trailing
     return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
