@@ -189,6 +189,14 @@ units:
     price_paid_eur: 500
     price_paid_date: '2022-01-13'
 
+  - unit_id: "ms2000_1"
+    device_id: "korg_ms2000"
+    owned: true
+    label: "Korg MS2000"
+    notes: "Keyboard version (owner, 2026-11-29), not the rack MS2000R. Owner also confirmed the jack types the manual never prints - all 1/4 inch, PHONES 1/4 inch stereo TRS - and the supply as 9 V DC centre negative. Which program and which global settings are loaded is rig state and is not recorded here."
+    price_paid_eur: 350
+    price_paid_date: '2014'
+
 
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:

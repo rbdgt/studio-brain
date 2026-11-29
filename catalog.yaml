@@ -138,3 +138,9 @@ devices:
     raw: "Nord Drum 3P English User Manual v1.x Edition C"
     pdf: "Nord Drum 3P English User Manual v1.x Edition C.pdf"
     notes: "User Manual, OS 1.x Edition C, with a real text layer - no OCR needed. Prints every connector type and the 12 V DC / 500 mA supply, but has no specification page (no weight, dimensions or consumption) and documents no MIDI clock or THRU."
+  korg_ms2000:
+    sheet: "korg|ms2000"
+    family: ms2000
+    raw: "MS2000_R_OM_E"
+    pdf: "MS2000_R_OM_E.pdf"
+    notes: "MS2000/MS2000R Owner's Manual with a real text layer - no OCR needed, despite the _R in the filename. Carries a full specification page, but prints no plug types and no supply polarity (both owner-confirmed 2026-11-29) and its MIDI implementation chart page is an image that extracts no text."

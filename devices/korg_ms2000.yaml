@@ -1,0 +1,305 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+# Class file: what a Korg MS2000 *can* do. Option sets and documented factory defaults only - the global
+# channel, the timbre channels and every other active choice belong to setups/<setup_id>.yaml.
+# Source: manuals/korg_ms2000.md (MS2000/MS2000R Owner's Manual).
+# Owner-confirmed 2026-11-29: this is the KEYBOARD MS2000; every audio/pedal jack is 1/4 inch (PHONES 1/4 inch
+# stereo TRS) and the supply is 9 V DC centre negative. The manual prints none of those three facts.
+
+identity:
+  manufacturer: "Korg"
+  model: "MS2000"
+  category: ["synthesizer", "virtual_analog", "vocoder", "keyboard"]
+  manual_ref: "manuals/korg_ms2000.md"
+
+ports:
+  # Rear panel. The manual prints only "jack"/"connector" and impedance; the 1/4 inch types are owner-confirmed.
+  - id: "out_l"
+    label: "OUTPUT L/MONO"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "out_r"
+    notes: "Left/mono output; use this jack alone for a mono feed. Managed by the front-panel VOLUME knob. Maximum output level +6.5 dBu, output impedance 1.1 kOhm (550 Ohm in mono)."
+
+  - id: "out_r"
+    label: "OUTPUT R"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "out_l"
+    notes: "Right half of the stereo pair, same level and impedance. Per-timbre pan is an AMP parameter, so the two outputs can carry the two timbres apart."
+
+  - id: "audio_in_1"
+    label: "AUDIO IN 1"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "Dual role, decided by the program type: an external audio source used as OSCILLATOR 1's waveform in a synth program, or the CARRIER input of the 16-band vocoder. 39 kOhm, max -3.5 dBu."
+
+  - id: "audio_in_2"
+    label: "AUDIO IN 2"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: "The second input: a second oscillator-1 source in synth programs, or the MODULATOR (microphone) in vocoder programs. Its gain structure is a hardware switch, modelled as the `input_level` port setting."
+
+  - id: "pedal"
+    label: "ASSIGNABLE PEDAL"
+    dir: "in"
+    signal: "cv"
+    connector: "ts_1_4"
+    notes: "Expression/volume pedal input; its function is a global setting (`a_pedal_function`), factory Exp Pdl. Options include Volume (CC7), Expression (CC11), Panpot (CC10), Breath (CC2), Foot (CC4) and channel aftertouch."
+
+  - id: "switch"
+    label: "ASSIGNABLE SWITCH"
+    dir: "in"
+    signal: "gate"
+    connector: "ts_1_4"
+    notes: "Foot switch input; function and polarity are global settings (`a_sw_function`, `a_switch_polarity`). Factory function Damper, polarity '-'."
+
+  - id: "phones"
+    label: "PHONES"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    notes: "1/4 inch stereo TRS, on the FRONT panel of the keyboard MS2000 (the MS2000R puts it on the rear). 10 Ohm, 35 mW into 33 Ohm."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Notes, CC, program change, pitch bend, channel aftertouch, SysEx and MIDI clock, subject to the Global Page 4 filters."
+
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Performance data, CC (as mapped), program change, clock when the clock source is Internal, and bulk dumps."
+
+  - id: "midi_thru"
+    label: "MIDI THRU"
+    dir: "passive_thru"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "A real hardware THRU: 'MIDI data received at MIDI IN is re-transmitted without change from this connector'. There is no soft-thru setting."
+
+  - id: "dc_in"
+    label: "DC 9V"
+    dir: "in"
+    signal: "power"
+    connector: "barrel_dc"
+    notes: "9 V DC, centre negative (owner-confirmed 2026-11-29; the manual prints only 'DC 9V, 8 W'). Ships with a Korg AC adapter, and a cable hook is provided."
+
+power:
+  source: "external_adapter"
+  dc_voltage_v: 9
+  polarity: "center_negative"
+  included_psu: "AC adapter (DC9V)"
+  consumption_w: "8 W"
+  notes: "External 9 V DC adapter, included. Polarity is not printed in the manual and is owner-confirmed centre negative. The adapter's current rating is not printed and was not read, so it is left unrecorded."
+
+capabilities:
+  polyphony: 4
+  multitimbral_parts: 2
+  architecture_summary: >
+    Four-voice analog-modelling synthesizer with 128 programs, built from up to two timbres (Single, Split or
+    Dual; 'maximum two timbres (for Split/Dual) 4 voices'). Each timbre: OSC1 + OSC2 + noise into a mixer and
+    a multimode filter (LPF/BPF/HPF), two EGs, two LFOs, four virtual-patch slots and a three-track MOD
+    SEQUENCE of up to 16 steps. Effects: modulation (chorus/flanger, ensemble, phaser), delay (stereo, cross,
+    L/R, tempo sync) and a two-band EQ. The other program type is the 16-band vocoder, which uses AUDIO IN 1
+    as carrier and AUDIO IN 2 as modulator. Arpeggiator with six types.
+  tags: ["virtual_analog", "vocoder", "two_timbres", "virtual_patch", "mod_sequence"]
+
+control_surface:
+  paradigm: "knob_per_function"
+  display: "small_monochrome_lcd"
+  tactile_inputs:
+    keys_or_pads: "44 keys"
+    aftertouch: false
+    performance_controls: ["Pitch bend wheel", "Modulation wheel"]
+  dedicated_hands_on:
+    - "Almost every synthesis parameter has its own knob, and the 16 x 2 character LCD names the parameter as you move it"
+    - "TIMBRE SELECT chooses which timbre the knobs edit in a Dual/Split program"
+    - "The arpeggiator has its own ON/OFF, LATCH and TEMPO controls"
+  shift_or_menu_buried:
+    - "Global settings (MIDI channel, local, clock, MIDI filters, the per-knob CC map, pedal functions) live behind the [GLOBAL] key, six pages deep"
+    - "The virtual patch and MOD SEQUENCE pages are LCD pages, not panel controls"
+  ergonomic_notes:
+    - "No aftertouch on the 44-key keyboard - the manual states it outright - so pressure-style playing has to arrive over MIDI or from the assignable pedal set to A.Touch."
+
+midi_and_sync:
+  midi_channels: "one global channel, plus a GLB-or-fixed channel per timbre"
+  clock_rx: true
+  clock_tx: true
+  midi_thru_mode: "hardware_thru_jack"
+  program_change_rx: true
+  # Only the numbers the body text names: the factory per-knob map lives on an image-only chart page,
+  # so no fuller list is claimed.
+  key_parameters:
+    - { name: "Modulation", cc: 1, range: [0, 127] }
+    - { name: "Breath", cc: 2, range: [0, 127] }
+    - { name: "Foot Pedal", cc: 4, range: [0, 127] }
+    - { name: "Volume", cc: 7, range: [0, 127] }
+    - { name: "Panpot", cc: 10, range: [0, 127] }
+    - { name: "Expression", cc: 11, range: [0, 127] }
+
+# Two timbres; a Dual/Split program can give each its own MIDI channel (GLB follows the global channel).
+channel_model: "per_part"
+
+parts:
+  - { id: "t1", label: "Timbre 1", kind: "midi_part" }
+  - { id: "t2", label: "Timbre 2", kind: "midi_part", notes: "Only sounds in a Split or Dual program; in Single mode the program uses one timbre." }
+
+part_settings:
+  - id: "in_channel"
+    label: "MIDI ch"
+    kind: "channel"
+    auto_allowed: true
+    direction: "in"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Per-timbre MIDI channel (LCD Edit Page 03B: VOICE > MIDI ch): GLB follows the global channel, or a fixed 1-16. GLB is modelled as AUTO because it is not a channel number. This value is stored with the PROGRAM, so which channel a timbre answers can change with a program change."
+
+port_settings:
+  - id: "input_level"
+    label: "MIC/LINE"
+    ports: ["audio_in_2"]
+    kind: "enum"
+    options: ["MIC", "LINE"]
+    affects: ["audio_in_2"]
+    source: "manual"
+    notes: "The hardware [AUDIO IN 2 Level] switch: MIC for a microphone (22 kOhm, max -33 dBu), LINE for a synth or audio device (39 kOhm). It is a switch on the jack, not a menu item, and it decides whether a vocoder modulator is audible at all. No factory position is printed."
+
+configurable_settings:
+  - id: "global_channel"
+    label: "MIDI Ch"
+    menu_path: "GLOBAL > Page 3A: MIDI > A: MIDI Ch"
+    kind: "channel"
+    affects: ["midi_in", "midi_out"]
+    direction: "in"
+    source: "manual"
+    notes: "The global MIDI channel (01...16): program changes, SysEx and the performance data of any timbre set to GLB. No factory value is printed."
+
+  - id: "local"
+    label: "Local"
+    menu_path: "GLOBAL > Page 3B: MIDI > B: Local"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "ON keeps keyboard, wheels and panel connected to the engine; OFF disconnects them while MIDI still flows, which is what prevents doubled notes when a sequencer echoes back. No factory value is printed."
+
+  - id: "clock_source"
+    label: "Clock"
+    menu_path: "GLOBAL > Page 3C: MIDI > C: Clock"
+    kind: "enum"
+    options: ["Internal", "External", "Auto"]
+    affects: ["midi_in", "midi_out"]
+    source: "manual"
+    notes: "Internal = the MS2000 is the master (sequencer/arpeggiator drive other devices); External = it follows incoming MIDI clock; Auto = External whenever clock arrives, Internal otherwise. Auto is the trap: any clock on MIDI IN silently makes it a follower. No factory value is printed."
+
+  - id: "pc_enable"
+    label: "ProgChg"
+    menu_path: "GLOBAL > Page 4A: MIDI FILTER > A: ProgChg"
+    kind: "bool"
+    affects: ["program_change"]
+    source: "manual"
+    notes: "DIS/ENA for program change. The filter is two-way: it disables transmission AND reception together, not just one direction. No factory value is printed."
+
+  - id: "cc_enable"
+    label: "CtrlChg"
+    menu_path: "GLOBAL > Page 4B: MIDI FILTER > B: CtrlChg"
+    kind: "bool"
+    affects: ["midi_in", "midi_out"]
+    source: "manual"
+    notes: "DIS/ENA for control change, both directions together. With DIS, the assignable knob map sends nothing and receives nothing. No factory value is printed."
+
+  - id: "bend_enable"
+    label: "P.Bend"
+    menu_path: "GLOBAL > Page 4C: MIDI FILTER > C: P.Bend"
+    kind: "bool"
+    affects: ["midi_in", "midi_out"]
+    source: "manual"
+    notes: "DIS/ENA for pitch bend, both directions together. No factory value is printed."
+
+  - id: "sysex_enable"
+    label: "SystemEx"
+    menu_path: "GLOBAL > Page 4D: MIDI FILTER > D: SystemEx"
+    kind: "bool"
+    affects: ["midi_in", "midi_out"]
+    source: "manual"
+    notes: "DIS/ENA for system exclusive. It must be ENA to receive a program or global dump at all. No factory value is printed."
+
+  - id: "memory_protect"
+    label: "MemoryProtect"
+    menu_path: "GLOBAL > Page 2A > MemoryProtect"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "ON protects the 128 programs and the global settings from being written; OFF allows writing to internal memory. No factory value is printed."
+
+  - id: "a_pedal_function"
+    label: "A.Pedal"
+    menu_path: "GLOBAL > Page 6A: PEDAL&SW > A: A.Pedal"
+    kind: "enum"
+    options: ["Volume", "Exp Pdl", "Panpot", "A.Touch", "BreathC", "FootPdl"]
+    default: "Exp Pdl"
+    affects: ["pedal"]
+    source: "manual"
+    notes: "What the ASSIGNABLE PEDAL jack does: Volume = CC7, Exp Pdl = CC11, Panpot = CC10, BreathC = CC2, FootPdl = CC4, or A.Touch = channel aftertouch. Documented factory setting: Exp Pdl."
+
+  - id: "a_sw_function"
+    label: "A.SwFunc"
+    menu_path: "GLOBAL > Page 6B: PEDAL&SW > B: A.SwFunc"
+    kind: "enum"
+    options: ["Damper", "Prog +/-", "Oct +/-", "Portmnt", "Arpegio"]
+    default: "Damper"
+    affects: ["switch"]
+    source: "manual"
+    notes: "What the foot switch does. Documented factory setting: Damper."
+
+  - id: "a_switch_polarity"
+    label: "A.Switch"
+    menu_path: "GLOBAL > Page 6C: PEDAL&SW > C: A.Switch"
+    kind: "enum"
+    options: ["-", "+"]
+    default: "-"
+    affects: ["switch"]
+    source: "manual"
+    notes: "Pedal-switch polarity: '-' for a Korg PS-1 or when no switch is connected (the manual's own instruction), '+' for the opposite type. A wrong polarity makes the switch work backwards, which reads as a broken pedal."
+
+  - id: "a_sw_mode"
+    label: "A.SwMode"
+    menu_path: "GLOBAL > Page 6D: PEDAL&SW > D: A.SwMode"
+    kind: "enum"
+    options: ["UnLatch", "Latch"]
+    default: "UnLatch"
+    affects: ["switch"]
+    source: "manual"
+    notes: "Whether the switch acts while held (UnLatch) or toggles (Latch). Documented factory setting: UnLatch."
+
+quirks_and_gotchas:
+  - "The control-change map is USER-ASSIGNABLE: each panel knob gets a number from CC#00-CC#95, and the factory map exists only on the image-only implementation-chart page. Two units can look identical and send different CCs, so a controller preset only matches if the map was recorded with it."
+  - "The per-timbre MIDI channel is stored in the PROGRAM, not in the machine. A program change can move a timbre onto another channel mid-set - a rig's channel plan is only true for the program that is loaded."
+  - "`Clock = Auto` silently turns the MS2000 into a follower the moment any MIDI clock appears on its input, while `Internal` makes it a master. Two such units, or one plus a sequencer, produce the classic double-clock."
+  - "The MIDI FILTER page is two-way: `DIS` stops the unit from SENDING as well as receiving that message class. A player wondering why a knob stopped sending CC usually has CtrlChg set to DIS."
+  - "AUDIO IN 1 and AUDIO IN 2 change meaning with the program type: oscillator-1 waveform sources in a synth program, carrier and modulator in a vocoder. The MIC/LINE switch on AUDIO IN 2 is hardware, and the wrong position makes a vocoder silent or distorting."
+  - "The two timbres share four voices, so a Dual or Split program leaves two voices per layer - a five-note chord in either mode steals notes."
+  - "The 44-key keyboard has no aftertouch (the manual says so in the specification), so pressure-style parts must arrive over MIDI or from the assignable pedal set to A.Touch."
+  - "MIDI THRU is a genuine hardware jack wired to MIDI IN, so the unit always forwards whatever arrives - there is no soft-thru switch to turn off. Chaining through it also forwards another master's clock."
+  - "The supply is 9 V DC CENTRE NEGATIVE. A generic centre-positive 9 V adapter - the common pedal type - is the wrong polarity for this jack."
+
+economics:
+  # No price is recorded here on purpose: estimates come from pricing.py with provenance, and what this
+  # machine actually cost belongs to the inventory unit.
+  solves_problems:
+    - "virtual_analog_poly_with_vocoder"
+    - "two_timbre_split_or_dual"
+    - "external_audio_as_oscillator"
+    - "hands_on_knob_per_function_synth"
+  market_status: "discontinued_used_only"
