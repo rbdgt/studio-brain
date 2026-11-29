@@ -248,6 +248,49 @@ class ApplyTests(unittest.TestCase):
             set_unit_fields((self.root / "inventory.yaml").read_text(encoding="utf-8"), "nope", {"price_paid_eur": 1})
 
 
+class LastUnitAndSeparatorTests(unittest.TestCase):
+    """The real inventory ends `units:` with blank lines, a comment block and `cables: []`.
+
+    The first version walked from a unit to the next `- unit_id:` or to end-of-file, so a unit
+    that happened to be LAST swallowed the `cables:` section and indented its own fields under
+    it - the file stopped parsing. It also consumed the blank line that separates two units.
+    """
+
+    INVENTORY = (
+        'schema_version: "1.0"\n'
+        'active_setup: "current"\n'
+        "units:\n"
+        '  - unit_id: "first_1"\n'
+        '    device_id: "first"\n'
+        "    owned: true\n"
+        "\n"
+        '  - unit_id: "last_1"\n'
+        '    device_id: "last"\n'
+        "    owned: true\n"
+        '    label: "Last"\n'
+        "\n"
+        "\n"
+        "# Cables the studio owns.\n"
+        "cables: []\n"
+    )
+
+    def test_a_field_added_to_the_last_unit_keeps_the_file_loadable(self):
+        text = set_unit_fields(self.INVENTORY, "last_1", {"price_paid_eur": 200, "price_paid_date": "2021"})
+        document = yaml.safe_load(text)  # raised a ParserError before the fix
+        self.assertEqual(200, document["units"][1]["price_paid_eur"])
+        self.assertEqual("2021", document["units"][1]["price_paid_date"])
+        self.assertEqual([], document["cables"])
+        self.assertIn("# Cables the studio owns.", text)
+
+    def test_the_blank_line_between_two_units_survives(self):
+        text = set_unit_fields(self.INVENTORY, "first_1", {"price_paid_eur": 5})
+        self.assertIn('    price_paid_eur: 5\n\n  - unit_id: "last_1"', text)
+
+    def test_the_blank_lines_before_the_cables_section_survive(self):
+        text = set_unit_fields(self.INVENTORY, "last_1", {"price_paid_eur": 200})
+        self.assertIn('    price_paid_eur: 200\n\n\n# Cables the studio owns.', text)
+
+
 if __name__ == "__main__":
     unittest.main()
 

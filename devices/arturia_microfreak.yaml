@@ -98,8 +98,11 @@ ports:
 power:
   source: "multiple"
   usb_bus_power: true
+  dc_voltage_v: 12
+  dc_current_ma: 1000
+  polarity: "center_positive"
   barrel_size_mm: "5.5 x 2.1"
-  notes: "Runs from its Arturia DC adapter or from USB bus power (5 V / 500 mA charger); the recessed switch selects OFF / USB power / DC power and 'when both are connected, DC is used'. Plugging DC in resets the unit. Voltage, current and polarity are NOT printed anywhere in the manual. No consumption figure, weight or dimensions are printed either."
+  notes: "Runs from its Arturia DC adapter or from USB bus power (5 V / 500 mA charger); the recessed switch selects OFF / USB power / DC power and 'when both are connected, DC is used'. Plugging DC in resets the unit. The manual prints no voltage, current or polarity - the 12 V DC / 1 A centre-positive figure is owner-confirmed (2026-11-29), together with the 5.5 x 2.1 mm barrel the manual does print. No consumption figure, weight or dimensions are printed anywhere."
 
 capabilities:
   polyphony: 4

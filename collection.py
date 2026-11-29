@@ -366,7 +366,14 @@ def set_unit_fields(text: str, unit_id: str, values: dict[str, Any]) -> str:
     if start is None:
         raise CollectionError(f"unit {unit_id!r} is not in inventory.yaml")
     end = start + 1
-    while end < len(lines) and not re.match(r"^\s*-\s+unit_id:", lines[end]):
+    while end < len(lines):
+        line = lines[end]
+        # The block ends at the next unit, or at the first line that returns to column 0
+        # (another top-level key, or a section comment). Without the second test a unit that
+        # happens to be last in the file swallows `cables:` and indents its fields under it,
+        # which leaves a file that no longer parses.
+        if re.match(r"^\s*-\s+unit_id:", line) or (line.strip() and not line[:1].isspace()):
+            break
         end += 1
 
     kept: list[str] = []
@@ -375,8 +382,10 @@ def set_unit_fields(text: str, unit_id: str, values: dict[str, Any]) -> str:
         if match and match.group(1) in values:
             continue
         kept.append(line)
+    # Blank lines at the end are the separator before whatever follows, not part of the block.
+    trailing: list[str] = []
     while kept and not kept[-1].strip():
-        kept.pop()
+        trailing.append(kept.pop())
 
     added: list[str] = []
     for field_name in UNIT_FIELDS:
@@ -385,7 +394,7 @@ def set_unit_fields(text: str, unit_id: str, values: dict[str, Any]) -> str:
         rendered = yaml.safe_dump({field_name: values[field_name]}, sort_keys=False, allow_unicode=True)
         added.extend("    " + line for line in rendered.rstrip("\n").splitlines())
 
-    lines[start:end] = kept + added
+    lines[start:end] = kept + added + trailing
     return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
 
 

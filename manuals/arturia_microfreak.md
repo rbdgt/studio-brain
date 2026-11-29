@@ -81,6 +81,10 @@ the **TRS MIDI polarity** (Type A or Type B) of the supplied adapter; the DC sup
 polarity; weight, dimensions and power consumption (the manual has no specification page). It does recommend
 *"shielded and less than 3 meters long cables for Audio, and ferrite equipped CV/Gate cables"*.
 
+Owner-confirmed on 2026-11-29, because the manual omits them: the five CV/clock jacks are **3.5 mm**, the
+supplied adapter is **Type B**, and the supply is **12 V DC / 1 A, centre positive** into the printed
+5.5 x 2.1 mm barrel. The unit owned here is the standard edition, not the Vocoder Edition.
+
 ## 3. Sync, Clock & MIDI Routing Rules
 
 **Where tempo can come from** (`Sync > Source`): `Int`, `USB`, `MIDI`, `Clock`, `Auto`. `Clock` is the analog
@@ -317,6 +321,9 @@ unaffected and this normalized file retypes the facts it uses rather than copyin
    section print `S-Trig, V-Trig 5V, V-Trig 12V`. The menu values (12 V) are used in this file; the prose "10V" is
    noted as a typo candidate, not as a range claim.
 
-**What this manual does not answer** (asked of the owner instead of guessed): CV / Gate / Pressure / Clock jack
-size; TRS MIDI polarity of the supplied adapter; the DC supply's voltage, current and polarity; whether the unit is
-the standard or the Vocoder Edition; physical weight and dimensions.
+**What this manual does not answer, and where the answer now lives.** CV / Gate / Pressure / Clock jack size,
+TRS MIDI polarity of the supplied adapter, the DC supply's voltage/current/polarity and which edition this
+particular machine is: the manual is silent, so the owner supplied them on 2026-11-29 - 3.5 mm jacks, **Type B**
+adapter, **12 V DC / 1 A centre positive** into a 5.5 x 2.1 mm barrel, standard (non-Vocoder) edition - and they
+are recorded in `devices/arturia_microfreak.yaml` and `inventory.yaml` (`microfreak_1`), not invented here.
+Still unanswered by either: weight, dimensions, power consumption and the installed firmware.

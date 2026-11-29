@@ -12,36 +12,42 @@ units:
     label: "Model:Cycles"
     price_paid_eur: 195
     price_paid_date: '2026-06-30'
+
   - unit_id: "samples_1"
     device_id: "elektron_model_samples"
     owned: true
     label: "Model:Samples"
     price_paid_eur: 150
     price_paid_date: '2026-06-18'
+
   - unit_id: "l6max_1"
     device_id: "zoom_l6max"
     owned: true
     label: "ZOOM L6max"
     price_paid_eur: 220
     price_paid_date: '2026-10-09'
+
   - unit_id: "nord_modular_rack_1"
     device_id: "clavia_nord_modular"
     owned: true
     label: "Nord Modular (rack)"
     price_paid_eur: 300
     price_paid_date: '2009'
+
   - unit_id: "drehbank_1"
     device_id: "doepfer_drehbank"
     owned: true
     label: "Drehbank"
     price_paid_eur: 300
     price_paid_date: '2025-09-04'
+
   - unit_id: "drehbank_2"
     device_id: "doepfer_drehbank"
     owned: true
     label: "Drehbank (2nd)"
     price_paid_eur: 294
     price_paid_date: '2025-09-29'
+
   - unit_id: "h4midi_1"
     device_id: "cme_h4midi_wc"
     owned: true
@@ -83,12 +89,14 @@ units:
     price_paid_eur: 100
     price_extra_eur: 160
     price_paid_date: '2024-03-01'
+
   - unit_id: "qcon_pro_x_1"
     device_id: "icon_qcon_pro_x"
     owned: true
     label: "QCon Pro X"
     price_paid_eur: 400
     price_paid_date: '2024-08-21'
+
   - unit_id: "qcon_pro_xs_1"
     device_id: "icon_qcon_pro_xs"
     owned: true
@@ -102,6 +110,7 @@ units:
     label: "Kurzweil PC361"
     price_paid_eur: 350
     price_paid_date: '2024'
+
   - unit_id: "pc3k8_1"
     device_id: "kurzweil_pc3k8"
     owned: true
@@ -109,6 +118,7 @@ units:
     price_paid_eur: 700
     price_extra_eur: 50
     price_paid_date: '2021-06-23'
+
   - unit_id: "sy77_1"
     device_id: "yamaha_sy77"
     owned: true
@@ -116,6 +126,7 @@ units:
     price_paid_eur: 125
     price_extra_eur: 30
     price_paid_date: '2024-09-04'
+
   - unit_id: "tg77_1"
     device_id: "yamaha_tg77"
     owned: true
@@ -123,6 +134,7 @@ units:
     price_extra_eur: 50
     price_paid_eur: 350
     price_paid_date: '2023-06-06'
+
   - unit_id: "jv1080_1"
     device_id: "roland_jv_1080"
     owned: true
@@ -130,6 +142,7 @@ units:
     notes: "All four SR-JV80 expansion slots empty (owner, 2026-11-28), so only the internal wave ROM is fitted. Rear panel owner-confirmed: 1/4-inch TS on MIX OUT / OUTPUT 1 / OUTPUT 2, 1/4-inch stereo TRS on PHONES, IEC C14 inlet with a detachable cord - the manual prints only \"Jack\" and \"AC Inlet\"."
     price_paid_eur: 150
     price_paid_date: '2025-09-19'
+
   - unit_id: "mpc_1"
     device_id: "akai_mpc_one_g2"
     owned: false
@@ -163,7 +176,10 @@ units:
     device_id: "arturia_microfreak"
     owned: true
     label: "Arturia MicroFreak"
-    notes: "Owner-confirmed 2026-11-29: the CV / Gate / Pressure / Clock jacks are 3.5 mm and the supplied grey 1/8\" TRS to 5-pin DIN adapter is TRS MIDI Type B - the manual prints neither. Edition (standard vs Vocoder) not yet recorded; firmware not yet read from the unit."
+    availability: "other_location"
+    notes: "Standard (non-Vocoder) edition, owner-confirmed 2026-11-29, together with the 3.5 mm CV / Gate / Pressure / Clock jacks and the grey 1/8\" TRS to 5-pin DIN adapter being TRS MIDI Type B - the manual prints none of those. Installed firmware is unknown (never read from the unit). It is stored in the attic, which is also why the program-change check is blocked; flip availability to present when it comes down."
+    price_paid_eur: 200
+    price_paid_date: '2021'
 
 
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;

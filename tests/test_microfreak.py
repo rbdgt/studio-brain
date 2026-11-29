@@ -113,5 +113,21 @@ class DocumentedDefaultTests(unittest.TestCase):
         )
 
 
+class SupplyTests(unittest.TestCase):
+    """The manual prints no supply figures; the owner measured them, so they must stay as given."""
+
+    def test_the_supply_is_the_owner_confirmed_value(self):
+        power = load_class().power
+        self.assertIsNotNone(power)
+        self.assertEqual(12, power.dc_voltage_v)
+        self.assertEqual(1000, power.dc_current_ma)
+        self.assertEqual("center_positive", power.polarity)
+        self.assertEqual("5.5 x 2.1", power.barrel_size_mm)
+        self.assertTrue(power.usb_bus_power, "a 5 V / 500 mA USB charger runs it")
+
+    def test_no_consumption_figure_is_invented(self):
+        self.assertIsNone(load_class().power.consumption_w)
+
+
 if __name__ == "__main__":
     unittest.main()
