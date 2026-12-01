@@ -24,6 +24,7 @@ from pathlib import Path
 import handoff
 from handoff import (
     PROTOCOL,
+    _emit,
     check,
     checkpoint_state,
     collect,
@@ -71,7 +72,8 @@ ISSUES = textwrap.dedent(
     5. **NOTE 2026-11-04 - a recorded fact.** closed
     6. **FIXED 2026-11-05 - patched.** closed
     7. **TODO something**
-    - a bullet that mentions 8. but is not an item
+    8. **MOVED 2026-11-06 - it lives with the unit now.** closed
+    - a bullet that mentions 9. but is not an item
     """
 )
 
@@ -79,7 +81,7 @@ ISSUES = textwrap.dedent(
 class ItemParsingTests(unittest.TestCase):
     def test_labels_decide_what_is_open(self):
         items = numbered_items(ISSUES)
-        self.assertEqual([number for number, _ in items], [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual([number for number, _ in items], [1, 2, 3, 4, 5, 6, 7, 8])
         self.assertEqual([number for number, headline in items if is_open_item(headline)], [2, 4, 7])
 
     def test_a_continuation_line_is_not_a_second_item(self):
@@ -217,6 +219,27 @@ class RenderTests(unittest.TestCase):
             self.assertIn("uncommitted", render_brief(self.book))
 
 
+class Cp1252Pipe:
+    """A redirected Windows stdout: the console codepage, and no `reconfigure()`.
+
+    `python handoff.py > brief.txt` gave the brief exactly this stream, so `write`
+    raises on a character cp1252 lacks instead of quietly dropping it.
+    """
+
+    encoding = "cp1252"
+
+    def __init__(self):
+        self.parts: list[str] = []
+
+    def write(self, text: str) -> int:
+        text.encode(self.encoding)  # UnicodeEncodeError for the arrow, like the real pipe
+        self.parts.append(text)
+        return len(text)
+
+    def flush(self) -> None:
+        pass
+
+
 class CliTests(unittest.TestCase):
     def test_main_writes_the_checkpoint_where_asked(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -252,6 +275,33 @@ class CliTests(unittest.TestCase):
             with contextlib.redirect_stdout(buffer):
                 self.assertEqual(main(["--no-tests", "--root", str(root)]), 0)
             self.assertIn("STALE", buffer.getvalue())
+
+    def test_the_brief_survives_a_cp1252_pipe(self):
+        """`python handoff.py > brief.txt` used to die on the arrow (item 70).
+
+        The arrow is written here rather than borrowed from the brief: the brief quotes
+        `PROJECT_STATE.md`, so a reworded item would otherwise turn this test vacuous.
+        """
+        pipe = Cp1252Pipe()
+        with contextlib.redirect_stdout(pipe):
+            self.assertEqual(main(["--no-tests", "--root", str(ROOT)]), 0)
+            _emit("Rig \u2192 Runbook")
+        text = "".join(pipe.parts)
+        self.assertIn("# Resume: Studio-Brain", text)
+        self.assertIn("Rig ? Runbook", text, "what cp1252 cannot encode is replaced, never dropped")
+        self.assertNotIn("\u2192", text, "an unencodable character is degraded, never written blindly")
+
+    def test_a_real_pipe_is_reconfigured_to_utf8(self):
+        """A redirected stream that CAN reconfigure keeps the arrow - as UTF-8 bytes."""
+        buffer = io.BytesIO()
+        pipe = io.TextIOWrapper(buffer, encoding="cp1252")
+        with contextlib.redirect_stdout(pipe):
+            self.assertEqual(main(["--no-tests", "--root", str(ROOT)]), 0)
+            _emit("Rig \u2192 Runbook")
+            pipe.flush()
+        written = buffer.getvalue().decode("utf-8")  # mojibake or a raise if still cp1252
+        self.assertIn("# Resume: Studio-Brain", written)
+        self.assertIn("Rig \u2192 Runbook", written)
 
 
 class ProtocolTests(unittest.TestCase):

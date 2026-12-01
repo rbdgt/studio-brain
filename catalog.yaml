@@ -120,3 +120,45 @@ devices:
     manual: "manuals/neutrik_nys_spp_l1.md"
     pdf: "nys-spp-l1.pdf"
     notes: "Three units owned. 24 channels x four 1/4-inch jacks, 1U, bottom row half-normalled; no power or MIDI."
+  roland_jv_1080:
+    sheet: "roland|jv-1080"
+    family: jv
+    raw: "Roland-JV-1080 OM"
+    pdf: "Roland-JV-1080 OM.pdf"
+    notes: "Owner's scan with an OCR text layer (186 pp). The manual prints no plug type for the audio jacks or the AC inlet, so those are owner-confirmed (2026-11-28); its implementation chart is OCR-damaged, see manuals/roland_jv_1080.md section 4/5."
+  arturia_microfreak:
+    sheet: "arturia|microfreak"
+    family: microfreak
+    raw: "MicroFreak_Manual_3_0_EN"
+    pdf: "MicroFreak_Manual_3_0_EN.pdf"
+    notes: "User Manual 3.0 (revision date 9 February 2021) with a real text layer - no OCR needed. Covers the standard and Vocoder editions; prints no MIDI implementation chart and no specification page, so jack sizes and the DC supply rating are owner-confirmed (2026-11-29)."
+  clavia_nord_drum_3p:
+    sheet: "clavia|nord drum 3p"
+    family: nord_drum
+    raw: "Nord Drum 3P English User Manual v1.x Edition C"
+    pdf: "Nord Drum 3P English User Manual v1.x Edition C.pdf"
+    notes: "User Manual, OS 1.x Edition C, with a real text layer - no OCR needed. Prints every connector type and the 12 V DC / 500 mA supply, but has no specification page (no weight, dimensions or consumption) and documents no MIDI clock or THRU."
+  korg_ms2000:
+    sheet: "korg|ms2000"
+    family: ms2000
+    raw: "MS2000_R_OM_E"
+    pdf: "MS2000_R_OM_E.pdf"
+    notes: "MS2000/MS2000R Owner's Manual with a real text layer - no OCR needed, despite the _R in the filename. Carries a full specification page, but prints no plug types and no supply polarity (both owner-confirmed 2026-11-29) and its MIDI implementation chart page is an image that extracts no text."
+  iconnectivity_mioxl:
+    sheet: "iconnectivity|mioxl"
+    family: mioxl
+    raw: "mio+X-Series+User+Guide+v20200408"
+    pdf: "mio+X-Series+User+Guide+v20200408.pdf"
+    notes: "mio X-Series User Guide (covers mioXM and mioXL) with a real text layer. Documents the mioXL's 8 DIN in / 12 DIN out, 10 USB host ports, USB-DAW and RTP-MIDI, and its 32 presets - but the front/rear DIN numbering is inconsistent in its own prose, so the class records totals only."
+  novation_nova:
+    sheet: "novation|nova"
+    family: nova
+    raw: "novaownersmanualversion4_1"
+    pdf: "novaownersmanualversion4_1.pdf"
+    notes: "Owner's Manual v4.1 (for OS 4.1) with a real text layer - no OCR needed. Prints no specification page: no polyphony, dimensions, weight or consumption figure, and only the supply's model number, so the all-TS jack types and the triple-rail KA60A (5-pin DIN, +5 V / +12 V / -12 V) are owner-confirmed (2026-11-29)."
+  roland_tr_626:
+    sheet: "roland|tr-626"
+    family: tr_626
+    raw: "rolandtr-626ownersmanual"
+    pdf: "rolandtr-626ownersmanual.pdf"
+    notes: "Image-only scan of a 1987 photocopy - probed on pages 1-2, no text layer, so it was ingested with GPU OCR (the tail needed --scale 2.0) and the transcript is noisy. The PDF contains the manual twice: the second copy carries the specification page, the exclusive-message format and the MIDI implementation chart. That page supplies the 8 voice groups / 30 voices, 400 x 194 x 55 mm, 48+48 patterns, 16 steps and the 9 V adaptor socket; it prints no CC/NRPN table and the weight, tempo range and consumption are illegible. Jack types (L/R mix pair, 1/4-inch headphones, multi-outs, trigger, tape-sync, footswitch) and 50 mA centre-negative are owner-confirmed (2026-11-29)."

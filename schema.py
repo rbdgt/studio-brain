@@ -834,7 +834,6 @@ class SetupConfiguration(FlexModel):
         default=None,
         description="Free-text header line for the build sheet (what the rig is for); derived data is never duplicated here.",
     )
-    require_owned: bool = Field(default=False, description="True = every participant must be owned")
     mode: Optional[Literal["dawless", "hybrid", "daw_centric"]] = Field(
         default=None, description="null when the rig's relationship to a computer is not stated"
     )

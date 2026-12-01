@@ -19,7 +19,7 @@ Run this before and after generating anything:
 
 ```powershell
 python validation.py --all --strict              # every rig; warnings fail, channel sharing stays info
-python -m unittest discover -s tests -v          # 323 tests
+python -m unittest discover -s tests -v          # the full suite
 ```
 
 ## 1. Quick reference
@@ -163,7 +163,7 @@ Copy-Item setups/_example.yaml setups/my_rig.yaml
 ```
 
 Then edit `setup_id`, `participants` (only the settings this rig changes), `connections`
-(`from`/`to` are `<unit_id>.<port_id>`, plus `cable` and optional `gain_staging`), `timebase`, `require_owned`,
+(`from`/`to` are `<unit_id>.<port_id>`, plus `cable` and optional `gain_staging`), `timebase`,
 `mode`. A controller's deployed assignments are rig data too: `participants[].controls` takes `bank`, `knob`,
 `channel`, `cc` and optional `range` (with `label`), one entry per assigned knob. Keep the vendor's own config text
 in `docs/` (the Drehbank's is `docs/FSH_LiveSetup.txt`) and let a test compare the two, so the setup cannot drift
@@ -327,12 +327,14 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   on severity outside `severity.js`, or hard-codes a colour - so a finding can only appear because the view model already
   put it there. It also fails if the canvas calls an endpoint the viewer does not serve, or writes anything but layout,
   connections, participants and settings.
-- **The panel is the left column, in four tabs**: **Rig** (summary, clock, acquisitions, cable pick list), **Device** (the
-  selected machine, its findings and the editable settings form), **Cable** (the selected cable, its findings,
-  type/length editor and colour) and **Findings** (the rig's findings and the readable channel plan). The counts sit in
-  the header, always visible, and open the Findings tab; a click on the bare canvas clears selection, verdict and
-  context menu. The pre-tab panel held the same content as one long scroll, which hid exactly the things a rig needs at
-  a glance.
+- **The panel is the left column, in four tabs**: **Rig** (summary, clock, a **To buy** line, machines to acquire, the
+  cable pick list with its own total), **Device** (the selected machine, its findings and the editable settings form),
+  **Cable** (the selected cable, its findings, type/length editor and colour) and **Findings** (the rig's findings and
+  the readable channel plan). The counts sit in the header, always visible, and open the Findings tab; a click on the
+  bare canvas clears selection, verdict and context menu. The pre-tab panel held the same content as one long scroll,
+  which hid exactly the things a rig needs at a glance. **To buy counts machines and sums cable euros only** - a
+  machine's price is an estimate or a range and is never totalled - and while `inventory.yaml` has no cable rows the
+  cable line reads `nothing on the cable shelf yet, so every run is a buy` (item 48f).
 - **The window's commands live in a menu bar**, not as buttons in the panel: **Rig** (Add device, Runbook, Download
   `.md`), **Edit** (Undo, Redo, Remove selected, Clear selection), **View** (the four tabs, Fit the rig) and **Help**
   (keyboard shortcuts). Every entry calls an operation the app already performs; moving a command here removed the
@@ -340,15 +342,18 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Shift+A`, `1-4`, `F`, `Delete`, `Esc`, `?` - documented in the Help dialog and
   ignored while a form field has focus.
 - **Positions and colours are saved beside the rig.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every
-  node's position; choosing a swatch sends one `device_colors`/`cable_colors` token. `viewer.write_layout()` reads the
+  node's position; choosing a swatch sends one `device_colors`/`cable_colors` token; and adding a machine places it at
+  the centre of the visible canvas and saves that one position at once. `viewer.write_layout()` reads the
   stored layout, merges the change under a lock, builds `schema.SetupLayout` and writes `setups/<setup_id>.layout.yaml`
   through `setupfile.atomic_write`, so the hand-curated rig file is never opened and a colour click cannot erase a
-  position. `graph.py` overlays a stored position on the derived layout, carries the tokens as `node.tone`/`edge.tone`,
-  and ignores an unknown id, an unreadable file or another rig's file; `validation.py`, `runbook.py` and the MCP tools
-  never read it (`tests/test_canvas_layout.py` asserts the report and the sheet are byte-identical with a layout
-  present). A colour is a **token** from `schema.TONE_TOKENS`, never a hex in the app: `web/src/theme.css` maps it, and a
-  finding's severity still wins on an error cable. A layout file is **not a rig**: `validation.is_setup_file()` is the
-  one place that decides, and the CLI, the handoff and the catalogue use it.
+  position. A stored entry for a machine or cable the rig no longer has is dropped on that save - presentation follows
+  the rig, so an add-then-undo cannot leave a position behind forever. `graph.py` overlays a stored position on the
+  derived layout, carries the tokens as `node.tone`/`edge.tone`, and ignores an unknown id, an unreadable file or
+  another rig's file; `validation.py`, `runbook.py` and the MCP tools never read it (`tests/test_canvas_layout.py`
+  asserts the report and the sheet are byte-identical with a layout present). A colour is a **token** from
+  `schema.TONE_TOKENS`, never a hex in the app: `web/src/theme.css` maps it, and a finding's severity still wins on an
+  error cable. A layout file is **not a rig**: `validation.is_setup_file()` is the one place that decides, and the CLI,
+  the handoff and the catalogue use it.
 - **A legal drop saves itself.** The dragged socket is judged by `/api/link-ok`; a legal pair is written through
   `POST /api/setups/<id>/connections` with the cable **type inferred from the catalogue** (`cablebox.infer` reads each
   class's own connectors, signal and MIDI wiring, and only considers one-to-one classes - an insert Y-cable matches a

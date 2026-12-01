@@ -10,8 +10,10 @@ from pathlib import Path
 import yaml
 
 from collection import (
+    DEFAULT_CSV,
     CollectionError,
     SheetRow,
+    _context,
     apply_proposal,
     build_proposal,
     load_mapping,
@@ -246,6 +248,106 @@ class ApplyTests(unittest.TestCase):
     def test_an_unknown_unit_is_refused(self):
         with self.assertRaises(CollectionError):
             set_unit_fields((self.root / "inventory.yaml").read_text(encoding="utf-8"), "nope", {"price_paid_eur": 1})
+
+
+class LastUnitAndSeparatorTests(unittest.TestCase):
+    """The real inventory ends `units:` with blank lines, a comment block and `cables: []`.
+
+    The first version walked from a unit to the next `- unit_id:` or to end-of-file, so a unit
+    that happened to be LAST swallowed the `cables:` section and indented its own fields under
+    it - the file stopped parsing. It also consumed the blank line that separates two units.
+    """
+
+    INVENTORY = (
+        'schema_version: "1.0"\n'
+        'active_setup: "current"\n'
+        "units:\n"
+        '  - unit_id: "first_1"\n'
+        '    device_id: "first"\n'
+        "    owned: true\n"
+        "\n"
+        '  - unit_id: "last_1"\n'
+        '    device_id: "last"\n'
+        "    owned: true\n"
+        '    label: "Last"\n'
+        "\n"
+        "\n"
+        "# Cables the studio owns.\n"
+        "cables: []\n"
+    )
+
+    def test_a_field_added_to_the_last_unit_keeps_the_file_loadable(self):
+        text = set_unit_fields(self.INVENTORY, "last_1", {"price_paid_eur": 200, "price_paid_date": "2021"})
+        document = yaml.safe_load(text)  # raised a ParserError before the fix
+        self.assertEqual(200, document["units"][1]["price_paid_eur"])
+        self.assertEqual("2021", document["units"][1]["price_paid_date"])
+        self.assertEqual([], document["cables"])
+        self.assertIn("# Cables the studio owns.", text)
+
+    def test_the_blank_line_between_two_units_survives(self):
+        text = set_unit_fields(self.INVENTORY, "first_1", {"price_paid_eur": 5})
+        self.assertIn('    price_paid_eur: 5\n\n  - unit_id: "last_1"', text)
+
+    def test_the_blank_lines_before_the_cables_section_survive(self):
+        text = set_unit_fields(self.INVENTORY, "last_1", {"price_paid_eur": 200})
+        self.assertIn('    price_paid_eur: 200\n\n\n# Cables the studio owns.', text)
+
+
+class FieldOrderTests(unittest.TestCase):
+    """Item 87: a price correction must be a one-line diff, not a reshuffle of the unit block."""
+
+    INVENTORY = (
+        'schema_version: "1.0"\n'
+        "units:\n"
+        '  - unit_id: "u1"\n'
+        '    device_id: "d"\n'
+        "    owned: true\n"
+        "    price_paid_eur: 300\n"
+        "    price_paid_date: '2020'\n"
+        '    notes: "keep me"\n'
+        "\n"
+        "cables: []\n"
+    )
+
+    def test_a_changed_price_stays_where_it_was(self):
+        text = set_unit_fields(self.INVENTORY, "u1", {"price_paid_eur": 350})
+        self.assertIn(
+            "    price_paid_eur: 350\n    price_paid_date: '2020'\n    notes: \"keep me\"\n",
+            text,
+            "the corrected price must stay above the date and the notes it belongs with",
+        )
+
+    def test_reapplying_the_same_values_changes_nothing(self):
+        once = set_unit_fields(self.INVENTORY, "u1", {"price_paid_eur": 300, "price_paid_date": "2020"})
+        self.assertEqual(self.INVENTORY, once, "an unchanged value must not rewrite the block")
+
+
+class InventoryMatchesSheetTests(unittest.TestCase):
+    """The committed inventory must already agree with the owner's sheet.
+
+    A paid price written onto the wrong unit appears as TWO proposal changes (one unit losing a value,
+    another gaining one), so this is the guard for the class of mistake that briefly put the MS2000's
+    price on the MioXL. It also catches ordinary drift after the sheet is edited.
+
+    A clone without the gitignored sheet still passes: the check simply cannot run there.
+    """
+
+    def setUp(self):
+        if not DEFAULT_CSV.exists():
+            self.skipTest("the owner's collection sheet is not in this clone (it is gitignored)")
+
+    def test_the_committed_inventory_has_no_pending_price_changes(self):
+        # `_context` is the same inventory+devices loader the CLI uses, so the test judges the real files.
+        inventory, devices = _context(ROOT)
+        plan = plan_collection(read_sheet(DEFAULT_CSV), inventory, devices, load_mapping())
+        proposal = build_proposal(plan, inventory, today=date.today(), source=DEFAULT_CSV.name)
+        self.assertEqual([], proposal["errors"], "the mapping has errors")
+        self.assertEqual([], proposal["ambiguous"], "a row is ambiguous - it cannot be imported")
+        self.assertEqual(
+            {},
+            proposal["changes"],
+            "inventory.yaml disagrees with the collection sheet - run `collection.py import` and review",
+        )
 
 
 if __name__ == "__main__":

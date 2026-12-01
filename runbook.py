@@ -77,8 +77,7 @@ SYMPTOMS = {
     "CLOCK_SOURCE_UNDECLARED": ("Nothing is in charge of the clock", "declare a master, or set one unit to transmit"),
     "SETTING_NOT_APPLICABLE": ("A setting does not exist on that lane", "use a lane the setting applies to"),
     "SETTING_RELATION_INVALID": ("A paired range is inverted", "the low value must stay below the high one"),
-    "NOT_OWNED": ("A participant is not owned", "acquire it or drop require_owned"),
-    "UNIT_UNOWNED": ("A participant is not owned yet", "the rig is provisional - acquire it"),
+    "UNIT_UNOWNED": ("A machine is not in the room yet", "the rig is theoretical - acquire it or swap the machine"),
     "UNIT_PROPOSED": ("A participant is missing from the inventory", "add the unit to inventory.yaml"),
     "ROUTING_UNPROGRAMMED": ("A router is cabled but unprogrammed", "nothing passes until a preset is written"),
 }

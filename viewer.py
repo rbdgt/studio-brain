@@ -102,7 +102,6 @@ def setup_catalogue(root: Path = ROOT) -> dict[str, Any]:
                 "setup_id": document.get("setup_id") or path.stem,
                 "name": document.get("name") or path.stem,
                 "mode": document.get("mode"),
-                "require_owned": bool(document.get("require_owned", False)),
             }
         )
     active = inventory.active_setup if inventory is not None else None
@@ -216,7 +215,10 @@ def write_layout(ref: str, payload: Any, root: Path = ROOT) -> dict[str, Any]:
 
     The stored file is read, merged and written as one step, so a colour click can never erase the
     positions another request just saved, and the rig file is never opened. An id the rig does not
-    have is refused (the client only sends what it drew); an unknown tone is refused by the schema.
+    have is refused (the client only sends what it drew); an entry the rig *has lost* - a machine
+    added and then undone, a cable removed - is dropped from the file on the next save, because
+    presentation follows the rig and nothing else ever prunes it. An unknown tone is refused by the
+    schema.
     """
     setup, problem = load_setup(ref, root)
     if problem is not None or setup is None:
@@ -249,13 +251,22 @@ def write_layout(ref: str, payload: Any, root: Path = ROOT) -> dict[str, Any]:
 
     with LAYOUT_LOCK:
         existing = graph.load_layout(setup.setup_id, root)
-        merged_positions = (
-            {unit_id: spot.model_dump() for unit_id, spot in existing.positions.items()}
-            if existing is not None
-            else {}
-        )
-        merged_devices = dict(existing.device_colors) if existing is not None else {}
-        merged_cables = dict(existing.cable_colors) if existing is not None else {}
+        # Presentation follows the rig: what the rig no longer has keeps no position and no tone.
+        merged_positions = {
+            unit_id: spot.model_dump()
+            for unit_id, spot in (existing.positions.items() if existing is not None else ())
+            if unit_id in known_units
+        }
+        merged_devices = {
+            unit_id: tone
+            for unit_id, tone in (existing.device_colors.items() if existing is not None else ())
+            if unit_id in known_units
+        }
+        merged_cables = {
+            cable_id: tone
+            for cable_id, tone in (existing.cable_colors.items() if existing is not None else ())
+            if cable_id in known_cables
+        }
 
         if positions is not None:
             merged_positions.update(positions)
@@ -532,10 +543,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         except ViewerError as problem:
             return failure(problem, problem.status)
         except setupfile.SetupFileError as problem:
-            hint = problem.hint
-            if hint is None and any(finding.code == "NOT_OWNED" for finding in problem.findings):
-                hint = {"as_planning": True}
-            return failure(ViewerError(str(problem), 400, hint), 400)
+            return failure(ViewerError(str(problem), 400, problem.hint), 400)
         return JSONResponse(payload)
 
     async def create_connection(request) -> JSONResponse:
@@ -567,9 +575,9 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             if not isinstance(unit_id, str) or not unit_id:
                 raise ViewerError("unit_id is required", 400)
             after = setupfile.add_participant(
-                before, unit_id, role=body.get("role"), as_planning=bool(body.get("as_planning")), root=root
+                before, unit_id, role=body.get("role"), root=root
             )
-            return after, {"created": unit_id, "require_owned": after.require_owned}
+            return after, {"created": unit_id}
 
         return await rig_edit(request, operation)
 

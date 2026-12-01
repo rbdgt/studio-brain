@@ -134,7 +134,6 @@ class SampleRoot:
             "name": "Sample desk",
             "summary": "Four units, one clock master, audio into a mixer.",
             "mode": "hybrid",
-            "require_owned": True,
             "timebase": {"master": "nord_modular_rack_1", "bpm": 118},
             "costs": {"currency": "EUR", "cables": {"TRS 1/4": 8}},
             "participants": _participants(["nord_modular_rack_1", "cycles_1", "samples_1", "l6max_1"]),
@@ -143,8 +142,7 @@ class SampleRoot:
         planning = {
             "schema_version": "1.0",
             "setup_id": "planning",
-            "name": "Planning rig",
-            "require_owned": False,
+            "name": "Theoretical rig",
             "participants": [{"unit_id": "spare_l6max_1"}],
         }
         self._write(self.root / "inventory.yaml", inventory)

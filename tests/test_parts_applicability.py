@@ -196,7 +196,6 @@ class ValidatorTests(unittest.TestCase):
             "schema_version": "1.0",
             "setup_id": "case",
             "name": "applicability case",
-            "require_owned": True,
             "participants": [{"unit_id": unit_id, "settings": settings}],
         }
         (self.root / "setups" / "case.yaml").write_text(

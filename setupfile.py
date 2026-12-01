@@ -66,7 +66,7 @@ class SetupFileError(Exception):
     """The rig cannot be written: it would add an error, or it changed under us.
 
     `findings` carries the errors a refused write would have introduced, and `hint` is a
-    permission the caller may act on (`{"cascade": true}`, `{"as_planning": true}`) - so a UI
+    permission the caller may act on (`{"cascade": true}`, `{"reload": true}`) - so a UI
     can offer the retry without ever learning a finding code.
     """
 
@@ -497,10 +497,13 @@ def add_participant(
     unit_id: str,
     *,
     role: Optional[str] = None,
-    as_planning: bool = False,
     root: Path = ROOT,
 ) -> SetupConfiguration:
-    """Add a machine from the inventory. `as_planning` is the visible way to accept an unowned one."""
+    """Add a machine from the inventory.
+
+    An unowned machine is added like any other: the rig simply becomes theoretical until the
+    unit is in the room, which the validator reports as info and the sheet states plainly.
+    """
     units = load_layers(root).units
     if unit_id not in units:
         raise SetupFileError(f"{unit_id!r} is not a unit in inventory.yaml - add the unit, not just the class")
@@ -508,8 +511,6 @@ def add_participant(
         raise SetupFileError(f"{unit_id} is already part of {setup.setup_id}")
     participant = SetupParticipant.model_validate({"unit_id": unit_id, "role": role})
     update: dict[str, Any] = {"participants": [*setup.participants, participant]}
-    if as_planning:
-        update["require_owned"] = False
     return setup.model_copy(update=update)
 
 

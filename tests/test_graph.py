@@ -111,6 +111,30 @@ class GraphTests(unittest.TestCase):
         self.assertTrue(edge["cable_known"])
         self.assertTrue(edge["cable_priced"])
 
+    def test_cable_totals_are_summed_once_for_the_panel(self):
+        rows = self.model["panels"]["cables"]
+        totals = self.model["panels"]["cable_totals"]
+        self.assertEqual(totals["lines"], len(rows))
+        self.assertEqual(totals["packs"], sum(row["packs"] for row in rows))
+        self.assertEqual(totals["buy"], sum(row["buy"] for row in rows))
+        self.assertEqual(totals["eur"], round(sum(row["cost_eur"] for row in rows), 2))
+        self.assertEqual(totals["unpriced"], 0, "the catalogue prices every line of this rig")
+
+    def test_a_rig_with_no_cable_shelf_buys_every_run(self):
+        """inventory.yaml carries no cables yet, so every run is a purchase, never a pull."""
+        totals = self.model["panels"]["cable_totals"]
+        self.assertEqual(totals["pull"], 0)
+        self.assertEqual(totals["buy"], totals["need"])
+
+    def test_acquisitions_stay_machine_rows(self):
+        """A cable is a BOM line, not an acquisition: the list may never grow a cable row."""
+        for rig in ("current_studio", "fsh_live", "fsh_live_2"):
+            with self.subTest(rig=rig):
+                rows = graph.build_graph(rig, root=ROOT)["panels"]["acquisitions"]
+                for row in rows:
+                    self.assertIn("unit_id", row)
+                    self.assertNotIn("class_id", row)
+
     def test_layout_is_deterministic_and_sources_sit_left_of_sinks(self):
         again = graph.build_graph("fsh_live", root=ROOT)
         self.assertEqual(

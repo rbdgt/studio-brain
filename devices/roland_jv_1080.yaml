@@ -1,0 +1,427 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+# Class file: what a JV-1080 *can* do. Option sets and documented factory defaults only -
+# the mode a unit is in and the channel each Part answers belong to setups/<setup_id>.yaml.
+# Source: manuals/roland_jv_1080.md (owner's scan, OCR text layer; see its section 4/5 caveats).
+
+identity:
+  manufacturer: "Roland"
+  model: "JV-1080"
+  category: ["synthesizer", "digital", "polyphonic"]
+  manual_ref: "manuals/roland_jv_1080.md"
+
+ports:
+  # Three independent stereo pairs, described by the manual as MIX OUT / OUTPUT 1 / OUTPUT 2.
+  # The manual prints only "Jack": 1/4" TS unbalanced + 1/4" stereo TRS on PHONES is
+  # owner-confirmed (2026-11-28). No output level figure (dBu/dBV) is printed anywhere.
+  - id: "mix_out_l"
+    label: "MIX OUT L"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "mix_out_r"
+    notes: "Stereo output to an amp or mixer; for monaural use connect only L. Level follows the front-panel [VOLUME] knob. Chorus and Reverb returns are always summed here."
+
+  - id: "mix_out_r"
+    label: "MIX OUT R"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "mix_out_l"
+    notes: "Right half of the MIX OUT pair; follows [VOLUME]."
+
+  - id: "output_1_l"
+    label: "OUTPUT 1 L"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "output_1_r"
+    notes: "Carries what a Tone/Part has assigned to OUTPUT 1 - dry (without effects) or effect sound only. Level cannot be adjusted by [VOLUME]."
+
+  - id: "output_1_r"
+    label: "OUTPUT 1 R"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "output_1_l"
+    notes: "Right half of OUTPUT 1; fixed level."
+
+  - id: "output_2_l"
+    label: "OUTPUT 2 L"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "output_2_r"
+    notes: "Second assignable stereo pair, same rules as OUTPUT 1. Level cannot be adjusted by [VOLUME]."
+
+  - id: "output_2_r"
+    label: "OUTPUT 2 R"
+    dir: "out"
+    signal: "audio"
+    connector: "ts_1_4"
+    pair_with: "output_2_l"
+    notes: "Right half of OUTPUT 2; fixed level."
+
+  - id: "phones"
+    label: "PHONES"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_1_4"
+    notes: "Stereo headphone jack fed by [VOLUME]. The manual asks for headphones of 8-15 ohms; no output power figure is printed."
+
+  - id: "midi_in"
+    label: "MIDI IN"
+    dir: "in"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Notes, CC, program change, bank select, aftertouch, bender, SysEx and MIDI clock. What is acted on depends on the play mode (one channel in Patch mode, per-Part channels in Performance/GM) and on the Receive MIDI switches."
+
+  - id: "midi_out"
+    label: "MIDI OUT"
+    dir: "out"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "SysEx only: parameter changes when Tx.Exc is ON, plus bulk dumps. The implementation chart marks notes, CC and program change as not transmitted, and the tempo clock is explicitly never output here."
+
+  - id: "midi_thru"
+    label: "MIDI THRU"
+    dir: "passive_thru"
+    signal: "midi"
+    connector: "din_5"
+    level: "midi_current_loop"
+    notes: "Hardware thru - forwards what arrives at MIDI IN. There is no soft-thru switch and no local-control menu."
+
+  - id: "ac_in"
+    label: "AC INLET"
+    dir: "in"
+    signal: "power"
+    connector: "iec_c14"
+    notes: "IEC C14 inlet with a detachable mains cord (owner-confirmed 2026-11-28; the manual prints only \"AC Inlet\" and lists an AC Cord accessory)."
+
+power:
+  source: "internal_psu"
+  mains_voltage: "AC 120 V / 220 V / 240 V"
+  consumption_w: "16 W (AC 120 V), 17 W (AC 220 V / 240 V)"
+  notes: "Internal supply behind an IEC C14 inlet with a detachable cord; no external adapter is involved. The specification page prints the three mains voltages but never how they are selected, so the region is not inferred from the inlet. EIA-2U rack mount, 482 x 281 x 88 mm, 5.0 kg."
+
+capabilities:
+  polyphony: 64
+  multitimbral_parts: 16
+  architecture_summary: >
+    64-voice PCM synthesizer module and 16-part multitimbral sound source. A Patch is built from up
+    to four Tones (PCM voice, TVF, TVA, envelopes), combined in pairs by a Structure type. Modes:
+    Patch (one Patch on one receive channel), Performance (16 Parts; Part 10 carries the Rhythm
+    Set), Rhythm Set (an editor onto Part 10), GM (16 GM Parts), plus System for globals and
+    Utility for data. One EFX unit (40 types) with Chorus and Reverb runs either per Patch or per
+    Performance. Three stereo output pairs - MIX OUT, OUTPUT 1, OUTPUT 2 - are fed by a per-Tone
+    and per-Part Output Assign. Four SR-JV80 expansion slots, one PCM card slot and one DATA card
+    slot.
+  tags: ["multitimbral_rack_synth", "16_part_module", "gm_compatible", "multi_output", "rompler"]
+
+control_surface:
+  paradigm: "encoder_and_screen"
+  display: "small_monochrome_lcd"
+  tactile_inputs:
+    keys_or_pads: "none"
+    aftertouch: false
+    performance_controls: []
+  dedicated_hands_on:
+    - "VALUE knob plus INC/DEC buttons edit the current parameter; CURSOR buttons walk the 40 x 2 character display"
+    - "TONE SWITCH [1]-[4] toggle the four Tones, TONE SELECT [1]-[4] choose which one is edited"
+    - "[VOLUME] knob sets MIX OUT and PHONES only"
+  shift_or_menu_buried:
+    - "Per-Part MIDI channel, Control Channel, Clock Source, Stack and the Receive MIDI switches (SYSTEM mode)"
+    - "Unit Number, Rx.Exc, Tx.Exc and Rx.GM (SYSTEM > SYS-EXC MIDI)"
+    - "Output Assign, chorus/reverb send levels and the EFX type are per Tone/Part, several pages deep"
+  ergonomic_notes:
+    - "No keyboard and only one knob: everything is button-plus-LCD, so a MIDI controller is the practical way to perform its parameters."
+    - "PART SWITCH [1/9]-[8/16] doubles as a live part on/off, and it rewrites each Part's MIDI Receive Switch while doing so."
+
+midi_and_sync:
+  midi_channels: "1-16 per Part in Performance/GM mode; a single receive channel in Patch mode"
+  clock_rx: true
+  clock_tx: false
+  midi_thru_mode: "hardware_thru_jack"
+  program_change_rx: true
+  key_parameters:
+    - { name: "Modulation", cc: 1, range: [0, 127] }
+    - { name: "Breath", cc: 2, range: [0, 127] }
+    - { name: "Foot", cc: 4, range: [0, 127] }
+    - { name: "Portamento time", cc: 5, range: [0, 127] }
+    - { name: "Volume", cc: 7, range: [0, 127] }
+    - { name: "Balance", cc: 8, range: [0, 127] }
+    - { name: "Panpot", cc: 10, range: [0, 127] }
+    - { name: "Expression", cc: 11, range: [0, 127] }
+    - { name: "Hold 1", cc: 64, range: [0, 127] }
+    - { name: "Sostenuto", cc: 66, range: [0, 127] }
+    - { name: "Soft pedal", cc: 67, range: [0, 127] }
+    - { name: "Hold 2", cc: 69, range: [0, 127] }
+    - { name: "Portamento control", cc: 84, range: [0, 127] }
+    - { name: "Reverb send", cc: 91, range: [0, 127] }
+    - { name: "Chorus send", cc: 93, range: [0, 127] }
+
+# Performance mode addresses 16 Parts, each with its own receive channel. Patch mode collapses to
+# one channel - that collapse is a mode, not a different channel model (see `play_mode` below).
+channel_model: "per_part"
+
+parts:
+  - { id: "p1",  label: "Part 1",  kind: "midi_part" }
+  - { id: "p2",  label: "Part 2",  kind: "midi_part" }
+  - { id: "p3",  label: "Part 3",  kind: "midi_part" }
+  - { id: "p4",  label: "Part 4",  kind: "midi_part" }
+  - { id: "p5",  label: "Part 5",  kind: "midi_part" }
+  - { id: "p6",  label: "Part 6",  kind: "midi_part" }
+  - { id: "p7",  label: "Part 7",  kind: "midi_part" }
+  - { id: "p8",  label: "Part 8",  kind: "midi_part" }
+  - { id: "p9",  label: "Part 9",  kind: "midi_part" }
+  - { id: "p10", label: "Part 10", kind: "midi_part", notes: "Carries the Rhythm Set: the Rhythm Set modes edit and play Part 10 of the Performance." }
+  - { id: "p11", label: "Part 11", kind: "midi_part" }
+  - { id: "p12", label: "Part 12", kind: "midi_part" }
+  - { id: "p13", label: "Part 13", kind: "midi_part" }
+  - { id: "p14", label: "Part 14", kind: "midi_part" }
+  - { id: "p15", label: "Part 15", kind: "midi_part" }
+  - { id: "p16", label: "Part 16", kind: "midi_part" }
+
+part_settings:
+  - id: "in_channel"
+    label: "Channel"
+    kind: "channel"
+    affects: ["midi_in"]
+    direction: "in"
+    source: "manual"
+    notes: "MIDI Channel of the Part, 1 to 16 - the channel it answers in Performance mode. The manual prints no factory default. If this equals the system Control Channel, the Control Channel wins and a program change switches Performances."
+
+  - id: "rx_switch"
+    label: "Rx"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "MIDI Receive Switch per Part. PART SWITCH [1/9]-[8/16] in Performance Play rewrites it when a Part is switched on or off."
+
+  - id: "program_change_rx"
+    label: "Program Change"
+    kind: "bool"
+    affects: ["program_change"]
+    source: "manual"
+    notes: "Per-Part Receive Program Change. Ignored when the system Receive MIDI 'P.C' switch is OFF."
+
+  - id: "output_assign"
+    label: "Output Assign"
+    kind: "enum"
+    options: ["PATCH", "MIX", "EFX", "OUTPUT1", "OUTPUT2"]
+    affects: ["output_routing"]
+    source: "manual"
+    notes: "Which of the three stereo pairs carries the Part. PATCH inherits the Tone-level Output Assign of the Patches in that Part; any other value DISABLES the Tone output settings and the Part's own level and send values are added instead. EFX runs the Part through the multi-effector and then follows EFX OUT."
+
+configurable_settings:
+  - id: "play_mode"
+    label: "MODE"
+    menu_path: "front panel: [PATCH] / [PERFORM] / [RHYTHM]; [SHIFT]+[PERFORM] = GM"
+    kind: "enum"
+    options: ["PATCH", "PERFORMANCE", "RHYTHM", "GM"]
+    affects: ["midi_in", "channel_model", "output_routing"]
+    source: "manual"
+    notes: "Decides how many channels the unit answers and which effect settings apply: PATCH = one Patch on one receive channel, PERFORMANCE = 16 Parts with per-Part channels, RHYTHM = the Rhythm Set on Part 10, GM = 16 GM Parts. No factory default is stated for the mode itself; Powerup Mode DEFAULT returns the unit to Patch USER:001 at power-on, so a rig that needs Performance mode must say so."
+
+  - id: "powerup_mode"
+    label: "PowerUp"
+    menu_path: "SYSTEM > SETUP > Powerup Mode"
+    kind: "enum"
+    options: ["DEFAULT", "LAST"]
+    source: "manual"
+    notes: "DEFAULT shows the Patch USER:001 Play screen at power-on; LAST returns to the Patch, Performance or GM Play screen that was selected before power-off. Factory default not stated."
+
+  - id: "patch_remain"
+    label: "Patch Remain"
+    menu_path: "SYSTEM > SETUP > Patch Remain Switch"
+    kind: "bool"
+    source: "manual"
+    notes: "Keeps the sound of the previously played Patch or Rhythm Set going when another is selected. Factory default not stated; with 64 voices, a long overlap steals notes from whatever is playing."
+
+  - id: "rhythm_edit_source"
+    label: "Rhythm Edit Source"
+    menu_path: "SYSTEM > RHYTHM EDIT KEY > Source"
+    kind: "enum"
+    options: ["PANEL", "PANEL&MIDI"]
+    source: "manual"
+    notes: "PANEL selects Rhythm Tones with the front-panel TONE SELECT buttons only; PANEL&MIDI also lets a MIDI keyboard select them. Factory default not stated."
+
+  - id: "control_channel"
+    label: "Control Channel"
+    menu_path: "SYSTEM > MIDI > PERFORM MIDI > Control Channel"
+    kind: "channel"
+    off_allowed: true
+    affects: ["midi_in", "program_change"]
+    source: "manual"
+    notes: "The channel that switches Performances. It is NOT a Part channel: if it matches a Part's channel, the Control Channel takes priority and an incoming program change switches the Performance as well. OFF receives nothing. Factory default not stated."
+
+  - id: "clock_source"
+    label: "Clock"
+    menu_path: "SYSTEM > MIDI > PERFORM MIDI / PATCH MIDI > Clock Source"
+    kind: "enum"
+    options: ["INT", "MIDI"]
+    affects: ["clock_reception"]
+    source: "manual"
+    notes: "What drives the internal tempo clock for Tone/EFX parameters (delay time, LFO rate, tap tempo): INT = built-in, MIDI = incoming MIDI clock. GM mode fixes it to MIDI. The clock is never transmitted, so this only decides what the JV follows. Factory default not stated."
+
+  - id: "patch_rx_channel"
+    label: "Receive Channel"
+    menu_path: "SYSTEM > MIDI > PATCH MIDI > Receive Channel"
+    kind: "channel"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "The single receive channel in Patch Play mode - the whole patch-mode channel model lives here rather than on a Part. Factory default not stated."
+
+  # SYSTEM > RECEIVE MIDI: one ON/OFF switch per message class. The per-Part Receive switches are
+  # ignored whenever the matching system switch is OFF, so these are the outer gate.
+  - id: "rx_program_change"
+    label: "P.C"
+    menu_path: "SYSTEM > RECEIVE MIDI > P.C"
+    kind: "bool"
+    affects: ["program_change"]
+    source: "manual"
+    notes: "Program Change reception. Factory default not stated."
+
+  - id: "rx_bank_select"
+    label: "Bnk"
+    menu_path: "SYSTEM > RECEIVE MIDI > Bnk"
+    kind: "bool"
+    affects: ["program_change"]
+    source: "manual"
+    notes: "Bank Select (CC 0 / CC 32) reception. Factory default not stated."
+
+  - id: "rx_control_change"
+    label: "C.C"
+    menu_path: "SYSTEM > RECEIVE MIDI > C.C"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Control Change reception. Every Control Change based feature (Control Sources, Tap/Hold/Peak, send levels) is dead when this is OFF. Factory default not stated."
+
+  - id: "rx_volume"
+    label: "Vol"
+    menu_path: "SYSTEM > RECEIVE MIDI > Vol"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Volume (CC 7) reception. Factory default not stated."
+
+  - id: "rx_hold1"
+    label: "Hid"
+    menu_path: "SYSTEM > RECEIVE MIDI > Hid"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Hold 1 (CC 64) reception. Factory default not stated."
+
+  - id: "rx_bender"
+    label: "Bnd"
+    menu_path: "SYSTEM > RECEIVE MIDI > Bnd"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Pitch bender reception. Factory default not stated."
+
+  - id: "rx_modulation"
+    label: "Mod"
+    menu_path: "SYSTEM > RECEIVE MIDI > Mod"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Modulation (CC 1) reception. Factory default not stated."
+
+  - id: "rx_aftertouch"
+    label: "Aft"
+    menu_path: "SYSTEM > RECEIVE MIDI > Aft"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Aftertouch reception; whether channel, polyphonic or both is a separate Aftertouch Source choice. Factory default not stated."
+
+  - id: "rx_sysex"
+    label: "Rx.Exc"
+    menu_path: "SYSTEM > MIDI > SYS-EXC MIDI > Rx.Exc"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Receive System Exclusive (patch, performance and rhythm data from another device). Factory default not stated."
+
+  - id: "tx_sysex"
+    label: "Tx.Exc"
+    menu_path: "SYSTEM > MIDI > SYS-EXC MIDI > Tx.Exc"
+    kind: "bool"
+    affects: ["midi_out"]
+    source: "manual"
+    notes: "Transmit System Exclusive when a Patch or Rhythm Set parameter changes - the only thing this unit sends on MIDI OUT besides a bulk dump. Factory default not stated."
+
+  - id: "rx_gm"
+    label: "Rx.GM"
+    menu_path: "SYSTEM > MIDI > SYS-EXC MIDI > Rx.GM"
+    kind: "bool"
+    affects: ["midi_in", "channel_model"]
+    source: "manual"
+    notes: "Receive GM messages. Needed to play a GM score AND to let a GM message switch the unit into GM mode by itself - a live trap: an incoming GM on/off message can change the mode mid-set. Factory default not stated."
+
+  - id: "unit_number"
+    label: "Unit #"
+    menu_path: "SYSTEM > MIDI > SYS-EXC MIDI > Unit Number"
+    kind: "int"
+    minimum: 17
+    maximum: 32
+    affects: ["midi_in", "midi_out"]
+    source: "manual"
+    notes: "SysEx device ID. The range really starts at 17, not 1: a mismatch silently refuses SysEx in both directions. Factory default not stated."
+
+  # CONTROL SOURCE: which pedal message drives tap tempo, parameter hold and peak capture.
+  - id: "tap_control_source"
+    label: "Tap"
+    menu_path: "SYSTEM > CONTROL SOURCE > Tap Control Source"
+    kind: "enum"
+    options: ["OFF", "HOLD-1", "SOST", "SOFT", "HOLD-2"]
+    affects: ["clock_reception"]
+    source: "manual"
+    notes: "Which pedal message sets the tempo by tapping (CC 64, 66, 67 or 69). Factory default not stated."
+
+  - id: "hold_control_source"
+    label: "Hold"
+    menu_path: "SYSTEM > CONTROL SOURCE > Hold Control Source"
+    kind: "enum"
+    options: ["OFF", "HOLD-1", "SOST", "SOFT", "HOLD-2"]
+    source: "manual"
+    notes: "Which pedal message holds sound parameters at their current value. The manual's own rule: with HOLD-1 also switch Hold 1 ON in Receive MIDI, and with SOST/SOFT/HOLD-2 switch Control Change ON. Factory default not stated."
+
+  - id: "peak_control_source"
+    label: "Peak"
+    menu_path: "SYSTEM > CONTROL SOURCE > Peak Control Source"
+    kind: "enum"
+    options: ["OFF", "HOLD-1", "SOST", "SOFT", "HOLD-2"]
+    source: "manual"
+    notes: "Which pedal message captures and holds the maximum value of a parameter. Same Receive MIDI prerequisite as Hold Control Source. Factory default not stated."
+
+quirks_and_gotchas:
+  - "Patch mode and Performance mode are different channel worlds: Patch answers one receive channel, Performance answers 16 Part channels. A rig that forgets `play_mode` has not said which one it is in, and Powerup Mode DEFAULT puts the unit back in Patch mode."
+  - "In Performance and GM mode the EFX, Chorus and Reverb settings of the Patches inside the Parts are IGNORED - the Performance's own effect settings apply. This is the classic 'my patch lost its effect' surprise when a sound is moved from Patch mode into a Performance."
+  - "The Control Channel is not a Part channel. Set it to the same number as a Part and an incoming program change switches the whole Performance as well as the Patch."
+  - "PART SWITCH [1/9]-[8/16] rewrites each Part's MIDI Receive Switch while it switches the part on or off, so a live mute can silently change the stored Performance."
+  - "`[VOLUME]` moves MIX OUT and PHONES only. OUTPUT 1 and OUTPUT 2 have a fixed level, so a rig that mixes on those pairs has no trim at the unit - balance has to be done in the patch or at the desk."
+  - "`Output Assign` is hierarchical: a Part set to PATCH follows its Patches' Tone assignments, while any other value disables the Tone output settings entirely. `EFX` then hands the destination to `EFX OUT`."
+  - "No MIDI clock is ever transmitted - the tempo clock only drives internal Tone/EFX parameters. The JV-1080 can be a clock follower, never a clock master."
+  - "In GM mode the Clock Source is fixed to MIDI; with no clock arriving the tempo-driven parameters behave as if the tempo were 120 bpm."
+  - "There is no local-control setting and no soft-thru switch: the chart marks Local ON/OFF as not received, and THRU is a hardware jack wired to MIDI IN."
+  - "`Unit Number` runs 17-32, not 1-32. A SysEx device-ID mismatch is silent in both directions."
+  - "A Part's receive switch and the system Receive MIDI switches are two gates in series: the system switch (P.C / Bnk / C.C / Vol / Hid / Bnd / Mod / Aft) is the outer one, so a per-Part ON does nothing while the system switch is OFF."
+  - "An incoming GM message can switch the unit into GM mode on its own when Rx.GM is ON - the mode is not protected from the MIDI cable."
+  - "The Stack function chains up to eight JV-1080s, but not for Patches or Rhythm Tones with Solo or Portamento switched on: those are played by the second unit in the chain."
+  - "A Patch is up to four Tones with a Structure type per pair; TONE SWITCH [1]-[4] are performance mutes, not edits."
+  - "Four SR-JV80 expansion slots, one PCM card slot and one DATA card slot. This unit's four slots are empty (owner, 2026-11-28), so only the internal wave ROM is available."
+  - "The implementation chart in the scanned manual has an OCR-damaged table: the list of recognized control numbers and the chart's footnotes are reliable, the per-number O/X glyphs are not. Nothing in this class claims a mark the manual does not clearly print."
+
+economics:
+  solves_problems:
+    - "16_part_multitimbral_polyphony"
+    - "gm_compatible_sound_module"
+    - "three_stereo_output_pairs"
+    - "msb_sound_source_for_a_sequencer"
+  market_status: "discontinued_used_only"

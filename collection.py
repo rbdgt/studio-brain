@@ -358,34 +358,57 @@ def _unit_pattern(unit_id: str) -> re.Pattern[str]:
     return re.compile(r'^\s*-\s+unit_id:\s*"?' + re.escape(unit_id) + r'"?\s*$')
 
 
+def _render_field(field_name: str, value: Any) -> list[str]:
+    rendered = yaml.safe_dump({field_name: value}, sort_keys=False, allow_unicode=True)
+    return ["    " + line for line in rendered.rstrip("\n").splitlines()]
+
+
 def set_unit_fields(text: str, unit_id: str, values: dict[str, Any]) -> str:
-    """Rewrite only the whitelisted keys inside one unit's block, keeping comments."""
+    """Rewrite only the whitelisted keys inside one unit's block, keeping comments.
+
+    A field the unit already has is replaced **in place**, so a price correction is a one-line diff
+    and re-applying identical values changes nothing; only genuinely new fields are appended.
+    """
     lines = text.splitlines()
     pattern = _unit_pattern(unit_id)
     start = next((index for index, line in enumerate(lines) if pattern.match(line)), None)
     if start is None:
         raise CollectionError(f"unit {unit_id!r} is not in inventory.yaml")
     end = start + 1
-    while end < len(lines) and not re.match(r"^\s*-\s+unit_id:", lines[end]):
+    while end < len(lines):
+        line = lines[end]
+        # The block ends at the next unit, or at the first line that returns to column 0
+        # (another top-level key, or a section comment). Without the second test a unit that
+        # happens to be last in the file swallows `cables:` and indents its fields under it,
+        # which leaves a file that no longer parses.
+        if re.match(r"^\s*-\s+unit_id:", line) or (line.strip() and not line[:1].isspace()):
+            break
         end += 1
 
+    block = lines[start:end]
+    # Blank lines at the end are the separator before whatever follows, not part of the block.
+    trailing: list[str] = []
+    while block and not block[-1].strip():
+        trailing.append(block.pop())
+
     kept: list[str] = []
-    for line in lines[start:end]:
+    written: set[str] = set()
+    for line in block:
         match = re.match(r"^    ([a-z_]+):", line)
         if match and match.group(1) in values:
+            name = match.group(1)
+            if name not in written:  # replace here; a duplicate key later in the block is dropped
+                kept.extend(_render_field(name, values[name]))
+                written.add(name)
             continue
         kept.append(line)
-    while kept and not kept[-1].strip():
-        kept.pop()
 
     added: list[str] = []
     for field_name in UNIT_FIELDS:
-        if field_name not in values:
-            continue
-        rendered = yaml.safe_dump({field_name: values[field_name]}, sort_keys=False, allow_unicode=True)
-        added.extend("    " + line for line in rendered.rstrip("\n").splitlines())
+        if field_name in values and field_name not in written:
+            added.extend(_render_field(field_name, values[field_name]))
 
-    lines[start:end] = kept + added
+    lines[start:end] = kept + added + trailing
     return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
 
 

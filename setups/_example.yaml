@@ -5,7 +5,6 @@ schema_version: "1.0"
 setup_id: "example_setup"
 name: "Example rig"
 mode: "dawless"            # dawless | hybrid | daw_centric
-require_owned: true        # false = planning rig; unowned units produce an acquisitions list
 
 timebase:                  # optional; omit when no clock is declared
   master: "cycles_1"       # a participant unit_id, or "external"

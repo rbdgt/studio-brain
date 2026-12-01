@@ -12,36 +12,42 @@ units:
     label: "Model:Cycles"
     price_paid_eur: 195
     price_paid_date: '2026-06-30'
+
   - unit_id: "samples_1"
     device_id: "elektron_model_samples"
     owned: true
     label: "Model:Samples"
     price_paid_eur: 150
     price_paid_date: '2026-06-18'
+
   - unit_id: "l6max_1"
     device_id: "zoom_l6max"
     owned: true
     label: "ZOOM L6max"
     price_paid_eur: 220
     price_paid_date: '2026-10-09'
+
   - unit_id: "nord_modular_rack_1"
     device_id: "clavia_nord_modular"
     owned: true
     label: "Nord Modular (rack)"
     price_paid_eur: 300
     price_paid_date: '2009'
+
   - unit_id: "drehbank_1"
     device_id: "doepfer_drehbank"
     owned: true
     label: "Drehbank"
     price_paid_eur: 300
     price_paid_date: '2025-09-04'
+
   - unit_id: "drehbank_2"
     device_id: "doepfer_drehbank"
     owned: true
     label: "Drehbank (2nd)"
     price_paid_eur: 294
     price_paid_date: '2025-09-29'
+
   - unit_id: "h4midi_1"
     device_id: "cme_h4midi_wc"
     owned: true
@@ -83,12 +89,14 @@ units:
     price_paid_eur: 100
     price_extra_eur: 160
     price_paid_date: '2024-03-01'
+
   - unit_id: "qcon_pro_x_1"
     device_id: "icon_qcon_pro_x"
     owned: true
     label: "QCon Pro X"
     price_paid_eur: 400
     price_paid_date: '2024-08-21'
+
   - unit_id: "qcon_pro_xs_1"
     device_id: "icon_qcon_pro_xs"
     owned: true
@@ -102,6 +110,7 @@ units:
     label: "Kurzweil PC361"
     price_paid_eur: 350
     price_paid_date: '2024'
+
   - unit_id: "pc3k8_1"
     device_id: "kurzweil_pc3k8"
     owned: true
@@ -109,6 +118,7 @@ units:
     price_paid_eur: 700
     price_extra_eur: 50
     price_paid_date: '2021-06-23'
+
   - unit_id: "sy77_1"
     device_id: "yamaha_sy77"
     owned: true
@@ -116,6 +126,7 @@ units:
     price_paid_eur: 125
     price_extra_eur: 30
     price_paid_date: '2024-09-04'
+
   - unit_id: "tg77_1"
     device_id: "yamaha_tg77"
     owned: true
@@ -123,12 +134,21 @@ units:
     price_extra_eur: 50
     price_paid_eur: 350
     price_paid_date: '2023-06-06'
+
+  - unit_id: "jv1080_1"
+    device_id: "roland_jv_1080"
+    owned: true
+    label: "Roland JV-1080"
+    notes: "All four SR-JV80 expansion slots empty (owner, 2026-11-28), so only the internal wave ROM is fitted. Rear panel owner-confirmed: 1/4-inch TS on MIX OUT / OUTPUT 1 / OUTPUT 2, 1/4-inch stereo TRS on PHONES, IEC C14 inlet with a detachable cord - the manual prints only \"Jack\" and \"AC Inlet\"."
+    price_paid_eur: 150
+    price_paid_date: '2025-09-19'
+
   - unit_id: "mpc_1"
     device_id: "akai_mpc_one_g2"
     owned: false
     label: "Akai MPC One G2"
     firmware: "3.10.1"
-    notes: "Not in the room yet (2026-11-20). The class comes from the v3.9 guide plus the 3.10.1 release notes; nothing has been verified on the unit, and whether it enumerates the H4MIDI WC's virtual ports over USB-A is still untested."
+    notes: "Not in the room yet (2026-11-20), so fsh_live_2 is theoretical until it is - a note about this machine, not a task for anyone. The class is manual-derived (v3.9 guide plus the 3.10.1 release notes): nothing in it is verified on hardware. On arrival: set owned: true, measure the CV/Gate span (cv_gate_1..4 carry level: null, no figure is claimed), then confirm the USB-A enumeration - whether the H4MIDI WC's four virtual ports appear and which pair the Octatrack clock lands on - against the rig's runbook."
 
   - unit_id: "ur824_1"
     device_id: "steinberg_ur824"
@@ -151,6 +171,55 @@ units:
     device_id: "neutrik_nys_spp_l1"
     owned: true
     label: "Neutrik NYS-SPP-L1 (3)"
+
+  - unit_id: "microfreak_1"
+    device_id: "arturia_microfreak"
+    owned: true
+    label: "Arturia MicroFreak"
+    availability: "other_location"
+    notes: "Standard (non-Vocoder) edition, owner-confirmed 2026-11-29, together with the 3.5 mm CV / Gate / Pressure / Clock jacks and the grey 1/8\" TRS to 5-pin DIN adapter being TRS MIDI Type B - the manual prints none of those. Installed firmware is unknown (never read from the unit). It is stored in the attic, which is also why the program-change check is blocked; flip availability to present when it comes down."
+    price_paid_eur: 200
+    price_paid_date: '2021'
+
+  - unit_id: "nord_drum_3p_1"
+    device_id: "clavia_nord_drum_3p"
+    owned: true
+    label: "Clavia Nord Drum 3P"
+    notes: "Owner corrected the collection sheet on 2026-11-29: the model is the Nord Drum 3P (the sheet had the words transposed). Manual is OS 1.x Edition C; installed OS not yet read from the unit."
+    price_paid_eur: 500
+    price_paid_date: '2022-01-13'
+
+  - unit_id: "ms2000_1"
+    device_id: "korg_ms2000"
+    owned: true
+    label: "Korg MS2000"
+    notes: "Keyboard version (owner, 2026-11-29), not the rack MS2000R. Owner also confirmed the jack types the manual never prints - all 1/4 inch, PHONES 1/4 inch stereo TRS - and the supply as 9 V DC centre negative. Which program and which global settings are loaded is rig state and is not recorded here."
+    price_paid_eur: 350
+    price_paid_date: '2014'
+
+  - unit_id: "mio_xl_1"
+    device_id: "iconnectivity_mioxl"
+    owned: true
+    label: "iConnectivity MioXL"
+    notes: "Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml. Its 32 routing presets are NOT modelled in the class (owner decision 2026-11-29): a rig that uses this unit must state its routes in the setup, drawn from the Auracle preset."
+    price_paid_eur: 345
+    price_paid_date: '2022'
+
+  - unit_id: "nova_1"
+    device_id: "novation_nova"
+    owned: true
+    label: "Novation Nova"
+    notes: "Owner-confirmed 2026-11-29: the unit is the Nova (not a Supernova), every 1/4-inch jack is TS, and the supply is the triple-rail KA60A on a 5-pin DIN lead. Installed OS is not read from the unit; the manual documents OS 4.1. Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 350
+    price_paid_date: '2014'
+
+  - unit_id: "tr626_1"
+    device_id: "roland_tr_626"
+    owned: true
+    label: "Roland TR-626"
+    notes: "Owner-confirmed 2026-11-29: the mix outputs are an L/R pair of 1/4-inch jacks, the headphones are 1/4-inch stereo TRS, the multi-outs, trigger, tape-sync and footswitch jacks are all 1/4-inch, and the unit runs on a 9 V DC / 50 mA centre-negative adaptor. The manual is an OCR of the owner's scan (no text layer). Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 100
+    price_paid_date: '2009'
 
 
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;

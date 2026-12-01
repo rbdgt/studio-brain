@@ -57,7 +57,7 @@ PROTOCOL = (
     ("85", "stop coding", "commit what works, regenerate the handoff, hand over."),
 )
 
-CLOSED_MARKERS = ("DONE", "RESOLVED", "FIXED", "CLOSED", "NOTE")
+CLOSED_MARKERS = ("DONE", "RESOLVED", "FIXED", "CLOSED", "NOTE", "MOVED")
 OPEN_MARKERS = ("OPEN", "PENDING", "TODO", "BLOCKED")
 
 #: The generated checkpoint. Gitignored on purpose: it is derived, so the sources
@@ -89,6 +89,7 @@ class RigStatus:
     warnings: int
     info: int
     codes: list[str] = field(default_factory=list)
+    absent: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -315,6 +316,11 @@ def _rigs(root: Path) -> list[RigStatus]:
                 warnings=len(report.warnings),
                 info=len(report.info),
                 codes=[finding.code for finding in report.errors + report.warnings],
+                absent=[
+                    finding.unit_id
+                    for finding in report.info
+                    if finding.code in ("UNIT_UNOWNED", "UNIT_UNAVAILABLE") and finding.unit_id
+                ],
             )
         )
     return rigs
@@ -404,12 +410,22 @@ def _strict(book: Handoff) -> str:
     return "RED - " + "; ".join(parts)
 
 
+def _theoretical(book: Handoff) -> str:
+    """Rigs whose participants are not all in the room: a fact about the studio, not a fault."""
+    parts = [f"{rig.setup_id} ({', '.join(rig.absent)})" for rig in book.rigs if rig.absent]
+    return "; ".join(parts)
+
+
 def render_brief(book: Handoff) -> str:
     """Fifteen lines for a terminal: facts only, no prose."""
     tree = "clean" if not book.dirty else f"{len(book.dirty)} uncommitted: {', '.join(book.dirty[:4])}"
     if len(book.dirty) > 4:
         tree += f" (+{len(book.dirty) - 4} more)"
-    green = "; ".join(f"{rig.setup_id} {'OK' if rig.ok else 'FAILED'}" for rig in book.rigs) or "no rigs"
+    green = "; ".join(
+        f"{rig.setup_id} {'OK' if rig.ok else 'FAILED'}"
+        + (f" (theoretical: {', '.join(rig.absent)})" if rig.absent else "")
+        for rig in book.rigs
+    ) or "no rigs"
     open_numbers = ", ".join(str(number) for number, _ in book.open_items) or "none"
     protocol = " | ".join(f"{share}% {label}" for share, label, _ in PROTOCOL)
     return "\n".join(
@@ -437,6 +453,7 @@ def render_brief(book: Handoff) -> str:
 
 def render_markdown(book: Handoff) -> str:
     """The full checkpoint: everything a fresh session needs, already resolved."""
+    theoretical = _theoretical(book)
     lines = [
         "# Studio-Brain checkpoint",
         "",
@@ -469,6 +486,7 @@ def render_markdown(book: Handoff) -> str:
     lines += [
         "",
         f"Strict bar: {_strict(book)}",
+        *([f"- Theoretical: {theoretical}"] if theoretical else []),
         f"- Checkpoint file: {book.checkpoint or 'unknown'}",
         f"- Coverage: {book.coverage or 'unknown'}",
         f"- Prices: {book.prices or 'unknown'}",
@@ -593,6 +611,29 @@ def install_hook(root: Path = ROOT) -> Path:
     return hook
 
 
+def _emit(text: str) -> None:
+    """Print without depending on the console codepage.
+
+    A redirected stdout on Windows encodes with the console codepage (cp1252), and the
+    brief quotes the repository verbatim, arrows and all - `python handoff.py > brief.txt`
+    used to die with UnicodeEncodeError inside `print`. Reconfigure the stream to UTF-8
+    when it can be (a real pipe can); otherwise write the characters that codepage knows
+    and replace the rest, because a handoff that loses one glyph is still a handoff.
+    """
+    stream = sys.stdout
+    reconfigure = getattr(stream, "reconfigure", None)
+    if reconfigure is not None:
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (LookupError, OSError, ValueError):
+            pass
+    try:
+        print(text, file=stream)
+    except UnicodeEncodeError:
+        encoding = getattr(stream, "encoding", None) or "ascii"
+        print(text.encode(encoding, "replace").decode(encoding, "replace"), file=stream)
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Hand the session over without losing the thread.")
     parser.add_argument("--format", choices=("brief", "md"), default="brief")
@@ -608,11 +649,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     if args.install_hook:
-        print(f"installed {install_hook(args.root)}")
+        _emit(f"installed {install_hook(args.root)}")
         return 0
     if args.check:
         code, line = check(args.root)
-        print(line)
+        _emit(line)
         return code
 
     book = collect(root=args.root, run_tests=not args.no_tests)
@@ -622,11 +663,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         book.checkpoint = written_checkpoint_line(book)
     text = render_brief(book) if args.format == "brief" else render_markdown(book)
     if args.out is None:
-        print(text)
+        _emit(text)
         return 0
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text + "\n", encoding="utf-8")
-    print(f"wrote {args.out}")
+    _emit(f"wrote {args.out}")
     return 0
 
 

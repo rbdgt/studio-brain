@@ -6,7 +6,6 @@ setup_id: example_desk
 name: Sample desk
 summary: Format sample - four units, one clock master, audio into a mixer.
 mode: hybrid
-require_owned: true
 timebase:
   master: nord_modular_rack_1
   bpm: 118

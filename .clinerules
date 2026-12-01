@@ -3,7 +3,7 @@
 0. **Three-Layer Contract — read `ARCHITECTURE.md` first.**
    - `devices/<device_id>.yaml` = **class**: what the model can do (ports, levels, power, CC map, `configurable_settings`, `parts`).
    - `inventory.yaml` = **units**: which machines exist (`unit_id` -> `device_id`, `owned`, availability, `active_setup`). Units carry **no configuration**.
-   - `setups/<setup_id>.yaml` = **one rig**: `participants` with per-unit `settings` (dotted keys), `connections`, `timebase`, `require_owned`.
+   - `setups/<setup_id>.yaml` = **one rig**: `participants` with per-unit `settings` (dotted keys), `connections`, `timebase`.
    - Never move a fact across layers: a current menu value belongs to a setup, a spec belongs to a class, existence/ownership belongs to the inventory.
    - `validation.py` is the arbiter. **Channel sharing is info, never an error** — layering is legal.
 
@@ -40,7 +40,7 @@
 
 6. **Human-Executed Setup Runbooks & State Sync:**
    - Assume the human physically patches cables and changes hardware menus. Output an ordered, step-by-step checklist grouped into: (1) Physical Patching & Adapters, (2) Gain Staging, (3) Hardware Menu & Sync Config, and (4) DAW/Computer Routing (if used).
-   - **Resolution & ownership:** compute each participant's effective settings as `setups/<setup_id>.yaml` → `participants[].settings.<key>` → class `configurable_settings[].default` → floating, and say which values are inherited versus set for this rig. Check `inventory.yaml`: `owned: false` under `require_owned: true` blocks the rig; under `require_owned: false` it becomes a **Required Acquisitions** entry (priced from `economics`, never invented).
+   - **Resolution & ownership:** compute each participant's effective settings as `setups/<setup_id>.yaml` → `participants[].settings.<key>` → class `configurable_settings[].default` → floating, and say which values are inherited versus set for this rig. Check `inventory.yaml`: a participant that is not owned or not available makes the rig **theoretical** - reported as `info` (never an error, never a blocker) and listed as a **Required Acquisitions** entry (priced from `economics`, never invented). The sheet still prints; whether to close the gap is the owner's decision.
    - **One home for generated sheets:** a build sheet is produced only by `runbook.py`, which writes `runbooks/<setup_id>.{md,html}` (`--stdout` prints instead). Never hand-write or hand-edit a sheet, never write one outside that folder, and remember that a real rig's sheet is gitignored because it is derived - regenerate it rather than committing it.
    - End every setup runbook by asking the user to confirm once patched. On confirmation, update `setups/<setup_id>.yaml` (settings and connections) and point `inventory.yaml` → `active_setup` at it; change `owned`/`availability` only when the physical inventory changes. Nothing else stores current state.
 
@@ -52,7 +52,7 @@
    - **Ladder, in percent of the context window:** **50%** = check fit ("will this task finish inside the remaining budget? if not, checkpoint now"); **70%** = write the checkpoint (append a `PROJECT_STATE` §7 item, then regenerate); **85%** = stop coding (commit what passes, regenerate, hand over). 50% is a decision point, not a stopping point: a brief costs a few hundred tokens, while losing the thread costs the whole task.
    - **Nothing fires automatically, so make staleness visible.** `python handoff.py --check` exits 1 when `docs/HANDOFF.md` is missing or older than the files it summarises, and warns when the tree is dirty while §7 records no open item. Run it at every commit boundary and before a break. Optional, machine-local help: `python handoff.py --install-hook` writes a `post-commit` hook that regenerates the checkpoint (derived, gitignored, never fails a commit), and `.vscode/tasks.json` provides "Handoff: brief / checkpoint / check" tasks. The hook is a convenience, never a guarantee - the agent still appends §7 items as threads open, not at the end.
    - **Before handing over:** the tree is either committed or the uncommitted paths are declared (the brief lists them), the green bar is reported honestly (tests + `validation.py --all`, plus the strict bar), and every unfinished thread is an `**OPEN <date>` item in `PROJECT_STATE` §7 - not a sentence in the transcript.
-   - **Every §7 item starts with its status label** - `DONE`/`RESOLVED`/`FIXED`/`NOTE` are closed, `OPEN`/`PENDING`/`TODO`/`BLOCKED` are open, and an unlabelled item counts as open - so the generator never guesses. A behaviour change is still DONE only with a test.
+   - **Every §7 item starts with its status label** - `DONE`/`RESOLVED`/`FIXED`/`NOTE`/`MOVED` are closed, `OPEN`/`PENDING`/`TODO`/`BLOCKED` are open, and an unlabelled item counts as open - so the generator never guesses. `MOVED` is for a thread whose content now lives somewhere better (a unit's notes, another item); it is closed because nothing is owed here. A behaviour change is still DONE only with a test.
    - **At the start of a session:** read `docs/HANDOFF.md` or run `python handoff.py` before touching anything; it names the open items so nothing is silently redone.
 
 9. **Fetch prices politely, apply them deliberately.**

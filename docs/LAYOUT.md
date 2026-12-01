@@ -80,7 +80,7 @@ so it writes into the repository no matter which directory it is started from.
 | :--- | :--- |
 | `web/package.json` | React 19 + `@xyflow/react` 13, built by Vite **5.4** from the committed lockfile (Node >= 20; the pin dates from a Node 21 machine, where Vite 6 refused to start) |
 | `web/vite.config.js` | Dev server on 5173 proxying `/api` to `python viewer.py --api-only` on 8765; `build.outDir` is `web/dist` |
-| `web/src/App.jsx` | The shell: the menu bar, the graph (machines at `node.layout`, cables from the model), the four-tab panel, the keyboard shortcuts |
+| `web/src/App.jsx` | The shell: the menu bar, the graph (machines at `node.layout`, cables from the model), the four-tab panel, the keyboard shortcuts, and the placement of a machine added from the palette |
 | `web/src/menu.jsx` | The window's command bar and the shortcuts dialog - each entry runs an operation the app already has |
 | `web/src/MachineNode.jsx` | One machine card: every class port as a socket, inputs left / outputs right, findings badge |
 | `web/src/CableEdge.jsx` | One cable: severity or its colour token, painted from the data the model already attached |

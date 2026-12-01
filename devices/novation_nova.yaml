@@ -1,0 +1,433 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: "1.0"
+# Class file: what a Novation Nova *can* do. Source: manuals/novation_nova.md
+# (Owner's Manual v4.1, for OS 4.1). Fixed specs and option sets only - a rig states the values it uses.
+#
+# Two facts are owner-confirmed (2026-11-29) because the guide does not print them:
+#   * every 1/4-inch jack is TS, unbalanced;
+#   * the KA60A supply is a TRIPLE-RAIL brick on a 5-pin DIN lead (+5 V 2.0 A, +12 V 0.36 A, -12 V 0.22 A), the
+#     cable end is female. The guide prints only the model number.
+# No polyphony, dimension, weight or consumption figure is printed anywhere - so none is claimed here.
+
+identity:
+  manufacturer: "Novation"
+  model: "Nova"
+  category: ["synthesizer", "digital", "polyphonic"]
+  manual_ref: "manuals/novation_nova.md"
+
+ports:
+  # Six audio outputs in three stereo pairs. 1/4-inch sockets are owner-confirmed TS (unbalanced); the guide says
+  # only "1/4 inch Jack sockets ... Stereo Line Level", with no dBu figure, so no level is claimed.
+  - { id: "main_out_l",  label: "Master 1 (Left)",   dir: "out", signal: "audio", connector: "ts_1_4", notes: "Output 1. Level follows the Master Volume knob." }
+  - { id: "main_out_r",  label: "Master 2 (Right)",  dir: "out", signal: "audio", connector: "ts_1_4", notes: "Output 2. Level follows the Master Volume knob." }
+  - { id: "aux_out_3",   label: "Aux. Out 3 (Left)", dir: "out", signal: "audio", connector: "ts_1_4", notes: "Output 3. A Part reaches this pair only when its `output` setting says 3&4." }
+  - { id: "aux_out_4",   label: "Aux. Out 4 (Right)", dir: "out", signal: "audio", connector: "ts_1_4", notes: "Output 4, the partner of 3." }
+
+  - id: "phones"
+    label: "Headphones (Outputs 5 & 6)"
+    dir: "out"
+    signal: "audio"
+    connector: "trs_3_5"
+    notes: >-
+      3.5 mm stereo socket. The guide documents it as a headphone output that a breakout cable (NOT supplied)
+      turns into a line-level output pair 5 & 6. What it carries is a global menu choice (`Headphones out`:
+      1&2, 3&4, 5&6 or Mix), so "outputs 5 & 6" is menu-dependent, not fixed.
+
+  - { id: "audio_in_1", label: "Audio Input 1", dir: "in", signal: "audio", connector: "ts_1_4", notes: "External audio can be an oscillator waveform, a vocoder modulator, or be passed through the filter and effects. Sensitivity is the rear switch modelled as `input_sensitivity`." }
+
+  - id: "audio_in_2"
+    label: "Audio Input 2"
+    dir: "in"
+    signal: "audio"
+    connector: "ts_1_4"
+    notes: >-
+      The same jack is also the expression-pedal / footswitch input: which it is depends on the global `Pedal mode`
+      setting. A pedal there transmits CC 2 (breath). One socket, one port - the second function is a setting, not a
+      second connector.
+
+  - { id: "midi_in",   label: "MIDI IN",   dir: "in",           signal: "midi", connector: "din_5", level: "midi_current_loop" }
+  - { id: "midi_out",  label: "MIDI OUT",  dir: "out",          signal: "midi", connector: "din_5", level: "midi_current_loop" }
+  - { id: "midi_thru", label: "MIDI THRU", dir: "passive_thru", signal: "midi", connector: "din_5", level: "midi_current_loop", notes: "Re-transmits what arrives at MIDI IN - a hardware thru, not a soft thru." }
+
+  - id: "dc_in"
+    label: "Power Supply Socket"
+    dir: "in"
+    signal: "power"
+    connector: "din_5"
+    notes: "5-pin DIN socket for the supplied KA60A supply only. The guide's own warning: 'Only use the supplied Novation Power Supply Model No KA60A.'"
+
+power:
+  source: "external_adapter"
+  # Three rails share one DIN plug, so there is no single voltage/current to print - and no barrel, hence no
+  # polarity field. The rail figures are owner-confirmed from the brick's own label.
+  included_psu: "Novation KA60A (5-pin DIN lead: +5 V / 2.0 A, +12 V / 0.36 A, -12 V / 0.22 A)"
+  notes: >-
+    Owner-confirmed 2026-11-29: the brick is a triple-rail unit on a 5-pin DIN lead with a female cable end -
+    +5 V 2.0 A, +12 V 0.36 A, -12 V 0.22 A. `dc_voltage_v` and `dc_current_ma` are deliberately null: one number
+    cannot describe three rails, and inventing one would be worse than saying so. The guide prints no rating, no
+    consumption and no mains figure at all.
+
+
+capabilities:
+  multitimbral_parts: 6
+  architecture_summary: >-
+    Virtual-analogue ("Analogue Sound Modelling") desktop synth. One voice = three oscillators + two ring
+    modulators + one noise generator -> mixer -> filter -> amplifier -> a per-sound effects section. A Program is
+    one sound with its own effects and arpeggiator; a Performance is up to six Parts, each with its own Program,
+    effects section and arpeggiator (42 effects and six arpeggiators can run at once). 256 Programs in banks A/B,
+    128 Performances, 128 mono + 128 poly preset arp patterns + 128 user patterns. Six outputs on three stereo
+    pairs, two audio inputs, MIDI in/out/thru. Polyphony is NOT stated anywhere in the guide and is not claimed.
+  tags: ["virtual_analog", "multitimbral", "three_pairs_of_outputs", "vocoder", "arpeggiator"]
+
+control_surface:
+  paradigm: "knob_per_function"
+  # The guide shows a text display on hundreds of pages ("the display shows ...") but never states its type, so
+  # `display` stays null rather than being guessed.
+  tactile_inputs:
+    keys_or_pads: "none"
+    aftertouch: false
+    performance_controls: []
+  dedicated_hands_on:
+    - "A knob per function across oscillator, filter, three envelopes, two LFOs and the effects section"
+    - "Master Volume, plus a Level knob that is gain in Program mode and channel level in Performance mode"
+  shift_or_menu_buried:
+    - "18 Global pages (channel, clock, filters, pedal mode, headphones, sysex, arp pattern editing)"
+    - "Per-Part Tune / Velocity / In-Out / MIDI / Polyphony / Range menus, which exist only in Performance mode"
+    - "The arpeggiator has 8 menu pages and the effects section one menu per effect"
+  ergonomic_notes:
+    - "No keyboard and no wheels: the Nova is played over MIDI (the six Part buttons only audition C1, F1, C2, F2, C3, F3)."
+
+midi_and_sync:
+  midi_channels: "one global channel (1-16) plus a per-Part channel (1-16, Omni or Global)"
+  clock_rx: true
+  clock_tx: false
+  midi_thru_mode: "hardware_thru_jack"
+  program_change_rx: true
+  # The structural controllers only; the complete 128-entry map lives in manuals/novation_nova.md section 4.
+  key_parameters:
+    - { name: "Bank Select MSB", cc: 0 }
+    - { name: "Modulation Wheel", cc: 1 }
+    - { name: "Breath Controller", cc: 2, notes: "Re-mappable to any CC 3-119, pitch bend or selected NRPNs (Global page 4)." }
+    - { name: "Arp Pattern Select", cc: 3 }
+    - { name: "Portamento Time", cc: 5 }
+    - { name: "Data Entry", cc: 6 }
+    - { name: "Part / Program Volume", cc: 7 }
+    - { name: "Effects config morph amount", cc: 8 }
+    - { name: "Pan", cc: 10 }
+    - { name: "Bank Select LSB", cc: 32 }
+    - { name: "Sustain / Arp Latch", cc: 64 }
+    - { name: "Arp Latch", cc: 65 }
+    - { name: "All Sound Off", cc: 120, range: [0, 0] }
+    - { name: "Reset Controllers", cc: 121, range: [0, 0] }
+    - { name: "Local Control", cc: 122, notes: "Always sent and received on the global channel." }
+    - { name: "All Notes Off", cc: 123, range: [0, 0], notes: "The guide prints CC 123-127 identically as All Notes Off." }
+
+channel_model: "auto_plus_per_part"
+
+parts:
+  - { id: "p1", label: "Part 1", kind: "midi_part" }
+  - { id: "p2", label: "Part 2", kind: "midi_part" }
+  - { id: "p3", label: "Part 3", kind: "midi_part" }
+  - { id: "p4", label: "Part 4", kind: "midi_part" }
+  - { id: "p5", label: "Part 5", kind: "midi_part" }
+  - { id: "p6", label: "Part 6", kind: "midi_part" }
+
+# Performance mode only: in Program mode there is one sound on the global channel. Every value below is a menu
+# schema; a rig states the ones it relies on.
+part_settings:
+  - id: "in_channel"
+    label: "MIDI channel"
+    kind: "channel"
+    direction: "in"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: >-
+      Range 1-16, Omni, Global. "Global" makes the Part answer the global channel and "Omni" every channel; neither
+      is a channel number, so the class models the 1-16 range and a rig states the channel the Part really answers.
+      The same value is also the Part's TRANSMIT channel.
+
+  - id: "output"
+    label: "Part outputs"
+    kind: "enum"
+    options: ["1&2", "3&4", "5&6", "7&8"]
+    affects: ["main_out_l", "main_out_r", "aux_out_3", "aux_out_4", "phones"]
+    source: "manual"
+    notes: >-
+      Which stereo pair a Part leaves on. The range includes 7&8 although the chassis has only outputs 1-6 - the
+      guide prints it as-is (inherited from the Supernova range); on a Nova, 5&6 is the 3.5 mm headphone socket and
+      what it carries depends on the global `Headphones out` setting.
+
+  - id: "polyphony"
+    label: "Part polyphony"
+    kind: "enum"
+    options: ["Off", "Poly", "Mono", "Prog"]
+    source: "manual"
+    notes: >-
+      Off disables the Part (Performance mode only); Poly shares all voices dynamically between Parts; Mono gives
+      the Part one voice; Prog mirrors the Program's own setting. Program mode offers only Poly/Mono - the guide's
+      own paragraph states both ranges.
+
+  - { id: "level", label: "Level", kind: "int", minimum: 0, maximum: 127, source: "manual", notes: "000-127. Gain in Program mode, channel level in Performance mode - the same knob, two meanings." }
+
+  - id: "sustain"
+    label: "Sustain"
+    kind: "enum"
+    options: ["Enable", "Arp Latch", "Arp Mute", "Part Mute", "Enable (I)", "Arp Latch (I)", "Arp Mute (I)", "Part Mute (I)", "Program + 1", "Program - 1", "Pattern +", "Pattern - 1", "Voc freeze", "Off"]
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "What an incoming CC 64 (sustain pedal) does to this Part. The (I) variants are the inverted pedal polarity."
+
+  - id: "velocity_curve"
+    label: "Part velocity curve"
+    kind: "enum"
+    options: ["Normal", "Inverse", "Cross fade - High", "Cross Fade - Low", "To Value 60", "From Value 61", "To Value 70", "From Value 71", "To Value 80", "From Value 81", "To Value 90", "From Value 91", "To Value 100", "From Value 101", "To Value 110", "From Value 111"]
+    source: "manual"
+    notes: "Two Parts with matching To/From curves make a velocity switch; Cross fade High + Low make a crossfade."
+
+  - { id: "semitone", label: "Part semitone", kind: "int", minimum: -24, maximum: 24, unit: "semitones", source: "manual" }
+  - { id: "detune", label: "Part detune", kind: "int", minimum: -64, maximum: 63, unit: "cents", source: "manual" }
+
+  - { id: "effects_used", label: "Effects used", kind: "enum", options: ["Program", "Part"], source: "manual", notes: "Whether a program change on the Part channel also loads that Program's effects, or leaves the Part's own effects untouched." }
+  - { id: "prog_change_filter", label: "Prog change filt", kind: "bool", affects: ["midi_in"], source: "manual", notes: "On = ignore program change (and Bank Select) on this Part's channel. No factory value is printed." }
+  - { id: "controller_filter", label: "Controller filt", kind: "bool", affects: ["midi_in"], source: "manual", notes: "On = ignore controller messages on this Part's channel. Does not filter Bank Select. No factory value is printed." }
+  - { id: "expression_pedal", label: "Expression pedal", kind: "bool", affects: ["audio_in_2"], source: "manual", notes: "Whether the Part reacts to pedal/breath data (CC 2) - from the Input 2 pedal or from a sequencer." }
+
+
+# Every switchable global/rear-panel option the guide documents. Only ONE factory value is printed anywhere in the
+# manual (the global MIDI channel); everything else leaves `default` out on purpose, because a page's example
+# display is not a factory state.
+configurable_settings:
+  - id: "global_channel"
+    label: "Global MIDI chan"
+    menu_path: "GLOBAL > Page 1"
+    kind: "channel"
+    direction: "in"
+    default: "1"
+    affects: ["midi_in", "program_change"]
+    source: "manual"
+    notes: >-
+      The only channel used in Program mode, and the channel for SysEx. The documented factory value is 1 - the
+      guide says so outright ("the Nova is set-up to receive on MIDI Channel 1 at the factory").
+
+  - id: "midi_clock"
+    label: "MIDI clock"
+    menu_path: "GLOBAL > Page 4"
+    kind: "enum"
+    options: ["Int", "Ext"]
+    affects: ["clock_reception", "midi_in"]
+    source: "manual"
+    notes: >-
+      Int = the Nova runs on its own clock; Ext = it follows incoming MIDI clock. With Ext and no clock arriving, the
+      arpeggiator, LFOs and delays stop - the guide calls that the reason for a "stuck" Nova.
+
+  - id: "incoming_control_change"
+    label: "Incoming control change"
+    menu_path: "GLOBAL > Page 12"
+    kind: "enum"
+    options: ["Enabled", "Disabled"]
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Global controller filter. Does NOT filter Bank Select (CC 0 / CC 32)."
+
+  - id: "incoming_program_change"
+    label: "Incoming program change"
+    menu_path: "GLOBAL > Page 13"
+    kind: "enum"
+    options: ["Enabled", "Disabled", "Program map"]
+    affects: ["midi_in", "program_change"]
+    source: "manual"
+    notes: >-
+      Enabled / Disabled, and a `Program map` state the prose describes although the same paragraph calls the range
+      "Enabled & Disabled". Disabled also filters Bank Select. With Program map every program change is looked up in
+      the user table.
+
+  - id: "prog_change_tx"
+    label: "Prog change TX"
+    menu_path: "GLOBAL > Page 14"
+    kind: "bool"
+    affects: ["midi_out"]
+    source: "manual"
+    notes: "Transmit program change + bank when a Program or Performance is selected."
+
+  - id: "controllers_tx"
+    label: "Controllers TX"
+    menu_path: "GLOBAL > Page 14"
+    kind: "bool"
+    affects: ["midi_out"]
+    source: "manual"
+    notes: "Transmit knob/switch controller data. Bank select and the mod wheel are transmitted either way."
+
+  - id: "local_control"
+    label: "Local Control"
+    menu_path: "GLOBAL > Page 7"
+    kind: "bool"
+    affects: ["midi_in", "midi_out"]
+    source: "manual"
+    notes: >-
+      On keeps panel and engine connected. The guide says it is "normally set to On"; with it Off the panel still
+      transmits but changes nothing, which is the classic cause of a "dead" Nova in a rig.
+
+  - id: "memory_protect"
+    label: "Memory protect"
+    menu_path: "GLOBAL > Page 7"
+    kind: "bool"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Must be Off before anything can be written - including Global data and arp patterns."
+
+  - id: "input_sensitivity"
+    label: "Input Sensitivity"
+    menu_path: "rear panel switch"
+    kind: "enum"
+    options: ["1 dot (mic)", "2 dots (guitar)", "3 dots (-10 dB)", "4 dots (+4 dB)"]
+    affects: ["audio_in_1", "audio_in_2"]
+    source: "manual"
+    notes: "ONE rotary switch for both audio inputs: microphone, guitar, consumer -10 dB, professional +4 dB. Not a per-jack choice."
+
+  - id: "pedal_mode"
+    label: "Pedal mode"
+    menu_path: "GLOBAL > Page 9"
+    kind: "enum"
+    options: ["Off", "Breath-T", "Breath-R", "Sustain", "Sustain-I"]
+    affects: ["audio_in_2"]
+    source: "manual"
+    notes: >-
+      What Input 2 is for. Off = audio input. Breath-T / Breath-R = expression pedal whose control is on the tip or
+      the ring. Sustain / Sustain-I = normally-open or normally-closed footswitch. While this is not Off, audio
+      input 2 cannot be used as an audio input.
+
+  - id: "headphones_out"
+    label: "Headphones out"
+    menu_path: "GLOBAL > Page 9"
+    kind: "enum"
+    options: ["1&2", "3&4", "5&6", "Mix"]
+    affects: ["phones", "aux_out_3", "aux_out_4"]
+    source: "manual"
+    notes: "What the 3.5 mm socket carries: a monitor of pair 1&2, of 3&4, a SEPARATE output pair 5&6, or a mix of everything."
+
+  - id: "master_tune"
+    label: "Master tune"
+    menu_path: "GLOBAL > Page 1"
+    kind: "int"
+    minimum: -64
+    maximum: 63
+    unit: "cents"
+    affects: ["midi_out"]
+    source: "manual"
+    notes: "Global tuning, sent and received on the global channel."
+
+  - id: "vel_sensing"
+    label: "Vel sensing"
+    menu_path: "GLOBAL > Page 11"
+    kind: "enum"
+    options: ["Hard", "Soft"]
+    affects: ["midi_in"]
+    source: "manual"
+
+  - id: "knob_mode"
+    label: "Knob mode"
+    menu_path: "GLOBAL > Page 11"
+    kind: "enum"
+    options: ["Normal", "Pickup"]
+    affects: ["midi_out"]
+    source: "manual"
+    notes: "Normal = a knob jumps to its value; Pickup = it must pass through the value first, and sends nothing until it does."
+
+  - id: "finder_demos"
+    label: "Finder demos"
+    menu_path: "GLOBAL > Page 10"
+    kind: "bool"
+    source: "manual"
+    notes: "Whether auditioning in Finder mode plays a demo tune (Off is the sensible state next to a sequencer)."
+
+
+  - id: "sysex_reception"
+    label: "Sysex Reception"
+    menu_path: "GLOBAL > Page 3"
+    kind: "enum"
+    options: ["Disabled", "Normal (Rx as sent)", "All progs to bank A", "All progs to bank B", "All perfs to bank A"]
+    affects: ["midi_in"]
+    source: "manual"
+
+  - id: "sysex_transmission"
+    label: "Sysex transmission"
+    menu_path: "GLOBAL > Page 2"
+    kind: "enum"
+    options: ["Single program", "All programs", "Single prog request", "All progs request", "Single performance", "All performances", "Single perf request", "All perfs request", "Single arp pattern", "All arp patterns", "Single patt request", "all patts request", "Global parameters", "Globals request", "Total data", "Total data request", "Program bank A", "Program bank B", "Program bank A request", "Program bank B request", "Performance bank A", "Performance bank A request"]
+    affects: ["midi_out"]
+    source: "manual"
+    notes: "Which dump the Part-edit MIDI button sends while this page is showing. A request selects what to receive instead."
+
+  - id: "breath_control"
+    label: "Breath control"
+    menu_path: "GLOBAL > Page 4"
+    kind: "enum"
+    options: ["CC3", "CC4", "CC5", "CC6", "CC7", "CC8", "CC9", "CC10", "CC11", "CC12", "CC13", "CC14", "CC15", "CC16", "CC17", "CC18", "CC19", "CC20", "CC21", "CC22", "CC23", "CC24", "CC25", "CC26", "CC27", "CC28", "CC29", "CC30", "CC31", "CC32", "CC33", "CC34", "CC35", "CC36", "CC37", "CC38", "CC39", "CC40", "CC41", "CC42", "CC43", "CC44", "CC45", "CC46", "CC47", "CC48", "CC49", "CC50", "CC51", "CC52", "CC53", "CC54", "CC55", "CC56", "CC57", "CC58", "CC59", "CC60", "CC61", "CC62", "CC63", "CC64", "CC65", "CC66", "CC67", "CC68", "CC69", "CC70", "CC71", "CC72", "CC73", "CC74", "CC75", "CC76", "CC77", "CC78", "CC79", "CC80", "CC81", "CC82", "CC83", "CC84", "CC85", "CC86", "CC87", "CC88", "CC89", "CC90", "CC91", "CC92", "CC93", "CC94", "CC95", "CC96", "CC97", "CC98", "CC99", "CC100", "CC101", "CC102", "CC103", "CC104", "CC105", "CC106", "CC107", "CC108", "CC109", "CC110", "CC111", "CC112", "CC113", "CC114", "CC115", "CC116", "CC117", "CC118", "CC119", "Off", "MW", "A/T", "Bend", "Bend+", "Bend-", "NRPN75", "NRPN76", "NRPN77", "NRPN95", "NRPN96"]
+    affects: ["midi_in", "audio_in_2"]
+    source: "manual"
+    notes: "What incoming CC 2 (breath, and the Input 2 expression pedal) is re-mapped to. Every CC 3-119 is a legal destination, hence the long option list."
+
+  - id: "breath_mode"
+    label: "Breath mode"
+    menu_path: "GLOBAL > Page 5"
+    kind: "enum"
+    options: ["Absolute", "Mod+", "Mod-"]
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "Absolute drives the destination from the breath value; Mod+ / Mod- add or subtract it from the program's own value."
+
+  - id: "breath_sensing"
+    label: "Breath sensing"
+    menu_path: "GLOBAL > Page 5"
+    kind: "enum"
+    options: ["-5", "-4", "-3", "-2", "-1", "Norm", "+1", "+2", "+3", "+4", "+5"]
+    affects: ["midi_in"]
+    source: "manual"
+
+  - id: "arp_trans_chan"
+    label: "Arp trans chan"
+    menu_path: "GLOBAL > Page 6"
+    kind: "channel"
+    minimum: 1
+    maximum: 16
+    direction: "in"
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "The channel the arpeggiator's realtime transpose listens on - keep it away from the global and Part channels."
+
+  - id: "arp_pattern_edit_via_midi"
+    label: "Arp pattern editing via MIDI"
+    menu_path: "GLOBAL > Page 16"
+    kind: "enum"
+    options: ["Off", "On", "Note only", "Vel only", "Gate only"]
+    affects: ["midi_in"]
+    source: "manual"
+    notes: "When On, notes played on ANY channel are written into the selected user pattern."
+
+
+quirks_and_gotchas:
+  - "The supply is a triple-rail Novation KA60A on a 5-pin DIN lead (female cable end, owner-confirmed 2026-11-29). Nothing else fits that socket, and no rating is printed in the manual."
+  - "Outputs 5 & 6 are the 3.5 mm headphone socket. A line-level pair needs a breakout cable Novation did not include, and the `headphones_out` menu decides what the socket carries at all."
+  - "`Part outputs` offers 7&8 although the Nova has only outputs 1-6: the guide's range is inherited from the Supernova series. On a Nova, 7&8 goes nowhere."
+  - "A Part's MIDI channel can be 1-16, Omni or Global; only the 1-16 range is modelled. The guide advises keeping the global channel clear of the Parts' channels, because a program change on the global channel changes the whole Performance, not one Part."
+  - "At power-on the Program Change table (bank 0) is active: a program change received before any Bank Select selects from the user Performance Map, not from bank A/B. That is a real trap for a sequencer that sends bare program changes."
+  - "Clock is receive-only. The THRU jack is a hardware thru, so it forwards whatever arrives on MIDI IN regardless of what the Nova itself is doing - a loop through it feeds back."
+  - "If `midi_clock` is Ext and no clock arrives, the arpeggiator, LFOs and delays stop. The guide's own words: 'There is no other reason.'"
+  - "Polyphony is NOT printed anywhere in the guide, so the class claims none. In `Poly` mode all voices are shared dynamically between Parts, so six Parts do not each get a fixed allocation."
+  - "One Arp Speed control per Performance drives all six arpeggiators, and all six effects sections run at once (42 effects) - a Part can therefore sound identical in Program and Performance mode, which is the point of the design."
+  - "Two table-like menus are documented in the manual but deliberately NOT modelled as settings: the 128-entry program map (Global page 15) and the arp reference note C-2..G8 (page 6). They are lookup tables, not options a rig can state; `manuals/novation_nova.md` section 6 records both."
+  - "The implementation chart's remark row says CC 0 and CC 99 are 'ignored' while the controller list defines them as Bank Select MSB and NRPN Select MSB. Both statements are printed; nothing here picks a winner."
+  - "The Level knob is gain in Program mode and channel level in Performance mode. A sound balanced in one mode can therefore distort (or vanish) in the other."
+  - "MIDI IN, OUT and THRU are printed as 'connectors' with no DIN wording; they are the standard 5-pin sockets."
+  - "Display type is not stated in the guide (it only shows what the display says), so the class carries no display type rather than guessing one."
+
+economics:
+  # No price is recorded here on purpose: estimates come from pricing.py with provenance, and what this machine
+  # actually cost belongs to the inventory unit (the owner's collection sheet carries it).
+  solves_problems:
+    - "six_part_multitimbral_with_per_part_effects"
+    - "three_stereo_output_pairs_from_one_synth"
+    - "per_part_arpeggiators_under_one_clock"
+    - "analogue_inputs_as_oscillator_sources"
+    - "knob_per_function_virtual_analogue"
+  market_status: "discontinued_used_only"

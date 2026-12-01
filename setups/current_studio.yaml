@@ -2,7 +2,6 @@
 schema_version: '1.0'
 setup_id: current_studio
 name: Current studio
-require_owned: true
 participants:
   - unit_id: cycles_1
     settings: {}

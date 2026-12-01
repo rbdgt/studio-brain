@@ -50,7 +50,6 @@ class Fixture:
         self,
         participants,
         connections=None,
-        require_owned=False,
         timebase=None,
         setup_id="case",
         name="case",
@@ -59,7 +58,6 @@ class Fixture:
             "schema_version": "1.0",
             "setup_id": setup_id,
             "name": name,
-            "require_owned": require_owned,
             "participants": participants,
         }
         if connections is not None:
@@ -404,21 +402,24 @@ class ReferenceAndOwnershipTests(FixtureCase):
         self.assertEqual(report.suggested_inventory_entries[0]["device_id"], "box")
         self.assertFalse(report.suggested_inventory_entries[0]["owned"])
 
-    def test_require_owned_blocks_an_unowned_unit(self):
+    def test_an_unowned_unit_is_info_and_never_blocks(self):
+        """Absence is a fact about the room: reported, priced, and it never reddens a run."""
         self.fx.device("box", device())
         self.fx.inventory([unit("a_1", "box", owned=False)])
-        self.fx.setup([{"unit_id": "a_1"}], require_owned=True)
+        self.fx.setup([{"unit_id": "a_1"}])
         report = self.fx.validate()
-        self.assertIn("NOT_OWNED", codes(report, "error"))
-        self.assertFalse(report.ok)
+        self.assertIn("UNIT_UNOWNED", codes(report, "info"))
+        self.assertTrue(report.ok, "the rig is theoretical, not broken")
+        self.assertEqual(report.warnings, [], "nothing about ownership is a warning to clear")
 
-    def test_planning_rig_lists_a_priced_acquisition(self):
+    def test_a_theoretical_rig_lists_a_priced_acquisition(self):
         self.fx.device("box", device("Wanted", economics={"price_tier": "budget_100_300"}))
         self.fx.inventory([unit("a_1", "box", owned=False)])
-        self.fx.setup([{"unit_id": "a_1"}], require_owned=False)
+        self.fx.setup([{"unit_id": "a_1"}])
         report = self.fx.validate()
-        self.assertIn("UNIT_UNOWNED", codes(report, "warning"))
-        self.assertTrue(report.ok, "an acquisition candidate never blocks a planning rig")
+        message = next(finding.message for finding in report.info if finding.code == "UNIT_UNOWNED")
+        self.assertIn("theoretical", message)
+        self.assertTrue(report.ok, "an acquisition candidate never blocks a theoretical rig")
         self.assertIn("EUR 100-300", report.acquisitions[0]["price_estimate"])
 
     def test_an_in_production_acquisition_quotes_msrp_not_used(self):
@@ -434,7 +435,7 @@ class ReferenceAndOwnershipTests(FixtureCase):
             ),
         )
         self.fx.inventory([unit("a_1", "box", owned=False)])
-        self.fx.setup([{"unit_id": "a_1"}], require_owned=False)
+        self.fx.setup([{"unit_id": "a_1"}])
         report = self.fx.validate()
         self.assertIn("EUR 899 (new", report.acquisitions[0]["price_estimate"])
 
@@ -451,7 +452,7 @@ class ReferenceAndOwnershipTests(FixtureCase):
             ),
         )
         self.fx.inventory([unit("a_1", "box", owned=False)])
-        self.fx.setup([{"unit_id": "a_1"}], require_owned=False)
+        self.fx.setup([{"unit_id": "a_1"}])
         report = self.fx.validate()
         self.assertIn("EUR 400-600 (used", report.acquisitions[0]["price_estimate"])
 

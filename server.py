@@ -98,7 +98,6 @@ def list_setups() -> dict:
                     "setup_id": setup.setup_id,
                     "name": setup.name,
                     "mode": setup.mode,
-                    "require_owned": setup.require_owned,
                     "participants": [p.unit_id for p in setup.participants],
                 }
             )
