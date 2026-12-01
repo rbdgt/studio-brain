@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../schemas/setup_layout.schema.json
+schema_version: '1.0'
+setup_id: fsh_live
+positions:
+  octatrack_1:
+    x: -708.0
+    y: 1031.0
+  samples_1:
+    x: -48.0
+    y: 902.0
+  nord_modular_rack_1:
+    x: -905.0
+    y: 335.0
+  l6max_1:
+    x: -183.0
+    y: 169.0
+  h4midi_1:
+    x: 463.0
+    y: 6.0
+  drehbank_1:
+    x: -800.0
+    y: -6.0
+  samson_r6a_l_1:
+    x: 920.0
+    y: 0.0
+  samson_r6a_r_1:
+    x: 920.0
+    y: 162.0
