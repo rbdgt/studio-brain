@@ -5,19 +5,31 @@ firmware 4.7). They live here because the normalized manual (`manuals/cme_h4midi
 *software's* shape from prose - the actual option lists are screenshots inside the PDF, which the Docling pass
 dropped. These files are the evidence behind every "software" claim in the device class.
 
+**Provenance, not model.** No code path reads this folder: the class declares only that the hardware *can* route
+(`routing: programmable`, endpoints, layers, presets) and every rig states its own routes in its setup. These pages
+record what the vendor app and the unit actually did, so a claim can be re-checked instead of re-derived.
+
+**The export files were deleted on 2026-12-01** to keep the repository small: 19 `.hxp` preset/probe exports and the
+5 app screenshots were removed. What remains is the decode of those exports; every value quoted below and in
+`PROBES.md` was read from them before they went. Regenerating them needs the unit and HxMIDI Tools 8.6, so treat the
+quotations as the record.
+
 | File | What it is |
 | :--- | :--- |
-| `FSHLiveConfig.hxp` | The studio preset export: `Router[36]`, `FilterChannels[72]`, `FilterStatus[72]`, `Mapper[16]`, `PresetSetting` |
-| `factory_default.hxp` | *Reset all to factory defaults*, exported unchanged |
-| `probe_00_clear.hxp` ... `probe_03_i2_o1.hxp` | One-change-at-a-time probes (see `PROBES.md`) |
-| `fanout_in1.hxp` / `fanin_out1.hxp` | Fan-out from one source / fan-in to one destination - they decoded both axes |
 | **`ROUTER-BITS.md`** | **The decoder**: what every source cell and destination bit means, with evidence and confidence |
+| `FILTER-BITS.md` | The filter decoder: index = port, channel bit *n* = channel *n+1*, message-class mask |
 | `PROBES.md` | The audit trail: what each export was and what it proved |
-| `FSHLiveConfig_routing.png` | MIDI Router page |
-| `FSHLiveConfig_filter.png` | MIDI Filter page |
-| `FSHLiveConfig_mapping.png` | MIDI Mapper page (slot 1 shown) |
-| `FSHLiveConfig_settings.png` | Settings page (product/port, preset recall) |
-| `FSHLiveConfig_firmware.png` | Firmware page |
+| this file | What was captured and what it established |
+
+## What was captured (before the exports were removed)
+
+- `FSHLiveConfig.hxp` - the studio preset export: `Router[36]`, `FilterChannels[72]`, `FilterStatus[72]`,
+  `Mapper[16]`, `PresetSetting`.
+- `factory_default.hxp` - *Reset all to factory defaults*, exported unchanged.
+- One-change-at-a-time probes: `probe_00_clear` … `probe_03_i2_o1`, plus `fanout_in1` / `fanin_out1` (they decoded
+  both axes) and the filter probes.
+- Five screenshots of the app: MIDI Router, MIDI Filter, MIDI Mapper (slot 1), Settings (product/port, preset recall)
+  and Firmware.
 
 ## What these establish (facts, not guesses)
 

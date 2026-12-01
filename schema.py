@@ -168,6 +168,29 @@ def channel_value_ok(
     return False
 
 
+SettingGrade = Literal["rig_critical", "safety", "setting"]
+
+#: The ladder (ARCHITECTURE.md §5). `content` is deliberately absent: it is not a
+#: grade a value can hold, it is the absence of a field. `note` is the grade of
+#: rig-level facts (timebase.bpm, summary, notes, role, port_labels), not a setting.
+GRADE_VALUES: tuple[str, ...] = ("rig_critical", "safety", "setting")
+
+
+def check_setting_grade(*, sid: str, grade: str, kind: str, affects: list[str]) -> None:
+    """A rig-critical setting must name how a rig uses it (ARCHITECTURE.md §5).
+
+    Relevance is computed from `affects` (a cable arrives, a cable leaves, the unit
+    sources the clock, a controller map addresses the unit) or, for kind=channel,
+    from the cable that carries the lane. A rig-critical setting with neither could
+    never be judged relevant, so it would be silently never reported - a quiet lie.
+    """
+    if grade == "rig_critical" and not affects and kind != "channel":
+        raise ValueError(
+            f"{sid}: grade=rig_critical needs affects (or kind=channel), "
+            "because relevance is computed from it"
+        )
+
+
 def check_setting_shape(
     *,
     sid: str,
@@ -256,6 +279,14 @@ class PartSetting(FlexModel):
     defaults: dict[str, Scalar] = Field(
         default_factory=dict, description="Per-part factory defaults, keyed by Part.id"
     )
+    grade: SettingGrade = Field(
+        default="setting",
+        description=(
+            "How a rig depends on this lane setting (ARCHITECTURE.md §5): rig_critical = the rig only "
+            "works if this is this value; safety = a wrong value damages gear or the signal; setting = "
+            "dialled for the show. Omitted means setting, so a class that says nothing never nags."
+        ),
+    )
     affects: list[str] = Field(default_factory=list)
     source: Literal["manual", "owner", "unverified"] = "manual"
     notes: Optional[str] = None
@@ -273,6 +304,7 @@ class PartSetting(FlexModel):
             auto_allowed=self.auto_allowed,
             default=self.default,
         )
+        check_setting_grade(sid=self.id, grade=self.grade, kind=self.kind, affects=self.affects)
         lo, hi = channel_bounds(self.minimum, self.maximum) if self.kind == "channel" else (None, None)
         for part_id, value in self.defaults.items():
             if self.kind == "channel":
@@ -327,6 +359,14 @@ class ConfigurableSetting(FlexModel):
         ),
     )
     default: Optional[str] = Field(default=None, description="Factory default from the manual")
+    grade: SettingGrade = Field(
+        default="setting",
+        description=(
+            "How a rig depends on it (ARCHITECTURE.md §5): rig_critical = the rig only works if this is "
+            "this value; safety = a wrong value damages gear or the signal; setting = dialled for the show. "
+            "Omitted means setting, so a class that says nothing never nags."
+        ),
+    )
     affects: list[str] = Field(default_factory=list, description="What this setting changes in a setup")
     source: Literal["manual", "owner", "software", "unverified"] = Field(
         default="manual",
@@ -347,6 +387,7 @@ class ConfigurableSetting(FlexModel):
             auto_allowed=self.auto_allowed,
             default=self.default,
         )
+        check_setting_grade(sid=self.id, grade=self.grade, kind=self.kind, affects=self.affects)
         if self.less_than is not None and self.kind != "int":
             raise ValueError(f"{self.id}: less_than is only meaningful for kind=int")
         if self.less_than == self.id:
@@ -379,6 +420,14 @@ class PortSetting(FlexModel):
     auto_allowed: bool = Field(default=False, description="Allow the literal AUTO (kind=channel)")
     unit: Optional[str] = None
     default: Optional[Scalar] = Field(default=None, description="Factory default, uniform across the filtered ports")
+    grade: SettingGrade = Field(
+        default="setting",
+        description=(
+            "How a rig depends on this per-port setting (ARCHITECTURE.md §5): rig_critical = the rig only "
+            "works if this is this value; safety = a wrong value damages gear or the signal; setting = "
+            "dialled for the show. Omitted means setting."
+        ),
+    )
     affects: list[str] = Field(default_factory=list)
     source: Literal["manual", "owner", "software", "unverified"] = "manual"
     notes: Optional[str] = None
@@ -396,6 +445,7 @@ class PortSetting(FlexModel):
             auto_allowed=self.auto_allowed,
             default=self.default,
         )
+        check_setting_grade(sid=self.id, grade=self.grade, kind=self.kind, affects=self.affects)
         return self
 
 

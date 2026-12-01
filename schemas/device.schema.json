@@ -212,6 +212,17 @@
           "description": "Factory default from the manual",
           "title": "Default"
         },
+        "grade": {
+          "default": "setting",
+          "description": "How a rig depends on it (ARCHITECTURE.md \u00a75): rig_critical = the rig only works if this is this value; safety = a wrong value damages gear or the signal; setting = dialled for the show. Omitted means setting, so a class that says nothing never nags.",
+          "enum": [
+            "rig_critical",
+            "safety",
+            "setting"
+          ],
+          "title": "Grade",
+          "type": "string"
+        },
         "affects": {
           "description": "What this setting changes in a setup",
           "items": {
@@ -835,6 +846,17 @@
           "title": "Defaults",
           "type": "object"
         },
+        "grade": {
+          "default": "setting",
+          "description": "How a rig depends on this lane setting (ARCHITECTURE.md \u00a75): rig_critical = the rig only works if this is this value; safety = a wrong value damages gear or the signal; setting = dialled for the show. Omitted means setting, so a class that says nothing never nags.",
+          "enum": [
+            "rig_critical",
+            "safety",
+            "setting"
+          ],
+          "title": "Grade",
+          "type": "string"
+        },
         "affects": {
           "items": {
             "type": "string"
@@ -1133,6 +1155,17 @@
           "default": null,
           "description": "Factory default, uniform across the filtered ports",
           "title": "Default"
+        },
+        "grade": {
+          "default": "setting",
+          "description": "How a rig depends on this per-port setting (ARCHITECTURE.md \u00a75): rig_critical = the rig only works if this is this value; safety = a wrong value damages gear or the signal; setting = dialled for the show. Omitted means setting.",
+          "enum": [
+            "rig_critical",
+            "safety",
+            "setting"
+          ],
+          "title": "Grade",
+          "type": "string"
         },
         "affects": {
           "items": {

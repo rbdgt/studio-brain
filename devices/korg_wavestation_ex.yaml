@@ -157,6 +157,7 @@ midi_and_sync:
 
 configurable_settings:
   - id: "midi_channel"
+    grade: "rig_critical"
     label: "MIDI Channel"
     menu_path: "GLOBAL > MIDI Channel"
     kind: "int"
@@ -171,6 +172,7 @@ configurable_settings:
     notes: "The implementation chart gives default 16, memorized."
 
   - id: "wave_sequence_sync"
+    grade: "rig_critical"
     label: "Wave Sequence Sync"
     menu_path: "GLOBAL > Wave Sequence Sync"
     kind: "enum"

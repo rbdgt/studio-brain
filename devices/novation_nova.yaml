@@ -136,6 +136,7 @@ parts:
 # schema; a rig states the ones it relies on.
 part_settings:
   - id: "in_channel"
+    grade: "rig_critical"
     label: "MIDI channel"
     kind: "channel"
     direction: "in"
@@ -147,6 +148,7 @@ part_settings:
       The same value is also the Part's TRANSMIT channel.
 
   - id: "output"
+    grade: "rig_critical"
     label: "Part outputs"
     kind: "enum"
     options: ["1&2", "3&4", "5&6", "7&8"]
@@ -187,7 +189,7 @@ part_settings:
   - { id: "semitone", label: "Part semitone", kind: "int", minimum: -24, maximum: 24, unit: "semitones", source: "manual" }
   - { id: "detune", label: "Part detune", kind: "int", minimum: -64, maximum: 63, unit: "cents", source: "manual" }
 
-  - { id: "effects_used", label: "Effects used", kind: "enum", options: ["Program", "Part"], source: "manual", notes: "Whether a program change on the Part channel also loads that Program's effects, or leaves the Part's own effects untouched." }
+  - { id: "effects_used", grade: "rig_critical", label: "Effects used", kind: "enum", options: ["Program", "Part"], affects: ["program_change_reception"], source: "manual", notes: "Whether a program change on the Part channel also loads that Program's effects, or leaves the Part's own effects untouched." }
   - { id: "prog_change_filter", label: "Prog change filt", kind: "bool", affects: ["midi_in"], source: "manual", notes: "On = ignore program change (and Bank Select) on this Part's channel. No factory value is printed." }
   - { id: "controller_filter", label: "Controller filt", kind: "bool", affects: ["midi_in"], source: "manual", notes: "On = ignore controller messages on this Part's channel. Does not filter Bank Select. No factory value is printed." }
   - { id: "expression_pedal", label: "Expression pedal", kind: "bool", affects: ["audio_in_2"], source: "manual", notes: "Whether the Part reacts to pedal/breath data (CC 2) - from the Input 2 pedal or from a sequencer." }
@@ -198,6 +200,7 @@ part_settings:
 # display is not a factory state.
 configurable_settings:
   - id: "global_channel"
+    grade: "rig_critical"
     label: "Global MIDI chan"
     menu_path: "GLOBAL > Page 1"
     kind: "channel"
@@ -210,6 +213,7 @@ configurable_settings:
       guide says so outright ("the Nova is set-up to receive on MIDI Channel 1 at the factory").
 
   - id: "midi_clock"
+    grade: "rig_critical"
     label: "MIDI clock"
     menu_path: "GLOBAL > Page 4"
     kind: "enum"
@@ -276,6 +280,7 @@ configurable_settings:
     notes: "Must be Off before anything can be written - including Global data and arp patterns."
 
   - id: "input_sensitivity"
+    grade: "safety"
     label: "Input Sensitivity"
     menu_path: "rear panel switch"
     kind: "enum"
@@ -385,6 +390,7 @@ configurable_settings:
     source: "manual"
 
   - id: "arp_trans_chan"
+    grade: "rig_critical"
     label: "Arp trans chan"
     menu_path: "GLOBAL > Page 6"
     kind: "channel"

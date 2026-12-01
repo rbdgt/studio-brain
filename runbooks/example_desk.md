@@ -2,7 +2,7 @@
 
 Format sample - four units, one clock master, audio into a mixer.
 
-**Status:** 0 errors · 0 warnings · 16 notes · ≈ EUR 898.60
+**Status:** 0 errors · 0 warnings · 27 notes · ≈ EUR 898.60
 
 ## 1. What you need
 
@@ -58,7 +58,7 @@ _Estimates: cables: thomann 2026-11-23._
 | Slot C | `3` |
 | Slot D | `4` |
 
-_Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL POLARITY, PEDAL MODE, MASTER TUNE, MEMORY PROTECT, KNOB MODE._
+_8 further setting(s) are not set; this manual documents no factory value for them._
 
 ### Model:Cycles — drums & percussion
 
@@ -77,7 +77,9 @@ _Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL 
 | OUT TO | `MID` |
 | OUT/THRU | `THRU` |
 
-_Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV NOTE, RCV CC, ENCS, AUTO, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
+**Not recorded — this rig depends on it:** OUT POL, Delay / Reverb: in_channel.
+
+_9 further setting(s) are not set; this manual documents no factory value for them._
 
 ### Model:Samples — samples & one-shots
 
@@ -108,7 +110,9 @@ _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV 
 | Track 5 | `11` |
 | Track 6 | `12` |
 
-_Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, RCV CC ON, ENCS, AUTO, PCH IN (IN CHAN), PCH OUT (OUT CHAN)._
+**Not recorded — this rig depends on it:** Delay / Reverb: in_channel.
+
+_8 further setting(s) are not set; this manual documents no factory value for them._
 
 ### ZOOM L6max — mixer / monitor feed
 
@@ -137,7 +141,9 @@ _Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, 
 | Channel 7 (stereo, 7L=MONO) |  | `on` |  | `off` |  |
 | Channel 8 (stereo, 8L=MONO) |  | `on` |  |  | `off` |
 
-_Not set and no documented default: MIDI Clock Sync._
+**Not recorded — this rig depends on it:** Channel 3 (mono): 48V, Channel 4 (mono): 48V, Channel 3 (mono): -20 dB, Channel 4 (mono): -20 dB, Channel 1 (mono): HI-Z, Channel 2 (mono): HI-Z, Channel 3 (mono): HI-Z, Channel 4 (mono): HI-Z.
+
+_1 further setting(s) are not set; this manual documents no factory value for them._
 
 ## Appendix A — Power & adapters
 
@@ -181,6 +187,7 @@ _Only channels something listens on are listed - a send cannot collide. Send-onl
 
 | Finding | Where |
 | :--- | :--- |
+| Setting undeclared | [SETTING_UNDECLARED] Model:Cycles · out_pol<br>Model:Cycles · fx.in_channel<br>Model:Samples · fx.in_channel<br>ZOOM L6max · ch3.phantom<br>ZOOM L6max · ch4.phantom<br>ZOOM L6max · ch3.pad_minus_20<br>… |
 | Balanced into unbalanced | [BALANCE_MISMATCH] Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L<br>Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R<br>Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO)<br>Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R |
 | Adapter in use | [ADAPTER_DECLARED] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN |
 | MIDI polarity not promised | [MIDI_POLARITY_AGNOSTIC] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN<br>Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN |
@@ -190,5 +197,7 @@ _Only channels something listens on are listed - a send cannot collide. Send-onl
 
 ## Appendix E — Notes & provenance
 
-Derived from `setups/example_desk.yaml` plus the device classes, then checked by `validation.py`: 0 errors, 0 warnings, 16 notes.
-Only the values this rig sets are printed on the cards; everything else is a documented factory default ("leave as is") or is not set and has no documented default.
+- Tempo: 118 BPM
+
+Derived from `setups/example_desk.yaml` plus the device classes, then checked by `validation.py`: 0 errors, 0 warnings, 27 notes.
+The cards print the values this rig sets, the switches a documented factory default leaves alone, and the graded settings this rig depends on but does not state. Every option and every undocumented factory value belongs to the class: `python runbook.py --device <device_id>`.

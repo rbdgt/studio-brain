@@ -161,6 +161,7 @@ routing:
 
 port_settings:
   - id: "trs_type"
+    grade: "rig_critical"
     ports: ["trs_out_1", "trs_out_2", "trs_out_3", "trs_out_4", "trs_out_5", "trs_out_6"]
     kind: "enum"
     options: ["A", "B"]

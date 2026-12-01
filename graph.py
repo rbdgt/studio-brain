@@ -40,6 +40,7 @@ from validation import (
     load_layers,
     load_setup,
     owned_cable_rows,
+    relevance,
     resolved_settings,
     setting_default,
     validate_setup,
@@ -303,6 +304,8 @@ def setting_form(ref: str, unit_id: str, root: Path = ROOT) -> dict[str, Any]:
             "default": setting_default(setting, lane),
             "value": resolved.get(key),
             "set": key in participant.settings,
+            "grade": getattr(setting, "grade", "setting"),
+            "relevance": relevance(setup, device, participant, setting),
             "notes": getattr(setting, "notes", None),
         }
 

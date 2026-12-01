@@ -189,7 +189,13 @@ python runbook.py --setup current_studio --format html    # -> runbooks/current_
 python runbook.py --setup fsh_live --stdout               # print it, write nothing
 python runbook.py --setup fsh_live --no-appendices        # body only - a one-page field guide
 python runbook.py --setup fsh_live --out D:\print         # another directory, same file name
+python runbook.py --device elektron_octatrack_mk2        # a machine card: every option, default and grade
 ```
+
+`--device` is the other half of the sheet: a **class** document, not a rig document. It lists every menu option with
+its documented factory value (`—` when the manual prints none), its grade (`rig_critical`/`safety`/`setting`), its
+provenance, all ports and power — the exhaustive list a rig sheet deliberately does not repeat (`ARCHITECTURE.md`
+§10 F). It prints to stdout and **writes nothing**, so the one-file rule below still holds.
 
 `--out` names a **directory**, never a file: the name always comes from `setup_id`, so nobody invents
 `build-sheet-final-2.html` and a rig's sheet is always in the same place. The folder is gitignored except for

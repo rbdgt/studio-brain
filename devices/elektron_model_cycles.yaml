@@ -181,6 +181,7 @@ parts:
 
 part_settings:
   - id: "in_channel"
+    grade: "rig_critical"
     kind: "channel"
     off_allowed: true
     affects: ["midi_in"]
@@ -197,6 +198,7 @@ part_settings:
 
 configurable_settings:
   - id: "clk_in"
+    grade: "rig_critical"
     menu_path: "SETTINGS > MIDI > SYNC > CLK IN"
     kind: "bool"
     affects: ["clock_reception", "transport_reception"]
@@ -204,6 +206,7 @@ configurable_settings:
     notes: "ON = responds to external MIDI clock and transport. The manual states the option but not the factory default."
 
   - id: "clk_out"
+    grade: "rig_critical"
     menu_path: "SETTINGS > MIDI > SYNC > CLK OUT"
     kind: "bool"
     affects: ["clock_transmission", "transport_transmission"]
@@ -233,6 +236,7 @@ configurable_settings:
     notes: "OFF ignores all incoming MIDI; M+U listens to DIN and USB at once, which double-delivers anything sent to both. Factory default not stated."
 
   - id: "out_to"
+    grade: "rig_critical"
     menu_path: "SETTINGS > MIDI > PORTS > OUT TO"
     kind: "enum"
     options: ["OFF", "MID", "USB", "M+U"]
@@ -241,6 +245,7 @@ configurable_settings:
     notes: "M+U slows USB transfer down to the maximum MIDI DIN speed. Factory default not stated."
 
   - id: "out_pol"
+    grade: "rig_critical"
     label: "OUT POL"
     menu_path: "SETTINGS > MIDI > PORTS > OUT POL"
     kind: "enum"
@@ -250,6 +255,7 @@ configurable_settings:
     notes: "STD = Type A, INV = Type B. Only the OUT side is affected - the IN port accepts either polarity. Factory default not stated."
 
   - id: "out_thru"
+    grade: "rig_critical"
     menu_path: "SETTINGS > MIDI > PORTS > OUT/THRU"
     kind: "enum"
     options: ["OUT", "THRU"]
@@ -258,6 +264,7 @@ configurable_settings:
     notes: "Whether the shared jack behaves as OUT or THRU. THRU duplicates what arrives at MIDI IN. Factory default not stated."
 
   - id: "rcv_note"
+    grade: "rig_critical"
     menu_path: "SETTINGS > MIDI > FILTER > RCV NOTE"
     kind: "bool"
     affects: ["note_reception"]
@@ -265,6 +272,7 @@ configurable_settings:
     notes: "Enables playing the unit from an external keyboard/controller. Factory default not stated."
 
   - id: "rcv_cc"
+    grade: "rig_critical"
     menu_path: "SETTINGS > MIDI > FILTER > RCV CC"
     kind: "bool"
     affects: ["cc_reception"]
@@ -290,6 +298,7 @@ configurable_settings:
     notes: "Channel that addresses whichever track is currently active. Factory default not stated."
 
   - id: "pch_in_channel"
+    grade: "rig_critical"
     menu_path: "SETTINGS > MIDI > IN CHAN > PCH IN"
     kind: "channel"
     auto_allowed: true

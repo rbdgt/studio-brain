@@ -542,5 +542,109 @@ class RelationTests(FixtureCase):
         self.assertEqual(codes(report, "error"), [], "the other half is floating, not wrong")
 
 
+class GradedSettingTests(FixtureCase):
+    """`SETTING_UNDECLARED` is grade × relevance (ARCHITECTURE §5/§8).
+
+    A rig is asked for a value only when the setting decides whether something the
+    rig uses reaches where it should - so a membership-only rig is never nagged, and
+    a half-captured cabled rig is told exactly what it is missing, as info only.
+    """
+
+    def _rig(self, settings, *, connections=True, controls=False, grade="rig_critical", default=None):
+        receiver_setting = {"id": "in_channel", "kind": "channel", "grade": grade}
+        if default is not None:
+            receiver_setting["default"] = default
+        self.fx.device("source_box", device("Source", [port("midi_out", "out", "midi", "din_5")]))
+        self.fx.device(
+            "target_box",
+            device("Target", [port("midi_in", "in", "midi", "din_5")], configurable_settings=[receiver_setting]),
+        )
+        self.fx.inventory([unit("src_1", "source_box"), unit("dst_1", "target_box")])
+        participants = [{"unit_id": "src_1"}, {"unit_id": "dst_1", "settings": settings}]
+        if controls:
+            participants[0]["controls"] = [{"bank": 1, "knob": 1, "channel": 1, "cc": 74}]
+        links = (
+            [{"id": "c1", "from": "src_1.midi_out", "to": "dst_1.midi_in", "signal": "midi"}] if connections else []
+        )
+        self.fx.setup(participants, connections=links)
+        return self.fx.validate()
+
+    def test_a_relevant_gap_is_reported_as_info(self):
+        report = self._rig({})
+        self.assertIn("SETTING_UNDECLARED", codes(report, "info"))
+        self.assertEqual(codes(report, "error"), [])
+        self.assertEqual(codes(report, "warning"), [], "a missing value is a question, not a fault")
+        self.assertTrue(report.ok)
+
+    def test_an_uncabled_participant_is_never_nagged(self):
+        report = self._rig({}, connections=False)
+        self.assertNotIn("SETTING_UNDECLARED", codes(report, "info"))
+
+    def test_a_setting_grade_never_nags(self):
+        report = self._rig({}, grade="setting")
+        self.assertNotIn("SETTING_UNDECLARED", codes(report, "info"))
+
+    def test_a_documented_default_is_not_a_gap(self):
+        report = self._rig({}, default="1")
+        self.assertNotIn("SETTING_UNDECLARED", codes(report, "info"))
+
+    def test_capturing_the_value_clears_it(self):
+        report = self._rig({"in_channel": 1})
+        self.assertNotIn("SETTING_UNDECLARED", codes(report, "info"))
+
+    def test_the_gap_names_the_unit_and_the_setting(self):
+        report = self._rig({})
+        gap = next(finding for finding in report.info if finding.code == "SETTING_UNDECLARED")
+        self.assertEqual(gap.unit_id, "dst_1")
+        self.assertEqual(gap.setting, "in_channel")
+
+
+class CcReceptionTests(FixtureCase):
+    """CC reception is relevant only when the rig actually carries a controller map."""
+
+    def _rig(self, *, controls):
+        self.fx.device(
+            "box_a",
+            device(
+                "A",
+                [port("midi_out", "out", "midi", "din_5")],
+                configurable_settings=[{"id": "rcv_cc", "kind": "bool", "grade": "rig_critical", "affects": ["cc_reception"]}],
+            ),
+        )
+        self.fx.device("box_b", device("B", [port("midi_in", "in", "midi", "din_5")]))
+        self.fx.inventory([unit("a_1", "box_a"), unit("b_1", "box_b")])
+        sender = {"unit_id": "a_1"}
+        if controls:
+            sender["controls"] = [{"bank": 1, "knob": 1, "channel": 1, "cc": 74}]
+        self.fx.setup(
+            [sender, {"unit_id": "b_1"}],
+            connections=[{"id": "c1", "from": "b_1.midi_in", "to": "a_1.midi_out", "signal": "midi"}],
+        )
+        return self.fx.validate()
+
+    def test_a_controller_map_makes_cc_reception_relevant(self):
+        self.assertIn("SETTING_UNDECLARED", codes(self._rig(controls=True), "info"))
+
+    def test_no_controller_map_means_no_question(self):
+        self.assertNotIn("SETTING_UNDECLARED", codes(self._rig(controls=False), "info"))
+
+
+class GradeSchemaTests(unittest.TestCase):
+    """A graded setting must say where it bites, or it could never be judged relevant."""
+
+    def test_rig_critical_needs_affects_or_a_channel(self):
+        from schema import ConfigurableSetting
+
+        with self.assertRaises(ValueError):
+            ConfigurableSetting(id="mystery", kind="bool", grade="rig_critical")
+        ConfigurableSetting(id="chan", kind="channel", grade="rig_critical")
+        ConfigurableSetting(id="cc_in", kind="bool", grade="rig_critical", affects=["cc_reception"])
+
+    def test_the_default_grade_is_setting(self):
+        from schema import ConfigurableSetting
+
+        self.assertEqual(ConfigurableSetting(id="x", kind="bool").grade, "setting")
+
+
 if __name__ == "__main__":
     unittest.main()

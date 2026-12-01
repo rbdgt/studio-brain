@@ -258,6 +258,7 @@ parts:
 
 part_settings:
   - id: "phantom"
+    grade: "safety"
     label: "48V"
     kind: "bool"
     parts: ["ch1", "ch2", "ch3", "ch4"]
@@ -265,6 +266,7 @@ part_settings:
     notes: "+48 V phantom power is available on INPUT 1-4 only, channel total <= 20 mA. Factory default not stated."
 
   - id: "pad_minus_20"
+    grade: "safety"
     label: "-20 dB"
     kind: "bool"
     parts: ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8"]
@@ -272,6 +274,7 @@ part_settings:
     notes: "PAD -20 dB attenuates the channel input: max input is +4 dBu at PAD 0 dB and +24 dBu at PAD -20 dB. Factory default not stated."
 
   - id: "hi_z"
+    grade: "safety"
     label: "HI-Z"
     kind: "bool"
     parts: ["ch1", "ch2", "ch3", "ch4"]
@@ -279,23 +282,29 @@ part_settings:
     notes: "Hi-Z raises the TRS input impedance from >= 18 kOhm to >= 1 MOhm for instruments. Phantom, Hi-Z and the combo jack exist on INPUT 1-4 only. Factory default not stated."
 
   - id: "mono"
+    grade: "rig_critical"
     label: "MONO"
     kind: "bool"
     parts: ["ch5", "ch6"]
+    affects: ["audio_routing"]
     source: "manual"
     notes: "Channels 5 and 6 each have their own MONO button: it turns that stereo channel into a mono input. The two buttons are independent. Factory default not stated."
 
   - id: "usb_1_2_source"
+    grade: "rig_critical"
     label: "USB 1/2"
     kind: "bool"
     parts: ["ch7"]
+    affects: ["usb_audio"]
     source: "manual"
     notes: "Channel 7 can instead take USB 1/2 from a host. Modelled separately from usb_3_4_source because the manual ties one USB pair to one lane. Factory default not stated."
 
   - id: "usb_3_4_source"
+    grade: "rig_critical"
     label: "USB 3/4"
     kind: "bool"
     parts: ["ch8"]
+    affects: ["usb_audio"]
     source: "manual"
     notes: "Channel 8 can instead take USB 3/4 from a host; selecting USB 3/4 DISABLES the INPUT 8 jacks. Factory default not stated."
 
@@ -308,6 +317,7 @@ configurable_settings:
     notes: "Off = devices on MIDI IN cannot change mixer parameters. The manual scopes this to the MIDI IN/OUT jacks only; USB mixer control (MIDIIN2/MIDIOUT2) is unaffected. Factory default not stated."
 
   - id: "midi_out_mode"
+    grade: "rig_critical"
     menu_path: "MENU > MIDI > MIDI Out Mode"
     kind: "enum"
     options: ["Out", "Thru"]
@@ -316,6 +326,7 @@ configurable_settings:
     notes: "Out transmits L6max- or computer-generated MIDI; Thru passes what arrives at MIDI IN. Factory default not stated."
 
   - id: "midi_channel"
+    grade: "rig_critical"
     menu_path: "MENU > MIDI > MIDI Channel"
     kind: "int"
     minimum: 1
@@ -326,6 +337,7 @@ configurable_settings:
     notes: "One global channel used for both sending and receiving. Factory default not stated."
 
   - id: "midi_clock_source"
+    grade: "rig_critical"
     menu_path: "MENU > MIDI > MIDI Clock Source"
     kind: "enum"
     options: ["Auto", "MIDI IN", "USB MIDI"]
@@ -334,6 +346,7 @@ configurable_settings:
     notes: "Auto gives MIDI IN priority over USB MIDI. Factory default not stated."
 
   - id: "midi_clock_sync"
+    grade: "rig_critical"
     menu_path: "MENU > MIDI > MIDI Clock Sync"
     kind: "bool"
     affects: ["sound_pads"]

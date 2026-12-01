@@ -186,6 +186,7 @@ parts:
 
 part_settings:
   - id: "in_channel"
+    grade: "rig_critical"
     label: "Channel"
     kind: "channel"
     affects: ["midi_in"]
@@ -208,6 +209,7 @@ part_settings:
     notes: "Per-Part Receive Program Change. Ignored when the system Receive MIDI 'P.C' switch is OFF."
 
   - id: "output_assign"
+    grade: "rig_critical"
     label: "Output Assign"
     kind: "enum"
     options: ["PATCH", "MIX", "EFX", "OUTPUT1", "OUTPUT2"]
@@ -217,6 +219,7 @@ part_settings:
 
 configurable_settings:
   - id: "play_mode"
+    grade: "rig_critical"
     label: "MODE"
     menu_path: "front panel: [PATCH] / [PERFORM] / [RHYTHM]; [SHIFT]+[PERFORM] = GM"
     kind: "enum"
@@ -249,6 +252,7 @@ configurable_settings:
     notes: "PANEL selects Rhythm Tones with the front-panel TONE SELECT buttons only; PANEL&MIDI also lets a MIDI keyboard select them. Factory default not stated."
 
   - id: "control_channel"
+    grade: "rig_critical"
     label: "Control Channel"
     menu_path: "SYSTEM > MIDI > PERFORM MIDI > Control Channel"
     kind: "channel"
@@ -258,6 +262,7 @@ configurable_settings:
     notes: "The channel that switches Performances. It is NOT a Part channel: if it matches a Part's channel, the Control Channel takes priority and an incoming program change switches the Performance as well. OFF receives nothing. Factory default not stated."
 
   - id: "clock_source"
+    grade: "rig_critical"
     label: "Clock"
     menu_path: "SYSTEM > MIDI > PERFORM MIDI / PATCH MIDI > Clock Source"
     kind: "enum"
@@ -267,6 +272,7 @@ configurable_settings:
     notes: "What drives the internal tempo clock for Tone/EFX parameters (delay time, LFO rate, tap tempo): INT = built-in, MIDI = incoming MIDI clock. GM mode fixes it to MIDI. The clock is never transmitted, so this only decides what the JV follows. Factory default not stated."
 
   - id: "patch_rx_channel"
+    grade: "rig_critical"
     label: "Receive Channel"
     menu_path: "SYSTEM > MIDI > PATCH MIDI > Receive Channel"
     kind: "channel"
@@ -376,6 +382,7 @@ configurable_settings:
 
   # CONTROL SOURCE: which pedal message drives tap tempo, parameter hold and peak capture.
   - id: "tap_control_source"
+    grade: "rig_critical"
     label: "Tap"
     menu_path: "SYSTEM > CONTROL SOURCE > Tap Control Source"
     kind: "enum"

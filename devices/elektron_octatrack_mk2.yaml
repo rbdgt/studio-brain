@@ -248,6 +248,7 @@ parts:
 
 part_settings:
   - id: "trig_channel"
+    grade: "rig_critical"
     label: "CHANNEL"
     kind: "channel"
     parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
@@ -258,6 +259,7 @@ part_settings:
     notes: "PROJECT > MIDI > CHANNELS, per audio track: the channel the track responds to (notes and CC, which is also how its FX are controlled) and sends on. OFF = the track neither responds to nor sends MIDI. Factory default not stated."
 
   - id: "midi_channel"
+    grade: "rig_critical"
     label: "CHANNEL"
     kind: "channel"
     parts: ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8"]
@@ -268,30 +270,37 @@ part_settings:
     notes: "Per MIDI track in MIDI mode: the channel that track SENDS its notes on - it does not answer it. Unassigned is a real state (OS notes mention recording to a MIDI track without an assigned channel as a fixed bug). Factory default not stated."
 
   - id: "machine"
+    grade: "rig_critical"
     kind: "enum"
     parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
     options: ["FLEX", "STATIC", "THRU", "NEIGHBOR", "PICKUP", "MASTER"]
+    affects: ["audio_flow"]
     source: "manual"
     notes: "Machine assigned to the audio track. Stored in the PART (4 parts per bank), so the value describes the part used live. MASTER exists only on track 8 and NEIGHBOR only makes sense after a non-empty track. Factory default not stated."
 
   - id: "in_ab_source"
+    grade: "rig_critical"
     label: "AB"
     kind: "enum"
     parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
     options: ["-", "AB", "A", "B", "A+B"]
+    affects: ["audio_in"]
     source: "owner"
     notes: "SRC screen input selection for the A/B pair, in the order the screen lists it (owner read from the unit). Only meaningful on tracks that ingest audio (THRU, Pickup). Factory default not stated."
 
   - id: "in_cd_source"
+    grade: "rig_critical"
     label: "CD"
     kind: "enum"
     parts: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]
     options: ["-", "CD", "C", "D", "C+D"]
+    affects: ["audio_in"]
     source: "owner"
     notes: "SRC screen input selection for the C/D pair, in screen order (owner read from the unit). Factory default not stated."
 
 configurable_settings:
   - id: "auto_channel"
+    grade: "rig_critical"
     menu_path: "PROJECT > MIDI > CHANNELS > AUTO"
     kind: "channel"
     affects: ["midi_in"]
@@ -299,6 +308,7 @@ configurable_settings:
     notes: "Addresses whichever track is active; data received here can be recorded to the active track in LIVE RECORDING. Factory default not stated."
 
   - id: "audio_cc_in"
+    grade: "rig_critical"
     menu_path: "PROJECT > MIDI > CONTROL > AUDIO CC IN"
     kind: "bool"
     affects: ["midi_in"]
@@ -314,6 +324,7 @@ configurable_settings:
     notes: "INT = knobs change parameters only, no CC sent; EXT = knobs send CC but do not change parameters (local off); INT+EXT = both. Factory default not stated."
 
   - id: "audio_note_in"
+    grade: "rig_critical"
     menu_path: "PROJECT > MIDI > CONTROL > AUDIO NOTE IN"
     kind: "enum"
     options: ["OFF", "STANDARD", "FOLLOW TM", "MAP/TRACK"]
@@ -330,6 +341,7 @@ configurable_settings:
     notes: "What the [TRIG] keys transmit. Factory default not stated."
 
   - id: "transport_send"
+    grade: "rig_critical"
     menu_path: "PROJECT > MIDI > SYNC > TRANSPORT SEND"
     kind: "bool"
     affects: ["midi_out_thru"]
@@ -337,6 +349,7 @@ configurable_settings:
     notes: "Sends play/stop/continue and song position pointer. Factory default not stated."
 
   - id: "transport_receive"
+    grade: "rig_critical"
     menu_path: "PROJECT > MIDI > SYNC > TRANSPORT RECEIVE"
     kind: "bool"
     affects: ["clock_reception"]
@@ -344,6 +357,7 @@ configurable_settings:
     notes: "Responds to system realtime transport. Factory default not stated."
 
   - id: "clock_send"
+    grade: "rig_critical"
     menu_path: "PROJECT > MIDI > SYNC > CLOCK SEND"
     kind: "bool"
     affects: ["clock_transmission"]
@@ -351,6 +365,7 @@ configurable_settings:
     notes: "Transmits MIDI clock. Factory default not stated."
 
   - id: "clock_receive"
+    grade: "rig_critical"
     menu_path: "PROJECT > MIDI > SYNC > CLOCK RECEIVE"
     kind: "bool"
     affects: ["clock_reception"]
@@ -372,6 +387,7 @@ configurable_settings:
     notes: "Queues the matching pattern when a program change arrives; added in OS 1.02 together with bank change handling. Factory default not stated."
 
   - id: "prog_ch_channel"
+    grade: "rig_critical"
     menu_path: "PROJECT > MIDI > SYNC > CHANNEL"
     kind: "channel"
     auto_allowed: true
@@ -380,6 +396,7 @@ configurable_settings:
     notes: "Channel used for outgoing program change; AUTO sends on the first audio-track channel not used by a MIDI track. Factory default not stated."
 
   - id: "cc_direct_connect"
+    grade: "rig_critical"
     menu_path: "PROJECT > CONTROL > MIDI SEQUENCER > CC DIRECT CONNECT"
     kind: "bool"
     affects: ["midi_in", "midi_out_thru"]
@@ -387,6 +404,7 @@ configurable_settings:
     notes: "On = CCs on the auto/active-track channel go straight to MIDI OUT; Off = CC 36-45 on the auto channel are remapped to the CTRL 1/CTRL 2 pages (C.8). Factory default not stated."
 
   - id: "turbo_speed"
+    grade: "rig_critical"
     menu_path: "PROJECT > MIDI > TURBO STATUS > CURRENT SPEED"
     kind: "enum"
     options: ["X1.0", "X2", "X3.3", "X10"]

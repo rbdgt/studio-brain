@@ -157,6 +157,7 @@ midi_and_sync:
 
 configurable_settings:
   - id: "sync_receive"
+    grade: "rig_critical"
     menu_path: "Preferences > MIDI / Sync > Receive (also the toolbar Sync field)"
     kind: "enum"
     options: ["Off", "MIDI Clock", "MIDI Time Code (MTC)", "Ableton Link"]
@@ -165,6 +166,7 @@ configurable_settings:
     notes: "What the MPC follows. The manual prints no factory default. Audio recording is disabled while receiving MIDI Clock - use MTC to record while slaved."
 
   - id: "sync_send"
+    grade: "rig_critical"
     menu_path: "Preferences > MIDI / Sync > Send"
     kind: "enum"
     options: ["Off", "MIDI Clock", "MIDI Time Code (MTC)"]
@@ -197,9 +199,11 @@ configurable_settings:
     notes: "When on, incoming All Notes Off (MIDI panic) messages are ignored. No factory default is printed."
 
   - id: "program_change_target"
+    grade: "rig_critical"
     menu_path: "Preferences > MIDI / Sync > Program Change"
     kind: "enum"
     options: ["Sequence", "Track"]
+    affects: ["program_change_reception"]
     source: "manual"
     notes: "What an incoming program change selects. No factory default is printed."
 
@@ -210,6 +214,7 @@ configurable_settings:
     notes: "When on, a newly attached MIDI device has its Track option enabled automatically, so it can be chosen as a track input/output."
 
   - id: "usb_audio_channels"
+    grade: "rig_critical"
     menu_path: "Preferences > Audio Device > USB Audio Channel Out"
     kind: "enum"
     options: ["8 In / 8 Out", "24 In / 24 Out"]

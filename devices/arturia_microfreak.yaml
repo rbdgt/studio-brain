@@ -171,6 +171,7 @@ midi_and_sync:
 configurable_settings:
   # --- MIDI (Utility > MIDI, also in the MIDI Control Center) -----------------------------------------
   - id: "input_chan"
+    grade: "rig_critical"
     label: "Input chan"
     menu_path: "Utility > MIDI > Input chan"
     kind: "channel"
@@ -181,6 +182,7 @@ configurable_settings:
     notes: "The channel the unit answers. The menu prints `All, 1 … 16, None`: OFF records None (answers nothing), and `All` (omni) is not a channel, so a rig that needs omni must say so in its notes. No factory default is printed."
 
   - id: "output_chan"
+    grade: "rig_critical"
     label: "Output chan"
     menu_path: "Utility > MIDI > Output chan"
     kind: "channel"
@@ -190,6 +192,7 @@ configurable_settings:
     notes: "Transmit channel, 1-16. No default is recorded on purpose: §17.5 of the manual says 'by default, it will transmit on all channels', which the 1-16 menu cannot express - the two statements disagree."
 
   - id: "output_dest"
+    grade: "rig_critical"
     label: "Output dest"
     menu_path: "Utility > MIDI > Output dest"
     kind: "enum"
@@ -199,6 +202,7 @@ configurable_settings:
     notes: "Where MIDI data leaves. BOTH puts one stream on USB and on the TRS MIDI OUT, which is how the same notes reach a computer and a synth at once. No factory default is printed."
 
   - id: "local"
+    grade: "rig_critical"
     label: "Local"
     menu_path: "Utility > MIDI > Local"
     kind: "bool"
@@ -216,6 +220,7 @@ configurable_settings:
     notes: "Whether the arpeggiator/sequencer transmits notes. Off means the internal sequencer never reaches another machine. No factory default is printed."
 
   - id: "thru"
+    grade: "rig_critical"
     label: "Thru"
     menu_path: "Utility > MIDI > Thru"
     kind: "bool"
@@ -232,6 +237,7 @@ configurable_settings:
     notes: "Whether the encoders transmit Control Change. With this Off no knob data leaves the unit at all, so a rig that wants it to drive another synth must set it. No factory default is printed."
 
   - id: "merge"
+    grade: "rig_critical"
     label: "Merge"
     menu_path: "Utility > MIDI > Merge"
     kind: "enum"
@@ -242,6 +248,7 @@ configurable_settings:
 
   # --- Sync (tempo) -----------------------------------------------------------------------------------
   - id: "clock_source"
+    grade: "rig_critical"
     label: "Source"
     menu_path: "Utility > Sync > Source"
     kind: "enum"
@@ -251,6 +258,7 @@ configurable_settings:
     notes: "Where the tempo comes from: the internal clock, USB, MIDI, the analog Clock In jack, or Auto (whatever is present). Int means the unit is the master and sends clock; Auto can silently switch master on you when a source appears. No factory default is printed."
 
   - id: "clock_ppq"
+    grade: "rig_critical"
     label: "Clock"
     menu_path: "Utility > Sync > Clock"
     kind: "enum"
@@ -260,6 +268,7 @@ configurable_settings:
     notes: "Pulse standard for the analog Clock jacks: one pulse per step, 2, 24 or 48 pulses per quarter note. Both ends of a clock cable must agree. No factory default is printed."
 
   - id: "global_tempo"
+    grade: "rig_critical"
     label: "Global Tempo"
     menu_path: "Utility > Sync > Global Tempo"
     kind: "bool"
@@ -269,6 +278,7 @@ configurable_settings:
 
   # --- CV/Gate (the three rear-panel CV jacks) --------------------------------------------------------
   - id: "pitch_format"
+    grade: "rig_critical"
     label: "Pitch format"
     menu_path: "Utility > CV/Gate > Pitch format"
     kind: "enum"
@@ -279,6 +289,7 @@ configurable_settings:
     notes: "Voltage standard at the Pitch jack: 1 V/Oct (0-10 V, Eurorack and most synths, the documented default), Hz/V, or 1.2 V/Oct (Buchla). A mismatch here does not silence anything - it makes the external oscillator play the wrong pitches."
 
   - id: "gate_format"
+    grade: "rig_critical"
     label: "Gate format"
     menu_path: "Utility > CV/Gate > Gate format"
     kind: "enum"
@@ -299,6 +310,7 @@ configurable_settings:
     notes: "Height of the voltage at the Pressure jack, 1 V … 10 V. Match it to the receiving module's input range. No factory default is printed."
 
   - id: "zero_v_reference"
+    grade: "rig_critical"
     label: "0V reference"
     menu_path: "Utility > CV/Gate > 0V reference"
     kind: "enum"
@@ -308,6 +320,7 @@ configurable_settings:
     notes: "Which note outputs 0 V when `pitch_format` is 1 V/Oct or 1.2 V/Oct (menu prints C-1 … G8). The same choice moves the whole CV keyboard by an octave - the classic 'why is my VCO two octaves off' setting. No factory default is printed."
 
   - id: "one_v_reference"
+    grade: "rig_critical"
     label: "1V reference"
     menu_path: "Utility > CV/Gate > 1V reference"
     kind: "enum"

@@ -401,6 +401,109 @@ def setting_default(setting: Any, lane: Any = None) -> Any:
     return getattr(setting, "default", None)
 
 
+# ------------------------------------------------- graded settings (ARCHITECTURE §5)
+
+#: `affects` tags that make a setting a clock/transport gate.
+CLOCK_TX_AFFECTS = frozenset({"clock_transmission", "transport_transmission", "clock_out"})
+CLOCK_RX_AFFECTS = frozenset({"clock_reception", "transport_reception", "clock_in"})
+#: `affects` tags that decide how MIDI leaves a unit (thru, soft-thru, TRS polarity).
+THRU_AFFECTS = frozenset({"midi_out_thru", "midi_out_thru_merge"})
+#: `affects` tags about program changes: nothing in a rig proves PC traffic in v1.
+PROGRAM_CHANGE_AFFECTS = frozenset(
+    {"program_change", "program_change_reception", "program_change_transmission"}
+)
+#: The only grades a rig may be required to state. `setting` never nags.
+GRADED = frozenset({"rig_critical", "safety"})
+
+
+def midi_cables(setup: SetupConfiguration, unit_id: str) -> tuple[bool, bool]:
+    """`(a MIDI/clock cable arrives at this unit, one leaves from it)` in this rig."""
+    arrives = any(
+        endpoint_parts(connection.to_endpoint)[0] == unit_id and connection.signal in ("midi", "clock")
+        for connection in setup.connections
+    )
+    leaves = any(
+        endpoint_parts(connection.from_endpoint)[0] == unit_id and connection.signal in ("midi", "clock")
+        for connection in setup.connections
+    )
+    return arrives, leaves
+
+
+def graded_keys(device: DeviceDefinition, participant: SetupParticipant) -> list[tuple[str, Any]]:
+    """Every `(key, setting)` on this participant whose grade a rig may be required to state."""
+    keys: list[tuple[str, Any]] = []
+    for setting in device.configurable_settings:
+        if setting.grade in GRADED:
+            keys.append((setting.id, setting))
+    for setting in device.part_settings:
+        if setting.grade not in GRADED:
+            continue
+        for part in device.parts:
+            if setting.parts and part.id not in setting.parts:
+                continue
+            keys.append((f"{part.id}.{setting.id}", setting))
+    for setting in device.port_settings:
+        if setting.grade not in GRADED:
+            continue
+        for port in device.ports:
+            if setting.ports and port.id not in setting.ports:
+                continue
+            keys.append((f"{port.id}.{setting.id}", setting))
+    return keys
+
+
+def relevance(
+    setup: SetupConfiguration,
+    device: DeviceDefinition,
+    participant: SetupParticipant,
+    setting: Any,
+) -> Optional[str]:
+    """Why *this* rig uses this setting, or `None` when it does not (ARCHITECTURE §5).
+
+    Computed, never declared - and deliberately narrow: only what the rig can prove
+    is used is answered. A clock gate needs a cable on the side it governs, a thru
+    needs a path through the unit, a channel needs a cable arriving, a CC reception
+    needs a cable arriving *and* a controller map somewhere in the rig, a safety
+    switch needs an audio cable arriving, a CV format needs a patched CV/gate jack.
+    Note reception, program changes, audio-flow and USB tags answer `None` in v1:
+    nothing in a setup proves that traffic exists, so a rig is never nagged about
+    what this cannot judge.
+    """
+    unit_id = participant.unit_id
+    arrives, leaves = midi_cables(setup, unit_id)
+    affects = set(setting.affects or [])
+
+    if affects & PROGRAM_CHANGE_AFFECTS or "prog" in setting.id or "pch" in setting.id:
+        return None
+    if affects & CLOCK_TX_AFFECTS and leaves:
+        return "this rig takes clock from it"
+    if affects & CLOCK_RX_AFFECTS and arrives:
+        return "this rig sends it MIDI"
+    if affects & THRU_AFFECTS and arrives and leaves and "cc" not in setting.id:
+        return "this rig can pass MIDI through it"
+    if (setting.kind == "channel" or "chan" in setting.id) and arrives:
+        return f"a MIDI cable arrives at {unit_id}"
+    if ("cc_reception" in affects or "cc" in setting.id) and arrives:
+        if any(other.controls for other in setup.participants):
+            return "this rig carries a controller map and a MIDI cable arrives at it"
+    if affects & THRU_AFFECTS and arrives and leaves:
+        return "this rig can pass MIDI through it"
+    if setting.grade == "safety" and any(
+        endpoint_parts(connection.to_endpoint)[0] == unit_id and connection.signal == "audio"
+        for connection in setup.connections
+    ):
+        return "an audio cable arrives at it"
+    if affects & {"cv_out", "gate_out"}:
+        ports = {port.id: port for port in device.ports}
+        for connection in setup.connections:
+            for endpoint in (connection.from_endpoint, connection.to_endpoint):
+                owner, _, port_id = endpoint.partition(".")
+                port = ports.get(port_id)
+                if owner == unit_id and port is not None and port.signal in ("cv", "gate"):
+                    return "a CV/gate jack is patched"
+    return None
+
+
 def resolved_settings(device: DeviceDefinition, participant: SetupParticipant) -> dict[str, Any]:
     """Participant settings win; anything omitted falls back to the class default."""
     resolved: dict[str, Any] = dict(participant.settings)
@@ -1042,6 +1145,22 @@ def validate_configuration(
                     unit_id=unit.unit_id,
                     setting=setting.id,
                 )
+
+        for key, setting in graded_keys(device, participant):
+            if resolved_by_unit[unit.unit_id].get(key) is not None:
+                continue
+            why = relevance(setup, device, participant, setting)
+            if why is None:
+                continue
+            label = getattr(setting, "label", None)
+            name = f"'{key}' ({label})" if label else f"'{key}'"
+            report.add(
+                "info",
+                "SETTING_UNDECLARED",
+                f"{name} is not recorded and the manual documents no factory value: {why}",
+                unit_id=unit.unit_id,
+                setting=key,
+            )
 
         if participant.routing or participant.filters or participant.port_labels or participant.routing_preset is not None:
             capability = device.routing

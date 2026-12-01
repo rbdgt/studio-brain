@@ -66,6 +66,7 @@ control_surface:
 
 configurable_settings:
   - id: "daw_protocol"
+    grade: "rig_critical"
     label: "DAW Protocol"
     kind: "enum"
     options:

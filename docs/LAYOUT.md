@@ -66,7 +66,7 @@ so it writes into the repository no matter which directory it is started from.
 | `manuals/<device_id>.md` | Normalized manuals in the fixed 7-heading format |
 | `manuals/_template.md` | The 7-heading contract |
 | `docs/FSH_LiveSetup.txt` | The Drehbank preset as pasted into its editor; authoritative for `setups/fsh_live.yaml` |
-| `docs/h4midi/` | H4MIDI WC evidence: preset exports, screenshots, `ROUTER-BITS.md`, `FILTER-BITS.md`, `PROBES.md` |
+| `docs/h4midi/` | H4MIDI WC evidence: `ROUTER-BITS.md`, `FILTER-BITS.md`, `PROBES.md`, `README.md` (the raw exports were removed 2026-12-01) |
 | `pricing/observations/`, `pricing/fx.yaml`, `pricing/queries.yaml`, `pricing/cablebox_queries.yaml`, `pricing/collection_map.yaml` | Committed price evidence, FX rates, query plans and mappings |
 | `runbooks/example_desk.{md,html}` | The committed sample sheet; real rigs' sheets are gitignored |
 | `tests/` | Stdlib `unittest` suites, one file per concern |

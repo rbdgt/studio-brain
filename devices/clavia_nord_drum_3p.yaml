@@ -161,6 +161,7 @@ parts:
 
 part_settings:
   - id: "in_channel"
+    grade: "rig_critical"
     label: "Ch"
     kind: "channel"
     off_allowed: true
@@ -170,6 +171,7 @@ part_settings:
     notes: "The individual MIDI channel of this drum channel: Ch.1 - Ch.16 or Ch.Of (off). The manual states no factory value; the practical factory state is 'use the global channel', which a rig must say explicitly."
 
   - id: "note"
+    grade: "rig_critical"
     label: "nt"
     kind: "int"
     minimum: 0
@@ -207,6 +209,7 @@ part_settings:
 
 configurable_settings:
   - id: "global_channel"
+    grade: "rig_critical"
     label: "GL"
     menu_path: "SHIFT + SYSTEM > GL"
     kind: "channel"
@@ -218,6 +221,7 @@ configurable_settings:
     notes: "The global MIDI channel for notes, PC and CC when the unit is used as one instrument. Range L.1 - L.16 / L.Of; the manual states 10 as the default. This is the channel a single-channel rig should name."
 
   - id: "local"
+    grade: "rig_critical"
     label: "Lo"
     menu_path: "SHIFT + SYSTEM > Lo"
     kind: "bool"

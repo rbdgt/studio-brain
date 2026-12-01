@@ -205,7 +205,7 @@ class RunbookTests(unittest.TestCase):
         lines = self.markdown.splitlines()
         self.assertEqual(lines[0], "# Sample desk — setup guide")
         self.assertEqual(lines[2], "Four units, one clock master, audio into a mixer.")
-        self.assertIn("0 errors · 0 warnings · 16 notes", self.markdown)
+        self.assertIn("0 errors · 0 warnings · 29 notes", self.markdown)
         header = self.markdown.split("## 1.", 1)[0]
         self.assertNotIn("mode:", header)
         self.assertNotIn("BPM", header)
@@ -275,10 +275,26 @@ class RunbookTests(unittest.TestCase):
     def test_cards_show_only_rig_values_and_fold_the_rest(self):
         section = self.markdown.split("## 3. Set these machines", 1)[1]
         self.assertIn("| GLOBAL SYNC | `4` |", section)
-        self.assertIn("Not set and no documented default:", section)
+        # The exhaustive "no documented default" list is a class fact, so the card folds it
+        # into a count and names only the graded settings this rig depends on (§10 F).
+        self.assertIn("further setting(s) are not set", section)
+        self.assertNotIn("Not set and no documented default:", section)
         self.assertNotIn("| factory |", section)
         self.assertNotIn("| rig |", section)
         self.assertEqual(self.markdown.count("| Setting | Value |"), len([g for c in self.book.cards for g in c.groups if g.rows]))
+
+    def test_a_card_names_only_the_graded_gaps_this_rig_depends_on(self):
+        section = self.markdown.split("### Model:Cycles", 1)[1].split("### Model:Samples", 1)[0]
+        self.assertIn("**Not recorded — this rig depends on it:**", section)
+        # A CC reception gate is relevant because the fixture carries a controller map.
+        self.assertIn("rcv_cc", section)
+        # A documented factory default is never reported as a gap, only as "leave as is".
+        self.assertNotIn("CLK IN", section.split("Not recorded", 1)[1].split("further", 1)[0])
+
+    def test_a_rig_note_prints_in_the_appendix_not_on_the_cards(self):
+        appendix = self.markdown.split("## Appendix E", 1)[1]
+        self.assertIn("Tempo: 118 BPM", appendix)
+        self.assertNotIn("BPM", body_of(self.markdown))
 
     def test_matrix_turns_lanes_into_rows(self):
         section = self.markdown.split("### Model:Samples", 1)[1]

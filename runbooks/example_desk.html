@@ -54,7 +54,7 @@
 <div class="status">
 <span class="chip ok">0 errors</span>
 <span class="chip ok">0 warnings</span>
-<span class="chip">16 notes</span>
+<span class="chip">27 notes</span>
 <span class="chip">≈ EUR 898.60</span>
 </div>
 <h2>1. What you need</h2>
@@ -110,7 +110,7 @@
 <tr><td>Slot C</td><td><code>3</code></td></tr>
 <tr><td>Slot D</td><td><code>4</code></td></tr>
 </table>
-<p class="muted">Not set and no documented default: LOCAL, PROGRAM CHANGE, KEYBOARD MODE, PEDAL POLARITY, PEDAL MODE, MASTER TUNE, MEMORY PROTECT, KNOB MODE</p>
+<p class="muted">8 further setting(s) are not set; this manual documents no factory value for them.</p>
 </div>
 <div class="card">
 <h3>Model:Cycles <span class="sub">drums &amp; percussion</span></h3>
@@ -125,7 +125,8 @@
 <tr><td>OUT TO</td><td><code>MID</code></td></tr>
 <tr><td>OUT/THRU</td><td><code>THRU</code></td></tr>
 </table>
-<p class="muted">Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), OUT POL, RCV NOTE, RCV CC, ENCS, AUTO, PCH IN (IN CHAN), PCH OUT (OUT CHAN)</p>
+<p class="muted"><b>Not recorded &mdash; this rig depends on it:</b> OUT POL, Delay / Reverb: in_channel.</p>
+<p class="muted">9 further setting(s) are not set; this manual documents no factory value for them.</p>
 </div>
 <div class="card">
 <h3>Model:Samples <span class="sub">samples &amp; one-shots</span></h3>
@@ -150,7 +151,8 @@
 <tr><td>Track 5</td><td><code>11</code></td></tr>
 <tr><td>Track 6</td><td><code>12</code></td></tr>
 </table>
-<p class="muted">Not set and no documented default: PCH IN (SYNC), PCH OUT (SYNC), RCV NOTE ON, RCV CC ON, ENCS, AUTO, PCH IN (IN CHAN), PCH OUT (OUT CHAN)</p>
+<p class="muted"><b>Not recorded &mdash; this rig depends on it:</b> Delay / Reverb: in_channel.</p>
+<p class="muted">8 further setting(s) are not set; this manual documents no factory value for them.</p>
 </div>
 <div class="card">
 <h3>ZOOM L6max <span class="sub">mixer / monitor feed</span></h3>
@@ -173,7 +175,8 @@
 <tr><td>Channel 7 (stereo, 7L=MONO)</td><td></td><td><code>on</code></td><td></td><td><code>off</code></td><td></td></tr>
 <tr><td>Channel 8 (stereo, 8L=MONO)</td><td></td><td><code>on</code></td><td></td><td></td><td><code>off</code></td></tr>
 </table>
-<p class="muted">Not set and no documented default: MIDI Clock Sync</p>
+<p class="muted"><b>Not recorded &mdash; this rig depends on it:</b> Channel 3 (mono): 48V, Channel 4 (mono): 48V, Channel 3 (mono): -20 dB, Channel 4 (mono): -20 dB, Channel 1 (mono): HI-Z, Channel 2 (mono): HI-Z, Channel 3 (mono): HI-Z, Channel 4 (mono): HI-Z.</p>
+<p class="muted">1 further setting(s) are not set; this manual documents no factory value for them.</p>
 </div>
 <div class="page-break"></div>
 <h2>Appendix A — Power &amp; adapters</h2>
@@ -210,6 +213,7 @@
 <p class="small">Nothing: the validator reports no fault for this rig.</p>
 <h4>Legal, deliberate (nothing to do)</h4>
 <table class="grid"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><tr><th>Finding</th><th>Where</th></tr>
+<tr><td>Setting undeclared</td><td>[SETTING_UNDECLARED] Model:Cycles · out_pol<br>Model:Cycles · fx.in_channel<br>Model:Samples · fx.in_channel<br>ZOOM L6max · ch3.phantom<br>ZOOM L6max · ch4.phantom<br>ZOOM L6max · ch3.pad_minus_20<br>…</td></tr>
 <tr><td>Balanced into unbalanced</td><td>[BALANCE_MISMATCH] Model:Cycles MAIN OUT L → ZOOM L6max INPUT 5L<br>Model:Cycles MAIN OUT R → ZOOM L6max INPUT 5R<br>Model:Samples MAIN OUT L → ZOOM L6max INPUT 7L (MONO)<br>Model:Samples MAIN OUT R → ZOOM L6max INPUT 7R</td></tr>
 <tr><td>Adapter in use</td><td>[ADAPTER_DECLARED] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN</td></tr>
 <tr><td>MIDI polarity not promised</td><td>[MIDI_POLARITY_AGNOSTIC] Nord Modular (rack) MIDI OUT → Model:Cycles MIDI IN<br>Model:Cycles MIDI OUT / THRU → Model:Samples MIDI IN</td></tr>
@@ -219,7 +223,10 @@
 </table>
 <div class="page-break"></div>
 <h2>Appendix E — Notes &amp; provenance</h2>
-<p class="small">Derived from <code>setups/example_desk.yaml</code> plus the device classes, then checked by <code>validation.py</code>: 0 errors, 0 warnings, 16 notes. Only the values this rig sets are printed on the cards; everything else is a documented factory default (&quot;leave as is&quot;) or is not set and has no documented default.</p>
+<ul class="small">
+<li>Tempo: 118 BPM</li>
+</ul>
+<p class="small">Derived from <code>setups/example_desk.yaml</code> plus the device classes, then checked by <code>validation.py</code>: 0 errors, 0 warnings, 27 notes. The cards print the values this rig sets, the switches a documented factory default leaves alone, and the graded settings this rig depends on but does not state. Every option and every undocumented factory value belongs to the class: <code>python runbook.py --device &lt;device_id&gt;</code>.</p>
 </div>
 </body>
 </html>

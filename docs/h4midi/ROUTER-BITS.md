@@ -1,5 +1,8 @@
 # H4MIDI WC — Router bit map
 
+> Evidence folder: the export files were deleted on 2026-12-01; the citations below name the exports the values were
+> read from, not files that still exist here. See `README.md`.
+
 How `Router[36]` in an HxMIDI Tools export is encoded, derived from the exports in this folder. Every claim below
 cites the evidence that produced it; nothing here is inferred from the manual (which does not describe the format).
 

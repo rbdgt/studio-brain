@@ -1,5 +1,9 @@
 # H4MIDI WC — probe log
 
+> **The export files these probes produced were deleted on 2026-12-01.** The table below is the record of what each
+> one was and what it proved; the values quoted are what was read from them at the time. Regenerating them needs the
+> unit and HxMIDI Tools 8.6. See `README.md`.
+
 Every export in this folder, what it was meant to prove, and what it did prove. All probes ran on the same unit
 (serial `00169A52036D938A00005558`, host firmware 4.7, device firmware V7.0) in HxMIDI Tools 8.6, one UI change at
 a time. Metadata (`PresetName`, `Activated`) is ignored in every diff.

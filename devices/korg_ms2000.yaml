@@ -158,6 +158,7 @@ parts:
 
 part_settings:
   - id: "in_channel"
+    grade: "rig_critical"
     label: "MIDI ch"
     kind: "channel"
     auto_allowed: true
@@ -178,6 +179,7 @@ port_settings:
 
 configurable_settings:
   - id: "global_channel"
+    grade: "rig_critical"
     label: "MIDI Ch"
     menu_path: "GLOBAL > Page 3A: MIDI > A: MIDI Ch"
     kind: "channel"

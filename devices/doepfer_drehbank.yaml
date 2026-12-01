@@ -156,6 +156,7 @@ midi_and_sync:
 
 configurable_settings:
   - id: "event_thru"
+    grade: "rig_critical"
     label: "Event Thru"
     menu_path: "PC editor > Options"
     kind: "bool"
@@ -164,6 +165,7 @@ configurable_settings:
     notes: "Selects which message classes the merge jack passes. Configured in the PC editor, not on the unit. Factory default not stated."
 
   - id: "realtime_thru"
+    grade: "rig_critical"
     label: "Realtime Thru"
     menu_path: "PC editor > Options"
     kind: "bool"
@@ -172,6 +174,7 @@ configurable_settings:
     notes: "Passes realtime messages (clock, transport) through the merge. Configured in the PC editor. Factory default not stated."
 
   - id: "sysex_thru"
+    grade: "rig_critical"
     label: "SysEx Thru"
     menu_path: "PC editor > Options"
     kind: "bool"

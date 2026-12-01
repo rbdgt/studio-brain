@@ -40,15 +40,18 @@ from schema import (
     InventoryUnit,
     SetupConfiguration,
     SetupConnection,
+    channel_bounds,
 )
 from validation import (
     PRICE_BANDS,
     Report,
+    graded_keys,
     load_device_classes,
     load_inventory,
     load_setup,
     owned_cable_rows,
     price_is_stale,
+    relevance,
     resolved_settings,
     validate_setup,
 )
@@ -149,6 +152,7 @@ class Card:
     groups: list[CardGroup] = field(default_factory=list)
     leave: list[str] = field(default_factory=list)
     floating: list[str] = field(default_factory=list)
+    unrecorded: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
 
@@ -184,6 +188,7 @@ class Runbook:
     deliberate: list[tuple[str, str]]
     acquisitions: list[str]
     notes_text: str
+    rig_notes: list[str] = field(default_factory=list)
     price_note: str = ""
 
 
@@ -674,12 +679,13 @@ def _unique_labels(
     return labels
 
 
-def _card(participant: Any, device: DeviceDefinition, names: Names) -> Card:
+def _card(participant: Any, device: DeviceDefinition, names: Names, setup: SetupConfiguration) -> Card:
     resolved = resolved_settings(device, participant)
     set_ids = set(participant.settings)
     groups: dict[str, CardGroup] = {}
     leave: list[str] = []
     floating: list[str] = []
+    unrecorded: list[str] = []
     notes: list[str] = []
     labels = _unique_labels(
         device.configurable_settings,
@@ -747,12 +753,25 @@ def _card(participant: Any, device: DeviceDefinition, names: Names) -> Card:
         else:
             leave.append(f"filter on {port} inactive (channels {channels})")
 
+    # A graded setting this rig depends on but does not state: the one list that
+    # replaces the exhaustive "no documented default" wall (§10 F).
+    part_labels = {part.id: (part.label or part.id) for part in device.parts}
+    for key, setting in graded_keys(device, participant):
+        if resolved.get(key) is not None:
+            continue
+        if relevance(setup, device, participant, setting) is None:
+            continue
+        label = getattr(setting, "label", None) or setting.id
+        lane = key.split(".", 1)[0] if "." in key else None
+        unrecorded.append(f"{part_labels.get(lane, lane)}: {label}" if lane else label)
+
     return Card(
         name=names.unit(participant.unit_id),
         role=participant.role or "",
         groups=_ordered_groups(groups),
         leave=leave,
         floating=floating,
+        unrecorded=unrecorded,
         notes=notes,
     )
 
@@ -768,7 +787,7 @@ def _cards(
             entries.append((participant, device))
     # A router's preset decides whether anything passes at all, so it comes first.
     entries.sort(key=lambda pair: 0 if (pair[0].routing or pair[0].filters) else 1)
-    return [_card(participant, device, names) for participant, device in entries]
+    return [_card(participant, device, names, setup) for participant, device in entries]
 
 
 def _battery(text: str) -> str:
@@ -972,8 +991,18 @@ def build_runbook(setup_id: str, root: Path = ROOT) -> Runbook:
         deliberate=_finding_rows(setup, report, names, deliberate=True),
         acquisitions=[_acquisition_line(names, item) for item in report.acquisitions],
         notes_text=(setup.notes or "").strip(),
+        rig_notes=_rig_notes(setup),
         price_note=_price_note(setup, machines),
     )
+
+
+def _rig_notes(setup: SetupConfiguration) -> list[str]:
+    """`note`-grade rig facts: stored, printed as context, never a step (ARCHITECTURE §5)."""
+    facts: list[str] = []
+    tempo = getattr(setup.timebase, "bpm", None) if setup.timebase else None
+    if tempo is not None:
+        facts.append(f"Tempo: {tempo:g} BPM")
+    return facts
 
 
 def _status_line(book: Runbook) -> str:
@@ -1059,6 +1088,10 @@ def _markdown_appendices(book: Runbook) -> list[str]:
         add("")
     add("## Appendix E — Notes & provenance")
     add("")
+    for fact in book.rig_notes:
+        add(f"- {fact}")
+    if book.rig_notes:
+        add("")
     if book.notes_text:
         add(book.notes_text)
         add("")
@@ -1067,8 +1100,9 @@ def _markdown_appendices(book: Runbook) -> list[str]:
         f"`validation.py`: {book.errors} errors, {book.warnings} warnings, {book.notes} notes."
     )
     add(
-        'Only the values this rig sets are printed on the cards; everything else is a documented '
-        'factory default ("leave as is") or is not set and has no documented default.'
+        "The cards print the values this rig sets, the switches a documented factory default leaves alone, "
+        "and the graded settings this rig depends on but does not state. Every option and every "
+        "undocumented factory value belongs to the class: `python runbook.py --device <device_id>`."
     )
     return out
 
@@ -1199,7 +1233,7 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
     for card in book.cards:
         add(f"### {card.name}" + (f" — {card.role}" if card.role else ""))
         add("")
-        if not (card.groups or card.leave or card.floating):
+        if not (card.groups or card.leave or card.floating or card.unrecorded):
             add("Nothing to set on this machine.")
             add("")
             continue
@@ -1220,11 +1254,17 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
                     values = [f"`{cell}`" if cell else "" for cell in cells]
                     add(f"| {lane} | " + " | ".join(values) + " |")
                 add("")
+        if card.unrecorded:
+            add("**Not recorded — this rig depends on it:** " + ", ".join(card.unrecorded) + ".")
+            add("")
         if card.leave:
             add("_Leave as is: " + ", ".join(card.leave) + "._")
             add("")
         if card.floating:
-            add("_Not set and no documented default: " + ", ".join(card.floating) + "._")
+            add(
+                f"_{len(card.floating)} further setting(s) are not set; this manual documents no "
+                "factory value for them._"
+            )
             add("")
         for note in card.notes:
             add(f"_{note}_")
@@ -1348,13 +1388,20 @@ def _html_appendices(book: Runbook) -> list[str]:
         )
     add('<div class="page-break"></div>')
     add("<h2>Appendix E — Notes &amp; provenance</h2>")
+    if book.rig_notes:
+        add('<ul class="small">')
+        for fact in book.rig_notes:
+            add(f"<li>{esc(fact)}</li>")
+        add("</ul>")
     if book.notes_text:
         add(f'<p class="small">{esc(book.notes_text)}</p>')
     add(
         f'<p class="small">Derived from <code>setups/{esc(book.setup_id)}.yaml</code> plus the device classes, '
         f"then checked by <code>validation.py</code>: {book.errors} errors, {book.warnings} warnings, "
-        f"{book.notes} notes. Only the values this rig sets are printed on the cards; everything else is a "
-        "documented factory default (&quot;leave as is&quot;) or is not set and has no documented default.</p>"
+        f"{book.notes} notes. The cards print the values this rig sets, the switches a documented factory "
+        "default leaves alone, and the graded settings this rig depends on but does not state. Every option "
+        "and every undocumented factory value belongs to the class: "
+        "<code>python runbook.py --device &lt;device_id&gt;</code>.</p>"
     )
     return out
 
@@ -1425,7 +1472,7 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
         add('<div class="card">')
         subtitle = f' <span class="sub">{esc(card.role)}</span>' if card.role else ""
         add(f"<h3>{esc(card.name)}{subtitle}</h3>")
-        if not (card.groups or card.leave or card.floating):
+        if not (card.groups or card.leave or card.floating or card.unrecorded):
             add('<p class="muted">Nothing to set on this machine.</p>')
         for group in card.groups:
             add(f"<h4>{esc(group.title)}</h4>")
@@ -1439,10 +1486,19 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
                     rows.append([esc(lane)] + [f"<code>{esc(cell)}</code>" if cell else "" for cell in cells])
                 headers = [esc(_lane_header(group.title))] + [esc(column) for column in columns]
                 out.extend(_html_table(headers, rows, css="matrix", widths=_matrix_widths(len(headers))))
+        if card.unrecorded:
+            add(
+                '<p class="muted"><b>Not recorded &mdash; this rig depends on it:</b> '
+                + esc(", ".join(card.unrecorded))
+                + ".</p>"
+            )
         if card.leave:
             add(f'<p class="muted">Leave as is: {esc(", ".join(card.leave))}</p>')
         if card.floating:
-            add(f'<p class="muted">Not set and no documented default: {esc(", ".join(card.floating))}</p>')
+            add(
+                f'<p class="muted">{len(card.floating)} further setting(s) are not set; '
+                "this manual documents no factory value for them.</p>"
+            )
         for note in card.notes:
             add(f'<p class="muted"><i>{esc(note)}</i></p>')
         add("</div>")
@@ -1455,9 +1511,131 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
     return "\n".join(out) + "\n"
 
 
+def render_device_card(device_id: str, root: Path = ROOT) -> str:
+    """One device class as a machine card: every option, its default, its grade.
+
+    This is the home of the exhaustive "no documented default" list (§10 F). It is a
+    class document, not a rig document: nothing here depends on a setup, so it prints
+    the same words for every rig — and `--device` never writes a file.
+    """
+    devices, problems = load_device_classes(root)
+    device = devices.get(device_id)
+    if device is None:
+        detail = "; ".join(problem.message for problem in problems if device_id in problem.message)
+        raise RunbookError(f"device class {device_id!r} does not load" + (f": {detail}" if detail else ""))
+
+    def options_text(setting: Any) -> str:
+        if setting.kind == "enum":
+            return ", ".join(setting.options or []) or "—"
+        if setting.kind == "channel":
+            minimum, maximum = channel_bounds(getattr(setting, "minimum", None), getattr(setting, "maximum", None))
+            bits = [f"{minimum}–{maximum}"]
+            if getattr(setting, "off_allowed", False):
+                bits.append("OFF")
+            if getattr(setting, "auto_allowed", False):
+                bits.append("AUTO")
+            return ", ".join(bits)
+        if setting.kind == "int":
+            if setting.minimum is None and setting.maximum is None:
+                return "any"
+            return f"{setting.minimum}–{setting.maximum}"
+        return "on / off"
+
+    def default_text(value: Any) -> str:
+        return "—" if value is None else f"`{value}`"
+
+    out: list[str] = []
+    add = out.append
+    identity = device.identity
+    add(f"# {identity.manufacturer} {identity.model} — machine card")
+    add("")
+    if identity.category:
+        add(f"_{', '.join(identity.category)}_")
+        add("")
+    add(f"Class card for `devices/{device_id}.yaml`. Every option the manual documents, its documented")
+    add("factory value (`—` means the manual prints none) and its grade. No rig values appear here.")
+    add("")
+
+    if device.configurable_settings:
+        add("## Global settings")
+        add("")
+        add("| Setting | Menu path | Options | Default | Grade | Source |")
+        add("| :--- | :--- | :--- | :--- | :--- | :--- |")
+        for setting in device.configurable_settings:
+            label = setting.label or humanize(setting.id)
+            add(
+                f"| {label} (`{setting.id}`) | {setting.menu_path or '—'} | {options_text(setting)} "
+                f"| {default_text(setting.default)} | {setting.grade} | {setting.source} |"
+            )
+        add("")
+
+    if device.part_settings:
+        add("## Per-lane settings")
+        add("")
+        add("| Setting | Applies to | Kind | Defaults | Grade |")
+        add("| :--- | :--- | :--- | :--- | :--- |")
+        for setting in device.part_settings:
+            lane = ", ".join(setting.parts) if setting.parts else "every lane"
+            defaults = ", ".join(f"{k}: `{v}`" for k, v in (setting.defaults or {}).items())
+            if setting.default is not None:
+                defaults = (defaults + ", " if defaults else "") + f"all: `{setting.default}`"
+            add(
+                f"| {setting.label or humanize(setting.id)} (`{setting.id}`) | {lane} | {setting.kind} "
+                f"| {defaults or '—'} | {setting.grade} |"
+            )
+        add("")
+        if device.parts:
+            add("Lanes: " + ", ".join(f"{part.label or part.id} (`{part.id}`)" for part in device.parts) + ".")
+            add("")
+
+    if device.port_settings:
+        add("## Per-port settings")
+        add("")
+        add("| Setting | Applies to | Options | Default | Grade |")
+        add("| :--- | :--- | :--- | :--- | :--- |")
+        for setting in device.port_settings:
+            ports = ", ".join(setting.ports) if setting.ports else "every port"
+            add(
+                f"| {setting.label or humanize(setting.id)} (`{setting.id}`) | {ports} | {options_text(setting)} "
+                f"| {default_text(setting.default)} | {setting.grade} |"
+            )
+        add("")
+
+    add("## Ports")
+    add("")
+    add("| Port | Label | Direction | Signal | Connector |")
+    add("| :--- | :--- | :--- | :--- | :--- |")
+    for port in device.ports:
+        add(f"| `{port.id}` | {port.label or '—'} | {port.dir} | {port.signal} | {port.connector} |")
+    add("")
+
+    if device.power is not None:
+        add("## Power")
+        add("")
+        power = device.power
+        bits = [f"source: {power.source}"]
+        if power.dc_voltage_v:
+            bits.append(f"{power.dc_voltage_v:g} V")
+        if power.dc_current_ma:
+            bits.append(f"{power.dc_current_ma:g} mA")
+        if power.polarity:
+            bits.append(power.polarity)
+        if power.included_psu:
+            bits.append(power.included_psu)
+        add("- " + " · ".join(bits))
+        add("")
+
+    return "\n".join(out).rstrip() + "\n"
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Printable setup guide for one rig (read-only).")
-    parser.add_argument("--setup", required=True, help="setup_id or path to setups/*.yaml")
+    parser.add_argument("--setup", default=None, help="setup_id or path to setups/*.yaml")
+    parser.add_argument(
+        "--device",
+        default=None,
+        help="print one device class as a machine card (every option, default and grade; no rig, writes nothing)",
+    )
     parser.add_argument("--format", choices=("md", "html"), default="md")
     parser.add_argument("--out", type=Path, default=None, help="output directory (default: runbooks/)")
     parser.add_argument("--stdout", action="store_true", help="print the sheet instead of writing a file")
@@ -1468,6 +1646,18 @@ def main(argv: Optional[list[str]] = None) -> int:
     )
     parser.add_argument("--root", default=str(ROOT), help="repository root")
     args = parser.parse_args(argv)
+    if args.device:
+        try:
+            card = render_device_card(args.device, root=Path(args.root))
+        except RunbookError as exc:
+            print(f"error: {exc}")
+            return 1
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8")
+        print(card, end="")
+        return 0
+    if not args.setup:
+        parser.error("give --setup <setup_id> (a rig) or --device <device_id> (a machine card)")
     try:
         book = build_runbook(args.setup, root=Path(args.root))
     except RunbookError as exc:

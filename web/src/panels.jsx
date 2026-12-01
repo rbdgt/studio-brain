@@ -312,12 +312,18 @@ function SettingControl({ entry, busy, onPick }) {
   );
 }
 
+const GRADE_ORDER = { rig_critical: 0, safety: 1, setting: 2 };
+
 function settingsByLane(settings) {
   const groups = new Map();
   for (const entry of settings) {
     const lane = entry.scope === 'device' ? 'Globals' : entry.lane_label || entry.lane;
     if (!groups.has(lane)) groups.set(lane, []);
     groups.get(lane).push(entry);
+  }
+  // A graded setting this rig depends on comes first: it is the one that may need a value.
+  for (const entries of groups.values()) {
+    entries.sort((a, b) => (GRADE_ORDER[a.grade] ?? 2) - (GRADE_ORDER[b.grade] ?? 2));
   }
   return [...groups.entries()];
 }
@@ -341,15 +347,26 @@ export function SettingsForm({ form, busy, onPick, onClear }) {
             <label className="setting" key={entry.key}>
               <span className="setting-name" title={entry.menu_path || entry.key}>
                 {entry.label}
+                {entry.grade === 'rig_critical' ? (
+                  <span className="grade grade-rig" title="the rig only works if this is this value">
+                    rig-critical
+                  </span>
+                ) : entry.grade === 'safety' ? (
+                  <span className="grade grade-safety" title="a wrong value damages gear or the signal">
+                    safety
+                  </span>
+                ) : null}
                 {entry.direction === 'out' ? <span className="muted"> · sends</span> : null}
               </span>
               <SettingControl entry={entry} busy={busy} onPick={onPick} />
               <span className="setting-meta">
                 {entry.set
                   ? 'set here'
-                  : entry.default != null
-                    ? `factory ${entry.default}`
-                    : 'not set — no documented default'}
+                  : entry.value == null && entry.relevance
+                    ? `not set — this rig depends on it (${entry.relevance})`
+                    : entry.default != null
+                      ? `factory ${entry.default}`
+                      : 'not set — no documented default'}
                 {entry.menu_path ? ` · ${entry.menu_path}` : ''}
               </span>
               {entry.notes ? <span className="setting-note">{entry.notes}</span> : null}

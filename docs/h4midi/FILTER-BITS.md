@@ -1,5 +1,8 @@
 # H4MIDI WC — Filter bit map
 
+> Evidence folder: the export files were deleted on 2026-12-01; the citations below name the exports the values were
+> read from, not files that still exist here. See `README.md`.
+
 How `FilterChannels[72]` and `FilterStatus[72]` are encoded, derived from the filter probes in this folder. The
 Filter page sets both **per port** (input *or* output); routing is a separate layer (`ROUTER-BITS.md`).
 

@@ -143,6 +143,7 @@ midi_and_sync:
 
 configurable_settings:
   - id: "basic_channel"
+    grade: "rig_critical"
     label: "Basic channel"
     menu_path: "MIDI function page (Main Key 15 + Enter)"
     kind: "channel"
@@ -154,6 +155,7 @@ configurable_settings:
       it applies in every bank). No factory value is printed.
 
   - id: "omni_mode"
+    grade: "rig_critical"
     label: "OMNI"
     menu_path: "MIDI function page (Main Key 15 + Enter)"
     kind: "bool"
@@ -162,6 +164,7 @@ configurable_settings:
     notes: "On = receive on every channel regardless of the basic channel. The guide suggests it when only one receiving device is connected. No factory value is printed."
 
   - id: "sync_mode"
+    grade: "rig_critical"
     label: "SYNC"
     menu_path: "MIDI function page (Main Key 15 + Enter)"
     kind: "enum"
