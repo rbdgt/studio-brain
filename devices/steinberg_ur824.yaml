@@ -217,10 +217,93 @@ capabilities:
     - "adat"
     - "dsp_mixer"
 
+configurable_settings:
+  - id: "phantom_1_2"
+    grade: "safety"
+    label: "+48 V"
+    kind: "bool"
+    affects:
+      - "phantom_power"
+    source: "manual"
+    notes: "One +48 V switch serves inputs 1 and 2, on the front panel. Modelled per switch rather than per jack: the hardware cannot give one input of a pair phantom and the other none, so a per-jack key would let a rig record an impossible state."
+
+  - id: "phantom_3_4"
+    grade: "safety"
+    label: "+48 V"
+    kind: "bool"
+    affects:
+      - "phantom_power"
+    source: "owner"
+    notes: "Owner-confirmed 2026-12-02: inputs 3 and 4 share one +48 V switch. The manual prints only that phantom is supplied in adjacent pairs."
+
+  - id: "phantom_5_6"
+    grade: "safety"
+    label: "+48 V"
+    kind: "bool"
+    affects:
+      - "phantom_power"
+    source: "owner"
+    notes: "Owner-confirmed 2026-12-02: inputs 5 and 6 share one +48 V switch."
+
+  - id: "phantom_7_8"
+    grade: "safety"
+    label: "+48 V"
+    kind: "bool"
+    affects:
+      - "phantom_power"
+    source: "owner"
+    notes: "Owner-confirmed 2026-12-02: inputs 7 and 8 share one +48 V switch. All four phantom switches sit on the front panel, although the jacks for 3-8 are on the rear."
+
+port_settings:
+  - id: "pad"
+    grade: "safety"
+    label: "PAD"
+    ports:
+      - "mic_line_hiz_1"
+      - "mic_line_hiz_2"
+      - "mic_line_in_3"
+      - "mic_line_in_4"
+      - "mic_line_in_5"
+      - "mic_line_in_6"
+      - "mic_line_in_7"
+      - "mic_line_in_8"
+    kind: "bool"
+    affects:
+      - "input_pad"
+    source: "owner"
+    notes: "Per channel on all eight inputs (owner-confirmed 2026-12-02). The manual prints PAD (26 dB) for inputs 1-2 only, and it does not print where the switches for 3-8 sit."
+
+  - id: "hi_z"
+    grade: "safety"
+    label: "HI-Z"
+    ports:
+      - "mic_line_hiz_1"
+      - "mic_line_hiz_2"
+    kind: "bool"
+    affects:
+      - "input_impedance"
+    source: "manual"
+    notes: "Per-input switch on inputs 1 and 2 only - the only inputs the manual prints HI-Z for. It needs an unbalanced phone cable to matter."
+
+  - id: "format"
+    grade: "rig_critical"
+    label: "ADAT / S/PDIF"
+    ports:
+      - "optical_a_in"
+      - "optical_a_out"
+      - "optical_b_in"
+      - "optical_b_out"
+    kind: "enum"
+    options: ["ADAT", "S/PDIF"]
+    affects:
+      - "audio_flow"
+    source: "manual"
+    notes: "The manual says each optical port switches between ADAT and S/PDIF, selected in dspMixFx or Cubase, and does not say whether the two directions of one pair can differ - so it is declared once per port with a filter and a rig may state each socket. The class's optical ports carry the ADAT signal type; S/PDIF is the same socket in its other format."
+
 quirks_and_gotchas:
   - "There is no MIDI I/O on the UR824; MIDI clock and CC maps are not applicable."
   - "The WCLK IN/OUT BNC connectors exist but this schema has no BNC connector type, so they are documented here and in the manual rather than modelled as Ports."
-  - "Optical A/B are switchable between ADAT and S/PDIF; the class declares them as ADAT ports with the format recorded in the port notes."
-  - "HI-Z requires an unbalanced phone cable; +48 V is supplied in adjacent input pairs; PAD attenuates by 26 dB. The manual does not print power consumption, weight or dimensions."
+  - "Optical A/B are switchable between ADAT and S/PDIF, so the format is a declared port setting (`format`) instead of a note; the class's optical ports carry the ADAT signal type, and S/PDIF is the same socket in its other format."
+  - "HI-Z requires an unbalanced phone cable; PAD attenuates by 26 dB on every input; +48 V is supplied per adjacent pair (1-2, 3-4, 5-6, 7-8) and all four phantom switches sit on the front panel - so the rear inputs 3-8 are switched from the front, which matters when the unit is racked and the back is unreachable. Panel side is not a modelled property, so it is recorded here rather than in the ports. The manual does not print power consumption, weight or dimensions."
   - "USB connection to an iPad needs the Camera Connection Kit or a Lightning-to-USB camera adapter."
 
