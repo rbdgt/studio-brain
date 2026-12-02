@@ -189,6 +189,7 @@ midi_and_sync:
 
 configurable_settings:
   - id: "midi_channel"
+    grade: "rig_critical"
     label: "MIDI Channel"
     menu_path: "MIDI > Basic Channel"
     kind: "int"

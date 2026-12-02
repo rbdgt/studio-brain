@@ -179,6 +179,64 @@ class RealClassTests(unittest.TestCase):
                     self.assertFalse(outside, f"{setting['id']} defaults target undeclared lanes {outside}")
 
 
+class GradingReviewTests(unittest.TestCase):
+    """Every class that declares settings says which of them a rig's life depends on.
+
+    A grade is what turns a setting from a note into a requirement (ARCHITECTURE §5), so a class
+    that declares settings and grades none of them has never been through §10 A's review - which
+    is how nine classes sat unreviewed until item 92. A class whose settings genuinely do not
+    decide whether a rig works names its reason in the list below: an exception is a reviewed
+    decision, never a way to keep a gap quiet.
+    """
+
+    #: Reviewed 2026-12-02: settings exist, but none of them decides whether a rig works.
+    UNGRADED_BY_REVIEW = {
+        "cme_h4midi_wc": "both settings choose how a preset is recalled remotely; a rig states its own preset and routes",
+    }
+
+    def _settings(self, stem: str):
+        path = ROOT / "devices" / f"{stem}.yaml"
+        self.assertTrue(path.is_file(), f"{stem} has no class file")
+        device = DeviceDefinition.model_validate(load_raw(path))
+        return [*device.configurable_settings, *device.part_settings, *device.port_settings]
+
+    def _graded(self, settings) -> list:
+        return [setting.id for setting in settings if setting.grade in ("rig_critical", "safety")]
+
+    def test_a_class_with_settings_grades_at_least_one(self):
+        for path in device_files():
+            if path.stem in self.UNGRADED_BY_REVIEW:
+                continue
+            settings = self._settings(path.stem)
+            if not settings:
+                continue
+            with self.subTest(device=path.stem):
+                self.assertTrue(
+                    self._graded(settings),
+                    f"{path.stem} declares {len(settings)} setting(s) and grades none of them - "
+                    "grade what decides whether a rig works, then say why the rest is a `setting`",
+                )
+
+    def test_every_reviewed_exception_is_still_real(self):
+        for stem, reason in self.UNGRADED_BY_REVIEW.items():
+            with self.subTest(device=stem):
+                self.assertTrue(reason, f"{stem} is listed as reviewed without a reason")
+                settings = self._settings(stem)
+                self.assertTrue(settings, f"{stem} no longer declares settings - drop it from the review list")
+                self.assertEqual(
+                    self._graded(settings), [], f"{stem} now grades a setting - drop it from the review list"
+                )
+
+    def test_the_kurzweil_basic_channel_is_rig_critical(self):
+        for stem in ("kurzweil_pc361", "kurzweil_pc3k8"):
+            with self.subTest(device=stem):
+                channel = next(s for s in self._settings(stem) if s.id == "midi_channel")
+                self.assertEqual(channel.grade, "rig_critical")
+                self.assertEqual(
+                    channel.default, "1", "a documented power-up channel is why grading it never nags a rig"
+                )
+
+
 class BrandTests(unittest.TestCase):
     """The palette's brand level reads the *display* name, so a legal entity has to be shortened.
 
