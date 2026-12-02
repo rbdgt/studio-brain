@@ -221,7 +221,6 @@ configurable_settings:
     notes: "The global MIDI channel for notes, PC and CC when the unit is used as one instrument. Range L.1 - L.16 / L.Of; the manual states 10 as the default. This is the channel a single-channel rig should name."
 
   - id: "local"
-    grade: "rig_critical"
     label: "Lo"
     menu_path: "SHIFT + SYSTEM > Lo"
     kind: "bool"

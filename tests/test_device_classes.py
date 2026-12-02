@@ -237,6 +237,30 @@ class GradingReviewTests(unittest.TestCase):
                 )
 
 
+class LocalControlGradeTests(unittest.TestCase):
+    """`local` is a setting, never a rig requirement (owner ruling, 2026-12-02).
+
+    Local on/off decides what a machine's own keys do - with local off and no return path the
+    keyboard is silent, but whether a rig wants that is a per-show choice, and nothing in a setup
+    can prove it. Three classes graded it `rig_critical` before the ruling and five left it a
+    `setting`, so the codebase disagreed with itself; this test holds the answer in one place.
+    """
+
+    LOCAL_IDS = ("local", "local_control", "lo")
+
+    def test_no_class_requires_a_local_setting(self):
+        offenders = []
+        for path in device_files():
+            device = DeviceDefinition.model_validate(load_raw(path))
+            settings = [*device.configurable_settings, *device.part_settings, *device.port_settings]
+            offenders += [
+                f"{path.stem}.{setting.id}={setting.grade}"
+                for setting in settings
+                if setting.id in self.LOCAL_IDS and setting.grade != "setting"
+            ]
+        self.assertEqual([], offenders, "local on/off is a setting, not a rig requirement")
+
+
 class BrandTests(unittest.TestCase):
     """The palette's brand level reads the *display* name, so a legal entity has to be shortened.
 

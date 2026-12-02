@@ -202,7 +202,6 @@ configurable_settings:
     notes: "Where MIDI data leaves. BOTH puts one stream on USB and on the TRS MIDI OUT, which is how the same notes reach a computer and a synth at once. No factory default is printed."
 
   - id: "local"
-    grade: "rig_critical"
     label: "Local"
     menu_path: "Utility > MIDI > Local"
     kind: "bool"
