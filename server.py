@@ -17,7 +17,7 @@ import yaml
 from mcp.server.mcpserver import MCPServer
 
 from schema import DeviceDefinition, Inventory, SetupConfiguration
-from validation import resolved_settings, validate_setup as _validate_setup
+from validation import is_setup_file, resolved_settings, validate_setup as _validate_setup
 from runbook import RunbookError, build_runbook, render_html, render_markdown
 
 ROOT = Path(__file__).resolve().parent
@@ -34,7 +34,8 @@ def _device_ids() -> list[str]:
 
 
 def _setup_ids() -> list[str]:
-    return sorted(p.stem for p in (ROOT / "setups").glob("*.yaml") if not p.stem.startswith("_"))
+    """Every rig, chosen by `validation.is_setup_file()` - a layout file is presentation, not a rig."""
+    return sorted(path.stem for path in (ROOT / "setups").glob("*.yaml") if is_setup_file(path))
 
 
 def _inventory() -> Inventory | None:
