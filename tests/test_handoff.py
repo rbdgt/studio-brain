@@ -140,6 +140,21 @@ class RealStateTests(unittest.TestCase):
         self.assertIn("not run", self.book.test_line)
 
 
+    def test_section_seven_item_numbers_are_unique(self):
+        numbers = [number for number, _ in numbered_items(section(self.state, "7"))]
+        self.assertTrue(numbers, "section 7 has items")
+        self.assertEqual(len(numbers), len(set(numbers)), "a section 7 item number may not repeat")
+
+    def test_section_seven_is_numbered_in_order(self):
+        numbers = [number for number, _ in numbered_items(section(self.state, "7"))]
+        self.assertEqual(
+            numbers,
+            sorted(numbers),
+            "section 7 reads in item-number order - the number is how every other document "
+            "points at a thread, so an entry filed out of order makes the pointer unreliable",
+        )
+
+
 class ReadOnlyTests(unittest.TestCase):
     def test_collect_never_writes_to_the_studio(self):
         watched = [ROOT / "inventory.yaml", ROOT / "PROJECT_STATE.md"]
