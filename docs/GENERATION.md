@@ -341,12 +341,20 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   which hid exactly the things a rig needs at a glance. **To buy counts machines and sums cable euros only** - a
   machine's price is an estimate or a range and is never totalled - and while `inventory.yaml` has no cable rows the
   cable line reads `nothing on the cable shelf yet, so every run is a buy` (item 48f).
-- **The window's commands live in a menu bar**, not as buttons in the panel: **Rig** (Add device, Runbook, Download
-  `.md`), **Edit** (Undo, Redo, Remove selected, Clear selection), **View** (the four tabs, Fit the rig) and **Help**
-  (keyboard shortcuts). Every entry calls an operation the app already performs; moving a command here removed the
+- **The window's commands live in a menu bar**, not as buttons in the panel: **Rig** (New rig, Add device, Runbook,
+  Download `.md`), **Edit** (Undo, Redo, Remove selected, Clear selection), **View** (the four tabs, Fit the rig) and
+  **Help** (keyboard shortcuts). Every entry calls an operation the app already performs; moving a command here removed the
   duplicate control from the panel, which is what keeps the panel state-only. The same operations have shortcuts -
   `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Shift+A`, `1-4`, `F`, `Delete`, `Esc`, `?` - documented in the Help dialog and
   ignored while a form field has focus.
+- **A rig can be started from the canvas.** `Rig → New rig…` asks for a name and sends `POST /api/setups`;
+  `setupfile.new_rig()` derives the `setup_id` from the name (`Studio B` -> `studio_b`), refuses a clash instead of
+  inventing a `_2` (ids are quoted in prose, so a silent suffix would make those references wrong), writes an **empty**
+  `setups/<setup_id>.yaml` through the schema and the atomic path, and never opens `inventory.yaml` - creating a rig is
+  not the same act as making it the active rig in the room. An empty rig is legal (ARCHITECTURE §5); a *write* that
+  would empty a rig which had machines is refused, so a bug cannot wipe one. The canvas's empty state offers the same
+  command, which is how a fresh install reaches its first rig. Renaming, duplicating and deleting are still open
+  (ROADMAP phase 7).
 - **Positions and colours are saved beside the rig.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every
   node's position; choosing a swatch sends one `device_colors`/`cable_colors` token; and adding a machine places it at
   the centre of the visible canvas and saves that one position at once. `viewer.write_layout()` reads the

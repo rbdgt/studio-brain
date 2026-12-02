@@ -101,6 +101,11 @@ class CanvasContractTests(unittest.TestCase):
                 self.assertIn(f"send('{verb}'", everything)
         self.assertIn("send('PATCH'", everything, "the panel retypes a cable and edits a setting")
         self.assertIn("/settings", everything, "the Device tab edits settings through the server")
+        self.assertIn(
+            "send('POST', '/api/setups'",
+            everything,
+            "the Rig menu starts a new rig, which is how a canvas reaches a rig that does not exist yet",
+        )
 
     def test_the_toolchain_is_pinned_for_this_machine(self):
         """The pin dates from a Node 21 box, where Vite 6 refused to start; a bump is deliberate."""

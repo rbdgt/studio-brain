@@ -466,6 +466,113 @@ class RemovalTests(unittest.TestCase):
         self.assertEqual(report.errors, [], "the report describes the smaller rig, it does not block it")
 
 
+class NewRigTests(unittest.TestCase):
+    """Creating a rig: an empty file, a deliberate id, and nothing else touched.
+
+    ROADMAP phase 7 asks for `new` because copying `setups/_example.yaml` is the only way to start
+    a rig today. The two rules worth pinning: the id is derived but never silently made unique
+    (ids are quoted in prose), and a refusal leaves the directory exactly as it was.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "setups").mkdir()
+        self.addCleanup(self._tmp.cleanup)
+
+    def path_of(self, setup_id: str) -> Path:
+        return self.root / "setups" / f"{setup_id}.yaml"
+
+    def test_a_new_rig_is_an_empty_rig_that_loads(self):
+        path, setup = setupfile.new_rig("Studio B", root=self.root)
+        self.assertEqual(self.path_of("studio_b"), path)
+        loaded, _stamp = setupfile.load(path)
+        self.assertEqual("Studio B", loaded.name)
+        self.assertEqual("studio_b", loaded.setup_id)
+        self.assertEqual([], loaded.participants, "a new rig starts with no machines")
+        self.assertEqual([], loaded.connections, "and no cables")
+        self.assertIsNone(loaded.timebase, "and no clock until someone declares one")
+        self.assertEqual(setup.model_dump(), loaded.model_dump())
+
+    def test_the_file_is_the_writers_own_text(self):
+        path, _setup = setupfile.new_rig("Studio B", root=self.root)
+        text = path.read_text(encoding="utf-8")
+        loaded, _stamp = setupfile.load(path)
+        self.assertTrue(text.startswith(setupfile.SCHEMA_COMMENT), "line 1 points at the schema")
+        self.assertEqual(text, setupfile.render(loaded), "canonical as written, not reformatted later")
+
+    def test_the_id_is_a_slug_and_an_explicit_id_wins(self):
+        _path, derived = setupfile.new_rig("  Live Rig #2!  ", root=self.root)
+        self.assertEqual("live_rig_2", derived.setup_id)
+        _path, given = setupfile.new_rig("Anything", setup_id="my_rig", root=self.root)
+        self.assertEqual("my_rig", given.setup_id)
+
+    def test_a_name_that_starts_with_a_digit_gets_a_prefix(self):
+        _path, setup = setupfile.new_rig("2026 tour", root=self.root)
+        self.assertEqual("rig_2026_tour", setup.setup_id, "a setup id may not start with a digit")
+
+    def test_an_unusable_id_is_refused_and_writes_nothing(self):
+        for bad in ("Studio B", "studio-b", "../escape", "_hidden", "a/b"):
+            with self.subTest(setup_id=bad):
+                with self.assertRaises(setupfile.SetupFileError):
+                    setupfile.new_rig("Fine", setup_id=bad, root=self.root)
+        self.assertEqual([], sorted((self.root / "setups").iterdir()), "a refusal creates no file")
+
+    def test_an_existing_rig_is_never_overwritten(self):
+        path, _setup = setupfile.new_rig("Studio B", root=self.root)
+        before = path.read_bytes()
+        with self.assertRaises(setupfile.SetupFileError):
+            setupfile.new_rig("Studio B", root=self.root)
+        self.assertEqual(before, path.read_bytes(), "the clash is refused, not resolved with a _2")
+        self.assertEqual([path], sorted((self.root / "setups").iterdir()))
+
+    def test_an_empty_name_is_refused(self):
+        for bad in ("", "   ", None, 42):
+            with self.subTest(name=bad):
+                with self.assertRaises(setupfile.SetupFileError):
+                    setupfile.new_rig(bad, root=self.root)
+        self.assertEqual([], sorted((self.root / "setups").iterdir()))
+
+    def test_a_mode_is_stored_and_an_unknown_mode_is_refused(self):
+        _path, setup = setupfile.new_rig("Studio B", mode="dawless", root=self.root)
+        self.assertEqual("dawless", setup.mode)
+        with self.assertRaises(setupfile.SetupFileError):
+            setupfile.new_rig("Studio C", mode="recording", root=self.root)
+
+    def test_it_leaves_no_temporary_file_behind(self):
+        setupfile.new_rig("Studio B", root=self.root)
+        self.assertEqual(
+            ["studio_b.yaml"], sorted(path.name for path in (self.root / "setups").iterdir())
+        )
+
+
+class EmptyRigGuardTests(unittest.TestCase):
+    """An empty file is legal; an empty *edit* is not.
+
+    The old schema guard ("a setup needs at least one participant") blocked both, which made a
+    fresh rig impossible to represent. It now lives on the write path, where the risk is: a bug
+    that drops every participant must fail loudly instead of silently wiping a rig.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+
+    def test_a_write_may_not_empty_a_rig(self):
+        path = self.root / "setups" / "fsh_live.yaml"
+        setup, stamp = setupfile.load(path)
+        self.assertTrue(setup.participants)
+        emptied = setup.model_copy(update={"participants": [], "connections": []})
+        with self.assertRaises(setupfile.SetupFileError):
+            setupfile.write(path, setup, emptied, root=self.root, expected_mtime=stamp)
+        self.assertEqual(
+            path.read_bytes(),
+            (ROOT / "setups" / "fsh_live.yaml").read_bytes(),
+            "a refused write leaves the rig byte-identical",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
 

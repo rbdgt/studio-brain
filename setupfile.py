@@ -209,6 +209,68 @@ def save(path: Path, setup: SetupConfiguration, *, expected_mtime: Optional[floa
     return atomic_write(path, render(setup))
 
 
+#: One shape for a setup id, because it is a file name, a document reference and a menu value.
+SETUP_ID_HINT = "lowercase letters, digits and underscores, starting with a letter (e.g. studio_b)"
+
+
+def setup_id_from(name: str) -> str:
+    """The id a human name suggests: `Studio B!` -> `studio_b`.
+
+    It never makes the id unique on its own - a clash is refused by `new_rig`, because setup ids
+    are quoted in prose (PROJECT_STATE, the handoff, the runbook) and an unannounced `_2` would
+    quietly make those references point at the wrong rig.
+    """
+    cleaned = "".join(
+        character if (character.isascii() and character.isalnum()) else "_"
+        for character in name.strip().lower()
+    )
+    slug = "_".join(part for part in cleaned.split("_") if part)
+    if slug and slug[0].isdigit():
+        slug = f"rig_{slug}"
+    return slug
+
+
+def is_setup_id(text: object) -> bool:
+    """True when `text` can name a rig file: ascii, starts with a letter, no separators."""
+    return (
+        isinstance(text, str)
+        and bool(text)
+        and text[0].isascii()
+        and text[0].isalpha()
+        and all(character.isascii() and (character.isalnum() or character == "_") for character in text)
+    )
+
+
+def new_rig(
+    name: object,
+    *,
+    setup_id: object = None,
+    mode: object = None,
+    root: Path = ROOT,
+) -> tuple[Path, SetupConfiguration]:
+    """Create an empty rig at `setups/<setup_id>.yaml`, and nothing else.
+
+    `name` is the label a person reads and the schema requires; `setup_id` is the file name and the
+    id every document cites, so it is derived from the name when it is not given. The rig is empty
+    on purpose - no participants, no cables, no clock: a new rig is a canvas to build in (ROADMAP
+    phase 4), and creating one is never the same act as making it the active rig in the room.
+    """
+    label = name.strip() if isinstance(name, str) else ""
+    if not label:
+        raise SetupFileError("a rig needs a name")
+    identifier = setup_id if setup_id is not None else setup_id_from(label)
+    if not is_setup_id(identifier):
+        raise SetupFileError(f"{identifier!r} cannot name a rig - use {SETUP_ID_HINT}")
+    try:
+        setup = SetupConfiguration(setup_id=identifier, name=label, mode=mode)
+    except ValidationError as problem:
+        raise SetupFileError(f"{identifier}: {problem.errors()[0]['msg']}") from problem
+    path = root / "setups" / f"{identifier}.yaml"
+    if path.exists():
+        raise SetupFileError(f"setups/{identifier}.yaml already exists - choose another name")
+    return save(path, setup), setup
+
+
 def _finding_key(finding: Finding) -> tuple[str, str, str, str]:
     """What makes an error "the same one": its code and the object it names, never its wording."""
     return (finding.code, finding.unit_id or "", finding.connection_id or "", finding.setting or "")
@@ -253,6 +315,11 @@ def write(
     """
     layers = layers if layers is not None else load_layers(root)
     known = {_finding_key(finding) for finding in judge(before, root=root, layers=layers).errors}
+    if before.participants and not after.participants:
+        raise SetupFileError(
+            f"{after.setup_id}: removing every machine is a delete the canvas does one at a time, "
+            "not an edit - an empty rig is only legal as a new file"
+        )
     report = judge(after, root=root, layers=layers)
     problems = [finding for finding in report.errors if _finding_key(finding) not in known]
     if problems:

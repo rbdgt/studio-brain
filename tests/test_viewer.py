@@ -693,5 +693,72 @@ class RunbookEndpointTests(unittest.TestCase):
         self.assertIn("html", payload["error"])
 
 
+class CreateRigEndpointTests(unittest.TestCase):
+    """`POST /api/setups` - the one operation that does not start from a saved rig.
+
+    Every test runs in a throwaway root, so the write path is proven rather than assumed: a
+    created rig is listed, draws an empty canvas, and a refusal leaves the directory untouched.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "setups").mkdir()
+        (self.root / "devices").mkdir()
+        for name in ("inventory.yaml", "cablebox.yaml"):
+            shutil.copy(ROOT / name, self.root / name)
+        for path in (ROOT / "devices").glob("*.yaml"):
+            shutil.copy(path, self.root / "devices" / path.name)
+        self.app = viewer.create_app(self.root, api_only=True)
+        self.addCleanup(self._tmp.cleanup)
+
+    def rigs(self) -> list[Path]:
+        return sorted((self.root / "setups").iterdir())
+
+    def test_a_created_rig_is_listed_and_draws_an_empty_canvas(self):
+        status, payload = call(self.app, "POST", "/api/setups", {"name": "Studio B"})
+        self.assertEqual(200, status)
+        self.assertEqual({"created": "studio_b"}, payload)
+        status, catalogue = call(self.app, "GET", "/api/setups")
+        self.assertEqual(200, status)
+        self.assertIn("studio_b", [row["setup_id"] for row in catalogue["setups"]])
+        status, drawn = call(self.app, "GET", "/api/setups/studio_b/graph")
+        self.assertEqual(200, status, "the new rig builds, so it can be opened at once")
+        self.assertEqual([], drawn["nodes"])
+        self.assertEqual([], drawn["edges"])
+
+    def test_a_created_rig_is_a_rig_the_validator_accepts(self):
+        call(self.app, "POST", "/api/setups", {"name": "Studio B"})
+        report = validate_setup("studio_b", root=self.root)
+        self.assertEqual([], report.errors, "an empty rig is legal, not a fault")
+        self.assertEqual([], report.warnings, "and it has nothing to warn about yet")
+
+    def test_a_name_clash_is_refused_and_the_file_is_untouched(self):
+        call(self.app, "POST", "/api/setups", {"name": "Studio B"})
+        before = (self.root / "setups" / "studio_b.yaml").read_bytes()
+        status, payload = call(self.app, "POST", "/api/setups", {"name": "Studio B"})
+        self.assertEqual(400, status)
+        self.assertIn("already exists", payload["error"])
+        self.assertEqual(before, (self.root / "setups" / "studio_b.yaml").read_bytes())
+
+    def test_a_missing_or_unusable_name_is_refused_and_writes_nothing(self):
+        for body in ({}, {"name": ""}, {"name": "Studio B", "setup_id": "studio-b"}, []):
+            with self.subTest(body=body):
+                status, _payload = call(self.app, "POST", "/api/setups", body)
+                self.assertEqual(400, status)
+        self.assertEqual([], self.rigs(), "no refusal leaves a file behind")
+
+    def test_the_sheet_of_an_empty_rig_prints(self):
+        call(self.app, "POST", "/api/setups", {"name": "Studio B"})
+        status, _headers, body = call_full(self.app, "GET", "/api/setups/studio_b/runbook.md")
+        self.assertEqual(200, status, "a rig created in the canvas must be printable at once")
+        self.assertIn("Studio B", body)
+
+    def test_creating_a_rig_never_touches_the_inventory(self):
+        before = (self.root / "inventory.yaml").read_bytes()
+        call(self.app, "POST", "/api/setups", {"name": "Studio B"})
+        self.assertEqual(before, (self.root / "inventory.yaml").read_bytes(), "creating is not activating")
+
+
 if __name__ == "__main__":
     unittest.main()

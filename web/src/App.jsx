@@ -268,6 +268,24 @@ export function App() {
     [model, saveLayout],
   );
 
+  /**
+   * Create an empty rig and open it: one `setups/<setup_id>.yaml`, and nothing else. The id comes
+   * from the name - the server refuses a clash rather than inventing `_2`, because ids are quoted
+   * in prose - and the new rig is not made active, since "active" means the rig in the room.
+   */
+  const createRig = useCallback(async () => {
+    const name = window.prompt('Name the new rig', '');
+    if (!name || !name.trim()) return;
+    try {
+      const created = await send('POST', '/api/setups', { name });
+      const data = await readJson(await fetch('/api/setups'));
+      setCatalogue(data);
+      setSetupId(created.created);
+    } catch (error) {
+      setNotice(String(error.message || error));
+    }
+  }, [send]);
+
   const addDevice = useCallback(
     async (row) => {
       if (!model) return;
@@ -482,6 +500,8 @@ export function App() {
     [
       'Rig',
       [
+        { label: 'New rig…', run: createRig, disabled: busy },
+        null,
         {
           label: 'Add device…',
           hint: 'Ctrl+Shift+A',
@@ -674,12 +694,18 @@ export function App() {
             <Controls />
             <MiniMap pannable zoomable />
           </ReactFlow>
+        ) : catalogue && catalogue.setups.length === 0 ? (
+          <div className="loading">
+            <p>
+              No rigs yet. A rig is one <code>setups/&lt;id&gt;.yaml</code> — start one here, then add
+              machines from the panel.
+            </p>
+            <button type="button" className="link" onClick={createRig} disabled={busy}>
+              New rig…
+            </button>
+          </div>
         ) : (
-          <p className="loading">
-            {catalogue && catalogue.setups.length === 0
-              ? 'No rigs yet — creating and renaming rigs is the next slice. The canvas edits an existing setups/<id>.yaml.'
-              : problem || 'loading the rig…'}
-          </p>
+          <p className="loading">{problem || 'loading the rig…'}</p>
         )}
         {verdict ? <VerdictBar verdict={verdict} onClear={clearPreview} /> : null}
         {menuAt ? (

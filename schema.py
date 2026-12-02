@@ -897,8 +897,9 @@ class SetupConfiguration(FlexModel):
 
     @model_validator(mode="after")
     def _integrity(self) -> "SetupConfiguration":
-        if not self.participants:
-            raise ValueError(f"{self.setup_id}: a setup needs at least one participant")
+        # A rig may be empty: a new rig is a canvas to build in (ROADMAP phase 4). That a *write*
+        # may never empty a rig which had machines is `setupfile.write`'s guard, because the risk
+        # lives in the edit, not in the file.
 
         unit_ids = [p.unit_id for p in self.participants]
         dupes = sorted({i for i in unit_ids if unit_ids.count(i) > 1})

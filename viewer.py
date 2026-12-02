@@ -546,6 +546,22 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             return failure(ViewerError(str(problem), 400, problem.hint), 400)
         return JSONResponse(payload)
 
+    async def create_rig(request) -> JSONResponse:
+        """Create an empty rig - the one operation that does not start from a saved rig."""
+        try:
+            body = await json_body(request)
+            _path, setup = setupfile.new_rig(
+                body.get("name"),
+                setup_id=body.get("setup_id"),
+                mode=body.get("mode"),
+                root=root,
+            )
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        except setupfile.SetupFileError as problem:
+            return failure(ViewerError(str(problem), 400, problem.hint), 400)
+        return JSONResponse({"created": setup.setup_id})
+
     async def create_connection(request) -> JSONResponse:
         async def operation(before, request):
             body = await json_body(request)
@@ -676,6 +692,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
     routes = [
         Route("/api/health", health),
         Route("/api/setups", list_rigs),
+        Route("/api/setups", create_rig, methods=["POST"]),
         Route("/api/setups/{setup_id}/graph", one_graph),
         Route("/api/setups/{setup_id}/layout", put_layout, methods=["PUT"]),
         Route("/api/setups/{setup_id}/connections", create_connection, methods=["POST"]),
