@@ -44,6 +44,8 @@ participants:
       m6.midi_channel: 10
       m7.midi_channel: 'OFF'
       m8.midi_channel: 'OFF'
+      audio_cc_in: 'on'
+      cc_direct_connect: 'on'
     port_labels: {}
     routing: []
     controls: []
@@ -63,6 +65,8 @@ participants:
       t5.in_channel: 5
       t6.in_channel: 6
       fx.in_channel: 7
+      rcv_cc: 'on'
+      out_to: MID
     port_labels: {}
     routing: []
     controls: []
