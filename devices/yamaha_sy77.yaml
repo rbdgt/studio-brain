@@ -155,6 +155,18 @@ midi_and_sync:
   program_change_rx: true
   key_parameters: []
 
+configurable_settings:
+  - id: "midi_channel"
+    grade: "rig_critical"
+    kind: "int"
+    minimum: 1
+    maximum: 16
+    affects:
+      - "note_reception"
+      - "program_change"
+    source: "manual"
+    notes: "Basic channel 1-16, printed as Memorized in the implementation chart - a stored value rather than a factory default, so `default` is deliberately unset. Section 6 says Utility sets the MIDI channel and program change, but the normalized manual names no exact menu label, so `menu_path` is left out rather than invented."
+
 quirks_and_gotchas:
   - "The SY77 has two stereo output groups; it does not have the TG77's eight individual outputs."
   - "The BREATH, FOOT VOLUME, FOOT CONTROLLER, SUSTAIN and FOOT SWITCH jacks are all 1/4-inch, confirmed by the owner; they are modelled as ports. The scan does not print the TS/TRS distinction, so continuous jacks are TRS and switch jacks are TS as the physical convention."

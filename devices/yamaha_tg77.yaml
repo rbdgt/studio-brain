@@ -171,6 +171,18 @@ control_surface:
     aftertouch: false
     performance_controls: []
 
+configurable_settings:
+  - id: "midi_channel"
+    grade: "rig_critical"
+    kind: "int"
+    minimum: 1
+    maximum: 16
+    affects:
+      - "note_reception"
+      - "program_change"
+    source: "manual"
+    notes: "Basic channel 1-16, printed as Memorized in the implementation chart - a stored value rather than a factory default, so `default` is deliberately unset. Section 6 says Utility sets the MIDI channel and program change, but the normalized manual names no exact menu label, so `menu_path` is left out rather than invented."
+
 quirks_and_gotchas:
   - "The TG77 is the rack version of the SY77; it has no keyboard and no breath/pedal jacks documented in the supplied scan."
   - "It has two stereo output groups plus eight individual outputs; an individual output is un-panned/un-processed and cannot be used together with the stereo outputs for the same voice."
