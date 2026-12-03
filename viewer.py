@@ -5,6 +5,10 @@ Phase 3, slice 2 and phase 4, slice 1 (ROADMAP.md). `graph.py` builds the model 
 adds no judgement of its own:
 
     GET  /api/setups                        which rigs exist, and which is active
+    POST /api/setups                        start an empty rig
+    POST /api/setups/{setup_id}/duplicate   copy a rig (and its layout) under a new id
+    POST /api/setups/{setup_id}/rename      move a rig: id, layout and `active_setup`
+    DELETE /api/setups/{setup_id}           delete a rig, its layout and its sheets
     GET  /api/setups/{setup_id}/graph       exactly graph.build_graph()
     POST /api/link-ok                       "may this cable go here?" -> port_link_ok()
     PUT  /api/setups/{setup_id}/layout      positions and colour tokens -> setups/<id>.layout.yaml
@@ -347,6 +351,16 @@ class History:
             "can_redo": bool(self._future.get(setup_id)),
         }
 
+    def forget(self, setup_id: str) -> None:
+        """Drop one rig's stacks: it was renamed or deleted, so its file is not there to undo.
+
+        A stack holds whole rigs, and a whole rig carries its old id - replaying it after a rename
+        would write the old path back and undo the move.
+        """
+        self._past.pop(setup_id, None)
+        self._future.pop(setup_id, None)
+        self._revision.pop(setup_id, None)
+
 
 def _rig_path(setup_id: str, root: Path) -> Path:
     return root / "setups" / f"{setup_id}.yaml"
@@ -469,6 +483,11 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             body["hint"] = hint
         return JSONResponse(body, status_code=status)
 
+    def write_failure(problem: setupfile.SetupFileError) -> JSONResponse:
+        """A refused write: a rig that is gone is 404, a request it cannot honour is 400."""
+        status = 404 if isinstance(problem, setupfile.RigNotFound) else 400
+        return failure(ViewerError(str(problem), status, problem.hint), status)
+
     async def health(_request) -> JSONResponse:
         return JSONResponse(
             {
@@ -543,7 +562,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         except ViewerError as problem:
             return failure(problem, problem.status)
         except setupfile.SetupFileError as problem:
-            return failure(ViewerError(str(problem), 400, problem.hint), 400)
+            return write_failure(problem)
         return JSONResponse(payload)
 
     async def create_rig(request) -> JSONResponse:
@@ -559,8 +578,54 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         except ViewerError as problem:
             return failure(problem, problem.status)
         except setupfile.SetupFileError as problem:
-            return failure(ViewerError(str(problem), 400, problem.hint), 400)
+            return write_failure(problem)
         return JSONResponse({"created": setup.setup_id})
+
+    async def duplicate_rig(request) -> JSONResponse:
+        """Copy a rig, layout included - the one operation that starts from a saved rig."""
+        try:
+            body = await json_body(request)
+            _path, copy = setupfile.duplicate_rig(
+                request.path_params["setup_id"],
+                name=body.get("name"),
+                setup_id=body.get("setup_id"),
+                root=root,
+            )
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        except setupfile.SetupFileError as problem:
+            return write_failure(problem)
+        return JSONResponse({"created": copy.setup_id})
+
+    async def rename_rig(request) -> JSONResponse:
+        """Move a rig: its file, its layout and `inventory.active_setup`, under a new id."""
+        try:
+            body = await json_body(request)
+            setup_id = request.path_params["setup_id"]
+            _path, renamed = setupfile.rename_rig(
+                setup_id,
+                name=body.get("name"),
+                setup_id=body.get("setup_id"),
+                root=root,
+            )
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        except setupfile.SetupFileError as problem:
+            return write_failure(problem)
+        history.forget(setup_id)
+        return JSONResponse({"setup_id": renamed.setup_id, "renamed_from": setup_id})
+
+    async def delete_rig(request) -> JSONResponse:
+        """Delete a rig and what exists only for it; `active_setup` is cleared, never left dangling."""
+        setup_id = request.path_params["setup_id"]
+        try:
+            payload = setupfile.delete_rig(setup_id, root=root)
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        except setupfile.SetupFileError as problem:
+            return write_failure(problem)
+        history.forget(setup_id)
+        return JSONResponse(payload)
 
     async def create_connection(request) -> JSONResponse:
         async def operation(before, request):
@@ -693,6 +758,9 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         Route("/api/health", health),
         Route("/api/setups", list_rigs),
         Route("/api/setups", create_rig, methods=["POST"]),
+        Route("/api/setups/{setup_id}", delete_rig, methods=["DELETE"]),
+        Route("/api/setups/{setup_id}/duplicate", duplicate_rig, methods=["POST"]),
+        Route("/api/setups/{setup_id}/rename", rename_rig, methods=["POST"]),
         Route("/api/setups/{setup_id}/graph", one_graph),
         Route("/api/setups/{setup_id}/layout", put_layout, methods=["PUT"]),
         Route("/api/setups/{setup_id}/connections", create_connection, methods=["POST"]),

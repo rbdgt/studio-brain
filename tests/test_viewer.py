@@ -760,5 +760,146 @@ class CreateRigEndpointTests(unittest.TestCase):
         self.assertEqual(before, (self.root / "inventory.yaml").read_bytes(), "creating is not activating")
 
 
+class RigManagementEndpointTests(unittest.TestCase):
+    """`POST …/rename`, `POST …/duplicate` and `DELETE /api/setups/{id}`.
+
+    Each test runs in a throwaway root holding two real rigs and their layouts, so the cascade is
+    proven on the filesystem: a rig is `setups/<id>.yaml` + `setups/<id>.layout.yaml` +
+    `inventory.yaml -> active_setup`.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "setups").mkdir()
+        (self.root / "devices").mkdir()
+        for name in ("inventory.yaml", "cablebox.yaml"):
+            shutil.copy(ROOT / name, self.root / name)
+        for path in (ROOT / "devices").glob("*.yaml"):
+            shutil.copy(path, self.root / "devices" / path.name)
+        for name in ("fsh_live.yaml", "fsh_live.layout.yaml", "current_studio.yaml"):
+            shutil.copy(ROOT / "setups" / name, self.root / "setups" / name)
+        self.app = viewer.create_app(self.root, api_only=True)
+        self.addCleanup(self._tmp.cleanup)
+
+    def rig(self, setup_id: str) -> Path:
+        return self.root / "setups" / f"{setup_id}.yaml"
+
+    def active_setup(self) -> object:
+        document = yaml.safe_load((self.root / "inventory.yaml").read_text(encoding="utf-8")) or {}
+        return document.get("active_setup")
+
+    def catalogue(self) -> dict:
+        status, payload = call(self.app, "GET", "/api/setups")
+        self.assertEqual(200, status)
+        return payload
+
+    def test_renaming_moves_the_rig_and_the_canvas_opens_it(self):
+        status, payload = call(self.app, "POST", "/api/setups/fsh_live/rename", {"name": "FSH Main"})
+        self.assertEqual(200, status)
+        self.assertEqual({"setup_id": "fsh_main", "renamed_from": "fsh_live"}, payload)
+        ids = [row["setup_id"] for row in self.catalogue()["setups"]]
+        self.assertIn("fsh_main", ids)
+        self.assertNotIn("fsh_live", ids)
+        self.assertTrue((self.root / "setups" / "fsh_main.yaml").is_file())
+        self.assertTrue((self.root / "setups" / "fsh_main.layout.yaml").is_file())
+        self.assertFalse(self.rig("fsh_live").exists())
+        status, drawn = call(self.app, "GET", "/api/setups/fsh_main/graph")
+        self.assertEqual(200, status, "the renamed rig draws at once")
+        self.assertTrue(drawn["nodes"])
+        status, _payload = call(self.app, "GET", "/api/setups/fsh_live/graph")
+        self.assertEqual(404, status, "the old id is gone, not a second rig")
+
+    def test_renaming_the_active_rig_carries_the_pointer(self):
+        self.assertEqual("current_studio", self.active_setup())
+        status, _payload = call(
+            self.app, "POST", "/api/setups/current_studio/rename", {"name": "Studio floor"}
+        )
+        self.assertEqual(200, status)
+        self.assertEqual("studio_floor", self.active_setup())
+        self.assertEqual("studio_floor", self.catalogue()["active_setup"])
+
+    def test_a_rename_onto_an_existing_rig_is_refused_and_moves_nothing(self):
+        status, payload = call(
+            self.app, "POST", "/api/setups/fsh_live/rename", {"name": "Current Studio"}
+        )
+        self.assertEqual(400, status)
+        self.assertIn("already exists", payload["error"])
+        self.assertTrue(self.rig("fsh_live").is_file())
+        self.assertTrue((self.root / "setups" / "current_studio.yaml").is_file())
+
+
+    def test_an_undo_stack_does_not_survive_a_rename(self):
+        """The stacks belong to a file that moved; undoing onto the old path would resurrect it."""
+        status, _payload = call(
+            self.app, "POST", "/api/setups/fsh_live/participants", {"unit_id": "drehbank_2"}
+        )
+        self.assertEqual(200, status, "one edit, so there is something to undo")
+        call(self.app, "POST", "/api/setups/fsh_live/rename", {"name": "FSH Main"})
+        status, payload = call(self.app, "POST", "/api/setups/fsh_main/undo")
+        self.assertEqual(409, status)
+        self.assertIn("nothing to undo", payload["error"])
+        self.assertFalse(self.rig("fsh_live").exists(), "undo must not write the old file back")
+
+    def test_duplicating_creates_a_second_rig_without_touching_the_first(self):
+        before = self.rig("fsh_live").read_bytes()
+        status, payload = call(
+            self.app, "POST", "/api/setups/fsh_live/duplicate", {"name": "FSH Live 3"}
+        )
+        self.assertEqual(200, status)
+        self.assertEqual({"created": "fsh_live_3"}, payload)
+        self.assertEqual(before, self.rig("fsh_live").read_bytes())
+        status, original = call(self.app, "GET", "/api/setups/fsh_live/graph")
+        status_copy, copy = call(self.app, "GET", "/api/setups/fsh_live_3/graph")
+        self.assertEqual(200, status)
+        self.assertEqual(200, status_copy)
+        self.assertEqual(len(original["nodes"]), len(copy["nodes"]))
+        self.assertEqual(len(original["edges"]), len(copy["edges"]))
+        self.assertTrue((self.root / "setups" / "fsh_live_3.layout.yaml").is_file())
+
+    def test_duplicating_onto_an_existing_rig_is_refused(self):
+        status, payload = call(
+            self.app, "POST", "/api/setups/fsh_live/duplicate", {"name": "Current Studio"}
+        )
+        self.assertEqual(400, status)
+        self.assertIn("already exists", payload["error"])
+
+    def test_deleting_removes_the_rig_from_the_catalogue_and_the_disk(self):
+        status, payload = call(self.app, "DELETE", "/api/setups/fsh_live")
+        self.assertEqual(200, status)
+        self.assertEqual("fsh_live", payload["deleted"])
+        self.assertNotIn("fsh_live", [row["setup_id"] for row in self.catalogue()["setups"]])
+        self.assertFalse(self.rig("fsh_live").exists())
+        self.assertFalse((self.root / "setups" / "fsh_live.layout.yaml").exists())
+
+    def test_deleting_the_active_rig_clears_the_inventory_pointer(self):
+        status, payload = call(self.app, "DELETE", "/api/setups/current_studio")
+        self.assertEqual(200, status)
+        self.assertIsNone(payload["active_setup"])
+        self.assertIsNone(self.active_setup())
+        self.assertIsNone(self.catalogue()["active_setup"])
+
+    def test_a_missing_rig_is_404_for_every_operation(self):
+        for method, path, body in (
+            ("POST", "/api/setups/no_such_rig/rename", {"name": "Elsewhere"}),
+            ("POST", "/api/setups/no_such_rig/duplicate", {"name": "Elsewhere"}),
+            ("DELETE", "/api/setups/no_such_rig", None),
+        ):
+            with self.subTest(path=path):
+                status, payload = call(self.app, method, path, body)
+                self.assertEqual(404, status)
+                self.assertIn("does not exist", payload["error"])
+
+    def test_the_three_operations_answer_only_their_own_verb(self):
+        for method, path in (
+            ("GET", "/api/setups/fsh_live/rename"),
+            ("GET", "/api/setups/fsh_live/duplicate"),
+            ("POST", "/api/setups/fsh_live"),
+        ):
+            with self.subTest(path=path):
+                status, _payload = call(self.app, method, path)
+                self.assertEqual(405, status)
+
+
 if __name__ == "__main__":
     unittest.main()

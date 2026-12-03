@@ -85,6 +85,8 @@ class CanvasContractTests(unittest.TestCase):
             "/participants",
             "/settings",
             "/runbook",
+            "/rename",
+            "/duplicate",
         ):
             with self.subTest(endpoint=endpoint):
                 self.assertIn(endpoint, everything, f"the canvas never calls {endpoint}")
@@ -105,6 +107,14 @@ class CanvasContractTests(unittest.TestCase):
             "send('POST', '/api/setups'",
             everything,
             "the Rig menu starts a new rig, which is how a canvas reaches a rig that does not exist yet",
+        )
+        for label in ("Duplicate rig…", "Rename rig…", "Delete rig…"):
+            with self.subTest(entry=label):
+                self.assertIn(label, everything, f"the Rig menu offers {label}")
+        self.assertIn(
+            "send('DELETE', rigUrl())",
+            everything,
+            "deleting a rig is an operation on the open rig, never a hand-built path",
         )
 
     def test_the_toolchain_is_pinned_for_this_machine(self):

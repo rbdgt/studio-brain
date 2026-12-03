@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 from pathlib import Path
 from typing import Any, Optional
 
@@ -38,8 +39,9 @@ import yaml
 import cablebox
 from pydantic import ValidationError
 
-from schema import SetupConfiguration, SetupConnection, SetupParticipant
+from schema import Inventory, SetupConfiguration, SetupConnection, SetupLayout, SetupParticipant
 from validation import (
+    LAYOUT_SUFFIX,
     Finding,
     Layers,
     Report,
@@ -84,6 +86,10 @@ class SetupFileError(Exception):
 
 class SetupFileChanged(SetupFileError):
     """Somebody edited the file after this session read it."""
+
+
+class RigNotFound(SetupFileError):
+    """The rig a caller named is not on disk - a 404, not a malformed request."""
 
 
 class _CompactDumper(yaml.SafeDumper):
@@ -269,6 +275,262 @@ def new_rig(
     if path.exists():
         raise SetupFileError(f"setups/{identifier}.yaml already exists - choose another name")
     return save(path, setup), setup
+
+
+def rig_path(setup_id: str, root: Path = ROOT) -> Path:
+    """`setups/<setup_id>.yaml` - where a rig file lives, and nowhere else."""
+    return root / "setups" / f"{setup_id}.yaml"
+
+
+def layout_file(setup_id: str, root: Path = ROOT) -> Path:
+    """`setups/<setup_id>.layout.yaml` - presentation beside the rig, and it follows a rename."""
+    return root / "setups" / f"{setup_id}{LAYOUT_SUFFIX}"
+
+
+def _remove_sheets(setup_id: str, root: Path) -> list[Path]:
+    """Delete one rig's derived build sheets (`runbooks/<id>.{md,html}`) - nothing is lost by it."""
+    removed: list[Path] = []
+    for suffix in (".md", ".html"):
+        path = root / "runbooks" / f"{setup_id}{suffix}"
+        if path.is_file():
+            path.unlink()
+            removed.append(path)
+    return removed
+
+
+def _loaded_rig(identifier: object, root: Path) -> SetupConfiguration:
+    """The rig `identifier` names, or a refusal that says what is missing - never a path guess."""
+    if not is_setup_id(identifier):
+        raise SetupFileError(f"{identifier!r} cannot name a rig - use {SETUP_ID_HINT}")
+    path = rig_path(identifier, root)
+    if not path.is_file():
+        raise RigNotFound(f"setups/{identifier}.yaml does not exist")
+    try:
+        setup, _stamp = load(path)
+    except ValidationError as problem:
+        raise SetupFileError(
+            f"setups/{identifier}.yaml: {problem.error_count()} validation error(s)"
+        ) from problem
+    return setup
+
+
+def _label(name: object, fallback: str) -> str:
+    """The label a person reads: the given one, or the source's own when none was given."""
+    if name is None:
+        return fallback
+    label = name.strip() if isinstance(name, str) else ""
+    if not label:
+        raise SetupFileError("a rig needs a name")
+    return label
+
+
+def _target_id(name: object, setup_id: object) -> str:
+    """The id a lifecycle operation will use: `setup_id` when given, else derived from the name."""
+    if setup_id is not None:
+        identifier = setup_id
+    else:
+        identifier = setup_id_from(name.strip() if isinstance(name, str) else "")
+    if not is_setup_id(identifier):
+        raise SetupFileError(f"{identifier!r} cannot name a rig - use {SETUP_ID_HINT}")
+    return identifier
+
+
+def _validated(setup: SetupConfiguration) -> SetupConfiguration:
+    """A copy is still a fact: it is judged by the model before it is written anywhere."""
+    try:
+        return SetupConfiguration.model_validate(setup.model_dump(by_alias=True, exclude_none=True))
+    except ValidationError as problem:
+        raise SetupFileError(f"{setup.setup_id}: {problem.errors()[0]['msg']}") from problem
+
+
+def _repointed_layout(setup_id: str, new_setup_id: str, root: Path = ROOT) -> Optional[str]:
+    """The layout text with only its `setup_id` line changed, or `None` when there is no layout.
+
+    The same rule as `inventory.yaml` applies: a move must not reformat what it did not have to
+    change, so one line is rewritten rather than the document re-rendered.
+    """
+    path = layout_file(setup_id, root)
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8")
+    document = yaml.safe_load(text) or {}
+    if not isinstance(document, dict) or "setup_id" not in document:
+        raise SetupFileError(f"{path.name}: not a layout document - it names no setup_id")
+    document["setup_id"] = new_setup_id
+    try:
+        SetupLayout.model_validate(document)
+    except ValidationError as problem:
+        raise SetupFileError(f"{path.name}: {problem.errors()[0]['msg']}") from problem
+    return re.sub(
+        r"^setup_id:[^\n]*$", f"setup_id: {new_setup_id}", text, count=1, flags=re.MULTILINE
+    )
+
+
+#: The line in `inventory.yaml` that names the rig the room currently carries.
+ACTIVE_SETUP_LINE = re.compile(r"^active_setup:[^\n]*$", re.MULTILINE)
+#: Where a missing `active_setup` line is inserted: just above the first key that holds data.
+ACTIVE_SETUP_ANCHOR = re.compile(r"^(?:units|cables):", re.MULTILINE)
+
+
+def _active_setup(root: Path) -> Optional[str]:
+    """`inventory.yaml -> active_setup`, or `None` when nothing (or no inventory) says."""
+    path = root / "inventory.yaml"
+    if not path.is_file():
+        return None
+    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    value = document.get("active_setup")
+    return value if isinstance(value, str) else None
+
+
+def set_active_setup(setup_id: Optional[str], *, root: Path = ROOT) -> bool:
+    """Point `inventory.yaml -> active_setup` at one rig, or clear it with `None`.
+
+    The inventory is the owner's file - comments, serials and paid prices live in it - so exactly
+    one line is rewritten and everything else is preserved verbatim, then parsed back through
+    `Inventory` before it is written. Clearing is spelled `null`, never a missing key: a dangling id
+    is the very thing this operation exists to prevent. Returns True when the file changed.
+    """
+    path = root / "inventory.yaml"
+    if not path.is_file():
+        return False
+    if setup_id is not None and not is_setup_id(setup_id):
+        raise SetupFileError(f"{setup_id!r} cannot name a rig - use {SETUP_ID_HINT}")
+    text = path.read_text(encoding="utf-8")
+    line = yaml.safe_dump({"active_setup": setup_id}, sort_keys=False, allow_unicode=True).rstrip("\n")
+    if ACTIVE_SETUP_LINE.search(text):
+        updated = ACTIVE_SETUP_LINE.sub(line, text, count=1)
+    elif setup_id is None:
+        return False  # a missing key already means "nothing is active"
+    else:
+        anchor = ACTIVE_SETUP_ANCHOR.search(text)
+        if anchor is not None:
+            updated = text[: anchor.start()] + line + "\n" + text[anchor.start() :]
+        else:
+            updated = text + ("" if text.endswith("\n") else "\n") + line + "\n"
+    if updated == text:
+        return False
+
+    before = yaml.safe_load(text) or {}
+    after = yaml.safe_load(updated) or {}
+    try:
+        Inventory.model_validate(after)
+    except ValidationError as problem:
+        raise SetupFileError(
+            f"inventory.yaml: the edit would not load - {problem.error_count()} error(s)"
+        ) from problem
+    expected = dict(before)
+    expected["active_setup"] = setup_id
+    if after != expected:
+        raise SetupFileError("inventory.yaml: the edit changed more than active_setup")
+    atomic_write(path, updated)
+    return True
+
+
+def duplicate_rig(
+    identifier: object,
+    *,
+    name: object = None,
+    setup_id: object = None,
+    root: Path = ROOT,
+) -> tuple[Path, SetupConfiguration]:
+    """Copy a rig under a new id: its machines, settings, cables, clock - and how it is drawn.
+
+    The copy is an ordinary rig afterwards: nothing links the two, and editing one never touches
+    the other. `name` defaults to `<name> copy`, and the id is derived from the name (or given) - a
+    clash is refused rather than suffixed, because ids are quoted in prose. Nothing is made active:
+    "active" means the rig the room currently carries, which a copy is not.
+    """
+    source = _loaded_rig(identifier, root)
+    label = _label(name, f"{source.name} copy")
+    target = _target_id(label, setup_id)
+    destination = rig_path(target, root)
+    if destination.exists():
+        raise SetupFileError(f"setups/{target}.yaml already exists - choose another name")
+    copy = _validated(source.model_copy(update={"setup_id": target, "name": label}))
+
+    save(destination, copy)
+    moved = _repointed_layout(source.setup_id, target, root)
+    if moved is not None:
+        atomic_write(layout_file(target, root), moved)
+    return destination, copy
+
+
+def rename_rig(
+    identifier: object,
+    *,
+    name: object = None,
+    setup_id: object = None,
+    root: Path = ROOT,
+) -> tuple[Path, SetupConfiguration]:
+    """Give a rig a new id and/or a new name, and carry the things that point at it.
+
+    A rename is one move of three files plus one pointer: `setups/<id>.yaml`,
+    `setups/<id>.layout.yaml` (which names its rig too), the derived sheets that carry the old id,
+    and `inventory.yaml -> active_setup` when it named this rig. Prose is **not** rewritten -
+    PROJECT_STATE, the handoff and past build sheets quote ids by hand - so a rename is the owner's
+    cue to correct those references.
+
+    `name` is the label a person reads; `setup_id` is the file name and the id every document
+    cites, derived from the name when it is not given. A name that slugs to the current id is a
+    relabel: the file stays where it is and only the label changes.
+    """
+    setup = _loaded_rig(identifier, root)
+    if name is None and setup_id is None:
+        raise SetupFileError("a rename needs a name or a setup_id")
+    label = _label(name, setup.name)
+    target = _target_id(label, setup_id)
+
+    if target == setup.setup_id:
+        if label == setup.name:
+            raise SetupFileError(f"{setup.setup_id} is already called {label!r}")
+        relabelled = _validated(setup.model_copy(update={"name": label}))
+        return save(rig_path(target, root), relabelled), relabelled
+
+    destination = rig_path(target, root)
+    if destination.exists():
+        raise SetupFileError(f"setups/{target}.yaml already exists - choose another name")
+    renamed = _validated(setup.model_copy(update={"setup_id": target, "name": label}))
+
+    # The new file exists before anything points at it; the old one goes last, so a failure in the
+    # middle leaves two readable files rather than a rig the pointer names and the disk lacks.
+    save(destination, renamed)
+    moved = _repointed_layout(setup.setup_id, target, root)
+    if moved is not None:
+        atomic_write(layout_file(target, root), moved)
+    if _active_setup(root) == setup.setup_id:
+        set_active_setup(target, root=root)
+    rig_path(setup.setup_id, root).unlink()
+    if moved is not None:
+        layout_file(setup.setup_id, root).unlink()
+    _remove_sheets(setup.setup_id, root)
+    return destination, renamed
+
+
+def delete_rig(identifier: object, *, root: Path = ROOT) -> dict[str, Any]:
+    """Delete a rig and everything that exists only for it.
+
+    The rig file, its layout and its derived sheets go, and `inventory.active_setup` is **cleared**
+    when it named this rig - an active id that points at nothing is a dangling fact. Nothing else is
+    touched: units, classes and owned cables are not a rig's to delete. The pointer is cleared
+    first, so a failure there leaves the rig exactly where it was.
+    """
+    setup = _loaded_rig(identifier, root)
+    path = rig_path(setup.setup_id, root)
+    cleared = _active_setup(root) == setup.setup_id
+    if cleared:
+        set_active_setup(None, root=root)
+    removed = _remove_sheets(setup.setup_id, root)
+    layout = layout_file(setup.setup_id, root)
+    if layout.is_file():
+        layout.unlink()
+        removed.append(layout)
+    path.unlink()
+    removed.append(path)
+    return {
+        "deleted": setup.setup_id,
+        "files": sorted(item.relative_to(root).as_posix() for item in removed),
+        "active_setup": None if cleared else _active_setup(root),
+    }
 
 
 def _finding_key(finding: Finding) -> tuple[str, str, str, str]:

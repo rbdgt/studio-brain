@@ -573,6 +573,178 @@ class EmptyRigGuardTests(unittest.TestCase):
         )
 
 
+def with_layouts(root: Path, *setup_ids: str) -> None:
+    """Copy the layouts beside the rigs, so a rename has presentation to carry along."""
+    for setup_id in setup_ids:
+        source = ROOT / "setups" / f"{setup_id}.layout.yaml"
+        if source.is_file():
+            shutil.copy(source, root / "setups" / source.name)
+
+
+class RigLifecycleTests(unittest.TestCase):
+    """Duplicate, rename and delete: the three operations that move a whole rig.
+
+    A rig is three files plus one pointer - `setups/<id>.yaml`, `setups/<id>.layout.yaml`, the
+    derived sheets in `runbooks/` and `inventory.yaml -> active_setup`. These tests pin that a
+    lifecycle operation carries or clears every one of them, and that a refusal writes nothing.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = rig_root(self._tmp.name)
+        with_layouts(self.root, *RIGS)
+        self.addCleanup(self._tmp.cleanup)
+
+    def rig(self, setup_id: str) -> Path:
+        return self.root / "setups" / f"{setup_id}.yaml"
+
+    def layout(self, setup_id: str) -> Path:
+        return self.root / "setups" / f"{setup_id}.layout.yaml"
+
+    def active_setup(self) -> object:
+        document = yaml.safe_load((self.root / "inventory.yaml").read_text(encoding="utf-8")) or {}
+        return document.get("active_setup")
+
+    def test_duplicate_copies_the_whole_rig_and_leaves_the_source_alone(self):
+        before = self.rig("fsh_live").read_bytes()
+        path, copy = setupfile.duplicate_rig("fsh_live", name="FSH Live 3", root=self.root)
+
+        self.assertEqual(path, self.rig("fsh_live_3"))
+        self.assertEqual("fsh_live_3", copy.setup_id)
+        self.assertEqual("FSH Live 3", copy.name)
+        source, _stamp = setupfile.load(self.rig("fsh_live"))
+        for field in ("participants", "connections", "timebase", "mode", "summary"):
+            with self.subTest(field=field):
+                self.assertEqual(
+                    setupfile.document(source).get(field), setupfile.document(copy).get(field)
+                )
+        self.assertEqual(before, self.rig("fsh_live").read_bytes(), "a copy never edits the original")
+        self.assertEqual([], validate_setup("fsh_live_3", root=self.root).errors)
+
+    def test_duplicate_carries_the_layout_and_repoints_its_rig(self):
+        self.assertFalse(self.layout("fsh_live_3").exists())
+        setupfile.duplicate_rig("fsh_live", name="FSH Live 3", root=self.root)
+        self.assertTrue(self.layout("fsh_live").is_file(), "the source keeps its own layout")
+        copied = yaml.safe_load(self.layout("fsh_live_3").read_text(encoding="utf-8"))
+        original = yaml.safe_load(self.layout("fsh_live").read_text(encoding="utf-8"))
+        self.assertEqual("fsh_live_3", copied["setup_id"])
+        self.assertEqual(original["positions"], copied["positions"], "a copy draws in the same places")
+
+    def test_duplicate_names_the_copy_when_the_caller_does_not(self):
+        source, _stamp = setupfile.load(self.rig("fsh_live"))
+        _path, copy = setupfile.duplicate_rig("fsh_live", root=self.root)
+        self.assertEqual("fsh_live_copy", copy.setup_id)
+        self.assertEqual(f"{source.name} copy", copy.name)
+
+    def test_duplicate_onto_an_existing_rig_is_refused_and_writes_nothing(self):
+        before = sorted(path.name for path in (self.root / "setups").iterdir())
+        with self.assertRaises(setupfile.SetupFileError) as raised:
+            setupfile.duplicate_rig("fsh_live", name="FSH Live 2", root=self.root)
+        self.assertIn("already exists", str(raised.exception))
+        self.assertEqual(before, sorted(path.name for path in (self.root / "setups").iterdir()))
+
+
+    def test_rename_moves_the_rig_and_its_layout(self):
+        before = self.rig("fsh_live").read_text(encoding="utf-8")
+        path, renamed = setupfile.rename_rig("fsh_live", name="FSH Live Main", root=self.root)
+
+        self.assertEqual("fsh_live_main", renamed.setup_id)
+        self.assertEqual("FSH Live Main", renamed.name)
+        self.assertEqual(path, self.rig("fsh_live_main"))
+        self.assertFalse(self.rig("fsh_live").exists(), "a rename is a move, not a copy")
+        self.assertFalse(self.layout("fsh_live").exists())
+        moved = yaml.safe_load(self.layout("fsh_live_main").read_text(encoding="utf-8"))
+        self.assertEqual("fsh_live_main", moved["setup_id"])
+        reloaded, _stamp = setupfile.load(self.rig("fsh_live_main"))
+        self.assertEqual(setupfile.document(renamed), setupfile.document(reloaded))
+        lines = before.splitlines()
+        after = self.rig("fsh_live_main").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), len(after), "a rename adds and removes no line")
+        changed = [(old, new) for old, new in zip(lines, after) if old != new]
+        self.assertEqual(len(changed), 2, "a rename touches the id and the label, nothing else")
+        for old, new in changed:
+            self.assertTrue(old.startswith(("setup_id:", "name:")), old)
+        self.assertEqual([], validate_setup("fsh_live_main", root=self.root).errors)
+
+    def test_the_active_pointer_follows_a_rename(self):
+        self.assertEqual("current_studio", self.active_setup())
+        setupfile.rename_rig(
+            "current_studio", setup_id="studio_floor", name="Studio floor", root=self.root
+        )
+        self.assertEqual("studio_floor", self.active_setup())
+
+    def test_a_rename_leaves_an_unrelated_active_pointer_alone(self):
+        before = (self.root / "inventory.yaml").read_bytes()
+        setupfile.rename_rig("fsh_live", name="FSH Live Main", root=self.root)
+        self.assertEqual(before, (self.root / "inventory.yaml").read_bytes())
+
+    def test_rename_onto_an_existing_rig_is_refused_and_moves_nothing(self):
+        with self.assertRaises(setupfile.SetupFileError) as raised:
+            setupfile.rename_rig("fsh_live", name="FSH Live 2", root=self.root)
+        self.assertIn("already exists", str(raised.exception))
+        self.assertTrue(self.rig("fsh_live").is_file())
+        self.assertTrue(self.layout("fsh_live").is_file())
+
+    def test_a_name_only_relabel_keeps_the_id_and_the_file(self):
+        """A label whose slug is the current id is a relabel: the file does not move."""
+        path, renamed = setupfile.rename_rig("fsh_live", name="FSH LIVE", root=self.root)
+        self.assertEqual("fsh_live", renamed.setup_id)
+        self.assertEqual("FSH LIVE", renamed.name)
+        self.assertEqual(path, self.rig("fsh_live"))
+        self.assertIn("FSH LIVE", self.rig("fsh_live").read_text(encoding="utf-8"))
+
+    def test_rename_with_nothing_to_change_is_refused(self):
+        with self.assertRaises(setupfile.SetupFileError):
+            setupfile.rename_rig("fsh_live", root=self.root)
+
+    def test_delete_removes_the_rig_its_layout_and_its_sheets(self):
+        sheets = self.root / "runbooks"
+        sheets.mkdir()
+        for suffix in ("md", "html"):
+            (sheets / f"fsh_live.{suffix}").write_text("derived\n", encoding="utf-8")
+
+        payload = setupfile.delete_rig("fsh_live", root=self.root)
+
+        self.assertEqual("fsh_live", payload["deleted"])
+        self.assertIn("setups/fsh_live.yaml", payload["files"])
+        self.assertFalse(self.rig("fsh_live").exists())
+        self.assertFalse(self.layout("fsh_live").exists())
+        self.assertFalse((sheets / "fsh_live.md").exists())
+        self.assertTrue(self.rig("fsh_live_2").is_file(), "deleting one rig is not deleting the pool")
+
+    def test_deleting_the_active_rig_clears_the_pointer_instead_of_dangling(self):
+        payload = setupfile.delete_rig("current_studio", root=self.root)
+        self.assertIsNone(self.active_setup())
+        self.assertIsNone(payload["active_setup"])
+
+    def test_deleting_an_inactive_rig_leaves_the_pointer_alone(self):
+        before = (self.root / "inventory.yaml").read_bytes()
+        setupfile.delete_rig("fsh_live", root=self.root)
+        self.assertEqual(before, (self.root / "inventory.yaml").read_bytes())
+
+    def test_lifecycle_operations_refuse_a_rig_that_is_not_there(self):
+        for name, call in (
+            ("duplicate", lambda: setupfile.duplicate_rig("no_such_rig", root=self.root)),
+            ("rename", lambda: setupfile.rename_rig("no_such_rig", name="Elsewhere", root=self.root)),
+            ("delete", lambda: setupfile.delete_rig("no_such_rig", root=self.root)),
+            ("escape", lambda: setupfile.delete_rig("../inventory", root=self.root)),
+        ):
+            with self.subTest(operation=name):
+                with self.assertRaises(setupfile.SetupFileError):
+                    call()
+
+    def test_the_inventory_edit_touches_only_the_active_line(self):
+        """The inventory is the owner's file: one line changes, the comments and prices survive."""
+        original = (self.root / "inventory.yaml").read_text(encoding="utf-8")
+        self.assertTrue(setupfile.set_active_setup("fsh_live", root=self.root))
+        updated = (self.root / "inventory.yaml").read_text(encoding="utf-8")
+        self.assertEqual(
+            [line for line in original.splitlines() if not line.startswith("active_setup:")],
+            [line for line in updated.splitlines() if not line.startswith("active_setup:")],
+        )
+        self.assertIn("active_setup: fsh_live", updated)
+
+
 if __name__ == "__main__":
     unittest.main()
 

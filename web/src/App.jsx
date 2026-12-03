@@ -286,6 +286,73 @@ export function App() {
     }
   }, [send]);
 
+  /** Re-read the rig list after a lifecycle operation; the server is the only source of it. */
+  const reloadCatalogue = useCallback(async () => {
+    const data = await readJson(await fetch('/api/setups'));
+    setCatalogue(data);
+    return data;
+  }, []);
+
+  /**
+   * Copy the open rig: its file and its layout, under a new id, and open the copy. The copy is
+   * never made active, because "active" means the rig the room is actually carrying.
+   */
+  const duplicateRig = useCallback(async () => {
+    if (!model) return;
+    const name = window.prompt('Name the copy', `${model.name || model.setup_id} copy`);
+    if (!name || !name.trim()) return;
+    try {
+      const created = await send('POST', rigUrl('/duplicate'), { name: name.trim() });
+      await reloadCatalogue();
+      setSetupId(created.created);
+    } catch (error) {
+      setNotice(String(error.message || error));
+    }
+  }, [model, send, rigUrl, reloadCatalogue]);
+
+  /**
+   * Rename the open rig. The server moves the file, the layout and `inventory.active_setup`; a name
+   * that slugs to the same id is a relabel, so the rig is reloaded in place instead of reopened.
+   */
+  const renameRig = useCallback(async () => {
+    if (!model) return;
+    const name = window.prompt('Rename this rig', model.name || model.setup_id);
+    if (!name || !name.trim()) return;
+    try {
+      const renamed = await send('POST', rigUrl('/rename'), { name: name.trim() });
+      await reloadCatalogue();
+      if (renamed.setup_id === model.setup_id) setRevision((value) => value + 1);
+      else setSetupId(renamed.setup_id);
+    } catch (error) {
+      setNotice(String(error.message || error));
+    }
+  }, [model, send, rigUrl, reloadCatalogue]);
+
+  /** Delete the open rig - its file, its layout and its sheets - and open whatever is left. */
+  const deleteRig = useCallback(async () => {
+    if (!model) return;
+    const label = model.name || model.setup_id;
+    const confirmed = window.confirm(
+      `Delete the rig “${label}”?\n\nIts file, its layout and its build sheets are removed. ` +
+        'The canvas cannot undo this.',
+    );
+    if (!confirmed) return;
+    try {
+      await send('DELETE', rigUrl());
+      const data = await reloadCatalogue();
+      const next = data.setups[0]?.setup_id ?? null;
+      if (!next) {
+        setModel(null);
+        setNodes([]);
+        setEdges([]);
+        setPicked(null);
+      }
+      setSetupId(next);
+    } catch (error) {
+      setNotice(String(error.message || error));
+    }
+  }, [model, send, rigUrl, reloadCatalogue, setNodes, setEdges]);
+
   const addDevice = useCallback(
     async (row) => {
       if (!model) return;
@@ -501,6 +568,9 @@ export function App() {
       'Rig',
       [
         { label: 'New rig…', run: createRig, disabled: busy },
+        { label: 'Duplicate rig…', run: duplicateRig, disabled: !model || busy },
+        { label: 'Rename rig…', run: renameRig, disabled: !model || busy },
+        { label: 'Delete rig…', run: deleteRig, disabled: !model || busy },
         null,
         {
           label: 'Add device…',
