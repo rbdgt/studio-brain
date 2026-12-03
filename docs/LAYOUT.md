@@ -27,8 +27,12 @@ either points at a file that exists or fails `tests/test_layout.py`.
 | `pricing.py` | Polite price fetcher and observation ledger (`pricing/`); only `apply` edits a class |
 | `cablebox.py` | Cable catalogue: load, validate, report and price a cable by class + length; `pick_list()` is the shared need/owned/pull/buy arithmetic |
 | `graph.py` | Phase 3 view model: one rig as nodes, sockets, edges and painted findings (pure, read-only, deterministic auto-layout, overridden by the optional stored layout) |
-| `viewer.py` | Canvas server (Starlette): the graph, `link-ok`, `PUT …/layout` (positions and colour tokens), `POST/DELETE …/connections` and `…/participants`, `GET/PATCH …/settings`, `GET …/runbook.{html,md}`, `POST …/undo|redo`, health, and the built `web/dist`. Its writes go through `setupfile`: operations only, never a document |
-| `setupfile.py` | The only writer for a rig: canonical text (compact style, `# --- <signal>` headings), a guard that refuses a write introducing an error, atomic save, stale-file refusal; `--check` / `--write` |
+| `viewer.py` | Canvas server (Starlette): the graph, `link-ok`, `PUT …/layout` (positions and colour tokens), `POST/DELETE …/connections` and `…/participants`, `GET/PATCH …/settings`, `POST …/rename|duplicate` and `DELETE /api/setups/{id}`, `GET …/runbook.{html,md}`, `POST …/undo|redo`, `POST /api/devices` and `POST /api/units`, health, and the built `web/dist`. Its writes go through the layer writers: operations only, never a document |
+| `atomicfile.py` | The one way text reaches the disk: write a sibling, then `os.replace` |
+| `ids.py` | The shape of an id (`slug`, `is_token`): a rig id, a class id and a unit id are one token |
+| `setupfile.py` | The writer for a rig (layer 3): canonical text (compact style, `# --- <signal>` headings), a guard that refuses a write introducing an error, atomic save, stale-file refusal, and the lifecycle (`new_rig`/`duplicate_rig`/`rename_rig`/`delete_rig`); `--check` / `--write` |
+| `devicefile.py` | The writer for a device class (layer 1): `new_device()` builds through `builder`, refuses no ports / an unusable id / a clash, writes `devices/<id>.yaml`. Never rewrites an existing class |
+| `inventoryfile.py` | The writer for the gear pool (layer 2): `add_unit()` appends one block inside `units:`, `set_active_setup()` rewrites one line; both prove the edit changed nothing else |
 | `collection.py` | Owner's collection sheet → paid-price proposal for `inventory.yaml` |
 | `coverage.py` | Read-only onboarding coverage report, driven by `catalog.yaml` |
 

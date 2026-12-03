@@ -29,7 +29,6 @@ belong in fields, and `notes:` is the place for the paragraph that used to be a 
 from __future__ import annotations
 
 import argparse
-import os
 import re
 from pathlib import Path
 from typing import Any, Optional
@@ -37,9 +36,12 @@ from typing import Any, Optional
 import yaml
 
 import cablebox
+import ids
+from atomicfile import TEMP_SUFFIX, atomic_write
+from inventoryfile import active_setup, set_active_setup
 from pydantic import ValidationError
 
-from schema import Inventory, SetupConfiguration, SetupConnection, SetupLayout, SetupParticipant
+from schema import SetupConfiguration, SetupConnection, SetupLayout, SetupParticipant
 from validation import (
     LAYOUT_SUFFIX,
     Finding,
@@ -58,8 +60,6 @@ from validation import (
 
 ROOT = Path(__file__).resolve().parent
 SCHEMA_COMMENT = "# yaml-language-server: $schema=../schemas/setup.schema.json"
-#: A crash mid-write must never leave half a rig: write a sibling, then replace.
-TEMP_SUFFIX = ".tmp"
 #: Wide enough that a control or a connection is never wrapped onto a second line.
 WIDTH = 1000
 
@@ -69,8 +69,11 @@ class SetupFileError(Exception):
 
     `findings` carries the errors a refused write would have introduced, and `hint` is a
     permission the caller may act on (`{"cascade": true}`, `{"reload": true}`) - so a UI
-    can offer the retry without ever learning a finding code.
+    can offer the retry without ever learning a finding code. `status` is what an HTTP layer
+    answers with: a refusal is the request's fault unless a subclass says otherwise.
     """
+
+    status = 400
 
     def __init__(
         self,
@@ -90,6 +93,8 @@ class SetupFileChanged(SetupFileError):
 
 class RigNotFound(SetupFileError):
     """The rig a caller named is not on disk - a 404, not a malformed request."""
+
+    status = 404
 
 
 class _CompactDumper(yaml.SafeDumper):
@@ -195,19 +200,6 @@ def _moved(actual: float, expected: float) -> bool:
     return abs(actual - expected) > 1e-6
 
 
-def atomic_write(path: Path, text: str) -> Path:
-    """Write beside `path`, then replace it: a crash can never leave half a file behind.
-
-    The one way this project puts text on disk, so a rig and its layout cannot disagree about
-    what "saved" means.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + TEMP_SUFFIX)
-    temporary.write_text(text, encoding="utf-8", newline="\n")
-    os.replace(temporary, path)
-    return path
-
-
 def save(path: Path, setup: SetupConfiguration, *, expected_mtime: Optional[float] = None) -> Path:
     """Write the rig atomically, refusing to overwrite a file that moved since it was read."""
     if expected_mtime is not None and path.exists() and _moved(path.stat().st_mtime, expected_mtime):
@@ -226,25 +218,12 @@ def setup_id_from(name: str) -> str:
     are quoted in prose (PROJECT_STATE, the handoff, the runbook) and an unannounced `_2` would
     quietly make those references point at the wrong rig.
     """
-    cleaned = "".join(
-        character if (character.isascii() and character.isalnum()) else "_"
-        for character in name.strip().lower()
-    )
-    slug = "_".join(part for part in cleaned.split("_") if part)
-    if slug and slug[0].isdigit():
-        slug = f"rig_{slug}"
-    return slug
+    return ids.slug(name, prefix="rig_")
 
 
 def is_setup_id(text: object) -> bool:
     """True when `text` can name a rig file: ascii, starts with a letter, no separators."""
-    return (
-        isinstance(text, str)
-        and bool(text)
-        and text[0].isascii()
-        and text[0].isalpha()
-        and all(character.isascii() and (character.isalnum() or character == "_") for character in text)
-    )
+    return ids.is_token(text)
 
 
 def new_rig(
@@ -366,66 +345,6 @@ def _repointed_layout(setup_id: str, new_setup_id: str, root: Path = ROOT) -> Op
     )
 
 
-#: The line in `inventory.yaml` that names the rig the room currently carries.
-ACTIVE_SETUP_LINE = re.compile(r"^active_setup:[^\n]*$", re.MULTILINE)
-#: Where a missing `active_setup` line is inserted: just above the first key that holds data.
-ACTIVE_SETUP_ANCHOR = re.compile(r"^(?:units|cables):", re.MULTILINE)
-
-
-def _active_setup(root: Path) -> Optional[str]:
-    """`inventory.yaml -> active_setup`, or `None` when nothing (or no inventory) says."""
-    path = root / "inventory.yaml"
-    if not path.is_file():
-        return None
-    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    value = document.get("active_setup")
-    return value if isinstance(value, str) else None
-
-
-def set_active_setup(setup_id: Optional[str], *, root: Path = ROOT) -> bool:
-    """Point `inventory.yaml -> active_setup` at one rig, or clear it with `None`.
-
-    The inventory is the owner's file - comments, serials and paid prices live in it - so exactly
-    one line is rewritten and everything else is preserved verbatim, then parsed back through
-    `Inventory` before it is written. Clearing is spelled `null`, never a missing key: a dangling id
-    is the very thing this operation exists to prevent. Returns True when the file changed.
-    """
-    path = root / "inventory.yaml"
-    if not path.is_file():
-        return False
-    if setup_id is not None and not is_setup_id(setup_id):
-        raise SetupFileError(f"{setup_id!r} cannot name a rig - use {SETUP_ID_HINT}")
-    text = path.read_text(encoding="utf-8")
-    line = yaml.safe_dump({"active_setup": setup_id}, sort_keys=False, allow_unicode=True).rstrip("\n")
-    if ACTIVE_SETUP_LINE.search(text):
-        updated = ACTIVE_SETUP_LINE.sub(line, text, count=1)
-    elif setup_id is None:
-        return False  # a missing key already means "nothing is active"
-    else:
-        anchor = ACTIVE_SETUP_ANCHOR.search(text)
-        if anchor is not None:
-            updated = text[: anchor.start()] + line + "\n" + text[anchor.start() :]
-        else:
-            updated = text + ("" if text.endswith("\n") else "\n") + line + "\n"
-    if updated == text:
-        return False
-
-    before = yaml.safe_load(text) or {}
-    after = yaml.safe_load(updated) or {}
-    try:
-        Inventory.model_validate(after)
-    except ValidationError as problem:
-        raise SetupFileError(
-            f"inventory.yaml: the edit would not load - {problem.error_count()} error(s)"
-        ) from problem
-    expected = dict(before)
-    expected["active_setup"] = setup_id
-    if after != expected:
-        raise SetupFileError("inventory.yaml: the edit changed more than active_setup")
-    atomic_write(path, updated)
-    return True
-
-
 def duplicate_rig(
     identifier: object,
     *,
@@ -497,7 +416,7 @@ def rename_rig(
     moved = _repointed_layout(setup.setup_id, target, root)
     if moved is not None:
         atomic_write(layout_file(target, root), moved)
-    if _active_setup(root) == setup.setup_id:
+    if active_setup(root) == setup.setup_id:
         set_active_setup(target, root=root)
     rig_path(setup.setup_id, root).unlink()
     if moved is not None:
@@ -516,7 +435,7 @@ def delete_rig(identifier: object, *, root: Path = ROOT) -> dict[str, Any]:
     """
     setup = _loaded_rig(identifier, root)
     path = rig_path(setup.setup_id, root)
-    cleared = _active_setup(root) == setup.setup_id
+    cleared = active_setup(root) == setup.setup_id
     if cleared:
         set_active_setup(None, root=root)
     removed = _remove_sheets(setup.setup_id, root)
@@ -529,7 +448,7 @@ def delete_rig(identifier: object, *, root: Path = ROOT) -> dict[str, Any]:
     return {
         "deleted": setup.setup_id,
         "files": sorted(item.relative_to(root).as_posix() for item in removed),
-        "active_setup": None if cleared else _active_setup(root),
+        "active_setup": None if cleared else active_setup(root),
     }
 
 

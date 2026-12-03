@@ -733,17 +733,6 @@ class RigLifecycleTests(unittest.TestCase):
                 with self.assertRaises(setupfile.SetupFileError):
                     call()
 
-    def test_the_inventory_edit_touches_only_the_active_line(self):
-        """The inventory is the owner's file: one line changes, the comments and prices survive."""
-        original = (self.root / "inventory.yaml").read_text(encoding="utf-8")
-        self.assertTrue(setupfile.set_active_setup("fsh_live", root=self.root))
-        updated = (self.root / "inventory.yaml").read_text(encoding="utf-8")
-        self.assertEqual(
-            [line for line in original.splitlines() if not line.startswith("active_setup:")],
-            [line for line in updated.splitlines() if not line.startswith("active_setup:")],
-        )
-        self.assertIn("active_setup: fsh_live", updated)
-
 
 if __name__ == "__main__":
     unittest.main()

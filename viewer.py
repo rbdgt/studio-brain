@@ -53,7 +53,9 @@ from typing import Any, Optional
 
 import yaml
 
+import devicefile
 import graph
+import inventoryfile
 import runbook
 import setupfile
 from schema import SetupConfiguration
@@ -483,10 +485,10 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             body["hint"] = hint
         return JSONResponse(body, status_code=status)
 
-    def write_failure(problem: setupfile.SetupFileError) -> JSONResponse:
-        """A refused write: a rig that is gone is 404, a request it cannot honour is 400."""
-        status = 404 if isinstance(problem, setupfile.RigNotFound) else 400
-        return failure(ViewerError(str(problem), status, problem.hint), status)
+    def write_failure(problem: Exception) -> JSONResponse:
+        """A refused write: the writer's own status decides (404 for a thing that is not there)."""
+        status = getattr(problem, "status", 400)
+        return failure(ViewerError(str(problem), status, getattr(problem, "hint", None)), status)
 
     async def health(_request) -> JSONResponse:
         return JSONResponse(
@@ -580,6 +582,49 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         except setupfile.SetupFileError as problem:
             return write_failure(problem)
         return JSONResponse({"created": setup.setup_id})
+
+    async def create_unit(request) -> JSONResponse:
+        """Add one machine to the gear pool - layer 2 - which is what makes the palette offer it."""
+        try:
+            body = await json_body(request)
+            device_id = body.get("device_id")
+            if not isinstance(device_id, str) or not device_id:
+                raise ViewerError("device_id is required", 400)
+            owned = body.get("owned", True)
+            created = inventoryfile.add_unit(
+                device_id,
+                unit_id=body.get("unit_id"),
+                label=body.get("label"),
+                owned=True if owned is None else bool(owned),
+                notes=body.get("notes"),
+                root=root,
+            )
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        except inventoryfile.InventoryFileError as problem:
+            return write_failure(problem)
+        return JSONResponse({"created": created})
+
+    async def create_device(request) -> JSONResponse:
+        """Create a device class from what the owner typed about one machine - layer 1, one file.
+
+        A wizard's second step is `POST /api/units`, and the two are separate on purpose: a second
+        machine of a class that already exists needs a unit, not another class.
+        """
+        try:
+            body = await json_body(request)
+            path, _device = devicefile.new_device(
+                body.get("identity"),
+                body.get("ports"),
+                device_id=body.get("device_id"),
+                power=body.get("power"),
+                root=root,
+            )
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        except devicefile.DeviceFileError as problem:
+            return write_failure(problem)
+        return JSONResponse({"created": path.stem})
 
     async def duplicate_rig(request) -> JSONResponse:
         """Copy a rig, layout included - the one operation that starts from a saved rig."""
@@ -774,6 +819,8 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         Route("/api/setups/{setup_id}/undo", undo, methods=["POST"]),
         Route("/api/setups/{setup_id}/redo", redo, methods=["POST"]),
         Route("/api/link-ok", link_ok, methods=["POST"]),
+        Route("/api/devices", create_device, methods=["POST"]),
+        Route("/api/units", create_unit, methods=["POST"]),
     ]
     if not api_only:
         if canvas_built(root):

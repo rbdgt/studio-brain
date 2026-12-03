@@ -901,5 +901,94 @@ class RigManagementEndpointTests(unittest.TestCase):
                 self.assertEqual(405, status)
 
 
+class OnboardingEndpointTests(unittest.TestCase):
+    """`POST /api/devices` and `POST /api/units`: a class, then the unit that makes it addable.
+
+    Two operations on purpose - "a second Drehbank" is a unit of an existing class, and that must
+    not require inventing a class. The end-to-end assertion is the one that matters: a machine
+    created this way has to show up in a rig's palette, because that is what "addable" means.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "setups").mkdir()
+        (self.root / "devices").mkdir()
+        for name in ("inventory.yaml", "cablebox.yaml"):
+            shutil.copy(ROOT / name, self.root / name)
+        for path in (ROOT / "devices").glob("*.yaml"):
+            shutil.copy(path, self.root / "devices" / path.name)
+        shutil.copy(ROOT / "setups" / "fsh_live.yaml", self.root / "setups" / "fsh_live.yaml")
+        self.app = viewer.create_app(self.root, api_only=True)
+        self.addCleanup(self._tmp.cleanup)
+
+    DEVICE = {
+        "identity": {"manufacturer": "ACME", "model": "Thing", "category": ["synthesizer"]},
+        "ports": [
+            {"id": "midi_in", "label": "MIDI IN", "dir": "in", "signal": "midi", "connector": "din_5"}
+        ],
+    }
+
+    def create_device(self, **overrides):
+        return call(self.app, "POST", "/api/devices", {**self.DEVICE, **overrides})
+
+    def test_a_new_machine_reaches_the_palette_of_a_rig(self):
+        status, payload = self.create_device()
+        self.assertEqual(200, status)
+        self.assertEqual({"created": "acme_thing"}, payload)
+
+        status, created = call(self.app, "POST", "/api/units", {"device_id": "acme_thing"})
+        self.assertEqual(200, status, "the class exists, so its unit may exist")
+        self.assertEqual({"created": "acme_thing_1"}, created)
+
+        status, drawn = call(self.app, "GET", "/api/setups/fsh_live/graph")
+        self.assertEqual(200, status)
+        pooled = {row["unit_id"]: row for row in drawn["panels"]["pool"]}
+        self.assertIn("acme_thing_1", pooled, "a machine the palette cannot offer is not addable")
+        self.assertEqual("Thing", pooled["acme_thing_1"]["model"])
+
+    def test_a_second_unit_of_an_existing_class_needs_no_new_class(self):
+        self.create_device()
+        call(self.app, "POST", "/api/units", {"device_id": "acme_thing"})
+        status, payload = call(self.app, "POST", "/api/units", {"device_id": "acme_thing"})
+        self.assertEqual(200, status)
+        self.assertEqual({"created": "acme_thing_2"}, payload)
+        self.assertEqual(
+            1, len(list((self.root / "devices").glob("acme_thing*.yaml"))), "no second class file"
+        )
+
+    def test_a_unit_for_a_class_that_is_not_there_is_404(self):
+        status, payload = call(self.app, "POST", "/api/units", {"device_id": "no_such_class"})
+        self.assertEqual(404, status)
+        self.assertIn("no_such_class", payload["error"])
+
+    def test_a_class_with_no_ports_is_refused_and_writes_nothing(self):
+        status, payload = self.create_device(ports=[])
+        self.assertEqual(400, status)
+        self.assertIn("port", payload["error"])
+        self.assertFalse((self.root / "devices" / "acme_thing.yaml").exists())
+
+    def test_a_class_clash_is_refused_and_the_file_is_untouched(self):
+        self.create_device()
+        before = (self.root / "devices" / "acme_thing.yaml").read_bytes()
+        status, payload = self.create_device()
+        self.assertEqual(400, status)
+        self.assertIn("already exists", payload["error"])
+        self.assertEqual(before, (self.root / "devices" / "acme_thing.yaml").read_bytes())
+
+    def test_a_body_the_schema_refuses_is_a_400_with_its_reason(self):
+        for body in ({}, {"identity": {"manufacturer": "ACME"}}, {"identity": {}, "ports": []}):
+            with self.subTest(body=body):
+                status, _payload = call(self.app, "POST", "/api/devices", body)
+                self.assertEqual(400, status)
+        self.assertEqual([], list((self.root / "devices").glob("acme*.yaml")))
+
+    def test_the_two_routes_answer_only_their_verbs(self):
+        for method, path in (("GET", "/api/devices"), ("GET", "/api/units")):
+            with self.subTest(path=path):
+                status, _payload = call(self.app, method, path)
+                self.assertEqual(405, status)
+
+
 if __name__ == "__main__":
     unittest.main()

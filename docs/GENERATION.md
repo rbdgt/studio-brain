@@ -117,6 +117,18 @@ Create or edit a class in the form. Blocks the form cannot edit (`power`, `parts
 `configurable_settings`, `channel_model`) are **preserved verbatim** and shown read-only, and the output is
 validated with `DeviceDefinition` before it is written. `tests/test_builder.py` proves the round-trip is lossless.
 
+### Through the API (a machine arrives without an agent)
+
+```text
+POST /api/devices   {"identity": {...}, "ports": [...], "power": {...}?}   -> {"created": "<device_id>"}
+```
+
+`devicefile.new_device()` assembles the document through `builder` (so no block a form cannot edit is
+invented or dropped), validates it with `DeviceDefinition` and writes `devices/<id>.yaml` on the shared
+atomic path. It refuses: no manufacturer/model, **zero ports**, an id that cannot be a file name, an id
+that already exists (never a `_2`), and any spec the schema rejects - and it writes only what it was
+told, so CC maps, parts and per-port settings stay absent. It never rewrites an existing class.
+
 ### By hand or by agent
 
 1. Copy `devices/_example.yaml` to `devices/<device_id>.yaml`; keep line 1 as
@@ -147,7 +159,16 @@ quirks (jack types, revisions, polarity) - never about how a menu is currently s
 
 ## 6. Units and rigs (`inventory.yaml`, `setups/*.yaml`)
 
-Adding a unit is a two-line edit - there is no generator, by design:
+Adding a unit is one block in `units:`, and you no longer have to type it yourself:
+
+```text
+POST /api/units   {"device_id": "...", "unit_id": "...?", "label": "...?", "owned": true?}   -> {"created": "<unit_id>"}
+```
+
+`inventoryfile.add_unit()` requires the class to exist (a missing one is a **404**), derives
+`<device_id>_<n>` unless you name the id, refuses a duplicate rather than suffixing, and inserts the block
+**inside `units:`** - above the comment header that introduces `cables:` - then proves that only that
+block changed before it rewrites the owner's file. The shape it writes:
 
 ```yaml
 units:
@@ -155,6 +176,9 @@ units:
     device_id: "elektron_model_cycles"
     owned: false          # planning candidate until it physically arrives
 ```
+
+The hand edit is still the fallback, and it is the only way to set `firmware`, `availability`, `notes` or a
+paid price (which is owner data and comes from `collection.py`).
 
 A rig starts from the template:
 
