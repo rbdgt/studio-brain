@@ -353,8 +353,18 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   `setups/<setup_id>.yaml` through the schema and the atomic path, and never opens `inventory.yaml` - creating a rig is
   not the same act as making it the active rig in the room. An empty rig is legal (ARCHITECTURE §5); a *write* that
   would empty a rig which had machines is refused, so a bug cannot wipe one. The canvas's empty state offers the same
-  command, which is how a fresh install reaches its first rig. Renaming, duplicating and deleting are still open
-  (ROADMAP phase 7).
+  command, which is how a fresh install reaches its first rig.
+- **A rig can be copied, renamed and deleted.** `Rig → Duplicate rig…` / `Rename rig…` / `Delete rig…` send
+  `POST /api/setups/<id>/duplicate`, `POST /api/setups/<id>/rename` and `DELETE /api/setups/<id>`, all through
+  `setupfile.duplicate_rig` / `rename_rig` / `delete_rig`. A **duplicate** copies the rig *and* its layout, labels it
+  `<name> copy` by default and opens it; it is never made active. A **rename** moves three files and one pointer: the rig
+  file, `setups/<id>.layout.yaml` (its `setup_id` line rewritten, not re-rendered) and `inventory.active_setup` when it
+  named this rig (one rewritable line, re-parsed through `Inventory`); the derived sheets carrying the old id are
+  removed, and a name whose slug is the current id is a relabel that moves nothing. A **delete** removes the rig, its
+  layout and its sheets and **clears** `active_setup` (`null`), so an active id never names a file that is gone. A target
+  id that already exists is refused, never suffixed; a rig that is not on disk is a **404**
+  (`setupfile.RigNotFound`). Prose is **not** rewritten - setup ids are quoted by hand in `PROJECT_STATE`, the handoff
+  and past sheets, so correcting those references stays the owner's edit.
 - **Positions and colours are saved beside the rig.** Dragging a machine sends `PUT /api/setups/<id>/layout` with every
   node's position; choosing a swatch sends one `device_colors`/`cable_colors` token; and adding a machine places it at
   the centre of the visible canvas and saves that one position at once. `viewer.write_layout()` reads the
