@@ -498,8 +498,19 @@ button.danger:disabled { opacity: 0.45; cursor: default; }
 .wizard { display: grid; gap: 10px; max-height: 62vh; overflow: auto; margin: 8px 0; }
 .wizard-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .wizard label { display: grid; gap: 2px; font-size: 11px; color: var(--muted); }
-.wizard input,
+.wizard
+  input:not([type='checkbox']),
 .wizard select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+.wizard input[type='checkbox'] {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
 .wizard-categories {
   display: flex;
   flex-wrap: wrap;
@@ -530,7 +541,15 @@ button.danger:disabled { opacity: 0.45; cursor: default; }
 .wizard-ports td { padding: 2px 3px; }
 .wizard-ports input,
 .wizard-ports select { width: 100%; box-sizing: border-box; }
-.wizard-owned { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink); }
+.wizard label.wizard-owned {
+  display: flex;
+  align-items: center;
+  align-self: end;
+  gap: 6px;
+  padding-bottom: 6px;
+  font-size: 11.5px;
+  color: var(--ink);
+}
 .wizard-error { margin: 6px 0 0; font-size: 11.5px; color: var(--sev, var(--ink)); }
 .wizard-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .wizard-actions .modal-close { margin-top: 0; }
