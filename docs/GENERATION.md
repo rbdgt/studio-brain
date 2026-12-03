@@ -378,6 +378,15 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   not the same act as making it the active rig in the room. An empty rig is legal (ARCHITECTURE §5); a *write* that
   would empty a rig which had machines is refused, so a bug cannot wipe one. The canvas's empty state offers the same
   command, which is how a fresh install reaches its first rig.
+- **A machine the inventory does not know yet can be onboarded from the canvas.** `Add device → Not in the list? Add a
+  machine…` (or `Rig → Add a machine that isn't listed…`) opens a wizard: manufacturer + model, categories, a ports
+  table and the inventory name. It sends `POST /api/devices` and then `POST /api/units`, re-renders, and says which
+  `unit_id` was added - so the machine is in the palette immediately. Every option list comes from
+  `GET /api/vocabulary`, which reads `schema.py`: the form cannot offer a connector the writer would refuse. A refusal
+  (no ports, a taken id, an id that cannot be a file name, an unknown class) comes back **into the dialog** as text, and
+  a class that was created while its unit failed is remembered, so pressing *Add machine* again adds only the unit. It
+  writes no `power`, no CC map, no parts and no settings: absence means "not stated", and enrichment stays the builder's
+  job.
 - **A rig can be copied, renamed and deleted.** `Rig → Duplicate rig…` / `Rename rig…` / `Delete rig…` send
   `POST /api/setups/<id>/duplicate`, `POST /api/setups/<id>/rename` and `DELETE /api/setups/<id>`, all through
   `setupfile.duplicate_rig` / `rename_rig` / `delete_rig`. A **duplicate** copies the rig *and* its layout, labels it

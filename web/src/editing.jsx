@@ -16,7 +16,7 @@ export function CanvasMenu({ at, onAddDevice, onClose }) {
  * with several categories appears under each of them, so nothing hides behind an accident of tag
  * order. Units already in the rig are not in `pool` at all - the server removed them.
  */
-export function DevicePalette({ pool, onPick }) {
+export function DevicePalette({ pool, onPick, onAddNew }) {
   const [query, setQuery] = useState('');
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -78,6 +78,13 @@ export function DevicePalette({ pool, onPick }) {
           </section>
         ))}
       </div>
+      {onAddNew ? (
+        <footer className="palette-foot">
+          <button type="button" className="link" onClick={onAddNew}>
+            Not in the list? Add a machine…
+          </button>
+        </footer>
+      ) : null}
     </div>
   );
 }

@@ -990,5 +990,31 @@ class OnboardingEndpointTests(unittest.TestCase):
                 self.assertEqual(405, status)
 
 
+class VocabularyTests(unittest.TestCase):
+    """`GET /api/vocabulary`: the wizard's option lists are the schema's, never a copy."""
+
+    def test_the_lists_are_the_schemas_own(self):
+        from schema import CATEGORIES, CONNECTOR_TYPES, PORT_DIRS, SIGNAL_LEVELS, SIGNAL_TYPES
+
+        app = viewer.create_app(ROOT, api_only=True)
+        status, payload = call(app, "GET", "/api/vocabulary")
+        self.assertEqual(200, status)
+        self.assertEqual(list(CATEGORIES), payload["categories"])
+        self.assertEqual(list(PORT_DIRS), payload["port_dirs"])
+        self.assertEqual(list(SIGNAL_TYPES), payload["signals"])
+        self.assertEqual(list(CONNECTOR_TYPES), payload["connectors"])
+        self.assertEqual(list(SIGNAL_LEVELS), payload["levels"])
+
+    def test_every_offered_connector_is_one_the_schema_accepts(self):
+        """A wizard may not offer a value its own writer would refuse."""
+        from schema import Port
+
+        app = viewer.create_app(ROOT, api_only=True)
+        _status, payload = call(app, "GET", "/api/vocabulary")
+        for connector in payload["connectors"]:
+            with self.subTest(connector=connector):
+                Port(id="p", label="P", dir="in", signal="audio", connector=connector)
+
+
 if __name__ == "__main__":
     unittest.main()

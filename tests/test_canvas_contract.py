@@ -29,7 +29,7 @@ CODE = re.compile(r'"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"')
 def missing() -> list[str]:
     """Everything the canvas is built from, so a half-deleted frontend fails loudly."""
     required = ["package.json", "index.html", "vite.config.js"]
-    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "menu.jsx", "severity.js")]
+    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "menu.jsx", "editing.jsx", "onboarding.jsx", "panels.jsx", "severity.js")]
     return [path for path in required if not (WEB / path).is_file()]
 
 
@@ -87,6 +87,9 @@ class CanvasContractTests(unittest.TestCase):
             "/runbook",
             "/rename",
             "/duplicate",
+            "/api/devices",
+            "/api/units",
+            "/api/vocabulary",
         ):
             with self.subTest(endpoint=endpoint):
                 self.assertIn(endpoint, everything, f"the canvas never calls {endpoint}")
@@ -111,6 +114,18 @@ class CanvasContractTests(unittest.TestCase):
         for label in ("Duplicate rig…", "Rename rig…", "Delete rig…"):
             with self.subTest(entry=label):
                 self.assertIn(label, everything, f"the Rig menu offers {label}")
+        for endpoint in ("/api/devices", "/api/units"):
+            with self.subTest(endpoint=endpoint):
+                self.assertIn(
+                    f"send('POST', '{endpoint}'",
+                    everything,
+                    f"onboarding a machine writes through {endpoint}, never by hand",
+                )
+        self.assertIn(
+            "Add a machine that isn’t listed…",
+            everything,
+            "the palette offers the way in for gear the inventory does not know yet",
+        )
         self.assertIn(
             "send('DELETE', rigUrl())",
             everything,

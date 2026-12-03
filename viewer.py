@@ -58,7 +58,14 @@ import graph
 import inventoryfile
 import runbook
 import setupfile
-from schema import SetupConfiguration
+from schema import (
+    CATEGORIES,
+    CONNECTOR_TYPES,
+    PORT_DIRS,
+    SIGNAL_LEVELS,
+    SIGNAL_TYPES,
+    SetupConfiguration,
+)
 from validation import (
     Layers,
     endpoint_parts,
@@ -190,6 +197,21 @@ def link_payload(
         raise ViewerError(problem.message if problem else f"setup {ref!r} not found", 404)
     layers = load_layers(root)
     return link_verdict(setup, layers.devices, layers.units, from_endpoint, to_endpoint, cable)
+
+
+def vocabulary_payload() -> dict[str, Any]:
+    """The option lists a person chooses from when onboarding a class - the schema's own.
+
+    A wizard that hard-coded these would be a second home for facts the schema owns, and the copy
+    would be wrong the first time a connector or a category is added. Pure data, no judgement.
+    """
+    return {
+        "categories": list(CATEGORIES),
+        "port_dirs": list(PORT_DIRS),
+        "signals": list(SIGNAL_TYPES),
+        "connectors": list(CONNECTOR_TYPES),
+        "levels": list(SIGNAL_LEVELS),
+    }
 
 
 def settings_payload(ref: str, unit_id: str, root: Path = ROOT) -> dict[str, Any]:
@@ -672,6 +694,9 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         history.forget(setup_id)
         return JSONResponse(payload)
 
+    async def list_vocabulary(_request) -> JSONResponse:
+        return JSONResponse(vocabulary_payload())
+
     async def create_connection(request) -> JSONResponse:
         async def operation(before, request):
             body = await json_body(request)
@@ -821,6 +846,7 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         Route("/api/link-ok", link_ok, methods=["POST"]),
         Route("/api/devices", create_device, methods=["POST"]),
         Route("/api/units", create_unit, methods=["POST"]),
+        Route("/api/vocabulary", list_vocabulary),
     ]
     if not api_only:
         if canvas_built(root):

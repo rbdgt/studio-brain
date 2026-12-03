@@ -5,6 +5,7 @@ import { CableEdge } from './CableEdge.jsx';
 import { CableTab, Counts, DeviceTab, FindingsTab, RigTab, Tabs } from './panels.jsx';
 import { CanvasMenu, DevicePalette } from './editing.jsx';
 import { MenuBar, ShortcutsDialog } from './menu.jsx';
+import { DeviceWizard } from './onboarding.jsx';
 import { SIGNAL_DASH, severityClass, severityIcon } from './severity.js';
 
 const NODE_TYPES = { machine: MachineNode };
@@ -353,6 +354,53 @@ export function App() {
     }
   }, [model, send, rigUrl, reloadCatalogue, setNodes, setEdges]);
 
+  const [wizard, setWizard] = useState(null);
+  const createdDevice = useRef(null);
+
+  /**
+   * Open the onboarding wizard. The option lists come from the server (`GET /api/vocabulary`), so
+   * the form cannot offer a connector or a category the schema does not have.
+   */
+  const openWizard = useCallback(async () => {
+    createdDevice.current = null;
+    try {
+      const vocabulary = await readJson(await fetch('/api/vocabulary'));
+      setWizard({ vocabulary });
+    } catch (error) {
+      setNotice(String(error.message || error));
+    }
+  }, []);
+
+  /**
+   * Create the class, then the unit - two layers, two operations. The class is the machine's spec;
+   * the unit is the fact that this one exists, which is exactly what makes the palette offer it.
+   *
+   * A class that was created while its unit failed is remembered, so a retry adds only the unit
+   * instead of asking the server to create a class that is already there.
+   */
+  const createMachine = useCallback(
+    async ({ identity, ports, unit }) => {
+      if (!createdDevice.current) {
+        const device = await send('POST', '/api/devices', { identity, ports });
+        createdDevice.current = device.created;
+      }
+      const created = await send('POST', '/api/units', {
+        device_id: createdDevice.current,
+        label: unit.label,
+        owned: unit.owned,
+      });
+      createdDevice.current = null;
+      setWizard(null);
+      await reloadCatalogue();
+      if (model) setRevision((value) => value + 1);
+      setNotice(
+        `${created.created} is in the inventory now — open “Add device” and it is in the list.`,
+      );
+      return created.created;
+    },
+    [send, reloadCatalogue, model],
+  );
+
   const addDevice = useCallback(
     async (row) => {
       if (!model) return;
@@ -578,6 +626,7 @@ export function App() {
           run: () => setPaletteOpen(true),
           disabled: !model || busy,
         },
+        { label: 'Add a machine that isn’t listed…', run: openWizard, disabled: busy },
         null,
         {
           label: 'Runbook',
@@ -824,7 +873,11 @@ export function App() {
           {model ? (
             <details className="palette-panel" open={paletteOpen} onToggle={(event) => setPaletteOpen(event.currentTarget.open)}>
               <summary>Add device</summary>
-              <DevicePalette pool={model.panels.pool} onPick={(row) => addDevice(row)} />
+              <DevicePalette
+                pool={model.panels.pool}
+                onPick={(row) => addDevice(row)}
+                onAddNew={openWizard}
+              />
             </details>
           ) : null}
         </header>
@@ -881,6 +934,14 @@ export function App() {
       </aside>
       </div>
       {shortcutsOpen ? <ShortcutsDialog onClose={() => setShortcutsOpen(false)} /> : null}
+      {wizard ? (
+        <DeviceWizard
+          vocabulary={wizard.vocabulary}
+          busy={busy}
+          onCancel={() => setWizard(null)}
+          onSubmit={createMachine}
+        />
+      ) : null}
     </div>
   );
 }
