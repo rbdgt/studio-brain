@@ -77,7 +77,7 @@ tab_id, tab_sonic, tab_midi, tab_quirks = st.tabs([
     "1. Identity & Ports",
     "2. Capabilities & Control Surface",
     "3. MIDI, Sync & Routing",
-    "4. Quirks & Economics",
+    "4. Notes & Economics",
 ])
 
 # TAB 1: IDENTITY & PORTS
@@ -234,13 +234,24 @@ with tab_midi:
             },
         )
 
-# TAB 4: QUIRKS & ECONOMICS
+# TAB 4: NOTES & ECONOMICS
 with tab_quirks:
-    st.subheader("Studio Tech Memory (Quirks & Gotchas)")
-    quirks_text = st.text_area(
-        "Non-obvious rules, ground-loop warnings, TRS MIDI Type A/B notes (one per line)",
-        value="\n".join(loaded.get("quirks_and_gotchas", [])),
+    st.subheader("Class notes")
+    existing_notes = loaded.get("notes") or {}
+    notes_summary = st.text_area(
+        "Summary - what this class covers and where it came from (one or two sentences plus the manual)",
+        value=existing_notes.get("summary") or "",
+        height=80,
+    )
+    notes_cautions = st.text_area(
+        "Cautions - what bites: adapters, polarity, a menu state that silences something (one per line)",
+        value="\n".join(existing_notes.get("cautions") or []),
         height=130,
+    )
+    notes_limitations = st.text_area(
+        "Limitations - what this class deliberately does not claim (one per line)",
+        value="\n".join(existing_notes.get("limitations") or []),
+        height=110,
     )
 
     if use_econ:
@@ -337,6 +348,12 @@ if use_econ:
         "typical_used_range_eur": [int(used_min), int(used_max)] if used_max > 0 else None,
     }
 
+notes_block = {
+    "summary": notes_summary.strip() or None,
+    "cautions": lines_to_list(notes_cautions),
+    "limitations": lines_to_list(notes_limitations),
+}
+
 document = build_device_document(
     loaded,
     identity=identity_block,
@@ -345,7 +362,7 @@ document = build_device_document(
     capabilities=capabilities_block,
     control_surface=control_surface_block,
     midi_and_sync=midi_block,
-    quirks_and_gotchas=lines_to_list(quirks_text),
+    notes=notes_block,
     economics=economics_block,
 )
 

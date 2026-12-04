@@ -182,21 +182,21 @@ configurable_settings:
     source: "manual"
     notes: "Passes SysEx through the merge. Configured in the PC editor. Factory default not stated."
 
-quirks_and_gotchas:
-  - "This unit is a 2nd-series Drehbank (3 switches + L.E.D.s): MIDI strings up to 113 bytes. 1st-series units are limited to 55 bytes and need software >1.1 plus an X25128 EEPROM to match."
-  - "No factory CC map exists. A custom preset is in use, so knob-to-CC and knob-to-channel assignments are entirely user-defined and no CC list is authoritative for this unit. ROM Preset 1 (Bank 1 = CC 0-15/16-31/70-85/91-95 + 64-69 + 86-90 on channel 1; Bank 2 = expression/modulation/panorama/volume across channels 1-16) is only a fallback shipped in EPROM."
-  - "The merge path is the unit's loop hazard: with merge active (the factory default), anything that echoes back into MIDI IN is retransmitted together with the knob data."
-  - "Dense incoming MIDI can overflow the merge buffer; Doepfer recommends an external merger for heavy streams. A constantly lit L.E.D. is the overload warning."
-  - "SysEx dumps into the Drehbank need at least 10 ms between the per-knob messages; a full preset is 128 separate SysEx messages (2 banks x 64 knobs)."
-  - "Store Preset writes the EEPROM copy in about 82 seconds with continuous L.E.D. blinking. Recalling a ROM preset does not touch the EEPROM copy; power-cycle to reload it."
-  - "ROM preset recall during power-up shows inverted L.E.D. feedback: the pressed switch's L.E.D. stays dark while the other two flash."
-  - "All eight external inputs are fitted and still in the factory split: inputs 1-4 are CV (overriding knobs 31/15/47/63), inputs 5-8 are foot-controller (overriding knobs 32/48/16/64). Inserting a jack always overrides that knob."
-  - "Foot-controller inputs need a 3-connection pot of 5k..25k; 2-connection pots cannot be used. Only the Doepfer FP5/DB is compatible — the keyboard FP5 has different jack wiring."
-  - "Sources that do not span the full 0..+5 V range lose MIDI resolution; compensate with the per-knob ADC_GND/ADC_REF settings rather than expecting full 0-127 travel."
-  - "Re-assigning which inputs are CV vs foot-controller, and retro-fitting the CV option, is a service-dealer/Doepfer job that voids the warranty if attempted by the user."
-  - "Editor tools (Copy/Init/Exchange Bank) have no undo."
-  - "The unit has no power switch: it is live as soon as the barrel is connected, so use a switched mains strip."
-
+notes:
+  cautions:
+  - 'This unit is a 2nd-series Drehbank (3 switches + L.E.D.s): MIDI strings up to 113 bytes. 1st-series units are limited to 55 bytes and need software >1.1 plus an X25128 EEPROM to match.'
+  - No factory CC map exists. A custom preset is in use, so knob-to-CC and knob-to-channel assignments are entirely user-defined and no CC list is authoritative for this unit. ROM Preset 1 (Bank 1 = CC 0-15/16-31/70-85/91-95 + 64-69 + 86-90 on channel 1; Bank 2 = expression/modulation/panorama/volume across channels 1-16) is only a fallback shipped in EPROM.
+  - 'The merge path is the unit''s loop hazard: with merge active (the factory default), anything that echoes back into MIDI IN is retransmitted together with the knob data.'
+  - Dense incoming MIDI can overflow the merge buffer; Doepfer recommends an external merger for heavy streams. A constantly lit L.E.D. is the overload warning.
+  - SysEx dumps into the Drehbank need at least 10 ms between the per-knob messages; a full preset is 128 separate SysEx messages (2 banks x 64 knobs).
+  - Store Preset writes the EEPROM copy in about 82 seconds with continuous L.E.D. blinking. Recalling a ROM preset does not touch the EEPROM copy; power-cycle to reload it.
+  - 'ROM preset recall during power-up shows inverted L.E.D. feedback: the pressed switch''s L.E.D. stays dark while the other two flash.'
+  - 'All eight external inputs are fitted and still in the factory split: inputs 1-4 are CV (overriding knobs 31/15/47/63), inputs 5-8 are foot-controller (overriding knobs 32/48/16/64). Inserting a jack always overrides that knob.'
+  - Foot-controller inputs need a 3-connection pot of 5k..25k; 2-connection pots cannot be used. Only the Doepfer FP5/DB is compatible — the keyboard FP5 has different jack wiring.
+  - Sources that do not span the full 0..+5 V range lose MIDI resolution; compensate with the per-knob ADC_GND/ADC_REF settings rather than expecting full 0-127 travel.
+  - Re-assigning which inputs are CV vs foot-controller, and retro-fitting the CV option, is a service-dealer/Doepfer job that voids the warranty if attempted by the user.
+  - Editor tools (Copy/Init/Exchange Bank) have no undo.
+  - 'The unit has no power switch: it is live as soon as the barrel is connected, so use a switched mains strip.'
 economics:
   solves_problems:
     - "dense_hands_on_cc_control"

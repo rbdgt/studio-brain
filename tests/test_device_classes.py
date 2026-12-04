@@ -511,9 +511,9 @@ class AkaiMpcOneG2ClassTests(unittest.TestCase):
 
     def test_no_cc_map_is_claimed(self):
         self.assertEqual(self.device.midi_and_sync.key_parameters, [])
-        quirks = " ".join(self.device.quirks_and_gotchas)
-        self.assertIn("no factory CC parameter map", quirks)
-        self.assertIn("NO MIDI THRU", quirks)
+        cautions = " ".join(self.device.notes.cautions)
+        self.assertIn("no factory CC parameter map", cautions)
+        self.assertIn("NO MIDI THRU", cautions)
 
     def test_power_is_the_documented_adapter(self):
         self.assertEqual(self.device.power.dc_voltage_v, 12)

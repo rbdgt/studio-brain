@@ -1,11 +1,6 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
 schema_version: "1.0"
 
-# Layer 1 - the hardware class, read from manuals/akai_mpc_one_g2.md (MPC One G2
-# chapters of the MPC 3.9 user guide plus the 3.10.1 release notes).
-# Tracks, sequences, clips, programs and samples are *project content*: the model
-# states the maximum (128 tracks, six track types) and declares no lanes.
-
 identity:
   manufacturer: "Akai Professional"
   brand: "Akai"
@@ -222,19 +217,20 @@ configurable_settings:
     source: "manual"
     notes: "MPC One G2 and MPC Key 37 G2 only. Lowering the count can improve compatibility with some USB audio hosts. No factory default is printed."
 
-quirks_and_gotchas:
-  - "There is NO MIDI THRU jack. The MPC cannot forward incoming MIDI, so it can never be a link in a MIDI chain - feed every downstream device from the source or a router."
-  - "Audio recording is disabled while receiving MIDI Clock. A clock-slaved MPC must use MTC if it has to record from its inputs (Preferences > MIDI / Sync)."
-  - "There is no factory CC parameter map and no NRPN table. The only documented CCs are the per-track MIDI CC *filter* list (CC1-5, 7, 10, 11, 64-68) plus pitchbend/channel-pressure/program-change; parameter control is MIDI Learn, so any CC number belongs to a project or a rig."
-  - "Tracks, sequences, clips, programs and samples are project content: the project defines up to 128 tracks of six types, and a keygroup track up to 128 keygroups. No lanes are declared in this class, so per-track channels belong to the project, not a setup."
-  - "The four CV/Gate jacks carry CV *or* Gate per output. A TS cable gives one signal per jack; a TRS-to-dual-mono-TS breakout gives two, for eight outputs. The manual prints no voltage span, scale or V/oct setting, and warns that a mismatched external scale re-scales the octaves - the owner expects standard Eurorack-level CV (~10 Vpp), but that is UNCONFIRMED and not modelled."
-  - "USB-A is a host port and USB-C is a device port. Hosting a class-compliant interface forces 44.1 kHz / 128 samples; the 8 vs 24 channel USB audio switch exists only on the G2 models."
-  - "The MPC One G2 has Wi-Fi and Bluetooth 5 but no Ethernet jack; Ableton Link therefore runs over Wi-Fi or the USB-C computer link."
-  - "The converters run at 44.1 / 48 / 96 kHz, but an external class-compliant audio interface is required to run at 44.1 kHz / 128 samples."
-  - "MPC2 projects do not import into MPC3 with identical behaviour: tracks sharing a program become one primary track plus MIDI tracks that send to it."
-  - "Firmware 3.10.1 Enhancements are opt-in; projects saved above the standard track/plugin limits lose the extras if reopened with the enhancement disabled."
-  - "The 3.9 guide covers every MPC model - only the One G2 chapters apply here. Panel photos in the transcript carry no spec value."
-
+notes:
+  summary: The MPC One G2 hardware class, read from manuals/akai_mpc_one_g2.md - the MPC One G2 chapters of the MPC 3.9 user guide plus the 3.10.1 release notes. Tracks, sequences, clips, programs and samples are project content, so the class states the maximum (128 tracks, six track types) and declares no lanes.
+  cautions:
+  - There is NO MIDI THRU jack. The MPC cannot forward incoming MIDI, so it can never be a link in a MIDI chain - feed every downstream device from the source or a router.
+  - Audio recording is disabled while receiving MIDI Clock. A clock-slaved MPC must use MTC if it has to record from its inputs (Preferences > MIDI / Sync).
+  - There is no factory CC parameter map and no NRPN table. The only documented CCs are the per-track MIDI CC *filter* list (CC1-5, 7, 10, 11, 64-68) plus pitchbend/channel-pressure/program-change; parameter control is MIDI Learn, so any CC number belongs to a project or a rig.
+  - 'Tracks, sequences, clips, programs and samples are project content: the project defines up to 128 tracks of six types, and a keygroup track up to 128 keygroups. No lanes are declared in this class, so per-track channels belong to the project, not a setup.'
+  - The four CV/Gate jacks carry CV *or* Gate per output. A TS cable gives one signal per jack; a TRS-to-dual-mono-TS breakout gives two, for eight outputs. The manual prints no voltage span, scale or V/oct setting, and warns that a mismatched external scale re-scales the octaves - the owner expects standard Eurorack-level CV (~10 Vpp), but that is UNCONFIRMED and not modelled.
+  - USB-A is a host port and USB-C is a device port. Hosting a class-compliant interface forces 44.1 kHz / 128 samples; the 8 vs 24 channel USB audio switch exists only on the G2 models.
+  - The MPC One G2 has Wi-Fi and Bluetooth 5 but no Ethernet jack; Ableton Link therefore runs over Wi-Fi or the USB-C computer link.
+  - The converters run at 44.1 / 48 / 96 kHz, but an external class-compliant audio interface is required to run at 44.1 kHz / 128 samples.
+  - 'MPC2 projects do not import into MPC3 with identical behaviour: tracks sharing a program become one primary track plus MIDI tracks that send to it.'
+  - Firmware 3.10.1 Enhancements are opt-in; projects saved above the standard track/plugin limits lose the extras if reopened with the enhancement disabled.
+  - The 3.9 guide covers every MPC model - only the One G2 chapters apply here. Panel photos in the transcript carry no spec value.
 economics:
   solves_problems: ["standalone_sequencing", "sampling", "drum_programming", "cv_gate_sequencing", "midi_clock_slave", "audio_recording"]
   market_status: "in_production"

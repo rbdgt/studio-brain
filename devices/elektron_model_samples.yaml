@@ -318,29 +318,29 @@ configurable_settings:
     source: "manual"
     notes: "Channel used to send program change on pattern change. Factory default not stated."
 
-quirks_and_gotchas:
-  - "OUT/THRU is a saved menu state, not a passive hardware thru. After a session where the jack served as a thru, leaving it in OUT while still wired into a chain creates a second transmitter - the silent feedback source."
-  - "OUT POL must match the TRS-to-DIN cable in use (STD = Type A, INV = Type B). MIDI IN accepts either polarity, so a cable mismatch can look like a working one-way link while the return path fails."
-  - "INP FROM and OUT TO both offer M+U (DIN + USB). With USB and DIN landing on the same host every message arrives twice (double notes, doubled CC ramps, doubled clock), and M+U forces USB down to DIN speed, which makes large SDS/SysEx transfers crawl."
-  - "CLK IN and CLK OUT are independent. Enabling both directions with another device creates a two-master clock situation; only one side should transmit clock."
-  - "PCH IN and PCH OUT both enabled between two units ping-pongs program changes on every pattern change."
-  - "The FILTER menu gates everything: RCV NOTE ON enables external playing, RCV CC ON enables CC/NRPN control, and ENCS selects INT (knobs affect only the unit and send nothing) or I+E (knobs also transmit). With ENCS = INT no knob data leaves the unit at all, so remote control of parameters requires I+E explicitly."
-  - "No NRPN parameter table is published anywhere in the manual. NRPN appears only in the RCV CC ON description (\"CC/NRPN data\"); no NRPN numbers may be assumed."
-  - "Note maps are not chromatic across the board: notes 0-5 (C0-F0) trigger tracks 1-6 regardless of the active track, while notes 12-60 (C1-C5) play the active track's sample chromatically. The AUTO channel always addresses the currently active track."
-  - "Program change 0-95 selects patterns 1-96 (A01-F16); the receive channel is the PCH IN setting, which must also be enabled in the SYNC menu."
-  - "Any MIDI channel can be assigned to a track and several tracks may share one - on parameter conflicts the LOWEST-numbered track has priority. Sharing channels is therefore legal but makes which track responds order-dependent."
-  - "LFO Depth is the only parameter with a published LSB: CC 109 is the MSB and CC 110 the LSB. Every other row is MSB only and the manual overrides no value ranges, so 0-127 applies."
-  - "Always power off with MAIN VOLUME held through the countdown. Removing power at the mains strip reverts the unit to its last saved state and silently discards unsaved edits."
-  - "The 3.5 x 1.35 mm centre-positive 5 V barrel is specific to the Model series and is not interchangeable with Elektron's 12 V PSU-3c (Octatrack / Analog series). Manual spec is 5 V DC @ 1 A with a PSU-4 adapter."
-  - "FACTORY RESET in the STARTUP menu re-initialises the active RAM project AND +Drive project slot 1 - save the project to a slot above 1 first. PATTERN + TRACK + TRIG 3 reformats the +Drive and destroys ALL samples, presets and patterns."
-  - "Sample identity is a content hash, so renaming or moving a file is harmless - but DELETING a sample removes it from every project and pattern that used it. There is no per-project reference count to warn you."
-  - "RAM limits are hard: a project can hold 64 MB (~11 minutes) across at most 576 sample slots (6 banks x 16 patterns x 6 tracks). A sample shared by several tracks does not consume extra RAM."
-  - "Sequencer playback stops while files are transferred to the unit. Set INP FROM and OUT TO to USB for maximum transfer speed; MIDI SDS / Extended SDS transfers need the SDS handshake enabled on fast (USB MIDI) interfaces, the Extended SDS header enabled to carry the sample name, and should not run while clock is streaming - a sample dump shares the MIDI stream with clock and CC."
-  - "USB MODE = MID disables the audio interface. With USB MODE = A+M and INT OUT = AUT, internal audio is muted on MAIN OUT/HEADPHONES whenever audio is streaming over USB, so a USB-connected unit can appear silent on its analog outputs unless INT OUT is set to ON."
-  - "The WAVE (sample assign) parameter cannot be parameter locked, so a sample substitution cannot be plocked per step the way machine selection can on Model:Cycles."
-  - "OS upgrade from the STARTUP menu (hold FUNC at power-on, TRIG 4) cannot use USB MIDI transfer - the MIDI IN DIN/TRS port must be used."
-  - "A mono TS plug in MAIN OUT turns the impedance-balanced output into an unbalanced one (33 ohm output impedance). The jacks are not transformer balanced."
-
+notes:
+  cautions:
+  - OUT/THRU is a saved menu state, not a passive hardware thru. After a session where the jack served as a thru, leaving it in OUT while still wired into a chain creates a second transmitter - the silent feedback source.
+  - OUT POL must match the TRS-to-DIN cable in use (STD = Type A, INV = Type B). MIDI IN accepts either polarity, so a cable mismatch can look like a working one-way link while the return path fails.
+  - INP FROM and OUT TO both offer M+U (DIN + USB). With USB and DIN landing on the same host every message arrives twice (double notes, doubled CC ramps, doubled clock), and M+U forces USB down to DIN speed, which makes large SDS/SysEx transfers crawl.
+  - CLK IN and CLK OUT are independent. Enabling both directions with another device creates a two-master clock situation; only one side should transmit clock.
+  - PCH IN and PCH OUT both enabled between two units ping-pongs program changes on every pattern change.
+  - 'The FILTER menu gates everything: RCV NOTE ON enables external playing, RCV CC ON enables CC/NRPN control, and ENCS selects INT (knobs affect only the unit and send nothing) or I+E (knobs also transmit). With ENCS = INT no knob data leaves the unit at all, so remote control of parameters requires I+E explicitly.'
+  - No NRPN parameter table is published anywhere in the manual. NRPN appears only in the RCV CC ON description ("CC/NRPN data"); no NRPN numbers may be assumed.
+  - 'Note maps are not chromatic across the board: notes 0-5 (C0-F0) trigger tracks 1-6 regardless of the active track, while notes 12-60 (C1-C5) play the active track''s sample chromatically. The AUTO channel always addresses the currently active track.'
+  - Program change 0-95 selects patterns 1-96 (A01-F16); the receive channel is the PCH IN setting, which must also be enabled in the SYNC menu.
+  - Any MIDI channel can be assigned to a track and several tracks may share one - on parameter conflicts the LOWEST-numbered track has priority. Sharing channels is therefore legal but makes which track responds order-dependent.
+  - 'LFO Depth is the only parameter with a published LSB: CC 109 is the MSB and CC 110 the LSB. Every other row is MSB only and the manual overrides no value ranges, so 0-127 applies.'
+  - Always power off with MAIN VOLUME held through the countdown. Removing power at the mains strip reverts the unit to its last saved state and silently discards unsaved edits.
+  - The 3.5 x 1.35 mm centre-positive 5 V barrel is specific to the Model series and is not interchangeable with Elektron's 12 V PSU-3c (Octatrack / Analog series). Manual spec is 5 V DC @ 1 A with a PSU-4 adapter.
+  - FACTORY RESET in the STARTUP menu re-initialises the active RAM project AND +Drive project slot 1 - save the project to a slot above 1 first. PATTERN + TRACK + TRIG 3 reformats the +Drive and destroys ALL samples, presets and patterns.
+  - Sample identity is a content hash, so renaming or moving a file is harmless - but DELETING a sample removes it from every project and pattern that used it. There is no per-project reference count to warn you.
+  - 'RAM limits are hard: a project can hold 64 MB (~11 minutes) across at most 576 sample slots (6 banks x 16 patterns x 6 tracks). A sample shared by several tracks does not consume extra RAM.'
+  - Sequencer playback stops while files are transferred to the unit. Set INP FROM and OUT TO to USB for maximum transfer speed; MIDI SDS / Extended SDS transfers need the SDS handshake enabled on fast (USB MIDI) interfaces, the Extended SDS header enabled to carry the sample name, and should not run while clock is streaming - a sample dump shares the MIDI stream with clock and CC.
+  - USB MODE = MID disables the audio interface. With USB MODE = A+M and INT OUT = AUT, internal audio is muted on MAIN OUT/HEADPHONES whenever audio is streaming over USB, so a USB-connected unit can appear silent on its analog outputs unless INT OUT is set to ON.
+  - The WAVE (sample assign) parameter cannot be parameter locked, so a sample substitution cannot be plocked per step the way machine selection can on Model:Cycles.
+  - OS upgrade from the STARTUP menu (hold FUNC at power-on, TRIG 4) cannot use USB MIDI transfer - the MIDI IN DIN/TRS port must be used.
+  - A mono TS plug in MAIN OUT turns the impedance-balanced output into an unbalanced one (33 ohm output impedance). The jacks are not transformer balanced.
 economics:
   solves_problems:
     - "sample_playback_sequencing"

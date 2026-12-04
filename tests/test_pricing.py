@@ -320,8 +320,9 @@ class ReviewGateTests(unittest.TestCase):
             "  market_status: \"in_production\"\n"
             "  solves_problems:\n"
             "    - \"sampling\"\n"
-            "quirks_and_gotchas:\n"
-            "  - \"keep this quirk\"\n"
+            "notes:\n"
+            "  cautions:\n"
+            "    - \"keep this quirk\"\n"
         )
         (self.root / "devices" / "d.yaml").write_text(self.device_text, encoding="utf-8")
         (self.root / "inventory.yaml").write_text("units: []\n", encoding="utf-8")

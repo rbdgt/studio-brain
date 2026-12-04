@@ -128,11 +128,10 @@ configurable_settings:
       - "daw_selection"
     source: "manual"
     notes: "AUTO triggers the DAW mode automatically; MANUAL asks for a selection. Factory default not stated."
-
-quirks_and_gotchas:
-  - "The QCon Pro X has no audio path and no 5-pin DIN MIDI; it is a USB MIDI control surface only."
-  - "The rear panel has 3 USB extension ports for a QCon Pro XS and two 1/4-inch TRS USER A/B pedal jacks. The supplied 12 V / 2.5 A adapter is mandatory; USB bus power is insufficient."
-  - "Mackie Control and HUI are selected per DAW; iMap User-Defined mode can assign Pitch, Note or CC messages with a channel and value. No fixed CC/NRPN map is published."
-  - "The manual documents no MIDI clock and no MIDI THRU; the unit cannot forward or close a MIDI loop."
-  - "DAW mode is remembered across power cycles; a power cycle is required after sending an iMap configuration."
-
+notes:
+  cautions:
+  - The QCon Pro X has no audio path and no 5-pin DIN MIDI; it is a USB MIDI control surface only.
+  - The rear panel has 3 USB extension ports for a QCon Pro XS and two 1/4-inch TRS USER A/B pedal jacks. The supplied 12 V / 2.5 A adapter is mandatory; USB bus power is insufficient.
+  - Mackie Control and HUI are selected per DAW; iMap User-Defined mode can assign Pitch, Note or CC messages with a channel and value. No fixed CC/NRPN map is published.
+  - The manual documents no MIDI clock and no MIDI THRU; the unit cannot forward or close a MIDI loop.
+  - DAW mode is remembered across power cycles; a power cycle is required after sending an iMap configuration.

@@ -64,11 +64,11 @@ control_surface:
     - "Four-position Ribbon Level switch (high-frequency contour)"
   ergonomic_notes:
     - "All controls sit on the rear panel next to the inputs and the IEC inlet."
-
-quirks_and_gotchas:
-  - "The three inputs are alternatives, not a mixer: patch one source at a time."
-  - "RCA is -10 dBV while XLR and TRS are +4 dBu; feeding +4 dBu material into RCA sounds quiet by design."
-  - "The XLR input exists on the R6a only - the R5a shares everything else but has no XLR."
-  - "No MIDI, no clock, no digital audio: the monitor is an audio endpoint and cannot join a MIDI chain."
-  - "Mains voltage, fuse rating and power consumption are absent from the manual."
-  - "Unit can be placed vertically or horizontally; the ribbon level switch is the documented remedy for a bright or dull balance."
+notes:
+  cautions:
+  - 'The three inputs are alternatives, not a mixer: patch one source at a time.'
+  - RCA is -10 dBV while XLR and TRS are +4 dBu; feeding +4 dBu material into RCA sounds quiet by design.
+  - The XLR input exists on the R6a only - the R5a shares everything else but has no XLR.
+  - 'No MIDI, no clock, no digital audio: the monitor is an audio endpoint and cannot join a MIDI chain.'
+  - Mains voltage, fuse rating and power consumption are absent from the manual.
+  - Unit can be placed vertically or horizontally; the ribbon level switch is the documented remedy for a bright or dull balance.

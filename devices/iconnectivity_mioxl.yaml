@@ -1,12 +1,5 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
 schema_version: "1.0"
-# Class file: what an iConnectivity mioXL *can* do. This class models CONNECTORS ONLY.
-# Owner decision 2026-11-29: MIDI routing, MIDI filters and channel remapping are NOT modelled - they are three
-# preset parameters drawn in Auracle, and modelling them needs the presets themselves. `routing` is therefore
-# declared as programmable with 32 presets and NO routes, so a rig containing it reads as unverified instead of
-# silently assuming a path through it.
-# Source: manuals/iconnectivity_mioxl.md (mio X-Series User Guide v2020-04-08).
-
 identity:
   manufacturer: "iConnectivity"
   model: "MioXL"
@@ -123,15 +116,16 @@ midi_and_sync:
   program_change_rx: false
   key_parameters: []
 
-quirks_and_gotchas:
-  - "Routing is NOT modelled, so the validator cannot see through this unit. A rig that patches a MIDI loop through the mioXL will not be flagged, and a rig that depends on a route it does not declare will read as unverified rather than wrong. The routes belong in the setup, drawn from the Auracle preset."
-  - "Host port numbers are dynamic: HST 1..10 follow plug-in order unless Auracle reserves a number for a specific USB-MIDI device. A saved rig that names HST 3 is only right if that reservation exists."
-  - "There is no MIDI THRU jack and no default routing: with no preset loaded for the job, nothing passes at all."
-  - "The unit generates no clock and terminates none; whether clock or transport crosses it depends entirely on the preset, so it can never be the rig's clock master."
-  - "Filters and channel remapping are per PRESET, not global: the same cable can carry a different message set after a preset change, with no physical change to the rig."
-  - "10 USB host ports share a 3 A budget (500 mA each) - enough for controllers, not for power-hungry bus-powered gear in every socket."
-  - "The guide's front/rear prose disagrees about which DIN numbers are inputs (DIN 7/8 as I/O pairs vs 8 inputs total), so this class names generic DIN n IN / DIN n OUT rather than a numbering the source does not state consistently."
-
+notes:
+  summary: 'What an iConnectivity mioXL can do. This class models CONNECTORS ONLY: MIDI routing, MIDI filters and channel remapping are not modelled (owner decision 2026-11-29) because they are three preset parameters drawn in Auracle, so `routing` is declared programmable with 32 presets and no routes - a rig containing it then reads as unverified instead of silently assuming a path through it. Read from manuals/iconnectivity_mioxl.md (mio X-Series User Guide v2020-04-08).'
+  cautions:
+  - Routing is NOT modelled, so the validator cannot see through this unit. A rig that patches a MIDI loop through the mioXL will not be flagged, and a rig that depends on a route it does not declare will read as unverified rather than wrong. The routes belong in the setup, drawn from the Auracle preset.
+  - 'Host port numbers are dynamic: HST 1..10 follow plug-in order unless Auracle reserves a number for a specific USB-MIDI device. A saved rig that names HST 3 is only right if that reservation exists.'
+  - 'There is no MIDI THRU jack and no default routing: with no preset loaded for the job, nothing passes at all.'
+  - The unit generates no clock and terminates none; whether clock or transport crosses it depends entirely on the preset, so it can never be the rig's clock master.
+  - 'Filters and channel remapping are per PRESET, not global: the same cable can carry a different message set after a preset change, with no physical change to the rig.'
+  - 10 USB host ports share a 3 A budget (500 mA each) - enough for controllers, not for power-hungry bus-powered gear in every socket.
+  - The guide's front/rear prose disagrees about which DIN numbers are inputs (DIN 7/8 as I/O pairs vs 8 inputs total), so this class names generic DIN n IN / DIN n OUT rather than a numbering the source does not state consistently.
 economics:
   # The paid price belongs to the inventory unit (the owner's sheet carries EUR 345 for this machine).
   solves_problems:

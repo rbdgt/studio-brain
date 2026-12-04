@@ -154,6 +154,9 @@ class Card:
     floating: list[str] = field(default_factory=list)
     unrecorded: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    summary: str = ""
+    cautions: list[str] = field(default_factory=list)
+    limitations: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -773,6 +776,9 @@ def _card(participant: Any, device: DeviceDefinition, names: Names, setup: Setup
         floating=floating,
         unrecorded=unrecorded,
         notes=notes,
+        summary=(device.notes.summary or "") if device.notes is not None else "",
+        cautions=list(device.notes.cautions) if device.notes is not None else [],
+        limitations=list(device.notes.limitations) if device.notes is not None else [],
     )
 
 
@@ -1233,7 +1239,17 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
     for card in book.cards:
         add(f"### {card.name}" + (f" — {card.role}" if card.role else ""))
         add("")
-        if not (card.groups or card.leave or card.floating or card.unrecorded):
+        if card.summary:
+            add(f"_{card.summary}_")
+            add("")
+        if not (
+            card.groups
+            or card.leave
+            or card.floating
+            or card.unrecorded
+            or card.cautions
+            or card.limitations
+        ):
             add("Nothing to set on this machine.")
             add("")
             continue
@@ -1269,6 +1285,18 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
         for note in card.notes:
             add(f"_{note}_")
         if card.notes:
+            add("")
+        if card.cautions:
+            add("**Cautions**")
+            add("")
+            for caution in card.cautions:
+                add(f"- {caution}")
+            add("")
+        if card.limitations:
+            add("**Not claimed**")
+            add("")
+            for limitation in card.limitations:
+                add(f"- {limitation}")
             add("")
     if appendices:
         out.extend(_markdown_appendices(book))
@@ -1472,7 +1500,16 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
         add('<div class="card">')
         subtitle = f' <span class="sub">{esc(card.role)}</span>' if card.role else ""
         add(f"<h3>{esc(card.name)}{subtitle}</h3>")
-        if not (card.groups or card.leave or card.floating or card.unrecorded):
+        if card.summary:
+            add(f'<p class="muted">{esc(card.summary)}</p>')
+        if not (
+            card.groups
+            or card.leave
+            or card.floating
+            or card.unrecorded
+            or card.cautions
+            or card.limitations
+        ):
             add('<p class="muted">Nothing to set on this machine.</p>')
         for group in card.groups:
             add(f"<h4>{esc(group.title)}</h4>")
@@ -1501,6 +1538,12 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
             )
         for note in card.notes:
             add(f'<p class="muted"><i>{esc(note)}</i></p>')
+        if card.cautions:
+            add('<h4>Cautions</h4>')
+            add('<ul class="small">' + "".join(f"<li>{esc(item)}</li>" for item in card.cautions) + "</ul>")
+        if card.limitations:
+            add('<h4>Not claimed</h4>')
+            add('<ul class="small">' + "".join(f"<li>{esc(item)}</li>" for item in card.limitations) + "</ul>")
         add("</div>")
 
     if appendices:
@@ -1555,6 +1598,9 @@ def render_device_card(device_id: str, root: Path = ROOT) -> str:
     add(f"Class card for `devices/{device_id}.yaml`. Every option the manual documents, its documented")
     add("factory value (`—` means the manual prints none) and its grade. No rig values appear here.")
     add("")
+    if device.notes is not None and device.notes.summary:
+        add(f"_{device.notes.summary}_")
+        add("")
 
     if device.configurable_settings:
         add("## Global settings")
@@ -1623,6 +1669,19 @@ def render_device_card(device_id: str, root: Path = ROOT) -> str:
         if power.included_psu:
             bits.append(power.included_psu)
         add("- " + " · ".join(bits))
+        add("")
+
+    if device.notes is not None and device.notes.cautions:
+        add("## Cautions")
+        add("")
+        for caution in device.notes.cautions:
+            add(f"- {caution}")
+        add("")
+    if device.notes is not None and device.notes.limitations:
+        add("## Not claimed")
+        add("")
+        for limitation in device.notes.limitations:
+            add(f"- {limitation}")
         add("")
 
     return "\n".join(out).rstrip() + "\n"

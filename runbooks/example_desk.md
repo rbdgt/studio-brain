@@ -60,6 +60,31 @@ _Estimates: cables: thomann 2026-11-23._
 
 _8 further setting(s) are not set; this manual documents no factory value for them._
 
+**Cautions**
+
+- The instrument cannot patch itself. Patching, module placement and cable drawing exist only in the Nord Modular Editor on a computer - so a dead PC, a missing editor or a broken PC IN/PC OUT link means no patch editing at all, only playing what is already stored.
+- PC IN and PC OUT must BOTH be connected. A single cable routed through a merger is the manual's own example of why the Editor and synth stop communicating.
+- There is no fixed CC map: any assignable parameter can take a controller in the range 0-120, with up to 119 controllers per patch. No CC number may be assumed for any function on this device.
+- Because editing an assigned parameter transmits controller data (from the Editor or the ROTARY DIAL), turning a mapped knob can flood a shared MIDI line - a real hazard when the Modular shares a merge with clock and note data.
+- CC 32 is reserved for Bank Change and CC 64 for the Sustain Pedal; neither is selectable in the Editor's controller list. The receive range is 0-121 plus 123, so CC 121 and 123 are recognised but not user-assignable.
+- No NRPN parameters exist anywhere in the manual - parameter control is CC only, and SysEx is neither transmitted nor received.
+- Programs are 1-99 (PC 0-98) in banks 1-9 (bank change 0-8 via CC 32); the front panel numbers locations 1-99 while MIDI counts from 0, so a patch at location 1 is PC 0.
+- Settings made in the Editor's Synth Settings dialog are NOT saved with patch data. They only persist after Save Synth Settings on the synth (the Micro Modular stores them automatically). A reboot silently reverts them otherwise.
+- LOCAL off makes the keyboard and pedals transmit only, producing no local sound. Combined with a sequencer that echoes or soft-thrus, LOCAL on doubles every note - the manual warns about exactly this.
+- Two slots (or two Modulars) on the same MIDI channel respond to the same notes and the same CCs. That is correct for layering and a fault otherwise - the per-slot channel is the only separation mechanism.
+- External MIDI clock keeps running while the master sequencer is stopped, so the MIDI Global Clock output keeps pulsing. Use the Active output (Start/Stop/Continue) when a patch must actually stop.
+- Only TWO audio signals may cross from the Poly Voice Area to the Common Voice Area, and only in one direction. A patch that needs more must be restructured, not rewired.
+- Module usage limits are hard: Audio In at most twice (once per area), Poly Area In once and only in the Common Voice Area, Keyboard voice / Keyboard Patch / MIDI Global once each.
+- The 254-module figure is theoretical - Sound engine Load is what actually runs out, and the toolbar Load figure (Poly Voice Area) is not the one that usually fails first: PVA + CVA ('Sigma Load') is.
+- Adding or removing a module briefly mutes the outputs while the patch is recalculated; that is normal behaviour, not a fault.
+- Modulation is limited to +/-64 units around a parameter's set value, except filter frequency inputs which accept +/-128. Modulation amounts from several inputs are summed, so two moderate sources can saturate a destination.
+- In mono use, connecting only OUT 1 also routes OUT 2 to that jack. Don't 'fix' a missing right channel by adding a cable - the routing is intentional.
+- Morph ranges always start at the parameter's current value and stay fixed to it afterwards; there are four morph groups with 25 parameters in total, and morph can be driven by MIDI note values or keyboard velocity - unique to morph assignments.
+- Bank uploads write one file per patch plus a .pchList into a folder. Several bank files in the SAME folder cause duplicate patch names to be renamed and later downloads to misbehave; folders with more than 99 patches have the overflow silently ignored.
+- Portamento with a Time value is only available for 1-voice (monophonic) patches; polyphonic portamento needs the dedicated Portamento modules. Bend range is 0-24 semitones and is added to the Keyboard modules' Note outputs and to KBT.
+- MEMORY PROTECT blocks all stores to internal memory, and STORE writes into the currently selected bank/location - overwriting a patch is a two-button action with no undo.
+- The manual documents only 'jack' for the audio and pedal connectors and gives no dBu/dBV figure for OUT 1-4, INPUT L/R or HEADPHONES. The 1/4" TS (and stereo headphone) types recorded here come from the owner inspecting the unit, not from the manual.
+
 ### Model:Cycles — drums & percussion
 
 #### SETTINGS › MIDI › SYNC
@@ -80,6 +105,27 @@ _8 further setting(s) are not set; this manual documents no factory value for th
 **Not recorded — this rig depends on it:** OUT POL, Delay / Reverb: in_channel.
 
 _9 further setting(s) are not set; this manual documents no factory value for them._
+
+**Cautions**
+
+- OUT/THRU is a menu setting, not a passive hardware thru. Switching it to OUT while the unit sits in a MIDI chain silently turns a thru path into a second transmitter - the classic hidden feedback loop.
+- OUT POL must match the TRS-to-DIN cable in use (STD = Type A, INV = Type B); MIDI IN accepts either polarity, so a cable mismatch can look like a working one-way link while the return path fails.
+- INP FROM and OUT TO both offer M+U (DIN + USB). With USB and DIN landing on the same host/interface every message arrives twice (double notes, doubled CC ramps, doubled clock). OUT TO = M+U also slows USB transfer down to maximum MIDI DIN speed.
+- CLK IN and CLK OUT are independent. Enabling both directions with another device creates a two-master clock situation; only one side should transmit clock.
+- PCH IN and PCH OUT both enabled between two Elektron units produces a program-change ping-pong on every pattern change.
+- The FILTER menu gates everything: RCV NOTE enables external playing, RCV CC enables CC/NRPN control, and ENCS selects INT (knobs act locally and send nothing) or I+E (knobs also transmit). With ENCS = INT no knob data leaves the unit at all, so remote control of parameters requires I+E explicitly.
+- No NRPN parameter table is published anywhere in the manual. NRPN appears only in the RCV CC description ("CC/NRPN data"); no NRPN numbers may be assumed.
+- Note maps are not chromatic across the board: notes 0-5 (C0-F0) trigger the presets of tracks 1-6 regardless of the active track, while notes 12-60 (C1-C5) play the active track's preset chromatically. The AUTO channel always addresses the currently active track.
+- Program change 0-95 selects patterns 1-96 (A01-F16); the receive channel is the PCH IN setting, which must also be enabled in the SYNC menu.
+- LFO Depth is the only parameter with a published LSB: CC 109 is the MSB and CC 110 the LSB. Every other row is MSB only and the manual overrides no value ranges, so 0-127 applies.
+- OS upgrade from the STARTUP menu (hold FUNC at power-on, TRIG 4) cannot use USB MIDI transfer - the MIDI IN DIN/TRS port must be used. USB MIDI file transfer works only via the normal UPGRADE menu.
+- There is no power switch: press-and-hold MAIN VOLUME powers the unit on, and press-and-hold until the countdown finishes powers it off. Releasing mid-countdown aborts the power-off.
+- The 3.5 x 1.35 mm centre-positive 5 V barrel is specific to the Model series and is not interchangeable with Elektron's 12 V PSU-3c (Octatrack / Analog series). Manual spec is 1 A; the recommended PSU-4/b is 1.2 A.
+- FACTORY RESET in the STARTUP menu overwrites and re-initialises the active RAM project AND +Drive project slot 1. Save the working project to a slot higher than 1 before using it; PATTERN + TRACK + TRIG 3 reformats the entire +Drive.
+- USB MODE = MID disables the audio interface. With USB MODE = A+M and INT OUT = AUT, internal audio is muted on MAIN OUT/HEADPHONES whenever audio is streaming over USB, so a USB-connected unit can appear silent on its analog outputs unless INT OUT is set to ON.
+- A mono TS plug in MAIN OUT turns the impedance-balanced output into an unbalanced one (33 ohm output impedance). The jacks are not transformer balanced.
+- LFO SETUP parameters (RST, FDE, SPH) cannot be parameter locked, and the ENV LFO waveform is one-shot per trig and ignores the RST setting.
+- Per-machine COLOR/SHAPE/SWEEP/CONTOUR behaviour for Kick, Snare, Metal, Perc and Tone is printed only as graphics in the manual. Only the Chord machine's macro mapping survives as text, so the other machines' macro targets are not recorded here.
 
 ### Model:Samples — samples & one-shots
 
@@ -114,6 +160,30 @@ _9 further setting(s) are not set; this manual documents no factory value for th
 
 _8 further setting(s) are not set; this manual documents no factory value for them._
 
+**Cautions**
+
+- OUT/THRU is a saved menu state, not a passive hardware thru. After a session where the jack served as a thru, leaving it in OUT while still wired into a chain creates a second transmitter - the silent feedback source.
+- OUT POL must match the TRS-to-DIN cable in use (STD = Type A, INV = Type B). MIDI IN accepts either polarity, so a cable mismatch can look like a working one-way link while the return path fails.
+- INP FROM and OUT TO both offer M+U (DIN + USB). With USB and DIN landing on the same host every message arrives twice (double notes, doubled CC ramps, doubled clock), and M+U forces USB down to DIN speed, which makes large SDS/SysEx transfers crawl.
+- CLK IN and CLK OUT are independent. Enabling both directions with another device creates a two-master clock situation; only one side should transmit clock.
+- PCH IN and PCH OUT both enabled between two units ping-pongs program changes on every pattern change.
+- The FILTER menu gates everything: RCV NOTE ON enables external playing, RCV CC ON enables CC/NRPN control, and ENCS selects INT (knobs affect only the unit and send nothing) or I+E (knobs also transmit). With ENCS = INT no knob data leaves the unit at all, so remote control of parameters requires I+E explicitly.
+- No NRPN parameter table is published anywhere in the manual. NRPN appears only in the RCV CC ON description ("CC/NRPN data"); no NRPN numbers may be assumed.
+- Note maps are not chromatic across the board: notes 0-5 (C0-F0) trigger tracks 1-6 regardless of the active track, while notes 12-60 (C1-C5) play the active track's sample chromatically. The AUTO channel always addresses the currently active track.
+- Program change 0-95 selects patterns 1-96 (A01-F16); the receive channel is the PCH IN setting, which must also be enabled in the SYNC menu.
+- Any MIDI channel can be assigned to a track and several tracks may share one - on parameter conflicts the LOWEST-numbered track has priority. Sharing channels is therefore legal but makes which track responds order-dependent.
+- LFO Depth is the only parameter with a published LSB: CC 109 is the MSB and CC 110 the LSB. Every other row is MSB only and the manual overrides no value ranges, so 0-127 applies.
+- Always power off with MAIN VOLUME held through the countdown. Removing power at the mains strip reverts the unit to its last saved state and silently discards unsaved edits.
+- The 3.5 x 1.35 mm centre-positive 5 V barrel is specific to the Model series and is not interchangeable with Elektron's 12 V PSU-3c (Octatrack / Analog series). Manual spec is 5 V DC @ 1 A with a PSU-4 adapter.
+- FACTORY RESET in the STARTUP menu re-initialises the active RAM project AND +Drive project slot 1 - save the project to a slot above 1 first. PATTERN + TRACK + TRIG 3 reformats the +Drive and destroys ALL samples, presets and patterns.
+- Sample identity is a content hash, so renaming or moving a file is harmless - but DELETING a sample removes it from every project and pattern that used it. There is no per-project reference count to warn you.
+- RAM limits are hard: a project can hold 64 MB (~11 minutes) across at most 576 sample slots (6 banks x 16 patterns x 6 tracks). A sample shared by several tracks does not consume extra RAM.
+- Sequencer playback stops while files are transferred to the unit. Set INP FROM and OUT TO to USB for maximum transfer speed; MIDI SDS / Extended SDS transfers need the SDS handshake enabled on fast (USB MIDI) interfaces, the Extended SDS header enabled to carry the sample name, and should not run while clock is streaming - a sample dump shares the MIDI stream with clock and CC.
+- USB MODE = MID disables the audio interface. With USB MODE = A+M and INT OUT = AUT, internal audio is muted on MAIN OUT/HEADPHONES whenever audio is streaming over USB, so a USB-connected unit can appear silent on its analog outputs unless INT OUT is set to ON.
+- The WAVE (sample assign) parameter cannot be parameter locked, so a sample substitution cannot be plocked per step the way machine selection can on Model:Cycles.
+- OS upgrade from the STARTUP menu (hold FUNC at power-on, TRIG 4) cannot use USB MIDI transfer - the MIDI IN DIN/TRS port must be used.
+- A mono TS plug in MAIN OUT turns the impedance-balanced output into an unbalanced one (33 ohm output impedance). The jacks are not transformer balanced.
+
 ### ZOOM L6max — mixer / monitor feed
 
 #### MENU › MIXER
@@ -144,6 +214,30 @@ _8 further setting(s) are not set; this manual documents no factory value for th
 **Not recorded — this rig depends on it:** Channel 3 (mono): 48V, Channel 4 (mono): 48V, Channel 3 (mono): -20 dB, Channel 4 (mono): -20 dB, Channel 1 (mono): HI-Z, Channel 2 (mono): HI-Z, Channel 3 (mono): HI-Z, Channel 4 (mono): HI-Z.
 
 _1 further setting(s) are not set; this manual documents no factory value for them._
+
+**Cautions**
+
+- There is NO factory CC map. Every control number is assigned per parameter in MIDI CC# Mapping (editor only), so no CC number may be assumed for any L6max function. A CC number found in another studio's notes is meaningless here.
+- Only the accepted CC ranges are fixed: CC 1-31, 33-95 and 102-119 are transmitted and received; CC 0, 32, 96-101 and 120-127 are ignored entirely. A mapped parameter assigned to an out-of-range number simply never responds.
+- The implementation chart lists program change 0-2 for SCENE A-D, but four scenes exist and the manual calls PC a way to recall scenes. The fourth scene's PC number is unverified - do not guess it. Flagged as an open question in PROJECT_STATE.
+- The L6max NEVER transmits MIDI clock or transport (chart: Clock and Command are transmit-x, receive-o). It is a clock follower for sound pads only, so it cannot serve as a rig's clock master.
+- MIDI Clock Source = Auto gives the DIN MIDI IN priority over USB MIDI. With both cables connected, a USB host and a DIN master can hold different tempos while CC traffic still arrives on both paths.
+- MIDI Out Mode = Thru turns the mixer into a pass-through node in a chain - if anything downstream feeds back, Thru closes the loop. Note that Out also transmits MIDI generated by a connected computer, not only L6max-generated data.
+- Mixer Control via MIDI gates the DIN jacks ONLY. With it Off, devices on MIDI IN cannot change mixer parameters, but mixer control over USB (MIDIIN2/MIDIOUT2) still works because the manual limits that setting to the MIDI IN/OUT jacks.
+- The unit exposes three USB MIDI ports and MIDIIN3/MIDIOUT3 exist solely for ZOOM L6 Editor. A DAW launched first can grab them and block the editor - launch the editor first or exclude those ports in the DAW.
+- Changing MIDI Clock Sync (or the clock source) while sound pads are playing can break pad sync. Stop pad playback before changing sync settings.
+- There are no NRPN parameters anywhere in the manual, and no SysEx implementation (SysEx is x/x in the chart). Patch changes must go through program change or CC.
+- +48 V phantom is available on INPUT 1-4 only, with a channel total of 20 mA. Enabling it into a ribbon mic, an unbalanced TS source or a dynamic mic wired oddly is the classic way to damage gear.
+- The PAD -20 dB switch is what makes the line inputs usable: max input is +4 dBu at PAD 0 dB and +24 dBu at PAD -20 dB. Hi-Z raises the TRS impedance from >= 18 kOhm to >= 1 MOhm for instruments.
+- Input gain is not adjustable on this unit by design - the dual A/D circuit switches converters instead. Looking for a gain knob wastes time; use PAD, Hi-Z and the channel level.
+- Channels 7/8 can source USB 1/2 or USB 3/4 from a host, and selecting USB 3/4 DISABLES the INPUT 8 jacks. A silent channel 8 usually means a USB source is still lit.
+- Channels 5 and 6 each have a MONO button; channels 7 and 8 have none - with only the L jack patched they become mono automatically, with both jacks they are stereo, and with only R patched they carry the right side only. Mono sources for 7/8 go into the L (MONO) jack. All eight line jacks are TS, not balanced TRS.
+- Every path runs at 48 kHz - there is no 44.1 kHz mode anywhere (recorder, interface or internal processing). A 44.1 kHz project must be sample-rate converted, and mismatched rates in the same aggregate setup are a real fault source.
+- Recording media is microSD/microSDHC/microSDXC, Class 10 or faster, formatted IN the L6max and checked with the built-in card test before a session. The card is not a port in this schema (no connector enum), so it is recorded here.
+- Battery runtime depends on the battery-type setting matching the installed cells; if it is wrong the runtime meter lies. Alkaline ~1.5 h, NiMH 1900 mAh ~2.5 h, lithium ~5 h for 14-track recording with phantom off.
+- With AI Noise Reduction selected, EFX RTN is not adjustable and TAP starts the environmental-noise analysis instead of setting delay tempo.
+- BOUNCE combines 8 recorded tracks into a bounce track and EMPTIES tracks 1-8; the pre-bounce state can be restored from the Confirm/UNDO screen, but only until the next destructive operation.
+- The per-channel switches (phantom, PAD -20 dB, Hi-Z, MONO, USB input source) live in part_settings on the mixer-channel lanes ch1-ch8, because they differ per channel and cannot be expressed as device-wide options. The mixer has one global MIDI Channel and no per-channel MIDI address, so channel_model stays unset.
 
 ## Appendix A — Power & adapters
 

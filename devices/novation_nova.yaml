@@ -1,14 +1,5 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
 schema_version: "1.0"
-# Class file: what a Novation Nova *can* do. Source: manuals/novation_nova.md
-# (Owner's Manual v4.1, for OS 4.1). Fixed specs and option sets only - a rig states the values it uses.
-#
-# Two facts are owner-confirmed (2026-11-29) because the guide does not print them:
-#   * every 1/4-inch jack is TS, unbalanced;
-#   * the KA60A supply is a TRIPLE-RAIL brick on a 5-pin DIN lead (+5 V 2.0 A, +12 V 0.36 A, -12 V 0.22 A), the
-#     cable end is female. The guide prints only the model number.
-# No polyphony, dimension, weight or consumption figure is printed anywhere - so none is claimed here.
-
 identity:
   manufacturer: "Novation"
   model: "Nova"
@@ -411,22 +402,23 @@ configurable_settings:
     notes: "When On, notes played on ANY channel are written into the selected user pattern."
 
 
-quirks_and_gotchas:
-  - "The supply is a triple-rail Novation KA60A on a 5-pin DIN lead (female cable end, owner-confirmed 2026-11-29). Nothing else fits that socket, and no rating is printed in the manual."
-  - "Outputs 5 & 6 are the 3.5 mm headphone socket. A line-level pair needs a breakout cable Novation did not include, and the `headphones_out` menu decides what the socket carries at all."
-  - "`Part outputs` offers 7&8 although the Nova has only outputs 1-6: the guide's range is inherited from the Supernova series. On a Nova, 7&8 goes nowhere."
-  - "A Part's MIDI channel can be 1-16, Omni or Global; only the 1-16 range is modelled. The guide advises keeping the global channel clear of the Parts' channels, because a program change on the global channel changes the whole Performance, not one Part."
-  - "At power-on the Program Change table (bank 0) is active: a program change received before any Bank Select selects from the user Performance Map, not from bank A/B. That is a real trap for a sequencer that sends bare program changes."
-  - "Clock is receive-only. The THRU jack is a hardware thru, so it forwards whatever arrives on MIDI IN regardless of what the Nova itself is doing - a loop through it feeds back."
-  - "If `midi_clock` is Ext and no clock arrives, the arpeggiator, LFOs and delays stop. The guide's own words: 'There is no other reason.'"
-  - "Polyphony is NOT printed anywhere in the guide, so the class claims none. In `Poly` mode all voices are shared dynamically between Parts, so six Parts do not each get a fixed allocation."
-  - "One Arp Speed control per Performance drives all six arpeggiators, and all six effects sections run at once (42 effects) - a Part can therefore sound identical in Program and Performance mode, which is the point of the design."
-  - "Two table-like menus are documented in the manual but deliberately NOT modelled as settings: the 128-entry program map (Global page 15) and the arp reference note C-2..G8 (page 6). They are lookup tables, not options a rig can state; `manuals/novation_nova.md` section 6 records both."
-  - "The implementation chart's remark row says CC 0 and CC 99 are 'ignored' while the controller list defines them as Bank Select MSB and NRPN Select MSB. Both statements are printed; nothing here picks a winner."
-  - "The Level knob is gain in Program mode and channel level in Performance mode. A sound balanced in one mode can therefore distort (or vanish) in the other."
-  - "MIDI IN, OUT and THRU are printed as 'connectors' with no DIN wording; they are the standard 5-pin sockets."
-  - "Display type is not stated in the guide (it only shows what the display says), so the class carries no display type rather than guessing one."
-
+notes:
+  summary: 'What a Novation Nova can do: fixed specs and option sets only - a rig states the values it uses. Read from manuals/novation_nova.md (Owner''s Manual v4.1, for OS 4.1).'
+  cautions:
+  - The supply is a triple-rail Novation KA60A on a 5-pin DIN lead (female cable end, owner-confirmed 2026-11-29). Nothing else fits that socket, and no rating is printed in the manual.
+  - Outputs 5 & 6 are the 3.5 mm headphone socket. A line-level pair needs a breakout cable Novation did not include, and the `headphones_out` menu decides what the socket carries at all.
+  - '`Part outputs` offers 7&8 although the Nova has only outputs 1-6: the guide''s range is inherited from the Supernova series. On a Nova, 7&8 goes nowhere.'
+  - A Part's MIDI channel can be 1-16, Omni or Global; only the 1-16 range is modelled. The guide advises keeping the global channel clear of the Parts' channels, because a program change on the global channel changes the whole Performance, not one Part.
+  - 'At power-on the Program Change table (bank 0) is active: a program change received before any Bank Select selects from the user Performance Map, not from bank A/B. That is a real trap for a sequencer that sends bare program changes.'
+  - Clock is receive-only. The THRU jack is a hardware thru, so it forwards whatever arrives on MIDI IN regardless of what the Nova itself is doing - a loop through it feeds back.
+  - 'If `midi_clock` is Ext and no clock arrives, the arpeggiator, LFOs and delays stop. The guide''s own words: ''There is no other reason.'''
+  - Polyphony is NOT printed anywhere in the guide, so the class claims none. In `Poly` mode all voices are shared dynamically between Parts, so six Parts do not each get a fixed allocation.
+  - One Arp Speed control per Performance drives all six arpeggiators, and all six effects sections run at once (42 effects) - a Part can therefore sound identical in Program and Performance mode, which is the point of the design.
+  - 'Two table-like menus are documented in the manual but deliberately NOT modelled as settings: the 128-entry program map (Global page 15) and the arp reference note C-2..G8 (page 6). They are lookup tables, not options a rig can state; `manuals/novation_nova.md` section 6 records both.'
+  - The implementation chart's remark row says CC 0 and CC 99 are 'ignored' while the controller list defines them as Bank Select MSB and NRPN Select MSB. Both statements are printed; nothing here picks a winner.
+  - The Level knob is gain in Program mode and channel level in Performance mode. A sound balanced in one mode can therefore distort (or vanish) in the other.
+  - MIDI IN, OUT and THRU are printed as 'connectors' with no DIN wording; they are the standard 5-pin sockets.
+  - Display type is not stated in the guide (it only shows what the display says), so the class carries no display type rather than guessing one.
 economics:
   # No price is recorded here on purpose: estimates come from pricing.py with provenance, and what this machine
   # actually cost belongs to the inventory unit (the owner's collection sheet carries it).

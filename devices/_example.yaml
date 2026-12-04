@@ -204,10 +204,16 @@ configurable_settings:
     source: "manual"
     notes: "Selects the clock the device follows when its internal clock is off."
 
-quirks_and_gotchas:
-  - "TEMPLATE: replace every value above with a fact from manuals/<device_id>.md, and delete what the manual does not state."
-  - "A setup records active values only - never copy a class default into a setup, or a corrected default goes stale in every rig."
-  - "Per-part switches belong in part_settings with a `parts:` filter; never invent t1_in / t2_in style keys."
+# The class in words, in three slots a build sheet can print. Replaces the retired
+# `quirks_and_gotchas` list: an entry there was either a caution or a limitation, and nothing read it.
+notes:
+  summary: "TEMPLATE: what this class covers and where it came from - one or two sentences plus `manuals/<device_id>.md`."
+  cautions:
+    - "TEMPLATE: what bites - a TRS MIDI Type B adapter, a jack that is not what it looks like, a menu state that silences something. Replace every value above with a fact from the manual, and delete what the manual does not state."
+    - "A setup records active values only - never copy a class default into a setup, or a corrected default goes stale in every rig."
+    - "Per-part switches belong in part_settings with a `parts:` filter; never invent t1_in / t2_in style keys."
+  limitations:
+    - "TEMPLATE: what the class deliberately does not claim - a count the manual never prints, a polarity nobody measured, content that belongs to a project. Say it here instead of leaving a reader to guess."
 
 economics:
   solves_problems: ["multitimbral_polyphony", "midi_clock_distribution"]

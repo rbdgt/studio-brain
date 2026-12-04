@@ -1,9 +1,5 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
 schema_version: "1.0"
-# Class file: what a JV-1080 *can* do. Option sets and documented factory defaults only -
-# the mode a unit is in and the channel each Part answers belong to setups/<setup_id>.yaml.
-# Source: manuals/roland_jv_1080.md (owner's scan, OCR text layer; see its section 4/5 caveats).
-
 identity:
   manufacturer: "Roland"
   model: "JV-1080"
@@ -407,24 +403,25 @@ configurable_settings:
     source: "manual"
     notes: "Which pedal message captures and holds the maximum value of a parameter. Same Receive MIDI prerequisite as Hold Control Source. Factory default not stated."
 
-quirks_and_gotchas:
-  - "Patch mode and Performance mode are different channel worlds: Patch answers one receive channel, Performance answers 16 Part channels. A rig that forgets `play_mode` has not said which one it is in, and Powerup Mode DEFAULT puts the unit back in Patch mode."
-  - "In Performance and GM mode the EFX, Chorus and Reverb settings of the Patches inside the Parts are IGNORED - the Performance's own effect settings apply. This is the classic 'my patch lost its effect' surprise when a sound is moved from Patch mode into a Performance."
-  - "The Control Channel is not a Part channel. Set it to the same number as a Part and an incoming program change switches the whole Performance as well as the Patch."
-  - "PART SWITCH [1/9]-[8/16] rewrites each Part's MIDI Receive Switch while it switches the part on or off, so a live mute can silently change the stored Performance."
-  - "`[VOLUME]` moves MIX OUT and PHONES only. OUTPUT 1 and OUTPUT 2 have a fixed level, so a rig that mixes on those pairs has no trim at the unit - balance has to be done in the patch or at the desk."
-  - "`Output Assign` is hierarchical: a Part set to PATCH follows its Patches' Tone assignments, while any other value disables the Tone output settings entirely. `EFX` then hands the destination to `EFX OUT`."
-  - "No MIDI clock is ever transmitted - the tempo clock only drives internal Tone/EFX parameters. The JV-1080 can be a clock follower, never a clock master."
-  - "In GM mode the Clock Source is fixed to MIDI; with no clock arriving the tempo-driven parameters behave as if the tempo were 120 bpm."
-  - "There is no local-control setting and no soft-thru switch: the chart marks Local ON/OFF as not received, and THRU is a hardware jack wired to MIDI IN."
-  - "`Unit Number` runs 17-32, not 1-32. A SysEx device-ID mismatch is silent in both directions."
-  - "A Part's receive switch and the system Receive MIDI switches are two gates in series: the system switch (P.C / Bnk / C.C / Vol / Hid / Bnd / Mod / Aft) is the outer one, so a per-Part ON does nothing while the system switch is OFF."
-  - "An incoming GM message can switch the unit into GM mode on its own when Rx.GM is ON - the mode is not protected from the MIDI cable."
-  - "The Stack function chains up to eight JV-1080s, but not for Patches or Rhythm Tones with Solo or Portamento switched on: those are played by the second unit in the chain."
-  - "A Patch is up to four Tones with a Structure type per pair; TONE SWITCH [1]-[4] are performance mutes, not edits."
-  - "Four SR-JV80 expansion slots, one PCM card slot and one DATA card slot. This unit's four slots are empty (owner, 2026-11-28), so only the internal wave ROM is available."
-  - "The implementation chart in the scanned manual has an OCR-damaged table: the list of recognized control numbers and the chart's footnotes are reliable, the per-number O/X glyphs are not. Nothing in this class claims a mark the manual does not clearly print."
-
+notes:
+  summary: 'What a Roland JV-1080 can do: option sets and documented factory defaults only - the mode a unit is in and the channel each Part answers belong to setups/<setup_id>.yaml. Read from manuals/roland_jv_1080.md (the owner''s scan, OCR text layer; see its section 4/5 caveats).'
+  cautions:
+  - 'Patch mode and Performance mode are different channel worlds: Patch answers one receive channel, Performance answers 16 Part channels. A rig that forgets `play_mode` has not said which one it is in, and Powerup Mode DEFAULT puts the unit back in Patch mode.'
+  - In Performance and GM mode the EFX, Chorus and Reverb settings of the Patches inside the Parts are IGNORED - the Performance's own effect settings apply. This is the classic 'my patch lost its effect' surprise when a sound is moved from Patch mode into a Performance.
+  - The Control Channel is not a Part channel. Set it to the same number as a Part and an incoming program change switches the whole Performance as well as the Patch.
+  - PART SWITCH [1/9]-[8/16] rewrites each Part's MIDI Receive Switch while it switches the part on or off, so a live mute can silently change the stored Performance.
+  - '`[VOLUME]` moves MIX OUT and PHONES only. OUTPUT 1 and OUTPUT 2 have a fixed level, so a rig that mixes on those pairs has no trim at the unit - balance has to be done in the patch or at the desk.'
+  - '`Output Assign` is hierarchical: a Part set to PATCH follows its Patches'' Tone assignments, while any other value disables the Tone output settings entirely. `EFX` then hands the destination to `EFX OUT`.'
+  - No MIDI clock is ever transmitted - the tempo clock only drives internal Tone/EFX parameters. The JV-1080 can be a clock follower, never a clock master.
+  - In GM mode the Clock Source is fixed to MIDI; with no clock arriving the tempo-driven parameters behave as if the tempo were 120 bpm.
+  - 'There is no local-control setting and no soft-thru switch: the chart marks Local ON/OFF as not received, and THRU is a hardware jack wired to MIDI IN.'
+  - '`Unit Number` runs 17-32, not 1-32. A SysEx device-ID mismatch is silent in both directions.'
+  - 'A Part''s receive switch and the system Receive MIDI switches are two gates in series: the system switch (P.C / Bnk / C.C / Vol / Hid / Bnd / Mod / Aft) is the outer one, so a per-Part ON does nothing while the system switch is OFF.'
+  - An incoming GM message can switch the unit into GM mode on its own when Rx.GM is ON - the mode is not protected from the MIDI cable.
+  - 'The Stack function chains up to eight JV-1080s, but not for Patches or Rhythm Tones with Solo or Portamento switched on: those are played by the second unit in the chain.'
+  - A Patch is up to four Tones with a Structure type per pair; TONE SWITCH [1]-[4] are performance mutes, not edits.
+  - Four SR-JV80 expansion slots, one PCM card slot and one DATA card slot. This unit's four slots are empty (owner, 2026-11-28), so only the internal wave ROM is available.
+  - 'The implementation chart in the scanned manual has an OCR-damaged table: the list of recognized control numbers and the chart''s footnotes are reliable, the per-number O/X glyphs are not. Nothing in this class claims a mark the manual does not clearly print.'
 economics:
   solves_problems:
     - "16_part_multitimbral_polyphony"

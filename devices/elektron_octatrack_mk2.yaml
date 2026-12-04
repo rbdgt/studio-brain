@@ -411,18 +411,18 @@ configurable_settings:
     affects: ["midi_in", "midi_out_thru"]
     source: "manual"
     notes: "Turbo negotiation with other Elektron gear, up to 10x. X1.0 appears when no Turbo device is present; the owner's unit has negotiated X10. X2 and X3.3 are named in the OS 1.03B release notes. Factory default not stated."
-
-quirks_and_gotchas:
-  - "The USB port is disk mode / OS upgrade only - no USB MIDI and no USB audio interface. MIDI exists solely on the DIN ports."
-  - "With CLOCK RECEIVE and TRANSPORT RECEIVE both on, the unit waits 16 seconds for clock after start/continue before declaring sync lost: a two-master rig looks like a sluggish transport rather than an error."
-  - "Shared-channel rule (manual 15.2): if an audio track and a MIDI track share a channel, the MIDI track blocks the audio track from SENDING and the audio track blocks the MIDI track from RECEIVING. Keep the two sets of channels apart."
-  - "CC DIRECT CONNECT Off remaps CC 36-45 received on the auto channel onto the CTRL 1/CTRL 2 parameters - a controller sending those numbers does not reach the MIDI out unchanged."
-  - "Turbo falls back to x1.0 when only one side negotiates; mixed Turbo/non-Turbo chains can jitter until negotiation completes."
-  - "CUE OUT is impedance-balanced but the manual states no output level; CUE is also never available from the master track (OS 1.25D note)."
-  - "Everything runs at 44.1 kHz / 24-bit. There is no other sample rate anywhere in the manual."
-  - "Compact Flash is the only storage (fitted card reports 14.91 GB, i.e. a 16 GB card). Card compatibility issues and format-on-device rules are documented in the OS release notes."
-  - "Track recorders share the 85.5 MB sample RAM with Flex samples: bigger record buffers mean fewer/ smaller Flex slots."
-  - "Pickup machines cannot be sequenced or parameter-locked; a new loop can also pull the sequencer tempo to the loop's tempo."
-  - "Machine and input source belong to the PART, not the project: the same track can be a THRU machine in one part and a FLEX in another. A rig description therefore always means the part used live."
-  - "A rig may contain zero THRU tracks - the SRC input selectors only do something on ingest-style machines (THRU, Pickup)."
-  - "MASTER can only be assigned to track 8, and NEIGHBOR only works when the preceding track is non-empty."
+notes:
+  cautions:
+  - The USB port is disk mode / OS upgrade only - no USB MIDI and no USB audio interface. MIDI exists solely on the DIN ports.
+  - 'With CLOCK RECEIVE and TRANSPORT RECEIVE both on, the unit waits 16 seconds for clock after start/continue before declaring sync lost: a two-master rig looks like a sluggish transport rather than an error.'
+  - 'Shared-channel rule (manual 15.2): if an audio track and a MIDI track share a channel, the MIDI track blocks the audio track from SENDING and the audio track blocks the MIDI track from RECEIVING. Keep the two sets of channels apart.'
+  - CC DIRECT CONNECT Off remaps CC 36-45 received on the auto channel onto the CTRL 1/CTRL 2 parameters - a controller sending those numbers does not reach the MIDI out unchanged.
+  - Turbo falls back to x1.0 when only one side negotiates; mixed Turbo/non-Turbo chains can jitter until negotiation completes.
+  - CUE OUT is impedance-balanced but the manual states no output level; CUE is also never available from the master track (OS 1.25D note).
+  - Everything runs at 44.1 kHz / 24-bit. There is no other sample rate anywhere in the manual.
+  - Compact Flash is the only storage (fitted card reports 14.91 GB, i.e. a 16 GB card). Card compatibility issues and format-on-device rules are documented in the OS release notes.
+  - 'Track recorders share the 85.5 MB sample RAM with Flex samples: bigger record buffers mean fewer/ smaller Flex slots.'
+  - Pickup machines cannot be sequenced or parameter-locked; a new loop can also pull the sequencer tempo to the loop's tempo.
+  - 'Machine and input source belong to the PART, not the project: the same track can be a THRU machine in one part and a FLEX in another. A rig description therefore always means the part used live.'
+  - A rig may contain zero THRU tracks - the SRC input selectors only do something on ingest-style machines (THRU, Pickup).
+  - MASTER can only be assigned to track 8, and NEIGHBOR only works when the preceding track is non-empty.

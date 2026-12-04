@@ -76,9 +76,9 @@ configurable_settings:
       - "daw_control"
     source: "manual"
     notes: "Selected per DAW; factory default not stated."
-
-quirks_and_gotchas:
-  - "The QCon Pro XS is the expansion unit for the QCon Pro X; it can also run standalone over USB."
-  - "It has no audio path, no 5-pin DIN MIDI, no pedal jacks and no MIDI clock documented; it cannot forward or close a MIDI loop."
-  - "The supplied 12 V / 2.5 A adapter is required; current consumption is 2 A or less."
-  - "iMap sets the DAW protocol and User-Defined MIDI messages; a power cycle is required after sending a configuration."
+notes:
+  cautions:
+  - The QCon Pro XS is the expansion unit for the QCon Pro X; it can also run standalone over USB.
+  - It has no audio path, no 5-pin DIN MIDI, no pedal jacks and no MIDI clock documented; it cannot forward or close a MIDI loop.
+  - The supplied 12 V / 2.5 A adapter is required; current consumption is 2 A or less.
+  - iMap sets the DAW protocol and User-Defined MIDI messages; a power cycle is required after sending a configuration.

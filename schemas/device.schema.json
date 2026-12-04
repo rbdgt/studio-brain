@@ -43,6 +43,43 @@
       "title": "Capabilities",
       "type": "object"
     },
+    "ClassNotes": {
+      "additionalProperties": false,
+      "description": "What a class has to say in words: its scope, what bites, and what it will not claim.\n\nThree slots because a reader meets them in three different places: `summary` heads the\nmachine card, `cautions` is the build sheet's *fix first*, `limitations` its *legal,\ndeliberate*. Lists, not folded paragraphs - a list diffs one entry per line while a\nparagraph rewrites wholesale.\n\n`extra=\"forbid\"` on purpose. Every other block tolerates an unknown key so a forward\naddition cannot break a reader, but a misspelled slot here would swallow an owner's\nwarning without a word, and silence is the one thing a caution may never be.",
+      "properties": {
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What this class covers and where it came from: one or two sentences plus the manual it was read from (`manuals/<device_id>.md`). Heads the machine card.",
+          "title": "Summary"
+        },
+        "cautions": {
+          "description": "Facts that bite: a TRS MIDI Type B adapter, a jack that is not what it looks like, a menu state that silences something. The sheet prints these under *fix first*.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Cautions",
+          "type": "array"
+        },
+        "limitations": {
+          "description": "What the class deliberately does not claim - a count the manual never prints, a polarity nobody measured, content that belongs to a project rather than the machine. The sheet prints these under *legal, deliberate*.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "title": "ClassNotes",
+      "type": "object"
+    },
     "ConfigurableSetting": {
       "additionalProperties": true,
       "description": "A hardware/menu option on the device class; the active value belongs in a setup.",
@@ -1597,12 +1634,17 @@
       "title": "Configurable Settings",
       "type": "array"
     },
-    "quirks_and_gotchas": {
-      "items": {
-        "type": "string"
-      },
-      "title": "Quirks And Gotchas",
-      "type": "array"
+    "notes": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClassNotes"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The class in words, in three slots a sheet can print: summary, cautions, limitations. Omitted when there is nothing to say. Replaces `quirks_and_gotchas`, which nothing read."
     },
     "economics": {
       "anyOf": [

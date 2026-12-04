@@ -110,18 +110,18 @@ configurable_settings:
     source: "software"
     notes: "How a preset is recalled remotely. There is no factory CC number: the trigger is user-assigned, so any number belongs to a setup, not to this class."
 
-quirks_and_gotchas:
-  - "There is NO factory CC map and no CC-controlled parameter list. Preset recall is user-assigned (note / program change / control change) and switched off by default."
-  - "It never generates MIDI clock. Clock and transport are ordinary messages that pass only if a route and filter allow them, so it cannot be a rig's clock master."
-  - "A newly recognised USB-MIDI device is auto-routed to DIN 1/2 and USB-C. That default can create paths you did not draw once a custom preset exists."
-  - "Holding the preset button for 5 seconds wipes routing, mapping and filtering back to the factory state."
-  - "The manual names custom routing as the cause of hung or disordered notes (MIDI loopback); check the router before blaming the gear."
-  - "Windows allows one application at a time on the virtual MIDI ports (no multi-client)."
-  - "Beyond 8 host ports the extra ports are simply not recognised - silent loss, not an error."
-  - "The USB-A port sources at most 1 A; above that the manual requires a self-powered hub for the attached devices."
-  - "DC polarity is positive outside / negative inside. A pedalboard supply with the opposite polarity is the classic way to damage the unit."
-  - "Bluetooth endpoints stay greyed out until a WIDI Core module is fitted into the internal slot."
-
+notes:
+  cautions:
+  - There is NO factory CC map and no CC-controlled parameter list. Preset recall is user-assigned (note / program change / control change) and switched off by default.
+  - It never generates MIDI clock. Clock and transport are ordinary messages that pass only if a route and filter allow them, so it cannot be a rig's clock master.
+  - A newly recognised USB-MIDI device is auto-routed to DIN 1/2 and USB-C. That default can create paths you did not draw once a custom preset exists.
+  - Holding the preset button for 5 seconds wipes routing, mapping and filtering back to the factory state.
+  - The manual names custom routing as the cause of hung or disordered notes (MIDI loopback); check the router before blaming the gear.
+  - Windows allows one application at a time on the virtual MIDI ports (no multi-client).
+  - Beyond 8 host ports the extra ports are simply not recognised - silent loss, not an error.
+  - The USB-A port sources at most 1 A; above that the manual requires a self-powered hub for the attached devices.
+  - DC polarity is positive outside / negative inside. A pedalboard supply with the opposite polarity is the classic way to damage the unit.
+  - Bluetooth endpoints stay greyed out until a WIDI Core module is fitted into the internal slot.
 economics:
   solves_problems: ["midi_routing", "midi_merge", "midi_filtering", "usb_host_midi", "standalone_midi_hub"]
   market_status: "in_production"

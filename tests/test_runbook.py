@@ -303,7 +303,10 @@ class RunbookTests(unittest.TestCase):
         self.assertIn("| Track 6 | `12` |", section)
 
     def test_power_lives_only_in_the_appendix(self):
-        self.assertNotIn("PSU", body_of(self.markdown))
+        # A machine's *power table row* belongs to appendix A. A class caution that names a supply
+        # ("this barrel is not interchangeable with the 12 V PSU-3c") is a different thing: it is
+        # what you must know before you plug anything in, so it stays on the card.
+        self.assertNotIn("| Nord Modular (rack) | mains lead (230 V AC) |", body_of(self.markdown))
         appendix = self.markdown.split("## Appendix A — Power & adapters", 1)[1].split("## Appendix B", 1)[0]
         self.assertIn("| Nord Modular (rack) | mains lead (230 V AC) |", appendix)
         self.assertIn("`nord_modular_rack_1`", appendix)

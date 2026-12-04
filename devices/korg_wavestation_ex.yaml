@@ -241,14 +241,12 @@ configurable_settings:
       - "note_transmission"
     source: "manual"
     notes: "Listed in the implementation chart; factory default not stated."
-
-quirks_and_gotchas:
-  - "The supplied Player's Guide documents the keyboard Wavestation; the EX is the expanded keyboard version, and the supplied Version 3 Addendum covers its added effects and SysEx compatibility. The A/D is a different rack model and is not covered by this class."
-  - "DAMPER and ASSIGNABLE PEDAL/SW 1-2 are 1/4-inch jacks, confirmed by the owner; they are modelled as ports. The guide only says 'jack'."
-  - "The IEC C14 inlet is confirmed by the owner; line voltage remains unstated."
-  - "PROG DATA and PCM DATA card slots are not ports in this schema (no connector enum); cards carry performances/patches and PCM waves."
-  - "MIDI clock is received, not transmitted. A downstream device that echoes clock or notes back into the chain can create a loop through the hardware THRU."
-  - "The implementation chart is dated Aug 1990 and is OCR-derived. Bank Select's controller number, any NRPN map and the full parameter CC map are not reliably legible; parameter editing is SysEx-based. Verify page 66 of the Player's Guide before relying on a CC row."
-  - "Per-part routing for the 16-channel Multiset is not detailed in the Player's Guide; this class does not declare parts until the Reference Guide is available."
-
-
+notes:
+  cautions:
+  - The supplied Player's Guide documents the keyboard Wavestation; the EX is the expanded keyboard version, and the supplied Version 3 Addendum covers its added effects and SysEx compatibility. The A/D is a different rack model and is not covered by this class.
+  - DAMPER and ASSIGNABLE PEDAL/SW 1-2 are 1/4-inch jacks, confirmed by the owner; they are modelled as ports. The guide only says 'jack'.
+  - The IEC C14 inlet is confirmed by the owner; line voltage remains unstated.
+  - PROG DATA and PCM DATA card slots are not ports in this schema (no connector enum); cards carry performances/patches and PCM waves.
+  - MIDI clock is received, not transmitted. A downstream device that echoes clock or notes back into the chain can create a loop through the hardware THRU.
+  - The implementation chart is dated Aug 1990 and is OCR-derived. Bank Select's controller number, any NRPN map and the full parameter CC map are not reliably legible; parameter editing is SysEx-based. Verify page 66 of the Player's Guide before relying on a CC row.
+  - Per-part routing for the 16-channel Multiset is not detailed in the Player's Guide; this class does not declare parts until the Reference Guide is available.

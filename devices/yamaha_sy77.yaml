@@ -166,11 +166,10 @@ configurable_settings:
       - "program_change"
     source: "manual"
     notes: "Basic channel 1-16, printed as Memorized in the implementation chart - a stored value rather than a factory default, so `default` is deliberately unset. Section 6 says Utility sets the MIDI channel and program change, but the normalized manual names no exact menu label, so `menu_path` is left out rather than invented."
-
-quirks_and_gotchas:
-  - "The SY77 has two stereo output groups; it does not have the TG77's eight individual outputs."
-  - "The BREATH, FOOT VOLUME, FOOT CONTROLLER, SUSTAIN and FOOT SWITCH jacks are all 1/4-inch, confirmed by the owner; they are modelled as ports. The scan does not print the TS/TRS distinction, so continuous jacks are TRS and switch jacks are TS as the physical convention."
-  - "MIDI clock and Commands are transmitted and recognized (SY77 implementation chart dated 25-NOV-1989); Song Position is supported. Local ON/OFF and All Notes Off are not."
-  - "Controllers 0-120 are transmitted and recognized; assignments are per voice, with no fixed per-CC map or NRPN map."
-  - "Power: 220-240 V Europe, 28 W, 17 kg; 3.5-inch floppy and synthesizer/waveform card slots are not Ports."
-
+notes:
+  cautions:
+  - The SY77 has two stereo output groups; it does not have the TG77's eight individual outputs.
+  - The BREATH, FOOT VOLUME, FOOT CONTROLLER, SUSTAIN and FOOT SWITCH jacks are all 1/4-inch, confirmed by the owner; they are modelled as ports. The scan does not print the TS/TRS distinction, so continuous jacks are TRS and switch jacks are TS as the physical convention.
+  - MIDI clock and Commands are transmitted and recognized (SY77 implementation chart dated 25-NOV-1989); Song Position is supported. Local ON/OFF and All Notes Off are not.
+  - Controllers 0-120 are transmitted and recognized; assignments are per voice, with no fixed per-CC map or NRPN map.
+  - 'Power: 220-240 V Europe, 28 W, 17 kg; 3.5-inch floppy and synthesizer/waveform card slots are not Ports.'

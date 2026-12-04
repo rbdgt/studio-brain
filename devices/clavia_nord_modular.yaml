@@ -304,30 +304,30 @@ configurable_settings:
     source: "manual"
     notes: "Immediate vs Hook pickup behaviour for the panel knobs. Factory default not stated."
 
-quirks_and_gotchas:
-  - "The instrument cannot patch itself. Patching, module placement and cable drawing exist only in the Nord Modular Editor on a computer - so a dead PC, a missing editor or a broken PC IN/PC OUT link means no patch editing at all, only playing what is already stored."
-  - "PC IN and PC OUT must BOTH be connected. A single cable routed through a merger is the manual's own example of why the Editor and synth stop communicating."
-  - "There is no fixed CC map: any assignable parameter can take a controller in the range 0-120, with up to 119 controllers per patch. No CC number may be assumed for any function on this device."
-  - "Because editing an assigned parameter transmits controller data (from the Editor or the ROTARY DIAL), turning a mapped knob can flood a shared MIDI line - a real hazard when the Modular shares a merge with clock and note data."
-  - "CC 32 is reserved for Bank Change and CC 64 for the Sustain Pedal; neither is selectable in the Editor's controller list. The receive range is 0-121 plus 123, so CC 121 and 123 are recognised but not user-assignable."
-  - "No NRPN parameters exist anywhere in the manual - parameter control is CC only, and SysEx is neither transmitted nor received."
-  - "Programs are 1-99 (PC 0-98) in banks 1-9 (bank change 0-8 via CC 32); the front panel numbers locations 1-99 while MIDI counts from 0, so a patch at location 1 is PC 0."
-  - "Settings made in the Editor's Synth Settings dialog are NOT saved with patch data. They only persist after Save Synth Settings on the synth (the Micro Modular stores them automatically). A reboot silently reverts them otherwise."
-  - "LOCAL off makes the keyboard and pedals transmit only, producing no local sound. Combined with a sequencer that echoes or soft-thrus, LOCAL on doubles every note - the manual warns about exactly this."
-  - "Two slots (or two Modulars) on the same MIDI channel respond to the same notes and the same CCs. That is correct for layering and a fault otherwise - the per-slot channel is the only separation mechanism."
-  - "External MIDI clock keeps running while the master sequencer is stopped, so the MIDI Global Clock output keeps pulsing. Use the Active output (Start/Stop/Continue) when a patch must actually stop."
-  - "Only TWO audio signals may cross from the Poly Voice Area to the Common Voice Area, and only in one direction. A patch that needs more must be restructured, not rewired."
-  - "Module usage limits are hard: Audio In at most twice (once per area), Poly Area In once and only in the Common Voice Area, Keyboard voice / Keyboard Patch / MIDI Global once each."
-  - "The 254-module figure is theoretical - Sound engine Load is what actually runs out, and the toolbar Load figure (Poly Voice Area) is not the one that usually fails first: PVA + CVA ('Sigma Load') is."
-  - "Adding or removing a module briefly mutes the outputs while the patch is recalculated; that is normal behaviour, not a fault."
-  - "Modulation is limited to +/-64 units around a parameter's set value, except filter frequency inputs which accept +/-128. Modulation amounts from several inputs are summed, so two moderate sources can saturate a destination."
-  - "In mono use, connecting only OUT 1 also routes OUT 2 to that jack. Don't 'fix' a missing right channel by adding a cable - the routing is intentional."
-  - "Morph ranges always start at the parameter's current value and stay fixed to it afterwards; there are four morph groups with 25 parameters in total, and morph can be driven by MIDI note values or keyboard velocity - unique to morph assignments."
-  - "Bank uploads write one file per patch plus a .pchList into a folder. Several bank files in the SAME folder cause duplicate patch names to be renamed and later downloads to misbehave; folders with more than 99 patches have the overflow silently ignored."
-  - "Portamento with a Time value is only available for 1-voice (monophonic) patches; polyphonic portamento needs the dedicated Portamento modules. Bend range is 0-24 semitones and is added to the Keyboard modules' Note outputs and to KBT."
-  - "MEMORY PROTECT blocks all stores to internal memory, and STORE writes into the currently selected bank/location - overwriting a patch is a two-button action with no undo."
-  - "The manual documents only 'jack' for the audio and pedal connectors and gives no dBu/dBV figure for OUT 1-4, INPUT L/R or HEADPHONES. The 1/4\" TS (and stereo headphone) types recorded here come from the owner inspecting the unit, not from the manual."
-
+notes:
+  cautions:
+  - The instrument cannot patch itself. Patching, module placement and cable drawing exist only in the Nord Modular Editor on a computer - so a dead PC, a missing editor or a broken PC IN/PC OUT link means no patch editing at all, only playing what is already stored.
+  - PC IN and PC OUT must BOTH be connected. A single cable routed through a merger is the manual's own example of why the Editor and synth stop communicating.
+  - 'There is no fixed CC map: any assignable parameter can take a controller in the range 0-120, with up to 119 controllers per patch. No CC number may be assumed for any function on this device.'
+  - Because editing an assigned parameter transmits controller data (from the Editor or the ROTARY DIAL), turning a mapped knob can flood a shared MIDI line - a real hazard when the Modular shares a merge with clock and note data.
+  - CC 32 is reserved for Bank Change and CC 64 for the Sustain Pedal; neither is selectable in the Editor's controller list. The receive range is 0-121 plus 123, so CC 121 and 123 are recognised but not user-assignable.
+  - No NRPN parameters exist anywhere in the manual - parameter control is CC only, and SysEx is neither transmitted nor received.
+  - Programs are 1-99 (PC 0-98) in banks 1-9 (bank change 0-8 via CC 32); the front panel numbers locations 1-99 while MIDI counts from 0, so a patch at location 1 is PC 0.
+  - Settings made in the Editor's Synth Settings dialog are NOT saved with patch data. They only persist after Save Synth Settings on the synth (the Micro Modular stores them automatically). A reboot silently reverts them otherwise.
+  - LOCAL off makes the keyboard and pedals transmit only, producing no local sound. Combined with a sequencer that echoes or soft-thrus, LOCAL on doubles every note - the manual warns about exactly this.
+  - Two slots (or two Modulars) on the same MIDI channel respond to the same notes and the same CCs. That is correct for layering and a fault otherwise - the per-slot channel is the only separation mechanism.
+  - External MIDI clock keeps running while the master sequencer is stopped, so the MIDI Global Clock output keeps pulsing. Use the Active output (Start/Stop/Continue) when a patch must actually stop.
+  - Only TWO audio signals may cross from the Poly Voice Area to the Common Voice Area, and only in one direction. A patch that needs more must be restructured, not rewired.
+  - 'Module usage limits are hard: Audio In at most twice (once per area), Poly Area In once and only in the Common Voice Area, Keyboard voice / Keyboard Patch / MIDI Global once each.'
+  - 'The 254-module figure is theoretical - Sound engine Load is what actually runs out, and the toolbar Load figure (Poly Voice Area) is not the one that usually fails first: PVA + CVA (''Sigma Load'') is.'
+  - Adding or removing a module briefly mutes the outputs while the patch is recalculated; that is normal behaviour, not a fault.
+  - Modulation is limited to +/-64 units around a parameter's set value, except filter frequency inputs which accept +/-128. Modulation amounts from several inputs are summed, so two moderate sources can saturate a destination.
+  - In mono use, connecting only OUT 1 also routes OUT 2 to that jack. Don't 'fix' a missing right channel by adding a cable - the routing is intentional.
+  - Morph ranges always start at the parameter's current value and stay fixed to it afterwards; there are four morph groups with 25 parameters in total, and morph can be driven by MIDI note values or keyboard velocity - unique to morph assignments.
+  - Bank uploads write one file per patch plus a .pchList into a folder. Several bank files in the SAME folder cause duplicate patch names to be renamed and later downloads to misbehave; folders with more than 99 patches have the overflow silently ignored.
+  - Portamento with a Time value is only available for 1-voice (monophonic) patches; polyphonic portamento needs the dedicated Portamento modules. Bend range is 0-24 semitones and is added to the Keyboard modules' Note outputs and to KBT.
+  - MEMORY PROTECT blocks all stores to internal memory, and STORE writes into the currently selected bank/location - overwriting a patch is a two-button action with no undo.
+  - The manual documents only 'jack' for the audio and pedal connectors and gives no dBu/dBV figure for OUT 1-4, INPUT L/R or HEADPHONES. The 1/4" TS (and stereo headphone) types recorded here come from the owner inspecting the unit, not from the manual.
 economics:
   solves_problems:
     - "virtual_modular_synthesis"

@@ -299,11 +299,10 @@ port_settings:
       - "audio_flow"
     source: "manual"
     notes: "The manual says each optical port switches between ADAT and S/PDIF, selected in dspMixFx or Cubase, and does not say whether the two directions of one pair can differ - so it is declared once per port with a filter and a rig may state each socket. The class's optical ports carry the ADAT signal type; S/PDIF is the same socket in its other format."
-
-quirks_and_gotchas:
-  - "There is no MIDI I/O on the UR824; MIDI clock and CC maps are not applicable."
-  - "The WCLK IN/OUT BNC connectors exist but this schema has no BNC connector type, so they are documented here and in the manual rather than modelled as Ports."
-  - "Optical A/B are switchable between ADAT and S/PDIF, so the format is a declared port setting (`format`) instead of a note; the class's optical ports carry the ADAT signal type, and S/PDIF is the same socket in its other format."
-  - "HI-Z requires an unbalanced phone cable; PAD attenuates by 26 dB on every input; +48 V is supplied per adjacent pair (1-2, 3-4, 5-6, 7-8) and all four phantom switches sit on the front panel - so the rear inputs 3-8 are switched from the front, which matters when the unit is racked and the back is unreachable. Panel side is not a modelled property, so it is recorded here rather than in the ports. The manual does not print power consumption, weight or dimensions."
-  - "USB connection to an iPad needs the Camera Connection Kit or a Lightning-to-USB camera adapter."
-
+notes:
+  cautions:
+  - There is no MIDI I/O on the UR824; MIDI clock and CC maps are not applicable.
+  - The WCLK IN/OUT BNC connectors exist but this schema has no BNC connector type, so they are documented here and in the manual rather than modelled as Ports.
+  - Optical A/B are switchable between ADAT and S/PDIF, so the format is a declared port setting (`format`) instead of a note; the class's optical ports carry the ADAT signal type, and S/PDIF is the same socket in its other format.
+  - HI-Z requires an unbalanced phone cable; PAD attenuates by 26 dB on every input; +48 V is supplied per adjacent pair (1-2, 3-4, 5-6, 7-8) and all four phantom switches sit on the front panel - so the rear inputs 3-8 are switched from the front, which matters when the unit is racked and the back is unreachable. Panel side is not a modelled property, so it is recorded here rather than in the ports. The manual does not print power consumption, weight or dimensions.
+  - USB connection to an iPad needs the Camera Connection Kit or a Lightning-to-USB camera adapter.

@@ -1,15 +1,5 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
 schema_version: "1.0"
-# Class file: what a Roland TR-626 *can* do. Source: manuals/roland_tr_626.md
-# (Owner's Manual, OCR of the owner's scan - the PDF has no text layer).
-#
-# Owner-confirmed 2026-11-29 because the guide's rear panel is a DRAWING and prints no jack types:
-#   * the mix outputs are an L/R PAIR of 1/4-inch jacks, and the multi-outs, trigger, sync and footswitch jacks
-#     are all 1/4-inch;
-#   * the unit runs on 9 V DC / 50 mA, centre negative (the guide prints only the BOSS PSA-120/220/240 model
-#     numbers; the barrel size is printed nowhere).
-# The guide has no specification page: no dimensions, weight, consumption, voice count or output level.
-
 identity:
   manufacturer: "Roland"
   model: "TR-626"
@@ -176,20 +166,21 @@ configurable_settings:
       the pilot tone on the TAPE IN/OUT jack drives it. The trap: with MIDI SYNC selected, note data from a sequencer
       is not treated as pattern playing data - the guide says to turn SYNC off to play from a sequencer.
 
-quirks_and_gotchas:
-  - "There is NO MIDI THRU: the guide lists IN/OUT only. The TR-626 can never forward another machine's data, so a rig must route around it."
-  - "Velocity replaces the stored level: incoming note velocity sets a voice's volume and the level written in the bank is ignored, so a voice with level 0 stays silent even when the note arrives."
-  - "Two voices of the same voice group cannot sound together - writing both into one step is a documented writing error. This grouping, not a voice count, is the machine's polyphony limit; no figure is printed."
-  - "The multi-out assignment is FIXED hardware: each of the eight jacks carries a named group of voices, and a voice sent out of a multi-out does not also appear at the mix output. There is no per-voice output setting to put in a rig."
-  - "Voice identity over MIDI is a key number (25-99), shared by reception and transmission. If two voices share a number, the voice on the lower line above the Main Keys wins, then the smaller Main Key - a documented priority, not a prohibition."
-  - "With SYNC OFF the unit is the clock master; with MIDI SYNC it is the slave. Leaving a sync mode is not just pressing stop: TAPE SYNC needs another Start/Stop, MIDI SYNC needs Start/Stop and then Down."
-  - "Tape sync cannot work above tempo 180 - the guide's own ceiling for that mode."
-  - "Memory protect lives on the card, not the machine: the internal bank is writable, banks 2 and 3 are guarded by the M-128D's Protect switch."
-  - "Changing the batteries is time-critical: the guide allows ten minutes before memory contents are lost, and says batteries must stay fitted even on AC because they back up stored data."
-  - "The PDF contains the manual TWICE: the body pages and a second copy carrying the specification page, the exclusive-message data format and the MIDI implementation chart. Facts from that page are therefore quoted from the second copy."
-  - "The body table and the specification-page list disagree about the ORDER of the tom and hi-hat multi-out jacks, so port ids name the voice (multi_out_low_tom, multi_out_hi_hat, ...) instead of claiming a position."
-  - "There is no specification figure for weight, consumption, output level or simultaneous voice count: the weight and tempo cells are partly illegible and the consumption row carries no value at all in the scan."
-
+notes:
+  summary: What a Roland TR-626 can do. Read from manuals/roland_tr_626.md (Owner's Manual, OCR of the owner's scan - the PDF has no text layer).
+  cautions:
+  - 'There is NO MIDI THRU: the guide lists IN/OUT only. The TR-626 can never forward another machine''s data, so a rig must route around it.'
+  - 'Velocity replaces the stored level: incoming note velocity sets a voice''s volume and the level written in the bank is ignored, so a voice with level 0 stays silent even when the note arrives.'
+  - Two voices of the same voice group cannot sound together - writing both into one step is a documented writing error. This grouping, not a voice count, is the machine's polyphony limit; no figure is printed.
+  - 'The multi-out assignment is FIXED hardware: each of the eight jacks carries a named group of voices, and a voice sent out of a multi-out does not also appear at the mix output. There is no per-voice output setting to put in a rig.'
+  - Voice identity over MIDI is a key number (25-99), shared by reception and transmission. If two voices share a number, the voice on the lower line above the Main Keys wins, then the smaller Main Key - a documented priority, not a prohibition.
+  - 'With SYNC OFF the unit is the clock master; with MIDI SYNC it is the slave. Leaving a sync mode is not just pressing stop: TAPE SYNC needs another Start/Stop, MIDI SYNC needs Start/Stop and then Down.'
+  - Tape sync cannot work above tempo 180 - the guide's own ceiling for that mode.
+  - 'Memory protect lives on the card, not the machine: the internal bank is writable, banks 2 and 3 are guarded by the M-128D''s Protect switch.'
+  - 'Changing the batteries is time-critical: the guide allows ten minutes before memory contents are lost, and says batteries must stay fitted even on AC because they back up stored data.'
+  - 'The PDF contains the manual TWICE: the body pages and a second copy carrying the specification page, the exclusive-message data format and the MIDI implementation chart. Facts from that page are therefore quoted from the second copy.'
+  - The body table and the specification-page list disagree about the ORDER of the tom and hi-hat multi-out jacks, so port ids name the voice (multi_out_low_tom, multi_out_hi_hat, ...) instead of claiming a position.
+  - 'There is no specification figure for weight, consumption, output level or simultaneous voice count: the weight and tempo cells are partly illegible and the consumption row carries no value at all in the scan.'
 economics:
   # No price is recorded here on purpose: estimates come from pricing.py with provenance, and what this machine
   # actually cost belongs to the inventory unit (the owner's collection sheet carries it).

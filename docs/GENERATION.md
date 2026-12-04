@@ -155,7 +155,9 @@ programmed (see `docs/h4midi/` for a worked example).
 
 Checklist: unique port ids; `manual_ref` resolves; lane ids unique; `parts:` filters reference declared lanes;
 no invented CC numbers, connectors, TRS A/B or signal levels; ask the owner 3-5 questions about **physical**
-quirks (jack types, revisions, polarity) - never about how a menu is currently set.
+quirks (jack types, revisions, polarity) - never about how a menu is currently set. Each answer goes in
+`notes.cautions` when it bites ("a Type A adapter is silent here") or `notes.limitations` when it is a fact the
+manual never states; the old `quirks_and_gotchas` list is refused, so a class cannot half-migrate.
 
 ## 6. Units and rigs (`inventory.yaml`, `setups/*.yaml`)
 

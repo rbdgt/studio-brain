@@ -912,12 +912,10 @@ capabilities:
   - patchbay
   - passive
   - trs
-quirks_and_gotchas:
-- The owner has three units of this model; the class is the same for all three.
-- 'No power, MIDI, clock or digital processing: a patchbay is a passive analog field.'
-- Standard delivery is half-normalled bottom row. Inserting a plug into the grey bottom-front
-  jack isolates the top row from the bottom row.
-- 'Grounding is selected per channel with the supplied clips: individual, chassis
-  common, chassis top or chassis bottom.'
-- The class models 24 channels x four jacks (96 ports), matching the datasheet's 24
-  front pairs and 24 rear pairs.
+notes:
+  cautions:
+  - The owner has three units of this model; the class is the same for all three.
+  - 'No power, MIDI, clock or digital processing: a patchbay is a passive analog field.'
+  - Standard delivery is half-normalled bottom row. Inserting a plug into the grey bottom-front jack isolates the top row from the bottom row.
+  - 'Grounding is selected per channel with the supplied clips: individual, chassis common, chassis top or chassis bottom.'
+  - The class models 24 channels x four jacks (96 ports), matching the datasheet's 24 front pairs and 24 rear pairs.

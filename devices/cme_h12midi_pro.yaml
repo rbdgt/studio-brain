@@ -191,22 +191,22 @@ configurable_settings:
       Neither the option set nor a default is printed; recorded as a switch because that is what the page is
       described as configuring.
 
-quirks_and_gotchas:
-  - "There is NO factory CC map and no CC-controlled parameter list. The only remote control is preset recall, and that message is user-assigned."
-  - "It never generates MIDI clock. Clock, transport, MTC and SPP are ordinary messages that pass, are filtered or are mapped like anything else, so it cannot be a rig's clock master."
-  - "The factory preset merges broadly: every USB-C Host In reaches all six TRS outputs, every TRS input reaches the matching virtual output AND all 16 host outputs, and Virtual In 1-6 reach TRS Out 1-6. A loopback needs only one echoing device."
-  - "There is no THRU jack and no pass-through: an output carries only what a route sends to it. Cabled but unprogrammed means silent."
-  - "TRS MIDI OUT wiring is selectable Type A/B per jack (factory Type A). The inputs auto-detect Type A/B and cannot be configured."
-  - "Only 16 USB host ports exist; ports beyond that are silently not recognised - a loss, not an error."
-  - "Each host jack is limited to 500 mA and the six to 3 A in total; the protection circuit cuts an overloaded jack until the device is unplugged."
-  - "DC polarity is centre negative / outer positive (5.5 x 2.1 mm). A pedalboard supply with the opposite polarity is the classic way to damage the unit, and no adapter is included."
-  - "There is no power switch: it starts when powered. The Standby button cuts power to the six host jacks; disable a power bank's automatic power-off or it will shut down mid-session."
-  - "Panic sends All Notes Off on all 16 channels to every output; holding it for 3 s resets ALL settings to the factory matrix, and holding a preset button for 3 s resets that preset."
-  - "The manual names MIDI loopback as the cause of long or disordered notes: check the router before blaming the gear."
-  - "Windows allows one application per USB MIDI port; assign a different client port to each application (HxMIDI Tools itself holds client port 1)."
-  - "No internal WIDI slot on this model: Bluetooth MIDI needs an external WIDI Uhost (USB-C) or WIDI Jack (TRS)."
-  - "The printed factory-routing matrix has a column-label artifact ('USB-C Virtual Out - 6 7'); the unit really has eight virtual outputs."
-
+notes:
+  cautions:
+  - There is NO factory CC map and no CC-controlled parameter list. The only remote control is preset recall, and that message is user-assigned.
+  - It never generates MIDI clock. Clock, transport, MTC and SPP are ordinary messages that pass, are filtered or are mapped like anything else, so it cannot be a rig's clock master.
+  - 'The factory preset merges broadly: every USB-C Host In reaches all six TRS outputs, every TRS input reaches the matching virtual output AND all 16 host outputs, and Virtual In 1-6 reach TRS Out 1-6. A loopback needs only one echoing device.'
+  - 'There is no THRU jack and no pass-through: an output carries only what a route sends to it. Cabled but unprogrammed means silent.'
+  - TRS MIDI OUT wiring is selectable Type A/B per jack (factory Type A). The inputs auto-detect Type A/B and cannot be configured.
+  - Only 16 USB host ports exist; ports beyond that are silently not recognised - a loss, not an error.
+  - Each host jack is limited to 500 mA and the six to 3 A in total; the protection circuit cuts an overloaded jack until the device is unplugged.
+  - DC polarity is centre negative / outer positive (5.5 x 2.1 mm). A pedalboard supply with the opposite polarity is the classic way to damage the unit, and no adapter is included.
+  - 'There is no power switch: it starts when powered. The Standby button cuts power to the six host jacks; disable a power bank''s automatic power-off or it will shut down mid-session.'
+  - Panic sends All Notes Off on all 16 channels to every output; holding it for 3 s resets ALL settings to the factory matrix, and holding a preset button for 3 s resets that preset.
+  - 'The manual names MIDI loopback as the cause of long or disordered notes: check the router before blaming the gear.'
+  - Windows allows one application per USB MIDI port; assign a different client port to each application (HxMIDI Tools itself holds client port 1).
+  - 'No internal WIDI slot on this model: Bluetooth MIDI needs an external WIDI Uhost (USB-C) or WIDI Jack (TRS).'
+  - The printed factory-routing matrix has a column-label artifact ('USB-C Virtual Out - 6 7'); the unit really has eight virtual outputs.
 economics:
   solves_problems: ["midi_routing", "midi_merge", "midi_filtering", "usb_host_midi", "standalone_midi_hub", "trs_midi_interface"]
   market_status: "in_production"

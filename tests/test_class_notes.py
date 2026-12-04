@@ -1,0 +1,120 @@
+"""A class says what it cannot say: `notes.summary` / `cautions` / `limitations` (item 104).
+
+`quirks_and_gotchas` held **291 entries across all 27 classes** and reached no reader: `runbook.py`,
+`graph.py` and `validation.py` never touched it. Item 104(c) recorded "5 entries exist in one file",
+which was a mismeasurement; these tests count what is actually there, so a migration that drops an
+entry fails here rather than going quiet.
+
+The field is retired, not deprecated: the model *refuses* the old key by name, because a tolerated
+extra would leave a class that looks documented and prints nothing.
+"""
+
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+import yaml
+from pydantic import ValidationError
+
+import runbook
+from schema import ClassNotes, DeviceDefinition
+
+ROOT = Path(__file__).resolve().parents[1]
+DEVICES = ROOT / "devices"
+#: What the migration moved on 2026-12-04: 291 entries minus the 3 template lines in `_example.yaml`.
+MIGRATED_CAUTIONS = 288
+
+MINIMAL = {
+    "identity": {"manufacturer": "ACME", "model": "Thing"},
+    "ports": [{"id": "midi_in", "label": "MIDI IN", "dir": "in", "signal": "midi", "connector": "din_5"}],
+}
+
+
+def classes():
+    return sorted(path for path in DEVICES.glob("*.yaml") if not path.name.startswith("_"))
+
+
+def notes_of(path):
+    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return document.get("notes")
+
+
+class MigrationTests(unittest.TestCase):
+    def test_every_retired_entry_survived_as_a_caution(self):
+        total = sum(len((notes_of(path) or {}).get("cautions") or []) for path in classes())
+        self.assertEqual(MIGRATED_CAUTIONS, total, "an entry was lost moving quirks_and_gotchas")
+        for path in classes():
+            with self.subTest(device=path.stem):
+                self.assertTrue(
+                    (notes_of(path) or {}).get("cautions"),
+                    f"{path.name} declares no cautions - did its quirks block get dropped?",
+                )
+
+    def test_no_class_declares_the_retired_field(self):
+        # The key, not the word: `_example.yaml` names it in a comment to explain the retirement.
+        for path in sorted(DEVICES.glob("*.yaml")):
+            with self.subTest(device=path.stem):
+                document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+                self.assertNotIn("quirks_and_gotchas", document)
+
+    def test_the_template_documents_all_three_slots(self):
+        notes = notes_of(DEVICES / "_example.yaml")
+        self.assertEqual(["summary", "cautions", "limitations"], list(notes))
+        self.assertTrue(notes["summary"] and notes["cautions"] and notes["limitations"])
+
+    def test_a_scope_header_became_a_summary(self):
+        notes = notes_of(DEVICES / "roland_tr_626.yaml")
+        self.assertIn("manuals/roland_tr_626.md", notes["summary"])
+        # The comment block that carried this is gone: the field is the home now.
+        text = (DEVICES / "roland_tr_626.yaml").read_text(encoding="utf-8")
+        self.assertNotIn("# Class file: what a Roland TR-626", text)
+
+
+class ShapeTests(unittest.TestCase):
+    def test_the_retired_field_is_refused_by_name(self):
+        with self.assertRaises(ValidationError) as caught:
+            DeviceDefinition.model_validate({**MINIMAL, "quirks_and_gotchas": ["one"]})
+        self.assertIn("notes.cautions", str(caught.exception))
+        self.assertIn("notes.limitations", str(caught.exception))
+
+    def test_a_misspelled_slot_is_refused(self):
+        with self.assertRaises(ValidationError):
+            ClassNotes.model_validate({"caution": ["a typo that would swallow a warning"]})
+
+    def test_an_empty_block_is_legal_and_omittable(self):
+        self.assertIsNone(DeviceDefinition.model_validate(MINIMAL).notes)
+        empty = DeviceDefinition.model_validate({**MINIMAL, "notes": {}})
+        self.assertEqual((empty.notes.summary, empty.notes.cautions), (None, []))
+
+    def test_every_class_validates(self):
+        for path in sorted(DEVICES.glob("*.yaml")):
+            with self.subTest(device=path.stem):
+                DeviceDefinition.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+class RenderingTests(unittest.TestCase):
+    """The whole point of the change: the prose reaches a reader."""
+
+    def setUp(self):
+        self.book = runbook.build_runbook("setups/_example_desk.yaml", root=ROOT)
+
+    def test_a_caution_is_printed_on_the_machine_card(self):
+        markdown = runbook.render_markdown(self.book)
+        self.assertIn("**Cautions**", markdown)
+        self.assertIn("PSU-3c", markdown, "a supply warning must reach the sheet")
+        self.assertIn("<h4>Cautions</h4>", runbook.render_html(self.book))
+
+    def test_a_summary_heads_the_class_card(self):
+        card = runbook.render_device_card("roland_tr_626", root=ROOT)
+        self.assertIn("manuals/roland_tr_626.md", card)
+        self.assertIn("## Cautions", card)
+
+    def test_no_class_prose_leaks_into_the_finding_appendix(self):
+        """Appendix D stays the validator's: a class caution is not a finding about this rig."""
+        appendix = runbook.render_markdown(self.book).split("## Appendix D", 1)[1]
+        self.assertNotIn("PSU-3c", appendix)
+
+
+if __name__ == "__main__":
+    unittest.main()

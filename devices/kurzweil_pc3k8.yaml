@@ -211,12 +211,11 @@ configurable_settings:
       - "note_transmission"
     source: "manual"
     notes: "Listed in the implementation chart; factory default not stated."
-
-quirks_and_gotchas:
-  - "The MIDI THRU jack is switchable to a second MIDI OUT; leaving it in THRU in a chain can close a loop if a downstream device echoes back."
-  - "Sync In is S/PDIF clock only and is NOT a word-clock input; it does not receive audio."
-  - "The ribbon jack is a modular connector for the Kurzweil Ribbon Controller only, so it is not modelled as a Port."
-  - "The PC3K8 has a USB Type A storage port (max 100 mA) and a USB Type B computer port; USB MIDI is temporarily disabled while USB storage mode is active."
-  - "Switch pedals are 1/4-inch TS and continuous pedals are 1/4-inch TRS; the defaults are CC64/66/67 and CC11/4, programmable per zone."
-  - "No audio inputs are documented; the digital output is RCA S/PDIF."
-
+notes:
+  cautions:
+  - The MIDI THRU jack is switchable to a second MIDI OUT; leaving it in THRU in a chain can close a loop if a downstream device echoes back.
+  - Sync In is S/PDIF clock only and is NOT a word-clock input; it does not receive audio.
+  - The ribbon jack is a modular connector for the Kurzweil Ribbon Controller only, so it is not modelled as a Port.
+  - The PC3K8 has a USB Type A storage port (max 100 mA) and a USB Type B computer port; USB MIDI is temporarily disabled while USB storage mode is active.
+  - Switch pedals are 1/4-inch TS and continuous pedals are 1/4-inch TRS; the defaults are CC64/66/67 and CC11/4, programmable per zone.
+  - No audio inputs are documented; the digital output is RCA S/PDIF.

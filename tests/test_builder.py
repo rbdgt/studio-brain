@@ -99,7 +99,7 @@ def form_from(document: dict) -> dict:
         }
         if midi is not None
         else None,
-        quirks_and_gotchas=list(document.get("quirks_and_gotchas") or []),
+        notes=dict(document["notes"]) if document.get("notes") else None,
         economics={
             "solves_problems": econ.get("solves_problems") or [],
             "market_status": econ.get("market_status", "in_production"),
@@ -183,7 +183,7 @@ class BuilderBehaviourTests(unittest.TestCase):
             identity={"manufacturer": "ACME", "model": "Thing", "category": ["synthesizer"], "manual_ref": None},
             ports=[{"id": "midi_in", "label": "MIDI IN", "dir": "in", "signal": "midi", "connector": "din_5"}],
             capabilities={"polyphony": None, "multitimbral_parts": 1, "architecture_summary": None, "tags": []},
-            quirks_and_gotchas=[],
+            notes=None,
         )
         self.assertEqual(document["schema_version"], "1.0")
         self.assertNotIn("manual_ref", document["identity"])

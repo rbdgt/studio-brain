@@ -31,7 +31,7 @@ FORM_KEYS = (
     "capabilities",
     "control_surface",
     "midi_and_sync",
-    "quirks_and_gotchas",
+    "notes",
     "economics",
 )
 
@@ -71,7 +71,7 @@ def build_device_document(
     capabilities: Optional[dict[str, Any]] = None,
     control_surface: Optional[dict[str, Any]] = None,
     midi_and_sync: Optional[dict[str, Any]] = None,
-    quirks_and_gotchas: Optional[list[str]] = None,
+    notes: Optional[dict[str, Any]] = None,
     economics: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     """Merge the form onto `loaded`, keeping every block the form does not own."""
@@ -85,6 +85,7 @@ def build_device_document(
         "capabilities": capabilities,
         "control_surface": control_surface,
         "midi_and_sync": midi_and_sync,
+        "notes": notes,
         "economics": economics,
     }
     for key, values in sections.items():
@@ -101,12 +102,6 @@ def build_device_document(
                 document[key] = merged
             else:
                 document.pop(key, None)
-
-    if quirks_and_gotchas is not None:
-        if quirks_and_gotchas:
-            document["quirks_and_gotchas"] = list(quirks_and_gotchas)
-        else:
-            document.pop("quirks_and_gotchas", None)
 
     return document
 

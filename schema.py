@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Literal, Optional, Union, get_args
+from typing import Any, Literal, Optional, Union, get_args
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # Shared option lists (used by both Pydantic validation and Streamlit dropdowns)
@@ -542,6 +542,45 @@ class RoutingCapability(FlexModel):
     notes: Optional[str] = None
 
 
+class ClassNotes(FlexModel):
+    """What a class has to say in words: its scope, what bites, and what it will not claim.
+
+    Three slots because a reader meets them in three different places: `summary` heads the
+    machine card, `cautions` is the build sheet's *fix first*, `limitations` its *legal,
+    deliberate*. Lists, not folded paragraphs - a list diffs one entry per line while a
+    paragraph rewrites wholesale.
+
+    `extra="forbid"` on purpose. Every other block tolerates an unknown key so a forward
+    addition cannot break a reader, but a misspelled slot here would swallow an owner's
+    warning without a word, and silence is the one thing a caution may never be.
+    """
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    summary: Optional[str] = Field(
+        default=None,
+        description=(
+            "What this class covers and where it came from: one or two sentences plus the manual "
+            "it was read from (`manuals/<device_id>.md`). Heads the machine card."
+        ),
+    )
+    cautions: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Facts that bite: a TRS MIDI Type B adapter, a jack that is not what it looks like, a "
+            "menu state that silences something. The sheet prints these under *fix first*."
+        ),
+    )
+    limitations: list[str] = Field(
+        default_factory=list,
+        description=(
+            "What the class deliberately does not claim - a count the manual never prints, a "
+            "polarity nobody measured, content that belongs to a project rather than the machine. "
+            "The sheet prints these under *legal, deliberate*."
+        ),
+    )
+
+
 class DeviceDefinition(FlexModel):
     schema_version: str = "1.0"
     identity: Identity
@@ -557,8 +596,31 @@ class DeviceDefinition(FlexModel):
     part_settings: list[PartSetting] = Field(default_factory=list)
     port_settings: list[PortSetting] = Field(default_factory=list)
     configurable_settings: list[ConfigurableSetting] = Field(default_factory=list)
-    quirks_and_gotchas: list[str] = Field(default_factory=list)
+    notes: Optional[ClassNotes] = Field(
+        default=None,
+        description=(
+            "The class in words, in three slots a sheet can print: summary, cautions, limitations. "
+            "Omitted when there is nothing to say. Replaces `quirks_and_gotchas`, which nothing read."
+        ),
+    )
     economics: Optional[Economics] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _quirks_are_retired(cls, data: Any) -> Any:
+        """Refuse the retired field by name, so a migration never happens silently.
+
+        `quirks_and_gotchas` held 291 entries that reached no reader. Keeping it as an
+        tolerated extra key would leave a class that *looks* documented and prints nothing,
+        so the old name is an error that says where each entry belongs.
+        """
+        if isinstance(data, dict) and "quirks_and_gotchas" in data:
+            raise ValueError(
+                "quirks_and_gotchas is retired: an entry is either a caution (something that bites - "
+                "notes.cautions) or a limitation (something deliberately not claimed - "
+                "notes.limitations). Move the entries, then delete the key."
+            )
+        return data
 
     @model_validator(mode="after")
     def _unique_setting_ids(self) -> "DeviceDefinition":

@@ -1,12 +1,5 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
 schema_version: "1.0"
-# Class file: what an Arturia MicroFreak *can* do. Option sets and documented factory defaults only -
-# the channel it answers, the clock source it follows and every other active choice belong to
-# setups/<setup_id>.yaml.
-# Source: manuals/arturia_microfreak.md (User Manual 3.0, revision date 9 February 2021).
-# Owner-confirmed on 2026-11-29 (the manual prints neither): CV / Gate / Pressure / Clock jacks are 3.5 mm,
-# and the supplied grey 1/8" TRS -> 5-pin DIN adapter is TRS MIDI **Type B**.
-
 identity:
   manufacturer: "Arturia"
   model: "MicroFreak"
@@ -436,25 +429,26 @@ configurable_settings:
     source: "manual"
     notes: "Bend starts at the point where the finger touches the bend strip instead of at the strip's centre. The table prints no options for this row - it is a toggle. No factory default is printed."
 
-quirks_and_gotchas:
-  - "Both MIDI jacks are 3.5 mm TRS **Type B** with no 5-pin DIN socket anywhere (owner-confirmed 2026-11-29), so the unit needs its grey adapter on BOTH ends. A Type A cable or adapter is silent in one or both directions - and because the manual prints no polarity at all, this is exactly the kind of fact that must never be assumed from a photo."
-  - "There is no MIDI THRU jack. `thru` (Utility > MIDI) echoes MIDI IN to MIDI OUT - a saved menu state, not wiring - and while it is On the OUT carries incoming data, its own clock and its own CC merged together."
-  - "The unit is a clock MASTER as well as a follower: in Play it sends MIDI clock plus start/stop, and it drives the analog Clock Out. Two units both sending clock into one receiver is the classic double-tempo fault."
-  - "Program change reception is nowhere documented - not in the Utility table, not in a MIDI chart (the manual has no chart). A rig must not rely on PC to select a preset; the hardware check is still open."
-  - "Four voices share one analog filter, so chords are paraphonic and only exist in full over MIDI: 'if you play a ten note chords all of that data will be transmitted over MIDI'."
-  - "There is ONE pitch CV output. A sequence sends each step's lowest note and the keyboard sends the last note played, so CV never carries the chord that MIDI does."
-  - "`Press mode` (Aftertouch vs Velocity) is saved with the PRESET, so the Pressure jack can change meaning between presets - and with it the CV that reaches a modular."
-  - "Utility's `Preset` category (volume, scale, root, bend range, LFO retrig, envelope legato, press mode, velocity amp mod, glide mode, unison spread/count, sequence length, default gate length, per-track smoothing) is preset CONTENT. Only the MIDI, Sync, CV/Gate, Browsing, Master tuning and Misc categories are machine state."
-  - "Local OFF makes the unit look dead: keyboard and panel stop driving the engine even though MIDI keeps flowing. The manual says so as a tip because it is a support call waiting to happen."
-  - "`0V reference` moves the whole CV keyboard: changing it re-tunes what every 1 V/Oct oscillator hears, which is why a patch can be 'two octaves off' without any note being wrong."
-  - "The gate-format list disagrees with itself: the menu prints `V-Trig 12V`, §17.1.1 prose prints `V-Trig 10V`. The menu value is recorded."
-  - "Appendix D prints 21 CC# rows while §17.8 says 'there are 20 different CC# codes'. No row is dropped here, and no missing 20th is invented."
-  - "`Output chan` has no recorded default: the menu offers 1-16 while §17.5 claims the unit 'by default ... will transmit on all channels'."
-  - "It can run from USB power (a 5 V / 500 mA phone charger), which makes it easy to power from a hub - but DC wins when both are connected, and plugging DC in RESETS the unit, so a live set should not re-plug the barrel."
-  - "The DC supply's voltage, current and polarity are not printed anywhere. Only the Arturia adapter is safe; substituting a generic 12 V supply is an unverifiable risk, not a spec."
-  - "On the Vocoder Edition the headphones jack is also the microphone input (TRRS gooseneck), so the same socket cannot be a clean headphone feed while the mic is in use."
-  - "The matrix is assigned by holding `Assign1`-`Assign3` and turning a knob; the matrix encoder must be held ~0.5 s to reset an amount. Nothing on the panel is labelled 'modulation depth', so the manual leans on the OLED."
-
+notes:
+  summary: 'What an Arturia MicroFreak can do: option sets and documented factory defaults only - the channel it answers, the clock source it follows and every other active choice belong to setups/<setup_id>.yaml. Read from manuals/arturia_microfreak.md (User Manual 3.0, revision date 9 February 2021).'
+  cautions:
+  - Both MIDI jacks are 3.5 mm TRS **Type B** with no 5-pin DIN socket anywhere (owner-confirmed 2026-11-29), so the unit needs its grey adapter on BOTH ends. A Type A cable or adapter is silent in one or both directions - and because the manual prints no polarity at all, this is exactly the kind of fact that must never be assumed from a photo.
+  - There is no MIDI THRU jack. `thru` (Utility > MIDI) echoes MIDI IN to MIDI OUT - a saved menu state, not wiring - and while it is On the OUT carries incoming data, its own clock and its own CC merged together.
+  - 'The unit is a clock MASTER as well as a follower: in Play it sends MIDI clock plus start/stop, and it drives the analog Clock Out. Two units both sending clock into one receiver is the classic double-tempo fault.'
+  - Program change reception is nowhere documented - not in the Utility table, not in a MIDI chart (the manual has no chart). A rig must not rely on PC to select a preset; the hardware check is still open.
+  - 'Four voices share one analog filter, so chords are paraphonic and only exist in full over MIDI: ''if you play a ten note chords all of that data will be transmitted over MIDI''.'
+  - There is ONE pitch CV output. A sequence sends each step's lowest note and the keyboard sends the last note played, so CV never carries the chord that MIDI does.
+  - '`Press mode` (Aftertouch vs Velocity) is saved with the PRESET, so the Pressure jack can change meaning between presets - and with it the CV that reaches a modular.'
+  - Utility's `Preset` category (volume, scale, root, bend range, LFO retrig, envelope legato, press mode, velocity amp mod, glide mode, unison spread/count, sequence length, default gate length, per-track smoothing) is preset CONTENT. Only the MIDI, Sync, CV/Gate, Browsing, Master tuning and Misc categories are machine state.
+  - 'Local OFF makes the unit look dead: keyboard and panel stop driving the engine even though MIDI keeps flowing. The manual says so as a tip because it is a support call waiting to happen.'
+  - '`0V reference` moves the whole CV keyboard: changing it re-tunes what every 1 V/Oct oscillator hears, which is why a patch can be ''two octaves off'' without any note being wrong.'
+  - 'The gate-format list disagrees with itself: the menu prints `V-Trig 12V`, §17.1.1 prose prints `V-Trig 10V`. The menu value is recorded.'
+  - Appendix D prints 21 CC# rows while §17.8 says 'there are 20 different CC# codes'. No row is dropped here, and no missing 20th is invented.
+  - '`Output chan` has no recorded default: the menu offers 1-16 while §17.5 claims the unit ''by default ... will transmit on all channels''.'
+  - It can run from USB power (a 5 V / 500 mA phone charger), which makes it easy to power from a hub - but DC wins when both are connected, and plugging DC in RESETS the unit, so a live set should not re-plug the barrel.
+  - The DC supply's voltage, current and polarity are not printed anywhere. Only the Arturia adapter is safe; substituting a generic 12 V supply is an unverifiable risk, not a spec.
+  - On the Vocoder Edition the headphones jack is also the microphone input (TRRS gooseneck), so the same socket cannot be a clean headphone feed while the mic is in use.
+  - The matrix is assigned by holding `Assign1`-`Assign3` and turning a knob; the matrix encoder must be held ~0.5 s to reset an amount. Nothing on the panel is labelled 'modulation depth', so the manual leans on the OLED.
 economics:
   # No price is recorded here on purpose: estimates come from pricing.py with provenance, and what this
   # machine actually cost belongs to the inventory unit. The class is not in any acquisition list.
