@@ -7,7 +7,6 @@ identity:
   manual_ref: "manuals/clavia_nord_drum_3p.md"
 
 ports:
-  # Appendix I of the manual names every plug type, so nothing here is inferred.
   - id: "phones"
     label: "Headphones"
     dir: "out"
@@ -70,7 +69,6 @@ power:
   notes: "External 12 V DC / 500 mA adapter, centre positive (manual). No consumption, weight or dimension figure is printed anywhere - this manual has no specification page."
 
 capabilities:
-  # Polyphony is deliberately unset: the manual never states a voice count, only that six channels exist.
   multitimbral_parts: 6
   architecture_summary: >
     Six-channel digital drum synthesizer with six built-in pads, one stereo output and a dedicated kick
@@ -143,7 +141,6 @@ midi_and_sync:
     - { name: "Tone Pitch LSB", cc: 63, range: [0, 127] }
     - { name: "Channel Select", cc: 70, range: [0, 127] }
 
-# Six drum channels, each with its own MIDI channel setting - the manual's "Individual MIDI Channels" mode.
 channel_model: "per_part"
 
 parts:
@@ -281,9 +278,9 @@ notes:
   - 'There is no MIDI clock, start or stop handling anywhere in the manual, and no THRU connector: the unit cannot follow a rig clock and cannot forward MIDI to a third machine. Its timing is internal with Tap BPM for the delay.'
   - All six channels share one stereo output pair - there are no individual outs, so separating drums at the desk needs MIDI-driven multi-tracking, not cabling.
   - With individual MIDI channels, the note number plays the channel's pitch as well as its trigger (set Tone Pitch to 60 to match a keyboard), so a transposed pattern changes the sound as well as the drum it hits.
+  limitations:
+  - 'Polyphony is deliberately unset: the manual never states a voice count, only that six channels exist.'
 economics:
-  # No price is recorded here on purpose: estimates come from pricing.py with provenance, and what this
-  # machine actually cost belongs to the inventory unit.
   solves_problems:
     - "six_voice_drum_synth_from_one_box"
     - "per_pad_midi_channels"

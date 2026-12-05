@@ -7,8 +7,6 @@ identity:
   manual_ref: "manuals/novation_nova.md"
 
 ports:
-  # Six audio outputs in three stereo pairs. 1/4-inch sockets are owner-confirmed TS (unbalanced); the guide says
-  # only "1/4 inch Jack sockets ... Stereo Line Level", with no dBu figure, so no level is claimed.
   - { id: "main_out_l",  label: "Master 1 (Left)",   dir: "out", signal: "audio", connector: "ts_1_4", notes: "Output 1. Level follows the Master Volume knob." }
   - { id: "main_out_r",  label: "Master 2 (Right)",  dir: "out", signal: "audio", connector: "ts_1_4", notes: "Output 2. Level follows the Master Volume knob." }
   - { id: "aux_out_3",   label: "Aux. Out 3 (Left)", dir: "out", signal: "audio", connector: "ts_1_4", notes: "Output 3. A Part reaches this pair only when its `output` setting says 3&4." }
@@ -49,8 +47,6 @@ ports:
 
 power:
   source: "external_adapter"
-  # Three rails share one DIN plug, so there is no single voltage/current to print - and no barrel, hence no
-  # polarity field. The rail figures are owner-confirmed from the brick's own label.
   included_psu: "Novation KA60A (5-pin DIN lead: +5 V / 2.0 A, +12 V / 0.36 A, -12 V / 0.22 A)"
   notes: >-
     Owner-confirmed 2026-11-29: the brick is a triple-rail unit on a 5-pin DIN lead with a female cable end -
@@ -72,8 +68,6 @@ capabilities:
 
 control_surface:
   paradigm: "knob_per_function"
-  # The guide shows a text display on hundreds of pages ("the display shows ...") but never states its type, so
-  # `display` stays null rather than being guessed.
   tactile_inputs:
     keys_or_pads: "none"
     aftertouch: false
@@ -94,7 +88,6 @@ midi_and_sync:
   clock_tx: false
   midi_thru_mode: "hardware_thru_jack"
   program_change_rx: true
-  # The structural controllers only; the complete 128-entry map lives in manuals/novation_nova.md section 4.
   key_parameters:
     - { name: "Bank Select MSB", cc: 0 }
     - { name: "Modulation Wheel", cc: 1 }
@@ -123,8 +116,6 @@ parts:
   - { id: "p5", label: "Part 5", kind: "midi_part" }
   - { id: "p6", label: "Part 6", kind: "midi_part" }
 
-# Performance mode only: in Program mode there is one sound on the global channel. Every value below is a menu
-# schema; a rig states the ones it relies on.
 part_settings:
   - id: "in_channel"
     grade: "rig_critical"
@@ -186,9 +177,6 @@ part_settings:
   - { id: "expression_pedal", label: "Expression pedal", kind: "bool", affects: ["audio_in_2"], source: "manual", notes: "Whether the Part reacts to pedal/breath data (CC 2) - from the Input 2 pedal or from a sequencer." }
 
 
-# Every switchable global/rear-panel option the guide documents. Only ONE factory value is printed anywhere in the
-# manual (the global MIDI channel); everything else leaves `default` out on purpose, because a page's example
-# display is not a factory state.
 configurable_settings:
   - id: "global_channel"
     grade: "rig_critical"
@@ -419,9 +407,14 @@ notes:
   - The Level knob is gain in Program mode and channel level in Performance mode. A sound balanced in one mode can therefore distort (or vanish) in the other.
   - MIDI IN, OUT and THRU are printed as 'connectors' with no DIN wording; they are the standard 5-pin sockets.
   - Display type is not stated in the guide (it only shows what the display says), so the class carries no display type rather than guessing one.
+  - Three rails share one DIN plug, so there is no single voltage or current to print - and no barrel, hence no polarity field. The rail figures are owner-confirmed from the brick's own label, so do not substitute another supply.
+  - 'Performance mode only: in Program mode there is one sound on the global channel.'
+  limitations:
+  - The guide says only "1/4 inch Jack sockets ... Stereo Line Level" and prints no dBu figure, so no level is claimed; the six outputs are three stereo pairs of owner-confirmed TS (unbalanced) sockets.
+  - The guide shows a text display on hundreds of pages ("the display shows ...") but never states its type, so `display` stays null rather than being guessed.
+  - Only the structural controllers are recorded; the complete 128-entry map lives in manuals/novation_nova.md section 4.
+  - Only ONE factory value is printed anywhere in the manual (the global MIDI channel); every other setting leaves `default` out on purpose, because a page's example display is not a factory state.
 economics:
-  # No price is recorded here on purpose: estimates come from pricing.py with provenance, and what this machine
-  # actually cost belongs to the inventory unit (the owner's collection sheet carries it).
   solves_problems:
     - "six_part_multitimbral_with_per_part_effects"
     - "three_stereo_output_pairs_from_one_synth"

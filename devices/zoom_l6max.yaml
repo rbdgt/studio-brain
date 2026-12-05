@@ -242,10 +242,6 @@ midi_and_sync:
   program_change_rx: true
   key_parameters: []
 
-# Audio lanes, not MIDI parts: the mixer's channels carry no MIDI channel of
-# their own (one global MIDI Channel addresses the whole unit), so
-# channel_model is deliberately left unset while these lanes carry the
-# per-channel switches.
 parts:
   - { id: "ch1", label: "Channel 1 (mono)", kind: "mixer_channel" }
   - { id: "ch2", label: "Channel 2 (mono)", kind: "mixer_channel" }
@@ -376,6 +372,8 @@ notes:
   - With AI Noise Reduction selected, EFX RTN is not adjustable and TAP starts the environmental-noise analysis instead of setting delay tempo.
   - BOUNCE combines 8 recorded tracks into a bounce track and EMPTIES tracks 1-8; the pre-bounce state can be restored from the Confirm/UNDO screen, but only until the next destructive operation.
   - The per-channel switches (phantom, PAD -20 dB, Hi-Z, MONO, USB input source) live in part_settings on the mixer-channel lanes ch1-ch8, because they differ per channel and cannot be expressed as device-wide options. The mixer has one global MIDI Channel and no per-channel MIDI address, so channel_model stays unset.
+  limitations:
+  - 'The mixer''s channels are audio lanes, not MIDI parts: they carry no MIDI channel of their own (one global MIDI Channel addresses the whole unit), so `channel_model` is deliberately left unset while these lanes carry the per-channel switches.'
 economics:
   solves_problems:
     - "standalone_multitrack_recording"

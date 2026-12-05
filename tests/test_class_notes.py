@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEVICES = ROOT / "devices"
 #: What the migration moved on 2026-12-04: 291 entries minus the 3 template lines in `_example.yaml`.
 MIGRATED_CAUTIONS = 288
+#: What the comment audit added on 2026-12-04 (item 107): 71 prose lines -> 8 cautions + 18 limitations.
+ADJUDICATED_CAUTIONS = 296
+ADJUDICATED_LIMITATIONS = 18
 
 MINIMAL = {
     "identity": {"manufacturer": "ACME", "model": "Thing"},
@@ -43,13 +46,31 @@ def notes_of(path):
 class MigrationTests(unittest.TestCase):
     def test_every_retired_entry_survived_as_a_caution(self):
         total = sum(len((notes_of(path) or {}).get("cautions") or []) for path in classes())
-        self.assertEqual(MIGRATED_CAUTIONS, total, "an entry was lost moving quirks_and_gotchas")
+        self.assertGreaterEqual(total, MIGRATED_CAUTIONS, "an entry was lost moving quirks_and_gotchas")
+        self.assertEqual(ADJUDICATED_CAUTIONS, total, "the comment audit changed the caution count")
         for path in classes():
             with self.subTest(device=path.stem):
                 self.assertTrue(
                     (notes_of(path) or {}).get("cautions"),
                     f"{path.name} declares no cautions - did its quirks block get dropped?",
                 )
+
+    def test_the_audit_left_limitations_populated(self):
+        """`limitations` was 0 before item 107; the audit is what fills it."""
+        total = sum(len((notes_of(path) or {}).get("limitations") or []) for path in classes())
+        self.assertEqual(ADJUDICATED_LIMITATIONS, total)
+
+    def test_no_prose_comment_survives(self):
+        """The precondition of item 106(b): canonicalising must not destroy unaudited prose."""
+        for path in classes():
+            with self.subTest(device=path.stem):
+                comments = [
+                    line
+                    for line in path.read_text(encoding="utf-8").splitlines()
+                    if line.lstrip().startswith("#")
+                ]
+                self.assertEqual(1, len(comments), "line 1 is the only comment a real class may carry")
+                self.assertTrue(comments[0].startswith("# yaml-language-server"))
 
     def test_no_class_declares_the_retired_field(self):
         # The key, not the word: `_example.yaml` names it in a comment to explain the retirement.

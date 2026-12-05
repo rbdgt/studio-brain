@@ -7,8 +7,6 @@ identity:
   manual_ref: "manuals/arturia_microfreak.md"
 
 ports:
-  # Rear panel, in the order the manual's 3.2 overview walks it. Audio out and Phones are MONO signals
-  # (the manual says so twice); Line out is a symmetrised 1/4" TRS.
   - id: "line_out"
     label: "Audio Out"
     dir: "out"
@@ -135,8 +133,6 @@ midi_and_sync:
   clock_rx: true
   clock_tx: true
   midi_thru_mode: "configurable_soft_thru"
-  # The manual never mentions program or preset change over MIDI, so reception is NOT claimed. This mirrors
-  # the Octatrack precedent (PROJECT_STATE 7 item 5): flip it once the hardware is measured.
   program_change_rx: false
   key_parameters:
     - { name: "Spice", cc: 2, range: [0, 127] }
@@ -162,7 +158,6 @@ midi_and_sync:
     - { name: "Envelope Decay", cc: 106, range: [0, 127] }
 
 configurable_settings:
-  # --- MIDI (Utility > MIDI, also in the MIDI Control Center) -----------------------------------------
   - id: "input_chan"
     grade: "rig_critical"
     label: "Input chan"
@@ -238,7 +233,6 @@ configurable_settings:
     source: "manual"
     notes: "How keyboard data is merged into the MIDI stream: with USB, with MIDI, or with both. No factory default is printed."
 
-  # --- Sync (tempo) -----------------------------------------------------------------------------------
   - id: "clock_source"
     grade: "rig_critical"
     label: "Source"
@@ -268,7 +262,6 @@ configurable_settings:
     source: "manual"
     notes: "When On, a preset's stored tempo is ignored and the most recent tempo stays in force. No factory default is printed."
 
-  # --- CV/Gate (the three rear-panel CV jacks) --------------------------------------------------------
   - id: "pitch_format"
     grade: "rig_critical"
     label: "Pitch format"
@@ -321,7 +314,6 @@ configurable_settings:
     source: "manual"
     notes: "Which note outputs 1 V when `pitch_format` is Hz/V (menu prints C-1 … G8). Irrelevant in 1 V/Oct mode. No factory default is printed."
 
-  # --- Browsing ---------------------------------------------------------------------------------------
   - id: "knob_catch"
     label: "Knob catch"
     menu_path: "Utility > Browsing > Knob catch"
@@ -340,7 +332,6 @@ configurable_settings:
     source: "manual"
     notes: "Whether scrolling through presets loads them immediately or only after a click. No factory default is printed."
 
-  # --- Master tuning ----------------------------------------------------------------------------------
   - id: "cent_offset"
     label: "Cent offset"
     menu_path: "Utility > Master tuning > Cent offset"
@@ -363,7 +354,6 @@ configurable_settings:
     source: "manual"
     notes: "The pitch that 'A' means. The menu prints a fractional range `427.4 - 452.89 Hz`; only whole Hz are recorded here, so the fractional ends cannot be expressed. It is effectively the same as Cent offset. No factory default is printed."
 
-  # --- Misc -------------------------------------------------------------------------------------------
   - id: "mem_protect"
     label: "Mem protect"
     menu_path: "Utility > Misc > Mem protect"
@@ -449,9 +439,10 @@ notes:
   - The DC supply's voltage, current and polarity are not printed anywhere. Only the Arturia adapter is safe; substituting a generic 12 V supply is an unverifiable risk, not a spec.
   - On the Vocoder Edition the headphones jack is also the microphone input (TRRS gooseneck), so the same socket cannot be a clean headphone feed while the mic is in use.
   - The matrix is assigned by holding `Assign1`-`Assign3` and turning a knob; the matrix encoder must be held ~0.5 s to reset an amount. Nothing on the panel is labelled 'modulation depth', so the manual leans on the OLED.
+  - Audio out and Phones are MONO signals (the manual says so twice); Line out is a symmetrised 1/4" TRS.
+  limitations:
+  - 'The manual never mentions program or preset change over MIDI, so reception is NOT claimed. This mirrors the Octatrack precedent (PROJECT_STATE §7 item 5): flip it once the hardware is measured.'
 economics:
-  # No price is recorded here on purpose: estimates come from pricing.py with provenance, and what this
-  # machine actually cost belongs to the inventory unit. The class is not in any acquisition list.
   solves_problems:
     - "budget_paraphonic_voice"
     - "cv_controlled_external_oscillator"

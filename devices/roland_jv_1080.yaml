@@ -7,9 +7,6 @@ identity:
   manual_ref: "manuals/roland_jv_1080.md"
 
 ports:
-  # Three independent stereo pairs, described by the manual as MIX OUT / OUTPUT 1 / OUTPUT 2.
-  # The manual prints only "Jack": 1/4" TS unbalanced + 1/4" stereo TRS on PHONES is
-  # owner-confirmed (2026-11-28). No output level figure (dBu/dBV) is printed anywhere.
   - id: "mix_out_l"
     label: "MIX OUT L"
     dir: "out"
@@ -158,8 +155,6 @@ midi_and_sync:
     - { name: "Reverb send", cc: 91, range: [0, 127] }
     - { name: "Chorus send", cc: 93, range: [0, 127] }
 
-# Performance mode addresses 16 Parts, each with its own receive channel. Patch mode collapses to
-# one channel - that collapse is a mode, not a different channel model (see `play_mode` below).
 channel_model: "per_part"
 
 parts:
@@ -276,8 +271,6 @@ configurable_settings:
     source: "manual"
     notes: "The single receive channel in Patch Play mode - the whole patch-mode channel model lives here rather than on a Part. Factory default not stated."
 
-  # SYSTEM > RECEIVE MIDI: one ON/OFF switch per message class. The per-Part Receive switches are
-  # ignored whenever the matching system switch is OFF, so these are the outer gate.
   - id: "rx_program_change"
     label: "P.C"
     menu_path: "SYSTEM > RECEIVE MIDI > P.C"
@@ -376,7 +369,6 @@ configurable_settings:
     source: "manual"
     notes: "SysEx device ID. The range really starts at 17, not 1: a mismatch silently refuses SysEx in both directions. Factory default not stated."
 
-  # CONTROL SOURCE: which pedal message drives tap tempo, parameter hold and peak capture.
   - id: "tap_control_source"
     grade: "rig_critical"
     label: "Tap"
@@ -422,6 +414,10 @@ notes:
   - A Patch is up to four Tones with a Structure type per pair; TONE SWITCH [1]-[4] are performance mutes, not edits.
   - Four SR-JV80 expansion slots, one PCM card slot and one DATA card slot. This unit's four slots are empty (owner, 2026-11-28), so only the internal wave ROM is available.
   - 'The implementation chart in the scanned manual has an OCR-damaged table: the list of recognized control numbers and the chart''s footnotes are reliable, the per-number O/X glyphs are not. Nothing in this class claims a mark the manual does not clearly print.'
+  - Performance mode addresses 16 Parts, each with its own receive channel; Patch mode collapses to one channel. That collapse is a mode, not a different channel model.
+  - SYSTEM > RECEIVE MIDI is one ON/OFF switch per message class, and the per-Part Receive switches are ignored whenever the matching system switch is OFF - so these are the outer gate when nothing is received.
+  limitations:
+  - 'The manual prints only "Jack": the 1/4" TS unbalanced outputs and the 1/4" stereo TRS on PHONES are owner-confirmed (2026-11-28), and no output level figure (dBu/dBV) is printed anywhere.'
 economics:
   solves_problems:
     - "16_part_multitimbral_polyphony"

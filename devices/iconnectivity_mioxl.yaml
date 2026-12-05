@@ -7,8 +7,6 @@ identity:
   manual_ref: "manuals/iconnectivity_mioxl.md"
 
 ports:
-  # 8 DIN-MIDI inputs and 12 outputs - the guide's own totals. Per-socket numbering is not claimed: the
-  # front/rear prose in the guide is inconsistent about which DIN numbers are inputs (see the manual, section 2).
   - { id: "din_in_1",  label: "DIN 1 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
   - { id: "din_in_2",  label: "DIN 2 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
   - { id: "din_in_3",  label: "DIN 3 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
@@ -31,8 +29,6 @@ ports:
   - { id: "din_out_11", label: "DIN 11 OUT", dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
   - { id: "din_out_12", label: "DIN 12 OUT", dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
 
-  # 10 USB host ports (4 front, 6 rear). The guide stresses they carry no fixed numbers: HST n follows plug-in
-  # order unless Auracle reserves a number for a specific device.
   - { id: "usb_host_1",  label: "HST 1",  dir: "bidir", signal: "usb_data", connector: "usb_a", notes: "Number is assigned in plug-in order; only an Auracle reservation makes it stable." }
   - { id: "usb_host_2",  label: "HST 2",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
   - { id: "usb_host_3",  label: "HST 3",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
@@ -101,7 +97,6 @@ control_surface:
 
 routing:
   model: "programmable"
-  # All ports can be a source or destination in Auracle. No preset is described here on purpose.
   endpoints: ["din_in_1", "din_in_2", "din_in_3", "din_in_4", "din_in_5", "din_in_6", "din_in_7", "din_in_8", "din_out_1", "din_out_2", "din_out_3", "din_out_4", "din_out_5", "din_out_6", "din_out_7", "din_out_8", "din_out_9", "din_out_10", "din_out_11", "din_out_12", "usb_host_1", "usb_host_2", "usb_host_3", "usb_host_4", "usb_host_5", "usb_host_6", "usb_host_7", "usb_host_8", "usb_host_9", "usb_host_10", "usb_daw", "rtp"]
   layers: ["router", "filter", "channel_remap"]
   presets: 32
@@ -126,8 +121,11 @@ notes:
   - 'Filters and channel remapping are per PRESET, not global: the same cable can carry a different message set after a preset change, with no physical change to the rig.'
   - 10 USB host ports share a 3 A budget (500 mA each) - enough for controllers, not for power-hungry bus-powered gear in every socket.
   - The guide's front/rear prose disagrees about which DIN numbers are inputs (DIN 7/8 as I/O pairs vs 8 inputs total), so this class names generic DIN n IN / DIN n OUT rather than a numbering the source does not state consistently.
+  - 'The 10 USB host ports (4 front, 6 rear) carry no fixed numbers: HST n follows plug-in order unless Auracle reserves a number for a specific device - so a note that says "patch HST 3" is not a stable instruction.'
+  limitations:
+  - '8 DIN-MIDI inputs and 12 outputs are the guide''s own totals. Per-socket numbering is not claimed: the front/rear prose in the guide is inconsistent about which DIN numbers are inputs (see the manual, section 2).'
+  - Every port can be a source or destination in Auracle, and no preset is described here on purpose.
 economics:
-  # The paid price belongs to the inventory unit (the owner's sheet carries EUR 345 for this machine).
   solves_problems:
     - "many_din_ports_from_one_box"
     - "usb_host_for_controllers"

@@ -239,6 +239,10 @@ _1 further setting(s) are not set; this manual documents no factory value for th
 - BOUNCE combines 8 recorded tracks into a bounce track and EMPTIES tracks 1-8; the pre-bounce state can be restored from the Confirm/UNDO screen, but only until the next destructive operation.
 - The per-channel switches (phantom, PAD -20 dB, Hi-Z, MONO, USB input source) live in part_settings on the mixer-channel lanes ch1-ch8, because they differ per channel and cannot be expressed as device-wide options. The mixer has one global MIDI Channel and no per-channel MIDI address, so channel_model stays unset.
 
+**Not claimed**
+
+- The mixer's channels are audio lanes, not MIDI parts: they carry no MIDI channel of their own (one global MIDI Channel addresses the whole unit), so `channel_model` is deliberately left unset while these lanes carry the per-channel switches.
+
 ## Appendix A — Power & adapters
 
 | Machine | Power | Polarity | As in YAML |

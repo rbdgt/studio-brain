@@ -7,14 +7,11 @@ identity:
   manual_ref: "manuals/roland_tr_626.md"
 
 ports:
-  # The guide calls these "stereo output jacks"; the owner confirms an L/R pair of 1/4-inch sockets.
   - { id: "mix_out_l", label: "Output L", dir: "out", signal: "audio", connector: "ts_1_4", notes: "Left half of the summed stereo output. A voice sent out of a multi-out is not also sent here." }
   - { id: "mix_out_r", label: "Output R", dir: "out", signal: "audio", connector: "ts_1_4", notes: "Right half of the summed stereo output." }
 
   - { id: "phones", label: "HEADPHONES", dir: "out", signal: "audio", connector: "trs_1_4", notes: "Listed on the specification page as 'Headphone Jack'; 1/4-inch stereo TRS (owner, 2026-11-29). The type is not printed." }
 
-  # Eight individual outs. Port ids name the VOICE, not a left-to-right position: the guide's body table and its
-  # specification-page list disagree about the order of the tom/hi-hat jacks, so no position is claimed.
   - { id: "multi_out_bass_drum", label: "BASS DRUM", dir: "out", signal: "audio", connector: "ts_1_4", notes: "Bass drum 1 and 2." }
   - { id: "multi_out_snare",     label: "SNARE",     dir: "out", signal: "audio", connector: "ts_1_4", notes: "Snare drum 1/2/3 and rim shot." }
   - { id: "multi_out_low_tom",   label: "LOW TOM",   dir: "out", signal: "audio", connector: "ts_1_4", notes: "Low tom 1 and 2." }
@@ -86,8 +83,6 @@ power:
 
 capabilities:
   multitimbral_parts: 1
-  # Polyphony is NOT printed: the guide only says that voices of the SAME voice group cannot sound together, which
-  # is a grouping rule, not a voice count.
   architecture_summary: >-
     Drum machine with digitally recorded drum voices - the specification page counts 8 voice groups, 30 voices -
     played from 16 Main Keys (block or individual switching) and organised in voice groups, so two voices of one
@@ -100,8 +95,6 @@ capabilities:
 
 control_surface:
   paradigm: "matrix"
-  # The guide mentions a "display window" and a flashing Tempo Indicator but never states the display's type, so
-  # `display` stays null rather than being guessed.
   tactile_inputs:
     keys_or_pads: "16 main keys"
     aftertouch: false
@@ -120,16 +113,9 @@ midi_and_sync:
   clock_rx: true
   clock_tx: true
   midi_thru_mode: "none"
-  # The guide lists what it receives - key data, Song Select, Song Position Pointer, sync and SysEx - and never
-  # mentions program change, so reception is recorded as not documented rather than assumed.
   program_change_rx: false
   key_parameters: []
-  # No control-change table exists: pitch and level travel inside SysEx, and voices are addressed by key number
-  # (25-99). See manuals/roland_tr_626.md sections 4 and 5.
 
-# No `channel_model` and no `parts`: the TR-626 has ONE reception channel and no independently addressable lanes.
-# Its drum voices are addressed by key number (25-99) and their multi-out routing is fixed hardware, so there is
-# nothing a rig could set per lane. That is a property of the machine, not an omission.
 
 configurable_settings:
   - id: "basic_channel"
@@ -181,9 +167,15 @@ notes:
   - 'The PDF contains the manual TWICE: the body pages and a second copy carrying the specification page, the exclusive-message data format and the MIDI implementation chart. Facts from that page are therefore quoted from the second copy.'
   - The body table and the specification-page list disagree about the ORDER of the tom and hi-hat multi-out jacks, so port ids name the voice (multi_out_low_tom, multi_out_hi_hat, ...) instead of claiming a position.
   - 'There is no specification figure for weight, consumption, output level or simultaneous voice count: the weight and tempo cells are partly illegible and the consumption row carries no value at all in the scan.'
+  - 'Eight individual outs whose port ids name the VOICE, not a left-to-right position: the guide''s body table and its specification-page list disagree about the order of the tom/hi-hat jacks, so no position is claimed.'
+  limitations:
+  - The guide calls these "stereo output jacks"; the owner confirms an L/R pair of 1/4-inch sockets.
+  - 'Polyphony is NOT printed: the guide only says that voices of the SAME voice group cannot sound together, which is a grouping rule, not a voice count.'
+  - The guide mentions a "display window" and a flashing Tempo Indicator but never states the display's type, so `display` stays null rather than being guessed.
+  - The guide lists what it receives - key data, Song Select, Song Position Pointer, sync and SysEx - and never mentions program change, so reception is recorded as not documented rather than assumed.
+  - 'No control-change table exists: pitch and level travel inside SysEx, and voices are addressed by key number (25-99). See manuals/roland_tr_626.md sections 4 and 5.'
+  - 'No `channel_model` and no `parts`: the TR-626 has ONE reception channel and no independently addressable lanes. Its voices are addressed by key number (25-99) and its multi-out routing is fixed hardware, so there is nothing a rig could set per lane - a property of the machine, not an omission.'
 economics:
-  # No price is recorded here on purpose: estimates come from pricing.py with provenance, and what this machine
-  # actually cost belongs to the inventory unit (the owner's collection sheet carries it).
   solves_problems:
     - "eight_individual_drum_outputs"
     - "trigger_out_for_an_external_voice"
