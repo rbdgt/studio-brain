@@ -1,187 +1,164 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
-
+schema_version: '1.0'
 identity:
-  manufacturer: "Yamaha"
-  model: "TG77"
+  manufacturer: Yamaha
+  model: TG77
   category:
-    - "synthesizer"
-    - "digital"
-  manual_ref: "manuals/yamaha_sy_tg.md"
-
+  - synthesizer
+  - digital
+  manual_ref: manuals/yamaha_sy_tg.md
 ports:
-  - id: "out_1_l"
-    label: "OUTPUT 1 L/MONO"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Output 1 left/mono; carries both groups when Output 2 is unpatched."
-
-  - id: "out_1_r"
-    label: "OUTPUT 1 R"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Output 1 right."
-
-  - id: "out_2_l"
-    label: "OUTPUT 2 L"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Output 2 left; second DSP effect group."
-
-  - id: "out_2_r"
-    label: "OUTPUT 2 R"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Output 2 right."
-
-  - id: "individual_out_1"
-    label: "INDIVIDUAL OUTPUT 1"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Un-panned, un-processed voice output; cannot be combined with the stereo outputs at the same time."
-
-  - id: "individual_out_2"
-    label: "INDIVIDUAL OUTPUT 2"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Individual output 2."
-
-  - id: "individual_out_3"
-    label: "INDIVIDUAL OUTPUT 3"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Individual output 3."
-
-  - id: "individual_out_4"
-    label: "INDIVIDUAL OUTPUT 4"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Individual output 4."
-
-  - id: "individual_out_5"
-    label: "INDIVIDUAL OUTPUT 5"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Individual output 5."
-
-  - id: "individual_out_6"
-    label: "INDIVIDUAL OUTPUT 6"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Individual output 6."
-
-  - id: "individual_out_7"
-    label: "INDIVIDUAL OUTPUT 7"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Individual output 7."
-
-  - id: "individual_out_8"
-    label: "INDIVIDUAL OUTPUT 8"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Individual output 8."
-
-  - id: "phones"
-    label: "PHONES"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Stereo headphones; combined Output 1 and 2."
-
-  - id: "midi_in"
-    label: "MIDI IN"
-    dir: "in"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-    notes: "5-pin DIN; 16-part multitimbral reception."
-
-  - id: "midi_out"
-    label: "MIDI OUT"
-    dir: "out"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-    notes: "Transmits voice/multi SysEx data."
-
-  - id: "midi_thru"
-    label: "MIDI THRU"
-    dir: "passive_thru"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-    notes: "Re-transmits MIDI IN unchanged; no merge."
-
+- id: out_1_l
+  label: OUTPUT 1 L/MONO
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Output 1 left/mono; carries both groups when Output 2 is unpatched.
+- id: out_1_r
+  label: OUTPUT 1 R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Output 1 right.
+- id: out_2_l
+  label: OUTPUT 2 L
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Output 2 left; second DSP effect group.
+- id: out_2_r
+  label: OUTPUT 2 R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Output 2 right.
+- id: individual_out_1
+  label: INDIVIDUAL OUTPUT 1
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Un-panned, un-processed voice output; cannot be combined with the stereo outputs at the same time.
+- id: individual_out_2
+  label: INDIVIDUAL OUTPUT 2
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Individual output 2.
+- id: individual_out_3
+  label: INDIVIDUAL OUTPUT 3
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Individual output 3.
+- id: individual_out_4
+  label: INDIVIDUAL OUTPUT 4
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Individual output 4.
+- id: individual_out_5
+  label: INDIVIDUAL OUTPUT 5
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Individual output 5.
+- id: individual_out_6
+  label: INDIVIDUAL OUTPUT 6
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Individual output 6.
+- id: individual_out_7
+  label: INDIVIDUAL OUTPUT 7
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Individual output 7.
+- id: individual_out_8
+  label: INDIVIDUAL OUTPUT 8
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Individual output 8.
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Stereo headphones; combined Output 1 and 2.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 5-pin DIN; 16-part multitimbral reception.
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Transmits voice/multi SysEx data.
+- id: midi_thru
+  label: MIDI THRU
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Re-transmits MIDI IN unchanged; no merge.
 power:
-  source: "internal_psu"
-  mains_voltage: "120 V AC (US/Canada) or 220-240 V AC (general)"
-  consumption_w: "28 W"
-  notes: "3U rack: 480 (W) x 132 (H) x 390 (D) mm, 8 kg. Output levels: individual/headphone +5 dBm, stereo outputs -1 dBm. Power cable input."
-
+  source: internal_psu
+  mains_voltage: 120 V AC (US/Canada) or 220-240 V AC (general)
+  consumption_w: 28 W
+  notes: '3U rack: 480 (W) x 132 (H) x 390 (D) mm, 8 kg. Output levels: individual/headphone +5 dBm, stereo outputs -1 dBm. Power cable input.'
 capabilities:
   multitimbral_parts: 16
-  architecture_summary: "Rack RCM hybrid synthesizer (AFM FM + AWM2 samples), 16-part multitimbral, four DSP effect units, two stereo output groups and eight individual outputs."
+  architecture_summary: Rack RCM hybrid synthesizer (AFM FM + AWM2 samples), 16-part multitimbral, four DSP effect units, two stereo output groups and eight individual outputs.
   tags:
-    - "rcm_hybrid"
-    - "fm_synthesis"
-    - "rack_tone_generator"
-    - "multitimbral"
-    - "digital"
-
+  - rcm_hybrid
+  - fm_synthesis
+  - rack_tone_generator
+  - multitimbral
+  - digital
 midi_and_sync:
-  midi_channels: "1-16 (16 parts)"
+  midi_channels: 1-16 (16 parts)
   clock_rx: false
   clock_tx: false
-  midi_thru_mode: "hardware_thru_jack"
+  midi_thru_mode: hardware_thru_jack
   program_change_rx: true
   key_parameters: []
-
-
 control_surface:
-  paradigm: "encoder_and_screen"
-  display: "small_monochrome_lcd"
+  paradigm: encoder_and_screen
+  display: small_monochrome_lcd
   tactile_inputs:
-    keys_or_pads: "none"
+    keys_or_pads: none
     aftertouch: false
     performance_controls: []
-
 configurable_settings:
-  - id: "midi_channel"
-    grade: "rig_critical"
-    kind: "int"
-    minimum: 1
-    maximum: 16
-    affects:
-      - "note_reception"
-      - "program_change"
-    source: "manual"
-    notes: "Basic channel 1-16, printed as Memorized in the implementation chart - a stored value rather than a factory default, so `default` is deliberately unset. Section 6 says Utility sets the MIDI channel and program change, but the normalized manual names no exact menu label, so `menu_path` is left out rather than invented."
+- id: midi_channel
+  grade: rig_critical
+  kind: int
+  minimum: 1
+  maximum: 16
+  affects:
+  - note_reception
+  - program_change
+  source: manual
+  notes: Basic channel 1-16, printed as Memorized in the implementation chart - a stored value rather than a factory default, so `default` is deliberately unset. Section 6 says Utility sets the MIDI channel and program change, but the normalized manual names no exact menu label, so `menu_path` is left out rather than invented.
 notes:
   cautions:
   - The TG77 is the rack version of the SY77; it has no keyboard and no breath/pedal jacks documented in the supplied scan.

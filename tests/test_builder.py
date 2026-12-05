@@ -200,5 +200,48 @@ class BuilderBehaviourTests(unittest.TestCase):
             render_device_yaml(document)
 
 
+class CanonicalFormTests(unittest.TestCase):
+    """A real class is *exactly* what the writer produces (item 106(b)).
+
+    Without this, "canonicalise" is a one-off script and the files drift back to hand-typography the
+    first time somebody edits one by hand - which is what made `PATCH /api/devices/{id}` impossible:
+    a form that rewrites a class cannot be shipped while every class is typography.
+
+    `devices/_example.yaml` is exempt on purpose: it is the hand-authored formatting reference and
+    the template, not a class a rig can use.
+    """
+
+    def classes(self):
+        return sorted(
+            path for path in (ROOT / "devices").glob("*.yaml") if not path.name.startswith("_")
+        )
+
+    def test_every_real_class_is_exactly_what_the_writer_produces(self):
+        self.assertTrue(self.classes())
+        for path in self.classes():
+            with self.subTest(device=path.stem):
+                text = path.read_text(encoding="utf-8")
+                self.assertEqual(
+                    render_device_yaml(yaml.safe_load(text)),
+                    text,
+                    f"devices/{path.name} is not in canonical form - run: "
+                    "python devicefile.py --canonicalise devices",
+                )
+
+    def test_the_writer_is_a_fixpoint(self):
+        """Rendering what the writer wrote changes nothing, so a no-op edit is a no-op diff."""
+        for path in self.classes():
+            with self.subTest(device=path.stem):
+                once = render_device_yaml(yaml.safe_load(path.read_text(encoding="utf-8")))
+                self.assertEqual(render_device_yaml(yaml.safe_load(once)), once)
+
+    def test_a_rewrite_keeps_every_fact(self):
+        """The canonicalisation commit says *no spec changed* - this is the assertion behind it."""
+        for path in self.classes():
+            with self.subTest(device=path.stem):
+                before = yaml.safe_load(path.read_text(encoding="utf-8"))
+                self.assertEqual(yaml.safe_load(render_device_yaml(before)), before)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -9,7 +9,7 @@
 
 1. **Always Inspect First:**
    - Before answering any routing, MIDI, or setup question, read `inventory.yaml`, the relevant `setups/<setup_id>.yaml`, and the device classes in `devices/` (plus `manuals/` when a class lacks a detail). Prefer the MCP tools (`get_studio_overview`, `get_effective_settings`, `validate_setup`) when available.
-   - Treat files starting with `_` (such as `devices/_example.yaml`, `setups/_example.yaml`) as formatting references only, never as physical gear in the studio.
+   - Treat files starting with `_` (such as `devices/_example.yaml`, `setups/_example.yaml`) as templates and shape references only, never as physical gear in the studio.
    - Ignore `manuals/raw/` during normal studio queries; only read `manuals/raw/` when normalizing a newly extracted manual.
 
 2. **Never Guess Specs:**
@@ -26,7 +26,9 @@
      7. `## 7. Complete Manual Reference`
 
 4. **Interactive Gear Onboarding (`devices/<device_id>.yaml`):**
-   - Conform strictly to `schemas/device.schema.json` and follow the formatting of `devices/_example.yaml`.
+   - Conform strictly to `schemas/device.schema.json`, and follow the *shape* of `devices/_example.yaml`.
+  A real class file is exactly what `builder.render_device_yaml` produces, so line 1 is its only comment -
+  `python devicefile.py --canonicalise devices` is the remedy, and `tests/test_builder.py` fails on drift.
    - Always include `# yaml-language-server: $schema=../schemas/device.schema.json` on line 1.
    - **Class vs. Instance Separation:** `devices/<device_id>.yaml` defines the *hardware class* (fixed I/O, capabilities, and configurable parameter schemas with `options` + factory `default`), never active studio menu states. Do NOT ask the user how configurable menu settings (e.g., `output_polarity`, MIDI sync mode, or active MIDI channel) are currently set during onboarding—record their available `options` and factory `default` from `manuals/` instead.
    - Only ask 3–5 targeted questions about **immutable physical quirks or missing manual specs** (e.g., unlabelled TRS MIDI polarity, hardware revisions, or custom mods) before writing `devices/<device_id>.yaml`.

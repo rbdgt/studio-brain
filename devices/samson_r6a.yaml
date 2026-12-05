@@ -1,69 +1,65 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
-
+schema_version: '1.0'
 identity:
-  manufacturer: "Samson Technologies"
-  brand: "Samson"
-  model: "Rubicon R6a"
-  category: ["monitor"]
-  manual_ref: "manuals/samson_r6a.md"
-
+  manufacturer: Samson Technologies
+  brand: Samson
+  model: Rubicon R6a
+  category:
+  - monitor
+  manual_ref: manuals/samson_r6a.md
 ports:
-  - id: "input_xlr"
-    label: "XLR INPUT"
-    dir: "in"
-    signal: "audio"
-    connector: "xlr"
-    level: "+4dBu"
-    notes: "Female XLR, balanced or unbalanced line level. Fitted on the R6a (the R5a has no XLR input)."
-
-  - id: "input_trs"
-    label: "1/4-INCH PHONE"
-    dir: "in"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: "+4dBu"
-    notes: "Balanced TRS, accepts balanced or unbalanced line level."
-
-  - id: "input_rca"
-    label: "RCA INPUT"
-    dir: "in"
-    signal: "audio"
-    connector: "rca"
-    level: "-10dBV"
-    notes: "Unbalanced consumer-level input. Only one of the three inputs is used at a time."
-
-  - id: "ac_in"
-    label: "AC INLET"
-    dir: "in"
-    signal: "power"
-    connector: "iec_c14"
-    notes: "IEC inlet for the supplied mains cable. Mains voltage, fuse rating and consumption are not stated in the manual."
-
+- id: input_xlr
+  label: XLR INPUT
+  dir: in
+  signal: audio
+  connector: xlr
+  level: +4dBu
+  notes: Female XLR, balanced or unbalanced line level. Fitted on the R6a (the R5a has no XLR input).
+- id: input_trs
+  label: 1/4-INCH PHONE
+  dir: in
+  signal: audio
+  connector: trs_1_4
+  level: +4dBu
+  notes: Balanced TRS, accepts balanced or unbalanced line level.
+- id: input_rca
+  label: RCA INPUT
+  dir: in
+  signal: audio
+  connector: rca
+  level: -10dBV
+  notes: Unbalanced consumer-level input. Only one of the three inputs is used at a time.
+- id: ac_in
+  label: AC INLET
+  dir: in
+  signal: power
+  connector: iec_c14
+  notes: IEC inlet for the supplied mains cable. Mains voltage, fuse rating and consumption are not stated in the manual.
 power:
-  source: "internal_psu"
-  notes: "Self-powered: internal amplifiers and electronic crossover behind an IEC C14 inlet. No voltage, fuse or consumption figure is documented."
-
+  source: internal_psu
+  notes: 'Self-powered: internal amplifiers and electronic crossover behind an IEC C14 inlet. No voltage, fuse or consumption figure is documented.'
 capabilities:
   multitimbral_parts: 0
-  architecture_summary: >
-    Active two-way near-field reference monitor: 6.5-inch copolymer woofer and 2-inch planar ribbon tweeter driven
-    by separate 75 W (LF) and 25 W (HF) amplifiers through an active 3 kHz / 24 dB-per-octave crossover. Three
-    alternative line inputs (XLR +4 dBu, 1/4-inch TRS +4 dBu, RCA -10 dBV) and a four-position ribbon level control.
-  tags: ["monitor", "active", "near_field", "ribbon_tweeter"]
+  architecture_summary: 'Active two-way near-field reference monitor: 6.5-inch copolymer woofer and 2-inch planar ribbon tweeter driven by separate 75 W (LF) and 25 W (HF) amplifiers through an active 3 kHz / 24 dB-per-octave crossover. Three alternative line inputs (XLR +4 dBu, 1/4-inch TRS +4 dBu, RCA -10 dBV) and a four-position ribbon level control.
 
+    '
+  tags:
+  - monitor
+  - active
+  - near_field
+  - ribbon_tweeter
 control_surface:
-  paradigm: "knob_per_function"
-  display: "none"
+  paradigm: knob_per_function
+  display: none
   tactile_inputs:
-    keys_or_pads: "none"
+    keys_or_pads: none
     aftertouch: false
     performance_controls: []
   dedicated_hands_on:
-    - "Volume"
-    - "Four-position Ribbon Level switch (high-frequency contour)"
+  - Volume
+  - Four-position Ribbon Level switch (high-frequency contour)
   ergonomic_notes:
-    - "All controls sit on the rear panel next to the inputs and the IEC inlet."
+  - All controls sit on the rear panel next to the inputs and the IEC inlet.
 notes:
   cautions:
   - 'The three inputs are alternatives, not a mixer: patch one source at a time.'

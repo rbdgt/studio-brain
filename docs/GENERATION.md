@@ -127,7 +127,8 @@ POST /api/devices   {"identity": {...}, "ports": [...], "power": {...}?}   -> {"
 invented or dropped), validates it with `DeviceDefinition` and writes `devices/<id>.yaml` on the shared
 atomic path. It refuses: no manufacturer/model, **zero ports**, an id that cannot be a file name, an id
 that already exists (never a `_2`), and any spec the schema rejects - and it writes only what it was
-told, so CC maps, parts and per-port settings stay absent. It never rewrites an existing class.
+told, so CC maps, parts and per-port settings stay absent. It never edits a class in place: the only
+rewrite it performs is `rewrite()` / `--canonicalise`, which re-renders one through the same writer.
 
 ### By hand or by agent
 
@@ -135,7 +136,9 @@ told, so CC maps, parts and per-port settings stay absent. It never rewrites an 
    `# yaml-language-server: $schema=../schemas/device.schema.json`.
 2. Fill in only documented facts from `manuals/<device_id>.md`: ports, power, capabilities, control surface,
    MIDI, `configurable_settings` (options + documented default), `parts` + `part_settings`.
-   A class never holds an active menu value.
+   A class never holds an active menu value. When the facts are in, canonicalise:
+   `python devicefile.py --canonicalise devices` - a real class is exactly what `builder.render_device_yaml`
+   produces, so line 1 stays its only comment (`tests/test_builder.py` fails otherwise).
 3. Validate one file:
 
 ```powershell

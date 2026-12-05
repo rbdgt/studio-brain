@@ -1,196 +1,334 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
-
+schema_version: '1.0'
 identity:
-  manufacturer: "CME"
-  model: "H12MIDI PRO"
-  category: ["midi_router", "interface"]
-  manual_ref: "manuals/cme_h12midi_pro.md"
-
+  manufacturer: CME
+  model: H12MIDI PRO
+  category:
+  - midi_router
+  - interface
+  manual_ref: manuals/cme_h12midi_pro.md
 ports:
-  - id: "usb_host_1"
-    label: "USB-C HOST 1"
-    dir: "bidir"
-    signal: "usb_data"
-    connector: "usb_c"
-    level: "digital"
-    notes: "Plug-and-play USB-MIDI devices. A hub extends the six jacks to 16 virtual host ports in and 16 out; host devices appear as numbered router endpoints once connected."
-  - { id: "usb_host_2", label: "USB-C HOST 2", dir: "bidir", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_host_3", label: "USB-C HOST 3", dir: "bidir", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_host_4", label: "USB-C HOST 4", dir: "bidir", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_host_5", label: "USB-C HOST 5", dir: "bidir", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_host_6", label: "USB-C HOST 6", dir: "bidir", signal: "usb_data", connector: "usb_c", level: "digital" }
-
-  - id: "usb_client_in_1"
-    label: "USB-C CLIENT virtual IN 1"
-    dir: "in"
-    signal: "usb_data"
-    connector: "usb_c"
-    level: "digital"
-    notes: "One of eight class-compliant virtual ports the computer sees; also the 5 V power inlet and the firmware/configuration link."
-  - { id: "usb_client_in_2", label: "USB-C CLIENT virtual IN 2", dir: "in", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_in_3", label: "USB-C CLIENT virtual IN 3", dir: "in", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_in_4", label: "USB-C CLIENT virtual IN 4", dir: "in", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_in_5", label: "USB-C CLIENT virtual IN 5", dir: "in", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_in_6", label: "USB-C CLIENT virtual IN 6", dir: "in", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_in_7", label: "USB-C CLIENT virtual IN 7", dir: "in", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_in_8", label: "USB-C CLIENT virtual IN 8", dir: "in", signal: "usb_data", connector: "usb_c", level: "digital" }
-
-  - id: "usb_client_out_1"
-    label: "USB-C CLIENT virtual OUT 1"
-    dir: "out"
-    signal: "usb_data"
-    connector: "usb_c"
-    level: "digital"
-    notes: "The eight virtual outputs the computer sends to; each is a separate router destination."
-  - { id: "usb_client_out_2", label: "USB-C CLIENT virtual OUT 2", dir: "out", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_out_3", label: "USB-C CLIENT virtual OUT 3", dir: "out", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_out_4", label: "USB-C CLIENT virtual OUT 4", dir: "out", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_out_5", label: "USB-C CLIENT virtual OUT 5", dir: "out", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_out_6", label: "USB-C CLIENT virtual OUT 6", dir: "out", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_out_7", label: "USB-C CLIENT virtual OUT 7", dir: "out", signal: "usb_data", connector: "usb_c", level: "digital" }
-  - { id: "usb_client_out_8", label: "USB-C CLIENT virtual OUT 8", dir: "out", signal: "usb_data", connector: "usb_c", level: "digital" }
-
-  - id: "trs_in_1"
-    label: "TRS MIDI IN 1"
-    dir: "in"
-    signal: "midi"
-    connector: "trs_3_5"
-    level: "midi_current_loop"
-    notes: "3.5 mm TRS jack. The input auto-detects TRS MIDI Type A or Type B - there is no setting for it."
-  - { id: "trs_in_2", label: "TRS MIDI IN 2", dir: "in", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-  - { id: "trs_in_3", label: "TRS MIDI IN 3", dir: "in", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-  - { id: "trs_in_4", label: "TRS MIDI IN 4", dir: "in", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-  - { id: "trs_in_5", label: "TRS MIDI IN 5", dir: "in", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-  - { id: "trs_in_6", label: "TRS MIDI IN 6", dir: "in", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-
-  - id: "trs_out_1"
-    label: "TRS MIDI OUT 1"
-    dir: "out"
-    signal: "midi"
-    connector: "trs_3_5"
-    level: "midi_current_loop"
-    notes: "3.5 mm TRS jack, wiring selectable Type A/B per jack in HxMIDI Tools (factory: Type A) - see the trs_type port setting."
-  - { id: "trs_out_2", label: "TRS MIDI OUT 2", dir: "out", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-  - { id: "trs_out_3", label: "TRS MIDI OUT 3", dir: "out", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-  - { id: "trs_out_4", label: "TRS MIDI OUT 4", dir: "out", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-  - { id: "trs_out_5", label: "TRS MIDI OUT 5", dir: "out", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-  - { id: "trs_out_6", label: "TRS MIDI OUT 6", dir: "out", signal: "midi", connector: "trs_3_5", level: "midi_current_loop" }
-
-  - id: "dc_in"
-    label: "DC 9V"
-    dir: "in"
-    signal: "power"
-    connector: "barrel_dc"
-    notes: "5.5 x 2.1 mm, centre negative / outer positive, 500 mA minimum to 3 A maximum depending on attached USB devices. Adapter not included."
-
+- id: usb_host_1
+  label: USB-C HOST 1
+  dir: bidir
+  signal: usb_data
+  connector: usb_c
+  level: digital
+  notes: Plug-and-play USB-MIDI devices. A hub extends the six jacks to 16 virtual host ports in and 16 out; host devices appear as numbered router endpoints once connected.
+- id: usb_host_2
+  label: USB-C HOST 2
+  dir: bidir
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_host_3
+  label: USB-C HOST 3
+  dir: bidir
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_host_4
+  label: USB-C HOST 4
+  dir: bidir
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_host_5
+  label: USB-C HOST 5
+  dir: bidir
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_host_6
+  label: USB-C HOST 6
+  dir: bidir
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_in_1
+  label: USB-C CLIENT virtual IN 1
+  dir: in
+  signal: usb_data
+  connector: usb_c
+  level: digital
+  notes: One of eight class-compliant virtual ports the computer sees; also the 5 V power inlet and the firmware/configuration link.
+- id: usb_client_in_2
+  label: USB-C CLIENT virtual IN 2
+  dir: in
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_in_3
+  label: USB-C CLIENT virtual IN 3
+  dir: in
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_in_4
+  label: USB-C CLIENT virtual IN 4
+  dir: in
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_in_5
+  label: USB-C CLIENT virtual IN 5
+  dir: in
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_in_6
+  label: USB-C CLIENT virtual IN 6
+  dir: in
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_in_7
+  label: USB-C CLIENT virtual IN 7
+  dir: in
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_in_8
+  label: USB-C CLIENT virtual IN 8
+  dir: in
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_out_1
+  label: USB-C CLIENT virtual OUT 1
+  dir: out
+  signal: usb_data
+  connector: usb_c
+  level: digital
+  notes: The eight virtual outputs the computer sends to; each is a separate router destination.
+- id: usb_client_out_2
+  label: USB-C CLIENT virtual OUT 2
+  dir: out
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_out_3
+  label: USB-C CLIENT virtual OUT 3
+  dir: out
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_out_4
+  label: USB-C CLIENT virtual OUT 4
+  dir: out
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_out_5
+  label: USB-C CLIENT virtual OUT 5
+  dir: out
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_out_6
+  label: USB-C CLIENT virtual OUT 6
+  dir: out
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_out_7
+  label: USB-C CLIENT virtual OUT 7
+  dir: out
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: usb_client_out_8
+  label: USB-C CLIENT virtual OUT 8
+  dir: out
+  signal: usb_data
+  connector: usb_c
+  level: digital
+- id: trs_in_1
+  label: TRS MIDI IN 1
+  dir: in
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+  notes: 3.5 mm TRS jack. The input auto-detects TRS MIDI Type A or Type B - there is no setting for it.
+- id: trs_in_2
+  label: TRS MIDI IN 2
+  dir: in
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: trs_in_3
+  label: TRS MIDI IN 3
+  dir: in
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: trs_in_4
+  label: TRS MIDI IN 4
+  dir: in
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: trs_in_5
+  label: TRS MIDI IN 5
+  dir: in
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: trs_in_6
+  label: TRS MIDI IN 6
+  dir: in
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: trs_out_1
+  label: TRS MIDI OUT 1
+  dir: out
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+  notes: '3.5 mm TRS jack, wiring selectable Type A/B per jack in HxMIDI Tools (factory: Type A) - see the trs_type port setting.'
+- id: trs_out_2
+  label: TRS MIDI OUT 2
+  dir: out
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: trs_out_3
+  label: TRS MIDI OUT 3
+  dir: out
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: trs_out_4
+  label: TRS MIDI OUT 4
+  dir: out
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: trs_out_5
+  label: TRS MIDI OUT 5
+  dir: out
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: trs_out_6
+  label: TRS MIDI OUT 6
+  dir: out
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+- id: dc_in
+  label: DC 9V
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: 5.5 x 2.1 mm, centre negative / outer positive, 500 mA minimum to 3 A maximum depending on attached USB devices. Adapter not included.
 power:
-  source: "multiple"
+  source: multiple
   dc_voltage_v: 9
   dc_current_ma: 3000
-  polarity: "center_negative"
-  barrel_size_mm: "5.5 x 2.1"
+  polarity: center_negative
+  barrel_size_mm: 5.5 x 2.1
   usb_bus_power: true
-  consumption_w: "1.6 W"
-  notes: >
-    Powered from the USB-C client port (5 V from a computer, charger or power bank) or the DC 9 V socket
-    (500 mA minimum up to 3 A maximum, depending on attached USB devices; adapter not included). No power switch:
-    it starts as soon as power is applied. Each host jack supplies up to 500 mA, 3 A in total across the six; the
-    protection circuit cuts an overloaded jack until the device is removed.
+  consumption_w: 1.6 W
+  notes: 'Powered from the USB-C client port (5 V from a computer, charger or power bank) or the DC 9 V socket (500 mA minimum up to 3 A maximum, depending on attached USB devices; adapter not included). No power switch: it starts as soon as power is applied. Each host jack supplies up to 500 mA, 3 A in total across the six; the protection circuit cuts an overloaded jack until the device is removed.
 
+    '
 capabilities:
   multitimbral_parts: 0
-  architecture_summary: >
-    Standalone USB host / USB client TRS MIDI interface and router / mapper / filter. Six USB-C host jacks carry
-    16 in / 16 out of virtual host ports through a hub; one USB-C client port exposes 8 in / 8 out virtual ports;
-    six TRS MIDI input / output pairs, outputs selectable Type A/B per jack. Router, mapper and filter state live
-    in six presets inside the unit, so it runs with no computer. CME prints "up to 480 MIDI channels" - that is
-    30 port directions x 16 channels, not one 480-channel stream.
-  tags: ["midi_routing", "midi_merge", "midi_filtering", "usb_host", "standalone", "trs_midi"]
+  architecture_summary: 'Standalone USB host / USB client TRS MIDI interface and router / mapper / filter. Six USB-C host jacks carry 16 in / 16 out of virtual host ports through a hub; one USB-C client port exposes 8 in / 8 out virtual ports; six TRS MIDI input / output pairs, outputs selectable Type A/B per jack. Router, mapper and filter state live in six presets inside the unit, so it runs with no computer. CME prints "up to 480 MIDI channels" - that is 30 port directions x 16 channels, not one 480-channel stream.
 
+    '
+  tags:
+  - midi_routing
+  - midi_merge
+  - midi_filtering
+  - usb_host
+  - standalone
+  - trs_midi
 midi_and_sync:
-  midi_channels: "up to 480 (as printed: 30 port directions x 16 channels)"
+  midi_channels: 'up to 480 (as printed: 30 port directions x 16 channels)'
   clock_rx: true
   clock_tx: false
-  midi_thru_mode: "configurable_soft_thru"
+  midi_thru_mode: configurable_soft_thru
   program_change_rx: true
   key_parameters: []
-
 routing:
-  model: "programmable"
+  model: programmable
   endpoints:
-    - "usb_client_in_1"
-    - "usb_client_in_2"
-    - "usb_client_in_3"
-    - "usb_client_in_4"
-    - "usb_client_in_5"
-    - "usb_client_in_6"
-    - "usb_client_in_7"
-    - "usb_client_in_8"
-    - "usb_client_out_1"
-    - "usb_client_out_2"
-    - "usb_client_out_3"
-    - "usb_client_out_4"
-    - "usb_client_out_5"
-    - "usb_client_out_6"
-    - "usb_client_out_7"
-    - "usb_client_out_8"
-    - "trs_in_1"
-    - "trs_in_2"
-    - "trs_in_3"
-    - "trs_in_4"
-    - "trs_in_5"
-    - "trs_in_6"
-    - "trs_out_1"
-    - "trs_out_2"
-    - "trs_out_3"
-    - "trs_out_4"
-    - "trs_out_5"
-    - "trs_out_6"
-  layers: ["router", "mapper", "filter"]
+  - usb_client_in_1
+  - usb_client_in_2
+  - usb_client_in_3
+  - usb_client_in_4
+  - usb_client_in_5
+  - usb_client_in_6
+  - usb_client_in_7
+  - usb_client_in_8
+  - usb_client_out_1
+  - usb_client_out_2
+  - usb_client_out_3
+  - usb_client_out_4
+  - usb_client_out_5
+  - usb_client_out_6
+  - usb_client_out_7
+  - usb_client_out_8
+  - trs_in_1
+  - trs_in_2
+  - trs_in_3
+  - trs_in_4
+  - trs_in_5
+  - trs_in_6
+  - trs_out_1
+  - trs_out_2
+  - trs_out_3
+  - trs_out_4
+  - trs_out_5
+  - trs_out_6
+  layers:
+  - router
+  - mapper
+  - filter
   presets: 6
-  source: "manual"
-  notes: >
-    Read from the user manual (V07b), not from the app. The router is a source -> destination matrix; a filter is
-    per port and blocks either a channel or a message class; the mapper reassigns a message type, channel and two
-    values. Factory state (all six presets identical): USB-C Host In 1-16 -> TRS MIDI Out 1-6; TRS MIDI In N ->
-    USB Virtual Out N and -> USB Host Out 1-16; USB Virtual In 1-6 -> TRS MIDI Out 1-6; nothing routes between
-    the client and host sides. The six USB-C host jacks expand to at most 16 virtual host ports, which are dynamic
-    endpoints and therefore not declared as ports here. The manual does not print a mapper slot count, so it is
-    not recorded, and it does not describe port labels as per preset, so none is claimed.
+  source: manual
+  notes: 'Read from the user manual (V07b), not from the app. The router is a source -> destination matrix; a filter is per port and blocks either a channel or a message class; the mapper reassigns a message type, channel and two values. Factory state (all six presets identical): USB-C Host In 1-16 -> TRS MIDI Out 1-6; TRS MIDI In N -> USB Virtual Out N and -> USB Host Out 1-16; USB Virtual In 1-6 -> TRS MIDI Out 1-6; nothing routes between the client and host sides. The six USB-C host jacks expand to at most 16 virtual host ports, which are dynamic endpoints and therefore not declared as ports here. The manual does not print a mapper slot count, so it is not recorded, and it does not describe port labels as per preset, so none is claimed.
 
+    '
 port_settings:
-  - id: "trs_type"
-    grade: "rig_critical"
-    ports: ["trs_out_1", "trs_out_2", "trs_out_3", "trs_out_4", "trs_out_5", "trs_out_6"]
-    kind: "enum"
-    options: ["A", "B"]
-    default: "A"
-    affects: ["midi_out_thru"]
-    source: "manual"
-    notes: >
-      HxMIDI Tools > Settings > TRS Types configures the wiring of the six TRS MIDI OUT "respectively"; the manual
-      states the factory state is Type-A. The inputs auto-detect A/B and have no setting, so this lane filter
-      covers the outputs only.
+- id: trs_type
+  grade: rig_critical
+  ports:
+  - trs_out_1
+  - trs_out_2
+  - trs_out_3
+  - trs_out_4
+  - trs_out_5
+  - trs_out_6
+  kind: enum
+  options:
+  - A
+  - B
+  default: A
+  affects:
+  - midi_out_thru
+  source: manual
+  notes: 'HxMIDI Tools > Settings > TRS Types configures the wiring of the six TRS MIDI OUT "respectively"; the manual states the factory state is Type-A. The inputs auto-detect A/B and have no setting, so this lane filter covers the outputs only.
 
+    '
 configurable_settings:
-  - id: "preset_recall"
-    menu_path: "Settings > Presets"
-    kind: "bool"
-    source: "manual"
-    notes: >
-      The page assigns a MIDI message for remote switching between the 6 presets. The manual states neither the
-      default state nor which message types are allowed, so no default and no option list are recorded.
+- id: preset_recall
+  menu_path: Settings > Presets
+  kind: bool
+  source: manual
+  notes: 'The page assigns a MIDI message for remote switching between the 6 presets. The manual states neither the default state nor which message types are allowed, so no default and no option list are recorded.
 
-  - id: "auto_sleep"
-    menu_path: "Settings > Power"
-    kind: "bool"
-    source: "unverified"
-    notes: >
-      The manual only says the Power page configures auto-sleep and wake-up through the computer's USB port.
-      Neither the option set nor a default is printed; recorded as a switch because that is what the page is
-      described as configuring.
+    '
+- id: auto_sleep
+  menu_path: Settings > Power
+  kind: bool
+  source: unverified
+  notes: 'The manual only says the Power page configures auto-sleep and wake-up through the computer''s USB port. Neither the option set nor a default is printed; recorded as a switch because that is what the page is described as configuring.
 
+    '
 notes:
   cautions:
   - There is NO factory CC map and no CC-controlled parameter list. The only remote control is preset recall, and that message is user-assigned.
@@ -208,8 +346,11 @@ notes:
   - 'No internal WIDI slot on this model: Bluetooth MIDI needs an external WIDI Uhost (USB-C) or WIDI Jack (TRS).'
   - The printed factory-routing matrix has a column-label artifact ('USB-C Virtual Out - 6 7'); the unit really has eight virtual outputs.
 economics:
-  solves_problems: ["midi_routing", "midi_merge", "midi_filtering", "usb_host_midi", "standalone_midi_hub", "trs_midi_interface"]
-  market_status: "in_production"
-
-
-
+  solves_problems:
+  - midi_routing
+  - midi_merge
+  - midi_filtering
+  - usb_host_midi
+  - standalone_midi_hub
+  - trs_midi_interface
+  market_status: in_production

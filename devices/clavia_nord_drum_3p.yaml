@@ -1,272 +1,451 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
+schema_version: '1.0'
 identity:
-  manufacturer: "Clavia"
-  model: "Nord Drum 3P"
-  category: ["drum_machine", "digital", "percussion"]
-  manual_ref: "manuals/clavia_nord_drum_3p.md"
-
+  manufacturer: Clavia
+  model: Nord Drum 3P
+  category:
+  - drum_machine
+  - digital
+  - percussion
+  manual_ref: manuals/clavia_nord_drum_3p.md
 ports:
-  - id: "phones"
-    label: "Headphones"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_3_5"
-    notes: "1/8 inch stereo headphone jack (manual's wording)."
-
-  - id: "out_l"
-    label: "Left Out"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "out_r"
-    notes: "1/4 inch unbalanced line level output. The unit is stereo with separate left and right signal paths; no dBu figure is printed."
-
-  - id: "out_r"
-    label: "Right Out"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "out_l"
-    notes: "Right half of the stereo pair, same unbalanced line level."
-
-  - id: "kick_in"
-    label: "Kick"
-    dir: "in"
-    signal: "audio"
-    connector: "ts_1_4"
-    notes: "1/4 inch unbalanced input for a kick trigger pedal or pad. 'The attached Kick trigger is always paired with Channel 1', and it has its own Pad Mode / Threshold / Sensitivity values."
-
-  - id: "midi_in"
-    label: "MIDI IN"
-    dir: "in"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-    notes: "5-pin DIN. Also the port used for OS updates: SHIFT + DRUM KIT SELECT at power-up starts Update Ready Mode."
-
-  - id: "midi_out"
-    label: "MIDI OUT"
-    dir: "out"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-    notes: "5-pin DIN: pads and program/SysEx dumps leave here. There is no THRU connector and no soft-thru setting."
-
-  - id: "dc_in"
-    label: "DC In"
-    dir: "in"
-    signal: "power"
-    connector: "barrel_dc"
-    notes: "12 V DC / 500 mA, positive on the tip, 5.5 mm outside / 2.1 mm inside - all printed in Appendix I, which also says to use only such an adapter if the original is unavailable."
-
+- id: phones
+  label: Headphones
+  dir: out
+  signal: audio
+  connector: trs_3_5
+  notes: 1/8 inch stereo headphone jack (manual's wording).
+- id: out_l
+  label: Left Out
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  pair_with: out_r
+  notes: 1/4 inch unbalanced line level output. The unit is stereo with separate left and right signal paths; no dBu figure is printed.
+- id: out_r
+  label: Right Out
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  pair_with: out_l
+  notes: Right half of the stereo pair, same unbalanced line level.
+- id: kick_in
+  label: Kick
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  notes: 1/4 inch unbalanced input for a kick trigger pedal or pad. 'The attached Kick trigger is always paired with Channel 1', and it has its own Pad Mode / Threshold / Sensitivity values.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: '5-pin DIN. Also the port used for OS updates: SHIFT + DRUM KIT SELECT at power-up starts Update Ready Mode.'
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: '5-pin DIN: pads and program/SysEx dumps leave here. There is no THRU connector and no soft-thru setting.'
+- id: dc_in
+  label: DC In
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: 12 V DC / 500 mA, positive on the tip, 5.5 mm outside / 2.1 mm inside - all printed in Appendix I, which also says to use only such an adapter if the original is unavailable.
 power:
-  source: "external_adapter"
+  source: external_adapter
   dc_voltage_v: 12
   dc_current_ma: 500
-  polarity: "center_positive"
-  barrel_size_mm: "5.5 x 2.1"
-  notes: "External 12 V DC / 500 mA adapter, centre positive (manual). No consumption, weight or dimension figure is printed anywhere - this manual has no specification page."
-
+  polarity: center_positive
+  barrel_size_mm: 5.5 x 2.1
+  notes: External 12 V DC / 500 mA adapter, centre positive (manual). No consumption, weight or dimension figure is printed anywhere - this manual has no specification page.
 capabilities:
   multitimbral_parts: 6
-  architecture_summary: >
-    Six-channel digital drum synthesizer with six built-in pads, one stereo output and a dedicated kick
-    trigger input that is hard-wired to Channel 1. Each channel carries a Noise section (filter, resonance,
-    dynamic filter, decay), a Tone section (resonance model/spectra, wave, frequency, dynamic filter, decay,
-    bend), Click, level/pan, mono grouping, and shares EQ, distortion, reverb and delay. 50 drum kits are
-    stored; Memory Protect is On as shipped. The six channels are addressable either through one global MIDI
-    channel or through six individual channels, and the panel's Channel Select sets which channel the shared
-    parameter CCs act on.
-  tags: ["drum_synth", "six_channels", "pads", "per_channel_midi", "sysex_kits"]
+  architecture_summary: 'Six-channel digital drum synthesizer with six built-in pads, one stereo output and a dedicated kick trigger input that is hard-wired to Channel 1. Each channel carries a Noise section (filter, resonance, dynamic filter, decay), a Tone section (resonance model/spectra, wave, frequency, dynamic filter, decay, bend), Click, level/pan, mono grouping, and shares EQ, distortion, reverb and delay. 50 drum kits are stored; Memory Protect is On as shipped. The six channels are addressable either through one global MIDI channel or through six individual channels, and the panel''s Channel Select sets which channel the shared parameter CCs act on.
 
+    '
+  tags:
+  - drum_synth
+  - six_channels
+  - pads
+  - per_channel_midi
+  - sysex_kits
 control_surface:
-  paradigm: "hybrid_knob_and_shift"
-  display: "led_segments"
+  paradigm: hybrid_knob_and_shift
+  display: led_segments
   tactile_inputs:
-    keys_or_pads: "6 pads + kick trigger input"
+    keys_or_pads: 6 pads + kick trigger input
     aftertouch: false
-    performance_controls: ["6 velocity pads", "Kick trigger input", "Solo Part", "Panic"]
+    performance_controls:
+    - 6 velocity pads
+    - Kick trigger input
+    - Solo Part
+    - Panic
   dedicated_hands_on:
-    - "Parameter buttons select the section (Channel, Noise, Tone, Click, Mix, EQ/Effects, Kit, Reverb, Delay); the Dial sets the value; the LED display shows three characters at a time"
-    - "CH SELECT picks the drum channel, and doubles as the CC focus that parameter CCs act on"
-    - "TRIG/TAP BPM gives tempo for the delay"
+  - Parameter buttons select the section (Channel, Noise, Tone, Click, Mix, EQ/Effects, Kit, Reverb, Delay); the Dial sets the value; the LED display shows three characters at a time
+  - CH SELECT picks the drum channel, and doubles as the CC focus that parameter CCs act on
+  - TRIG/TAP BPM gives tempo for the delay
   shift_or_menu_buried:
-    - "All global settings (SYSTEM and PAD MODE) are SHIFT plus a lower-row button, and several pages deep"
-    - "Copy/Paste/Swap/Init Sound are SHIFT functions, with Edit All Ch making a copy apply to all six channels"
+  - All global settings (SYSTEM and PAD MODE) are SHIFT plus a lower-row button, and several pages deep
+  - Copy/Paste/Swap/Init Sound are SHIFT functions, with Edit All Ch making a copy apply to all six channels
   ergonomic_notes:
-    - "The unit is played with sticks or hands: Pad Mode Type switches the response curve family for all pads, and the kick input has its own separate threshold/sensitivity."
-
+  - 'The unit is played with sticks or hands: Pad Mode Type switches the response curve family for all pads, and the kick input has its own separate threshold/sensitivity.'
 midi_and_sync:
-  midi_channels: "one global channel (factory 10) and/or one channel per drum channel"
+  midi_channels: one global channel (factory 10) and/or one channel per drum channel
   clock_rx: false
   clock_tx: false
-  midi_thru_mode: "none"
+  midi_thru_mode: none
   program_change_rx: true
   key_parameters:
-    - { name: "Bank Select MSB", cc: 0, range: [0, 127] }
-    - { name: "Level", cc: 7, range: [0, 127] }
-    - { name: "Pan", cc: 10, range: [0, 127] }
-    - { name: "Reverb Type", cc: 12, range: [0, 127] }
-    - { name: "Reverb Color", cc: 13, range: [0, 127] }
-    - { name: "Noise Filter Frequency", cc: 14, range: [0, 127] }
-    - { name: "Noise Filter Type", cc: 15, range: [0, 127] }
-    - { name: "Noise Dyn Filter", cc: 16, range: [0, 127] }
-    - { name: "Noise Filter Resonance", cc: 17, range: [0, 127] }
-    - { name: "Noise Level", cc: 18, range: [0, 127] }
-    - { name: "Tone Level", cc: 19, range: [0, 127] }
-    - { name: "Noise Decay Mode", cc: 20, range: [0, 127] }
-    - { name: "Noise Decay", cc: 21, range: [0, 127] }
-    - { name: "Dist Amount", cc: 23, range: [0, 127] }
-    - { name: "Dist Type", cc: 24, range: [0, 127] }
-    - { name: "EQ Frequency", cc: 25, range: [0, 127] }
-    - { name: "EQ Gain", cc: 26, range: [0, 127] }
-    - { name: "Tone Spectra", cc: 30, range: [0, 127] }
-    - { name: "Tone Pitch MSB", cc: 31, range: [0, 127] }
-    - { name: "Bank Select LSB", cc: 32, range: [0, 127] }
-    - { name: "Delay Rate", cc: 44, range: [0, 127] }
-    - { name: "Delay Feedback", cc: 45, range: [0, 127] }
-    - { name: "Tone Wave", cc: 46, range: [0, 127] }
-    - { name: "Delay Amount", cc: 47, range: [0, 127] }
-    - { name: "Reverb Amount", cc: 48, range: [0, 127] }
-    - { name: "Tone Decay Mode", cc: 49, range: [0, 127] }
-    - { name: "Tone Decay", cc: 50, range: [0, 127] }
-    - { name: "Tone Freq", cc: 52, range: [0, 127] }
-    - { name: "Tone Dyn Filter", cc: 53, range: [0, 127] }
-    - { name: "Tone Bend Amount", cc: 54, range: [0, 127] }
-    - { name: "Tone Bend Time", cc: 55, range: [0, 127] }
-    - { name: "Click Level", cc: 56, range: [0, 127] }
-    - { name: "Click Type", cc: 57, range: [0, 127] }
-    - { name: "Mono Group", cc: 59, range: [0, 127] }
-    - { name: "Tone Pitch LSB", cc: 63, range: [0, 127] }
-    - { name: "Channel Select", cc: 70, range: [0, 127] }
-
-channel_model: "per_part"
-
+  - name: Bank Select MSB
+    cc: 0
+    range:
+    - 0
+    - 127
+  - name: Level
+    cc: 7
+    range:
+    - 0
+    - 127
+  - name: Pan
+    cc: 10
+    range:
+    - 0
+    - 127
+  - name: Reverb Type
+    cc: 12
+    range:
+    - 0
+    - 127
+  - name: Reverb Color
+    cc: 13
+    range:
+    - 0
+    - 127
+  - name: Noise Filter Frequency
+    cc: 14
+    range:
+    - 0
+    - 127
+  - name: Noise Filter Type
+    cc: 15
+    range:
+    - 0
+    - 127
+  - name: Noise Dyn Filter
+    cc: 16
+    range:
+    - 0
+    - 127
+  - name: Noise Filter Resonance
+    cc: 17
+    range:
+    - 0
+    - 127
+  - name: Noise Level
+    cc: 18
+    range:
+    - 0
+    - 127
+  - name: Tone Level
+    cc: 19
+    range:
+    - 0
+    - 127
+  - name: Noise Decay Mode
+    cc: 20
+    range:
+    - 0
+    - 127
+  - name: Noise Decay
+    cc: 21
+    range:
+    - 0
+    - 127
+  - name: Dist Amount
+    cc: 23
+    range:
+    - 0
+    - 127
+  - name: Dist Type
+    cc: 24
+    range:
+    - 0
+    - 127
+  - name: EQ Frequency
+    cc: 25
+    range:
+    - 0
+    - 127
+  - name: EQ Gain
+    cc: 26
+    range:
+    - 0
+    - 127
+  - name: Tone Spectra
+    cc: 30
+    range:
+    - 0
+    - 127
+  - name: Tone Pitch MSB
+    cc: 31
+    range:
+    - 0
+    - 127
+  - name: Bank Select LSB
+    cc: 32
+    range:
+    - 0
+    - 127
+  - name: Delay Rate
+    cc: 44
+    range:
+    - 0
+    - 127
+  - name: Delay Feedback
+    cc: 45
+    range:
+    - 0
+    - 127
+  - name: Tone Wave
+    cc: 46
+    range:
+    - 0
+    - 127
+  - name: Delay Amount
+    cc: 47
+    range:
+    - 0
+    - 127
+  - name: Reverb Amount
+    cc: 48
+    range:
+    - 0
+    - 127
+  - name: Tone Decay Mode
+    cc: 49
+    range:
+    - 0
+    - 127
+  - name: Tone Decay
+    cc: 50
+    range:
+    - 0
+    - 127
+  - name: Tone Freq
+    cc: 52
+    range:
+    - 0
+    - 127
+  - name: Tone Dyn Filter
+    cc: 53
+    range:
+    - 0
+    - 127
+  - name: Tone Bend Amount
+    cc: 54
+    range:
+    - 0
+    - 127
+  - name: Tone Bend Time
+    cc: 55
+    range:
+    - 0
+    - 127
+  - name: Click Level
+    cc: 56
+    range:
+    - 0
+    - 127
+  - name: Click Type
+    cc: 57
+    range:
+    - 0
+    - 127
+  - name: Mono Group
+    cc: 59
+    range:
+    - 0
+    - 127
+  - name: Tone Pitch LSB
+    cc: 63
+    range:
+    - 0
+    - 127
+  - name: Channel Select
+    cc: 70
+    range:
+    - 0
+    - 127
+channel_model: per_part
 parts:
-  - { id: "p1", label: "Channel 1", kind: "midi_part", notes: "A kick trigger attached to the Kick input is always paired with this channel." }
-  - { id: "p2", label: "Channel 2", kind: "midi_part" }
-  - { id: "p3", label: "Channel 3", kind: "midi_part" }
-  - { id: "p4", label: "Channel 4", kind: "midi_part" }
-  - { id: "p5", label: "Channel 5", kind: "midi_part" }
-  - { id: "p6", label: "Channel 6", kind: "midi_part" }
-
+- id: p1
+  label: Channel 1
+  kind: midi_part
+  notes: A kick trigger attached to the Kick input is always paired with this channel.
+- id: p2
+  label: Channel 2
+  kind: midi_part
+- id: p3
+  label: Channel 3
+  kind: midi_part
+- id: p4
+  label: Channel 4
+  kind: midi_part
+- id: p5
+  label: Channel 5
+  kind: midi_part
+- id: p6
+  label: Channel 6
+  kind: midi_part
 part_settings:
-  - id: "in_channel"
-    grade: "rig_critical"
-    label: "Ch"
-    kind: "channel"
-    off_allowed: true
-    direction: "in"
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "The individual MIDI channel of this drum channel: Ch.1 - Ch.16 or Ch.Of (off). The manual states no factory value; the practical factory state is 'use the global channel', which a rig must say explicitly."
-
-  - id: "note"
-    grade: "rig_critical"
-    label: "nt"
-    kind: "int"
-    minimum: 0
-    maximum: 127
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "The MIDI note this channel answers when addressed by note."
-    defaults: { p1: 60, p2: 62, p3: 64, p4: 65, p5: 67, p6: 69 }
-
-  - id: "dynamics"
-    label: "Dy"
-    kind: "enum"
-    options: ["dy.Li", "dy.L1", "dy.L2", "dy.L3", "dy.O1", "dy.O2"]
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Velocity response curve for this channel: linear, three logarithmic and two offset-level curves. The manual prints no per-channel factory value."
-
-  - id: "pad_thres"
-    label: "Pad Thres"
-    kind: "int"
-    minimum: 1
-    maximum: 20
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Trigger threshold, 1 - 20. Set per pad, and separately for the kick trigger. Too low and a pad triggers its neighbours; too high and it stops sounding. No factory value is printed."
-
-  - id: "pad_sens"
-    label: "Pad Sens"
-    kind: "int"
-    minimum: 1
-    maximum: 20
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Trigger sensitivity, 1 - 20, tuned against the TRIG and PEAK LEDs. Set per pad, and separately for the kick trigger. No factory value is printed."
-
+- id: in_channel
+  grade: rig_critical
+  label: Ch
+  kind: channel
+  off_allowed: true
+  direction: in
+  affects:
+  - midi_in
+  source: manual
+  notes: 'The individual MIDI channel of this drum channel: Ch.1 - Ch.16 or Ch.Of (off). The manual states no factory value; the practical factory state is ''use the global channel'', which a rig must say explicitly.'
+- id: note
+  grade: rig_critical
+  label: nt
+  kind: int
+  minimum: 0
+  maximum: 127
+  affects:
+  - midi_in
+  source: manual
+  notes: The MIDI note this channel answers when addressed by note.
+  defaults:
+    p1: 60
+    p2: 62
+    p3: 64
+    p4: 65
+    p5: 67
+    p6: 69
+- id: dynamics
+  label: Dy
+  kind: enum
+  options:
+  - dy.Li
+  - dy.L1
+  - dy.L2
+  - dy.L3
+  - dy.O1
+  - dy.O2
+  affects:
+  - midi_in
+  source: manual
+  notes: 'Velocity response curve for this channel: linear, three logarithmic and two offset-level curves. The manual prints no per-channel factory value.'
+- id: pad_thres
+  label: Pad Thres
+  kind: int
+  minimum: 1
+  maximum: 20
+  affects:
+  - midi_in
+  source: manual
+  notes: Trigger threshold, 1 - 20. Set per pad, and separately for the kick trigger. Too low and a pad triggers its neighbours; too high and it stops sounding. No factory value is printed.
+- id: pad_sens
+  label: Pad Sens
+  kind: int
+  minimum: 1
+  maximum: 20
+  affects:
+  - midi_in
+  source: manual
+  notes: Trigger sensitivity, 1 - 20, tuned against the TRIG and PEAK LEDs. Set per pad, and separately for the kick trigger. No factory value is printed.
 configurable_settings:
-  - id: "global_channel"
-    grade: "rig_critical"
-    label: "GL"
-    menu_path: "SHIFT + SYSTEM > GL"
-    kind: "channel"
-    off_allowed: true
-    default: "10"
-    affects: ["midi_in"]
-    direction: "in"
-    source: "manual"
-    notes: "The global MIDI channel for notes, PC and CC when the unit is used as one instrument. Range L.1 - L.16 / L.Of; the manual states 10 as the default. This is the channel a single-channel rig should name."
-
-  - id: "local"
-    label: "Lo"
-    menu_path: "SHIFT + SYSTEM > Lo"
-    kind: "bool"
-    default: "on"
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Local ON connects pads and panel to the engine, OFF disconnects them while MIDI keeps flowing. Two documented consequences: with Local Off and no MIDI returning, the panel is inoperable; and Local reverts to ON at every power-up, so a rig that needs Local Off must set it again after each power cycle."
-
-  - id: "pc_mode"
-    label: "PC"
-    menu_path: "SHIFT + SYSTEM > PC"
-    kind: "enum"
-    options: ["PC.Of", "PC.S", "PC.r", "PC.Sr"]
-    affects: ["program_change"]
-    source: "manual"
-    notes: "Program Change: Off, Send only, Receive only, or both. Receive lets a controller or sequencer change kits. No factory value is printed."
-
-  - id: "cc_mode"
-    label: "CC"
-    menu_path: "SHIFT + SYSTEM > CC"
-    kind: "enum"
-    options: ["CC.Of", "CC.S", "CC.r", "CC.Sr"]
-    affects: ["midi_in", "midi_out"]
-    source: "manual"
-    notes: "Control Change: Off, Send only, Receive only, or both. With Off, panel edits are neither sent nor accepted. No factory value is printed."
-
-  - id: "memory_protect"
-    label: "Pr"
-    menu_path: "SHIFT + SYSTEM > Pr"
-    kind: "enum"
-    options: ["On", "Off"]
-    default: "On"
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Store protection. On as shipped, so a fresh unit cannot store a kit until this is switched off."
-
-  - id: "pad_layout"
-    label: "PL"
-    menu_path: "SHIFT + SYSTEM > PL"
-    kind: "enum"
-    options: ["PL1", "PL2", "PL3", "PL4"]
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Maps Channels 1-6 onto the six physical pads, in four layouts. Which pad plays which channel is a rig fact: a patch sheet that says 'pad 3' means nothing without this value. No factory value is printed."
-
-  - id: "pad_mode_type"
-    label: "Ty"
-    menu_path: "SHIFT + PAD MODE > Ty"
-    kind: "enum"
-    options: ["ty.St", "ty.Ha"]
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Stick or hand playing. It switches the response curve family for the pads and changes the kick options (ty.rO - ty.Ya when a trigger is attached). No factory value is printed."
-
+- id: global_channel
+  grade: rig_critical
+  label: GL
+  menu_path: SHIFT + SYSTEM > GL
+  kind: channel
+  off_allowed: true
+  default: '10'
+  affects:
+  - midi_in
+  direction: in
+  source: manual
+  notes: The global MIDI channel for notes, PC and CC when the unit is used as one instrument. Range L.1 - L.16 / L.Of; the manual states 10 as the default. This is the channel a single-channel rig should name.
+- id: local
+  label: Lo
+  menu_path: SHIFT + SYSTEM > Lo
+  kind: bool
+  default: 'on'
+  affects:
+  - midi_in
+  source: manual
+  notes: 'Local ON connects pads and panel to the engine, OFF disconnects them while MIDI keeps flowing. Two documented consequences: with Local Off and no MIDI returning, the panel is inoperable; and Local reverts to ON at every power-up, so a rig that needs Local Off must set it again after each power cycle.'
+- id: pc_mode
+  label: PC
+  menu_path: SHIFT + SYSTEM > PC
+  kind: enum
+  options:
+  - PC.Of
+  - PC.S
+  - PC.r
+  - PC.Sr
+  affects:
+  - program_change
+  source: manual
+  notes: 'Program Change: Off, Send only, Receive only, or both. Receive lets a controller or sequencer change kits. No factory value is printed.'
+- id: cc_mode
+  label: CC
+  menu_path: SHIFT + SYSTEM > CC
+  kind: enum
+  options:
+  - CC.Of
+  - CC.S
+  - CC.r
+  - CC.Sr
+  affects:
+  - midi_in
+  - midi_out
+  source: manual
+  notes: 'Control Change: Off, Send only, Receive only, or both. With Off, panel edits are neither sent nor accepted. No factory value is printed.'
+- id: memory_protect
+  label: Pr
+  menu_path: SHIFT + SYSTEM > Pr
+  kind: enum
+  options:
+  - 'On'
+  - 'Off'
+  default: 'On'
+  affects:
+  - midi_in
+  source: manual
+  notes: Store protection. On as shipped, so a fresh unit cannot store a kit until this is switched off.
+- id: pad_layout
+  label: PL
+  menu_path: SHIFT + SYSTEM > PL
+  kind: enum
+  options:
+  - PL1
+  - PL2
+  - PL3
+  - PL4
+  affects:
+  - midi_in
+  source: manual
+  notes: 'Maps Channels 1-6 onto the six physical pads, in four layouts. Which pad plays which channel is a rig fact: a patch sheet that says ''pad 3'' means nothing without this value. No factory value is printed.'
+- id: pad_mode_type
+  label: Ty
+  menu_path: SHIFT + PAD MODE > Ty
+  kind: enum
+  options:
+  - ty.St
+  - ty.Ha
+  affects:
+  - midi_in
+  source: manual
+  notes: Stick or hand playing. It switches the response curve family for the pads and changes the kick options (ty.rO - ty.Ya when a trigger is attached). No factory value is printed.
 notes:
   summary: 'What a Clavia Nord Drum 3P can do: option sets and documented factory defaults only - which channels it answers, its note numbers and its CC focus belong to setups/<setup_id>.yaml. Read from manuals/clavia_nord_drum_3p.md (User Manual, OS 1.x, Edition C): every connector type and the supply rating are printed by Clavia, so no owner facts were needed.'
   cautions:
@@ -282,8 +461,8 @@ notes:
   - 'Polyphony is deliberately unset: the manual never states a voice count, only that six channels exist.'
 economics:
   solves_problems:
-    - "six_voice_drum_synth_from_one_box"
-    - "per_pad_midi_channels"
-    - "stick_and_hand_playable_pads"
-    - "kick_pedal_input"
-  market_status: "in_production"
+  - six_voice_drum_synth_from_one_box
+  - per_pad_midi_channels
+  - stick_and_hand_playable_pads
+  - kick_pedal_input
+  market_status: in_production

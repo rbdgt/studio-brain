@@ -25,6 +25,7 @@ import yaml
 
 import graph
 import validation
+from builder import render_device_yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -345,8 +346,11 @@ class LayerReuseTests(unittest.TestCase):
             shutil.copy(ROOT / "devices" / "zoom_l6max.yaml", target)
             self.assertEqual(validation.load_layers(root).devices["zoom_l6max"].identity.model, "L6max")
 
-            edited = target.read_text(encoding="utf-8").replace('model: "L6max"', 'model: "L6max XL"')
-            target.write_text(edited, encoding="utf-8")
+            # Edit through the writer rather than by string surgery: canonical YAML does not quote
+            # `L6max`, so a test that assumes hand-formatting breaks the moment a class is canonical.
+            document = yaml.safe_load(target.read_text(encoding="utf-8"))
+            document["identity"]["model"] = "L6max XL"
+            target.write_text(render_device_yaml(document), encoding="utf-8")
             stamp = target.stat().st_mtime + 5
             os.utime(target, (stamp, stamp))
             self.assertEqual(validation.load_layers(root).devices["zoom_l6max"].identity.model, "L6max XL")

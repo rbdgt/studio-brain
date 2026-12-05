@@ -1,171 +1,152 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
-
+schema_version: '1.0'
 identity:
-  manufacturer: "Yamaha"
-  model: "SY77"
+  manufacturer: Yamaha
+  model: SY77
   category:
-    - "synthesizer"
-    - "digital"
-    - "workstation"
-  manual_ref: "manuals/yamaha_sy_tg.md"
-
+  - synthesizer
+  - digital
+  - workstation
+  manual_ref: manuals/yamaha_sy_tg.md
 ports:
-  - id: "out_1_l"
-    label: "OUTPUT 1 L/MONO"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Output 1 left/mono; carries both groups when Output 2 is unpatched. The scan does not state balanced or level."
-
-  - id: "out_1_r"
-    label: "OUTPUT 1 R"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Output 1 right."
-
-  - id: "out_2_l"
-    label: "OUTPUT 2 L"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Output 2 left; second DSP effect group."
-
-  - id: "out_2_r"
-    label: "OUTPUT 2 R"
-    dir: "out"
-    signal: "audio"
-    connector: "ts_1_4"
-    level: null
-    notes: "Output 2 right."
-
-  - id: "phones"
-    label: "PHONES"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Stereo headphones; combined Output 1 and 2."
-
-  - id: "midi_in"
-    label: "MIDI IN"
-    dir: "in"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-    notes: "5-pin DIN; 16-part multitimbral reception."
-
-  - id: "midi_out"
-    label: "MIDI OUT"
-    dir: "out"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-    notes: "Transmits keyboard, sequencer and SysEx data."
-
-  - id: "midi_thru"
-    label: "MIDI THRU"
-    dir: "passive_thru"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-    notes: "Re-transmits MIDI IN unchanged; no merge."
-
-  - id: "breath"
-    label: "BREATH"
-    dir: "in"
-    signal: "cv"
-    connector: "trs_1_4"
-    level: null
-    notes: "1/4-inch breath-controller jack, owner-confirmed; optional Yamaha BC1/BC2. Sensitivity is set per voice."
-
-  - id: "foot_volume"
-    label: "FOOT VOLUME"
-    dir: "in"
-    signal: "cv"
-    connector: "trs_1_4"
-    level: null
-    notes: "1/4-inch foot-controller jack, owner-confirmed; optional FC7/FC9 regulates overall volume."
-
-  - id: "foot_controller"
-    label: "FOOT CONTROLLER"
-    dir: "in"
-    signal: "cv"
-    connector: "trs_1_4"
-    level: null
-    notes: "1/4-inch continuous-controller jack, owner-confirmed; function set in Utility mode."
-
-  - id: "sustain"
-    label: "SUSTAIN"
-    dir: "in"
-    signal: "gate"
-    connector: "ts_1_4"
-    level: null
-    notes: "1/4-inch switch-pedal jack, owner-confirmed; optional FC4/FC5."
-
-  - id: "foot_switch"
-    label: "FOOT SWITCH"
-    dir: "in"
-    signal: "gate"
-    connector: "ts_1_4"
-    level: null
-    notes: "1/4-inch switch-pedal jack, owner-confirmed; function set in Utility mode."
-
+- id: out_1_l
+  label: OUTPUT 1 L/MONO
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Output 1 left/mono; carries both groups when Output 2 is unpatched. The scan does not state balanced or level.
+- id: out_1_r
+  label: OUTPUT 1 R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Output 1 right.
+- id: out_2_l
+  label: OUTPUT 2 L
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Output 2 left; second DSP effect group.
+- id: out_2_r
+  label: OUTPUT 2 R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Output 2 right.
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Stereo headphones; combined Output 1 and 2.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 5-pin DIN; 16-part multitimbral reception.
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Transmits keyboard, sequencer and SysEx data.
+- id: midi_thru
+  label: MIDI THRU
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Re-transmits MIDI IN unchanged; no merge.
+- id: breath
+  label: BREATH
+  dir: in
+  signal: cv
+  connector: trs_1_4
+  level: null
+  notes: 1/4-inch breath-controller jack, owner-confirmed; optional Yamaha BC1/BC2. Sensitivity is set per voice.
+- id: foot_volume
+  label: FOOT VOLUME
+  dir: in
+  signal: cv
+  connector: trs_1_4
+  level: null
+  notes: 1/4-inch foot-controller jack, owner-confirmed; optional FC7/FC9 regulates overall volume.
+- id: foot_controller
+  label: FOOT CONTROLLER
+  dir: in
+  signal: cv
+  connector: trs_1_4
+  level: null
+  notes: 1/4-inch continuous-controller jack, owner-confirmed; function set in Utility mode.
+- id: sustain
+  label: SUSTAIN
+  dir: in
+  signal: gate
+  connector: ts_1_4
+  level: null
+  notes: 1/4-inch switch-pedal jack, owner-confirmed; optional FC4/FC5.
+- id: foot_switch
+  label: FOOT SWITCH
+  dir: in
+  signal: gate
+  connector: ts_1_4
+  level: null
+  notes: 1/4-inch switch-pedal jack, owner-confirmed; function set in Utility mode.
 power:
-  source: "internal_psu"
-  mains_voltage: "220-240 V AC (Europe)"
-  consumption_w: "28 W"
-  notes: "Internal supply. 1046 x 407 x 119 mm, 17 kg. A 3.5-inch floppy drive and synthesizer/waveform card slots are fitted."
-
+  source: internal_psu
+  mains_voltage: 220-240 V AC (Europe)
+  consumption_w: 28 W
+  notes: Internal supply. 1046 x 407 x 119 mm, 17 kg. A 3.5-inch floppy drive and synthesizer/waveform card slots are fitted.
 capabilities:
   multitimbral_parts: 16
-  architecture_summary: "RCM hybrid synthesis (AFM FM + AWM2 samples), 16-part multitimbral, four DSP effect units, 61-note keyboard and a 16-track internal sequencer. Two stereo output groups; no individual outputs on the SY77."
+  architecture_summary: RCM hybrid synthesis (AFM FM + AWM2 samples), 16-part multitimbral, four DSP effect units, 61-note keyboard and a 16-track internal sequencer. Two stereo output groups; no individual outputs on the SY77.
   tags:
-    - "rcm_hybrid"
-    - "fm_synthesis"
-    - "workstation"
-    - "multitimbral"
-    - "digital"
-
+  - rcm_hybrid
+  - fm_synthesis
+  - workstation
+  - multitimbral
+  - digital
 control_surface:
-  paradigm: "hybrid_knob_and_shift"
-  display: "small_monochrome_lcd"
+  paradigm: hybrid_knob_and_shift
+  display: small_monochrome_lcd
   tactile_inputs:
-    keys_or_pads: "61 keys"
+    keys_or_pads: 61 keys
     aftertouch: true
     performance_controls:
-      - "pitch wheel"
-      - "modulation wheel"
-      - "modulation 2 wheel"
-      - "output 1 slider"
-      - "output 2 slider"
-      - "data entry slider"
+    - pitch wheel
+    - modulation wheel
+    - modulation 2 wheel
+    - output 1 slider
+    - output 2 slider
+    - data entry slider
   ergonomic_notes:
-    - "240 x 64 back-lit LCD; five modes (Voice, Multi, Edit, Utility, Sequencer)."
-
+  - 240 x 64 back-lit LCD; five modes (Voice, Multi, Edit, Utility, Sequencer).
 midi_and_sync:
-  midi_channels: "1-16"
+  midi_channels: 1-16
   clock_rx: true
   clock_tx: true
-  midi_thru_mode: "hardware_thru_jack"
+  midi_thru_mode: hardware_thru_jack
   program_change_rx: true
   key_parameters: []
-
 configurable_settings:
-  - id: "midi_channel"
-    grade: "rig_critical"
-    kind: "int"
-    minimum: 1
-    maximum: 16
-    affects:
-      - "note_reception"
-      - "program_change"
-    source: "manual"
-    notes: "Basic channel 1-16, printed as Memorized in the implementation chart - a stored value rather than a factory default, so `default` is deliberately unset. Section 6 says Utility sets the MIDI channel and program change, but the normalized manual names no exact menu label, so `menu_path` is left out rather than invented."
+- id: midi_channel
+  grade: rig_critical
+  kind: int
+  minimum: 1
+  maximum: 16
+  affects:
+  - note_reception
+  - program_change
+  source: manual
+  notes: Basic channel 1-16, printed as Memorized in the implementation chart - a stored value rather than a factory default, so `default` is deliberately unset. Section 6 says Utility sets the MIDI channel and program change, but the normalized manual names no exact menu label, so `menu_path` is left out rather than invented.
 notes:
   cautions:
   - The SY77 has two stereo output groups; it does not have the TG77's eight individual outputs.

@@ -1,424 +1,794 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
+schema_version: '1.0'
 identity:
-  manufacturer: "Arturia"
-  model: "MicroFreak"
-  category: ["synthesizer", "digital_analog_hybrid", "paraphonic", "keyboard"]
-  manual_ref: "manuals/arturia_microfreak.md"
-
+  manufacturer: Arturia
+  model: MicroFreak
+  category:
+  - synthesizer
+  - digital_analog_hybrid
+  - paraphonic
+  - keyboard
+  manual_ref: manuals/arturia_microfreak.md
 ports:
-  - id: "line_out"
-    label: "Audio Out"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    notes: "6.35 mm TRS jack, monaural, symmetrised (balanced) output: 'connecting a TRS jack will improve the signal-to-noise ratio'. The manual prints no dBu/dBV figure, so no level is recorded."
-
-  - id: "phones"
-    label: "Headphones"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_3_5"
-    notes: "3.5 mm TS or TRS jack, and the signal is MONO - stereo headphones carry the same sound on both sides. On the Vocoder Edition this jack is also the microphone input (gooseneck mic, TRRS)."
-
-  - id: "cv_out"
-    label: "Pitch"
-    dir: "out"
-    signal: "cv"
-    connector: "ts_3_5"
-    notes: "The only pitch CV output: 1 V/Oct by default (0-10 V), switchable to Hz/V or 1.2 V/Oct by `pitch_format`. A sequence transmits its step's lowest note, the keyboard transmits the last note played - chords reach MIDI but never this jack."
-
-  - id: "gate_out"
-    label: "Gate"
-    dir: "out"
-    signal: "gate"
-    connector: "ts_3_5"
-    notes: "Gate/trigger output. Its electrical format is a menu choice, not a fixed spec: `gate_format` = S-Trig, V-Trig 5V or V-Trig 12V."
-
-  - id: "pressure_out"
-    label: "Pressure"
-    dir: "out"
-    signal: "cv"
-    connector: "ts_3_5"
-    notes: "Sends pressure OR velocity, chosen by the preset's `Press mode`; the output span is set by `pressure_range` (1 V … 10 V). Because Press mode is saved with the preset, the meaning of this jack can change with a preset change."
-
-  - id: "clock_in"
-    label: "Clock In"
-    dir: "in"
-    signal: "clock"
-    connector: "trs_3_5"
-    notes: "Analog clock in. 'The use of a TRS jack provides both clock and start signals. A TS jack provides only clock signals.' Pulse standard is a menu choice (`clock_ppq`)."
-
-  - id: "clock_out"
-    label: "Clock Out"
-    dir: "out"
-    signal: "clock"
-    connector: "trs_3_5"
-    notes: "Analog clock out, with start/stop on a TRS cable. The unit also sends MIDI clock and start/stop in Play mode, so it can be a clock master."
-
-  - id: "midi_in"
-    label: "MIDI IN"
-    dir: "in"
-    signal: "midi"
-    connector: "trs_3_5_midi_b"
-    level: "midi_current_loop"
-    notes: "3.5 mm TRS, TRS MIDI **Type B**, via the supplied grey 1/8\" TRS to 5-pin DIN adapter - there is no DIN socket on the unit. The manual prints no polarity; the owner confirmed Type B (2026-11-29)."
-
-  - id: "midi_out"
-    label: "MIDI OUT"
-    dir: "out"
-    signal: "midi"
-    connector: "trs_3_5_midi_b"
-    level: "midi_current_loop"
-    notes: "3.5 mm Type B TRS out via the same adapter. There is no THRU socket: `thru` = On echoes MIDI IN to this jack (a soft thru), and in Play mode it also carries MIDI clock plus start/stop."
-
-  - id: "usb"
-    label: "USB"
-    dir: "bidir"
-    signal: "usb_data"
-    connector: "usb_b"
-    notes: "USB type B: MIDI in/out to a computer (one 16-channel port), the MIDI Control Center link for settings/firmware/presets, and a power source (a 5 V / 500 mA phone charger runs the unit without a computer)."
-
-  - id: "dc_in"
-    label: "DC In"
-    dir: "in"
-    signal: "power"
-    connector: "barrel_dc"
-    notes: "Barrel jack, 5.5 mm outside / 2.1 mm inside, for the Arturia supply. The manual prints no voltage, current or polarity and only says to use the provided adapter."
-
+- id: line_out
+  label: Audio Out
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  notes: '6.35 mm TRS jack, monaural, symmetrised (balanced) output: ''connecting a TRS jack will improve the signal-to-noise ratio''. The manual prints no dBu/dBV figure, so no level is recorded.'
+- id: phones
+  label: Headphones
+  dir: out
+  signal: audio
+  connector: trs_3_5
+  notes: 3.5 mm TS or TRS jack, and the signal is MONO - stereo headphones carry the same sound on both sides. On the Vocoder Edition this jack is also the microphone input (gooseneck mic, TRRS).
+- id: cv_out
+  label: Pitch
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  notes: 'The only pitch CV output: 1 V/Oct by default (0-10 V), switchable to Hz/V or 1.2 V/Oct by `pitch_format`. A sequence transmits its step''s lowest note, the keyboard transmits the last note played - chords reach MIDI but never this jack.'
+- id: gate_out
+  label: Gate
+  dir: out
+  signal: gate
+  connector: ts_3_5
+  notes: 'Gate/trigger output. Its electrical format is a menu choice, not a fixed spec: `gate_format` = S-Trig, V-Trig 5V or V-Trig 12V.'
+- id: pressure_out
+  label: Pressure
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  notes: Sends pressure OR velocity, chosen by the preset's `Press mode`; the output span is set by `pressure_range` (1 V … 10 V). Because Press mode is saved with the preset, the meaning of this jack can change with a preset change.
+- id: clock_in
+  label: Clock In
+  dir: in
+  signal: clock
+  connector: trs_3_5
+  notes: Analog clock in. 'The use of a TRS jack provides both clock and start signals. A TS jack provides only clock signals.' Pulse standard is a menu choice (`clock_ppq`).
+- id: clock_out
+  label: Clock Out
+  dir: out
+  signal: clock
+  connector: trs_3_5
+  notes: Analog clock out, with start/stop on a TRS cable. The unit also sends MIDI clock and start/stop in Play mode, so it can be a clock master.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: trs_3_5_midi_b
+  level: midi_current_loop
+  notes: 3.5 mm TRS, TRS MIDI **Type B**, via the supplied grey 1/8" TRS to 5-pin DIN adapter - there is no DIN socket on the unit. The manual prints no polarity; the owner confirmed Type B (2026-11-29).
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: trs_3_5_midi_b
+  level: midi_current_loop
+  notes: '3.5 mm Type B TRS out via the same adapter. There is no THRU socket: `thru` = On echoes MIDI IN to this jack (a soft thru), and in Play mode it also carries MIDI clock plus start/stop.'
+- id: usb
+  label: USB
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  notes: 'USB type B: MIDI in/out to a computer (one 16-channel port), the MIDI Control Center link for settings/firmware/presets, and a power source (a 5 V / 500 mA phone charger runs the unit without a computer).'
+- id: dc_in
+  label: DC In
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: Barrel jack, 5.5 mm outside / 2.1 mm inside, for the Arturia supply. The manual prints no voltage, current or polarity and only says to use the provided adapter.
 power:
-  source: "multiple"
+  source: multiple
   usb_bus_power: true
   dc_voltage_v: 12
   dc_current_ma: 1000
-  polarity: "center_positive"
-  barrel_size_mm: "5.5 x 2.1"
-  notes: "Runs from its Arturia DC adapter or from USB bus power (5 V / 500 mA charger); the recessed switch selects OFF / USB power / DC power and 'when both are connected, DC is used'. Plugging DC in resets the unit. The manual prints no voltage, current or polarity - the 12 V DC / 1 A centre-positive figure is owner-confirmed (2026-11-29), together with the 5.5 x 2.1 mm barrel the manual does print. No consumption figure, weight or dimensions are printed anywhere."
-
+  polarity: center_positive
+  barrel_size_mm: 5.5 x 2.1
+  notes: Runs from its Arturia DC adapter or from USB bus power (5 V / 500 mA charger); the recessed switch selects OFF / USB power / DC power and 'when both are connected, DC is used'. Plugging DC in resets the unit. The manual prints no voltage, current or polarity - the 12 V DC / 1 A centre-positive figure is owner-confirmed (2026-11-29), together with the 5.5 x 2.1 mm barrel the manual does print. No consumption figure, weight or dimensions are printed anywhere.
 capabilities:
   polyphony: 4
   multitimbral_parts: 1
-  architecture_summary: >
-    Paraphonic four-voice digital/analog hybrid: a digital oscillator (17 engine types in firmware 3.0,
-    several derived from Mutable Instruments' Plaits under MIT licence) into a 12 dB-style analog filter
-    (Low Pass / Band Pass / High Pass) and an analog VCA, with a main envelope hardwired to VCA and filter
-    cutoff, a cycling envelope, an LFO and a three-column modulation matrix. One part, one MIDI channel:
-    the four voices share the filter, so paraphony is not multitimbrality. Two paraphonic sequencers (A/B)
-    with four modulation tracks each, an arpeggiator, 25-key capacitive touch keyboard, 384 presets
-    (128 factory) and CV/Gate/Pressure outputs. Preset-level Utility values (volume, scale, bend range,
-    press mode, unison, sequence length and so on) are saved with the preset and therefore content, not
-    class state.
-  tags: ["paraphonic", "digital_oscillator", "analog_filter", "cv_gate_outputs", "touch_keyboard", "sequencer", "midi_controller"]
+  architecture_summary: 'Paraphonic four-voice digital/analog hybrid: a digital oscillator (17 engine types in firmware 3.0, several derived from Mutable Instruments'' Plaits under MIT licence) into a 12 dB-style analog filter (Low Pass / Band Pass / High Pass) and an analog VCA, with a main envelope hardwired to VCA and filter cutoff, a cycling envelope, an LFO and a three-column modulation matrix. One part, one MIDI channel: the four voices share the filter, so paraphony is not multitimbrality. Two paraphonic sequencers (A/B) with four modulation tracks each, an arpeggiator, 25-key capacitive touch keyboard, 384 presets (128 factory) and CV/Gate/Pressure outputs. Preset-level Utility values (volume, scale, bend range, press mode, unison, sequence length and so on) are saved with the preset and therefore content, not class state.
 
+    '
+  tags:
+  - paraphonic
+  - digital_oscillator
+  - analog_filter
+  - cv_gate_outputs
+  - touch_keyboard
+  - sequencer
+  - midi_controller
 control_surface:
-  paradigm: "hybrid_knob_and_shift"
-  display: "oled"
+  paradigm: hybrid_knob_and_shift
+  display: oled
   tactile_inputs:
-    keys_or_pads: "25 keys (capacitive touch)"
+    keys_or_pads: 25 keys (capacitive touch)
     aftertouch: true
-    performance_controls: ["Touch strip (Spice / Bend)", "Octave buttons", "Hold"]
+    performance_controls:
+    - Touch strip (Spice / Bend)
+    - Octave buttons
+    - Hold
   dedicated_hands_on:
-    - "One knob or encoder per function (oscillator Wave/Timbre/Shape, filter Cutoff/Emphasis, envelope stages, cycling envelope, LFO, Rate, Master Volume) plus a preset encoder and an OLED that names whatever you touch"
-    - "Keyboard sensitivity and the pressure/velocity character are global, but `Press mode` itself is per preset"
+  - One knob or encoder per function (oscillator Wave/Timbre/Shape, filter Cutoff/Emphasis, envelope stages, cycling envelope, LFO, Rate, Master Volume) plus a preset encoder and an OLED that names whatever you touch
+  - Keyboard sensitivity and the pressure/velocity character are global, but `Press mode` itself is per preset
   shift_or_menu_buried:
-    - "Shift + any knob reaches the printed blue functions; Shift + Rise/Fall sets cycling-envelope shapes"
-    - "The matrix is assigned by holding `Assign1`-`Assign3` and turning a destination knob, or by turning the matrix encoder to a point"
-    - "MIDI, Sync, CV/Gate and master-tuning settings live in the Utility menu or the MIDI Control Center"
+  - Shift + any knob reaches the printed blue functions; Shift + Rise/Fall sets cycling-envelope shapes
+  - The matrix is assigned by holding `Assign1`-`Assign3` and turning a destination knob, or by turning the matrix encoder to a point
+  - MIDI, Sync, CV/Gate and master-tuning settings live in the Utility menu or the MIDI Control Center
   ergonomic_notes:
-    - "The pressure/aftertouch response is finger-size and angle dependent; the manual documents that a flat finger cannot reach maximum pressure."
-    - "Every preset can behave differently because press mode, unison, sequence length and gate length are stored per preset - a whole set can be built from one sound with different keyboard behaviour."
-
+  - The pressure/aftertouch response is finger-size and angle dependent; the manual documents that a flat finger cannot reach maximum pressure.
+  - Every preset can behave differently because press mode, unison, sequence length and gate length are stored per preset - a whole set can be built from one sound with different keyboard behaviour.
 midi_and_sync:
-  midi_channels: "1-16 on one port and one part"
+  midi_channels: 1-16 on one port and one part
   clock_rx: true
   clock_tx: true
-  midi_thru_mode: "configurable_soft_thru"
+  midi_thru_mode: configurable_soft_thru
   program_change_rx: false
   key_parameters:
-    - { name: "Spice", cc: 2, range: [0, 127] }
-    - { name: "Glide", cc: 5, range: [0, 127] }
-    - { name: "Oscillator Type", cc: 9, range: [0, 127] }
-    - { name: "Oscillator Wave", cc: 10, range: [0, 127] }
-    - { name: "Oscillator Timbre", cc: 12, range: [0, 127] }
-    - { name: "Oscillator Shape", cc: 13, range: [0, 127] }
-    - { name: "Filter Cutoff", cc: 23, range: [0, 127] }
-    - { name: "Cycling Env Amount", cc: 24, range: [0, 127] }
-    - { name: "Filter Amount", cc: 26, range: [0, 127] }
-    - { name: "Cycling Env Hold", cc: 28, range: [0, 127] }
-    - { name: "Envelope Sustain", cc: 29, range: [0, 127] }
-    - { name: "Keyboard Hold (toggle)", cc: 64, range: [0, 127] }
-    - { name: "Filter Resonance", cc: 83, range: [0, 127] }
-    - { name: "ARP/SEQ rate (free)", cc: 91, range: [0, 127] }
-    - { name: "ARP/SEQ rate (sync)", cc: 92, range: [0, 127] }
-    - { name: "LFO rate (free)", cc: 93, range: [0, 127] }
-    - { name: "LFO rate (sync)", cc: 94, range: [0, 127] }
-    - { name: "Cycling env rise", cc: 102, range: [0, 127] }
-    - { name: "Cycling env fall", cc: 103, range: [0, 127] }
-    - { name: "Envelope Attack", cc: 105, range: [0, 127] }
-    - { name: "Envelope Decay", cc: 106, range: [0, 127] }
-
+  - name: Spice
+    cc: 2
+    range:
+    - 0
+    - 127
+  - name: Glide
+    cc: 5
+    range:
+    - 0
+    - 127
+  - name: Oscillator Type
+    cc: 9
+    range:
+    - 0
+    - 127
+  - name: Oscillator Wave
+    cc: 10
+    range:
+    - 0
+    - 127
+  - name: Oscillator Timbre
+    cc: 12
+    range:
+    - 0
+    - 127
+  - name: Oscillator Shape
+    cc: 13
+    range:
+    - 0
+    - 127
+  - name: Filter Cutoff
+    cc: 23
+    range:
+    - 0
+    - 127
+  - name: Cycling Env Amount
+    cc: 24
+    range:
+    - 0
+    - 127
+  - name: Filter Amount
+    cc: 26
+    range:
+    - 0
+    - 127
+  - name: Cycling Env Hold
+    cc: 28
+    range:
+    - 0
+    - 127
+  - name: Envelope Sustain
+    cc: 29
+    range:
+    - 0
+    - 127
+  - name: Keyboard Hold (toggle)
+    cc: 64
+    range:
+    - 0
+    - 127
+  - name: Filter Resonance
+    cc: 83
+    range:
+    - 0
+    - 127
+  - name: ARP/SEQ rate (free)
+    cc: 91
+    range:
+    - 0
+    - 127
+  - name: ARP/SEQ rate (sync)
+    cc: 92
+    range:
+    - 0
+    - 127
+  - name: LFO rate (free)
+    cc: 93
+    range:
+    - 0
+    - 127
+  - name: LFO rate (sync)
+    cc: 94
+    range:
+    - 0
+    - 127
+  - name: Cycling env rise
+    cc: 102
+    range:
+    - 0
+    - 127
+  - name: Cycling env fall
+    cc: 103
+    range:
+    - 0
+    - 127
+  - name: Envelope Attack
+    cc: 105
+    range:
+    - 0
+    - 127
+  - name: Envelope Decay
+    cc: 106
+    range:
+    - 0
+    - 127
 configurable_settings:
-  - id: "input_chan"
-    grade: "rig_critical"
-    label: "Input chan"
-    menu_path: "Utility > MIDI > Input chan"
-    kind: "channel"
-    off_allowed: true
-    affects: ["midi_in"]
-    direction: "in"
-    source: "manual"
-    notes: "The channel the unit answers. The menu prints `All, 1 … 16, None`: OFF records None (answers nothing), and `All` (omni) is not a channel, so a rig that needs omni must say so in its notes. No factory default is printed."
-
-  - id: "output_chan"
-    grade: "rig_critical"
-    label: "Output chan"
-    menu_path: "Utility > MIDI > Output chan"
-    kind: "channel"
-    affects: ["midi_out"]
-    direction: "out"
-    source: "manual"
-    notes: "Transmit channel, 1-16. No default is recorded on purpose: §17.5 of the manual says 'by default, it will transmit on all channels', which the 1-16 menu cannot express - the two statements disagree."
-
-  - id: "output_dest"
-    grade: "rig_critical"
-    label: "Output dest"
-    menu_path: "Utility > MIDI > Output dest"
-    kind: "enum"
-    options: ["None", "USB", "MIDI", "BOTH"]
-    affects: ["midi_out", "usb"]
-    source: "manual"
-    notes: "Where MIDI data leaves. BOTH puts one stream on USB and on the TRS MIDI OUT, which is how the same notes reach a computer and a synth at once. No factory default is printed."
-
-  - id: "local"
-    label: "Local"
-    menu_path: "Utility > MIDI > Local"
-    kind: "bool"
-    default: "on"
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Local ON reconnects keyboard and panel to the engine; OFF makes the unit a MIDI controller only (the manual's documented default is 'on'). Local OFF is the cure for double triggering when an external sequencer feeds it."
-
-  - id: "arp_seq_midi_out"
-    label: "Arp/Seq MIDI out"
-    menu_path: "Utility > MIDI > Arp/Seq MIDI out"
-    kind: "bool"
-    affects: ["midi_out"]
-    source: "manual"
-    notes: "Whether the arpeggiator/sequencer transmits notes. Off means the internal sequencer never reaches another machine. No factory default is printed."
-
-  - id: "thru"
-    grade: "rig_critical"
-    label: "Thru"
-    menu_path: "Utility > MIDI > Thru"
-    kind: "bool"
-    affects: ["midi_out"]
-    source: "manual"
-    notes: "Soft thru: 'when On, MIDI In data is echoed to the MIDI Out'. There is no THRU socket, so this menu state IS the forwarding path - and with it on, MIDI OUT becomes a merge of incoming data, its own clock and its own CC. No factory default is printed."
-
-  - id: "knob_send_ccs"
-    label: "Knob send CCs"
-    menu_path: "Utility > MIDI > Knob send CCs"
-    kind: "bool"
-    affects: ["midi_out"]
-    source: "manual"
-    notes: "Whether the encoders transmit Control Change. With this Off no knob data leaves the unit at all, so a rig that wants it to drive another synth must set it. No factory default is printed."
-
-  - id: "merge"
-    grade: "rig_critical"
-    label: "Merge"
-    menu_path: "Utility > MIDI > Merge"
-    kind: "enum"
-    options: ["USB+KBD", "MIDI+KBD", "BOTH+KBD"]
-    affects: ["midi_in", "midi_out", "usb"]
-    source: "manual"
-    notes: "How keyboard data is merged into the MIDI stream: with USB, with MIDI, or with both. No factory default is printed."
-
-  - id: "clock_source"
-    grade: "rig_critical"
-    label: "Source"
-    menu_path: "Utility > Sync > Source"
-    kind: "enum"
-    options: ["Int", "USB", "MIDI", "Clock", "Auto"]
-    affects: ["midi_in", "clock_in", "clock_out"]
-    source: "manual"
-    notes: "Where the tempo comes from: the internal clock, USB, MIDI, the analog Clock In jack, or Auto (whatever is present). Int means the unit is the master and sends clock; Auto can silently switch master on you when a source appears. No factory default is printed."
-
-  - id: "clock_ppq"
-    grade: "rig_critical"
-    label: "Clock"
-    menu_path: "Utility > Sync > Clock"
-    kind: "enum"
-    options: ["One step", "2PPQ", "24PPQ", "48PPQ"]
-    affects: ["clock_in", "clock_out"]
-    source: "manual"
-    notes: "Pulse standard for the analog Clock jacks: one pulse per step, 2, 24 or 48 pulses per quarter note. Both ends of a clock cable must agree. No factory default is printed."
-
-  - id: "global_tempo"
-    grade: "rig_critical"
-    label: "Global Tempo"
-    menu_path: "Utility > Sync > Global Tempo"
-    kind: "bool"
-    affects: ["clock_source"]
-    source: "manual"
-    notes: "When On, a preset's stored tempo is ignored and the most recent tempo stays in force. No factory default is printed."
-
-  - id: "pitch_format"
-    grade: "rig_critical"
-    label: "Pitch format"
-    menu_path: "Utility > CV/Gate > Pitch format"
-    kind: "enum"
-    options: ["1V/Oct", "Hz/V", "1.2V/Oct"]
-    default: "1V/Oct"
-    affects: ["cv_out"]
-    source: "manual"
-    notes: "Voltage standard at the Pitch jack: 1 V/Oct (0-10 V, Eurorack and most synths, the documented default), Hz/V, or 1.2 V/Oct (Buchla). A mismatch here does not silence anything - it makes the external oscillator play the wrong pitches."
-
-  - id: "gate_format"
-    grade: "rig_critical"
-    label: "Gate format"
-    menu_path: "Utility > CV/Gate > Gate format"
-    kind: "enum"
-    options: ["S-Trig", "V-Trig 5V", "V-Trig 12V"]
-    affects: ["gate_out"]
-    source: "manual"
-    notes: "Gate polarity and level at the Gate jack: S-Trig (switch trigger, the vintage Korg/Roland style), V-Trig 5V or V-Trig 12V. The menu prints 12V; §17.1.1 prose says 'V-Trig 10V' - the menu value is recorded, the prose is an inconsistency, not a range."
-
-  - id: "pressure_range"
-    label: "Pressure range"
-    menu_path: "Utility > CV/Gate > Pressure range"
-    kind: "int"
-    minimum: 1
-    maximum: 10
-    unit: "V"
-    affects: ["pressure_out"]
-    source: "manual"
-    notes: "Height of the voltage at the Pressure jack, 1 V … 10 V. Match it to the receiving module's input range. No factory default is printed."
-
-  - id: "zero_v_reference"
-    grade: "rig_critical"
-    label: "0V reference"
-    menu_path: "Utility > CV/Gate > 0V reference"
-    kind: "enum"
-    options: ["C-1", "C#-1", "D-1", "D#-1", "E-1", "F-1", "F#-1", "G-1", "G#-1", "A-1", "A#-1", "B-1", "C0", "C#0", "D0", "D#0", "E0", "F0", "F#0", "G0", "G#0", "A0", "A#0", "B0", "C1", "C#1", "D1", "D#1", "E1", "F1", "F#1", "G1", "G#1", "A1", "A#1", "B1", "C2", "C#2", "D2", "D#2", "E2", "F2", "F#2", "G2", "G#2", "A2", "A#2", "B2", "C3", "C#3", "D3", "D#3", "E3", "F3", "F#3", "G3", "G#3", "A3", "A#3", "B3", "C4", "C#4", "D4", "D#4", "E4", "F4", "F#4", "G4", "G#4", "A4", "A#4", "B4", "C5", "C#5", "D5", "D#5", "E5", "F5", "F#5", "G5", "G#5", "A5", "A#5", "B5", "C6", "C#6", "D6", "D#6", "E6", "F6", "F#6", "G6", "G#6", "A6", "A#6", "B6", "C7", "C#7", "D7", "D#7", "E7", "F7", "F#7", "G7", "G#7", "A7", "A#7", "B7", "C8", "C#8", "D8", "D#8", "E8", "F8", "F#8", "G8"]
-    affects: ["cv_out"]
-    source: "manual"
-    notes: "Which note outputs 0 V when `pitch_format` is 1 V/Oct or 1.2 V/Oct (menu prints C-1 … G8). The same choice moves the whole CV keyboard by an octave - the classic 'why is my VCO two octaves off' setting. No factory default is printed."
-
-  - id: "one_v_reference"
-    grade: "rig_critical"
-    label: "1V reference"
-    menu_path: "Utility > CV/Gate > 1V reference"
-    kind: "enum"
-    options: ["C-1", "C#-1", "D-1", "D#-1", "E-1", "F-1", "F#-1", "G-1", "G#-1", "A-1", "A#-1", "B-1", "C0", "C#0", "D0", "D#0", "E0", "F0", "F#0", "G0", "G#0", "A0", "A#0", "B0", "C1", "C#1", "D1", "D#1", "E1", "F1", "F#1", "G1", "G#1", "A1", "A#1", "B1", "C2", "C#2", "D2", "D#2", "E2", "F2", "F#2", "G2", "G#2", "A2", "A#2", "B2", "C3", "C#3", "D3", "D#3", "E3", "F3", "F#3", "G3", "G#3", "A3", "A#3", "B3", "C4", "C#4", "D4", "D#4", "E4", "F4", "F#4", "G4", "G#4", "A4", "A#4", "B4", "C5", "C#5", "D5", "D#5", "E5", "F5", "F#5", "G5", "G#5", "A5", "A#5", "B5", "C6", "C#6", "D6", "D#6", "E6", "F6", "F#6", "G6", "G#6", "A6", "A#6", "B6", "C7", "C#7", "D7", "D#7", "E7", "F7", "F#7", "G7", "G#7", "A7", "A#7", "B7", "C8", "C#8", "D8", "D#8", "E8", "F8", "F#8", "G8"]
-    affects: ["cv_out"]
-    source: "manual"
-    notes: "Which note outputs 1 V when `pitch_format` is Hz/V (menu prints C-1 … G8). Irrelevant in 1 V/Oct mode. No factory default is printed."
-
-  - id: "knob_catch"
-    label: "Knob catch"
-    menu_path: "Utility > Browsing > Knob catch"
-    kind: "enum"
-    options: ["Jump", "Hook", "Scaled"]
-    default: "Scaled"
-    affects: ["midi_out"]
-    source: "manual"
-    notes: "How a 360-degree encoder meets its stored value when you move it: Jump takes the knob position at once, Hook waits until you pass the stored value, Scaled increments/decrements from the stored value. The manual names Scaled as the default mode."
-
-  - id: "click_to_load"
-    label: "Click to load"
-    menu_path: "Utility > Browsing > Click to load"
-    kind: "bool"
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Whether scrolling through presets loads them immediately or only after a click. No factory default is printed."
-
-  - id: "cent_offset"
-    label: "Cent offset"
-    menu_path: "Utility > Master tuning > Cent offset"
-    kind: "int"
-    minimum: -50
-    maximum: 50
-    unit: "cents"
-    affects: ["cv_out"]
-    source: "manual"
-    notes: "Global detune in cents, -50 … +50. Moves the internal engine and the Pitch CV together, so it is a tuning decision, not a performance control. No factory default is printed."
-
-  - id: "a_reference"
-    label: "A Reference"
-    menu_path: "Utility > Master tuning > A Reference"
-    kind: "int"
-    minimum: 427
-    maximum: 453
-    unit: "Hz"
-    affects: ["cv_out"]
-    source: "manual"
-    notes: "The pitch that 'A' means. The menu prints a fractional range `427.4 - 452.89 Hz`; only whole Hz are recorded here, so the fractional ends cannot be expressed. It is effectively the same as Cent offset. No factory default is printed."
-
-  - id: "mem_protect"
-    label: "Mem protect"
-    menu_path: "Utility > Misc > Mem protect"
-    kind: "enum"
-    options: ["Off", "Factory only", "On"]
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Write protection: Off lets every preset be overwritten, Factory only protects the 128 factory presets, On protects your own presets as well."
-
-  - id: "scale_global"
-    label: "Scale"
-    menu_path: "Utility > Misc > Scale"
-    kind: "enum"
-    options: ["off", "major", "minor", "harmominor", "dorian", "mixolydian", "blues", "penta"]
-    affects: ["cv_out"]
-    source: "manual"
-    notes: "Global scale quantizer (the same list as Utility > Preset > Scale, which applies to one preset). Options are printed exactly as the manual spells them, including `harmominor` and `penta`. No factory default is printed."
-
-  - id: "root_note_global"
-    label: "Root Note"
-    menu_path: "Utility > Misc > Root Note"
-    kind: "enum"
-    options: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-    affects: ["cv_out"]
-    source: "manual"
-    notes: "Root of the global scale quantizer. No factory default is printed."
-
-  - id: "kbd_sensitivity"
-    label: "KBD sensitivity"
-    menu_path: "Utility > Misc > KBD sensitivity"
-    kind: "int"
-    minimum: 10
-    maximum: 100
-    unit: "%"
-    affects: ["cv_out", "pressure_out"]
-    source: "manual"
-    notes: "Touch-keyboard response for both pressure and velocity, 10 % … 100 %. It also sets the height of the Pressure CV. No factory default is printed."
-
-  - id: "aftertouch_curve"
-    label: "Aftertouch curve"
-    menu_path: "Utility > Misc > Aftertouch curve"
-    kind: "enum"
-    options: ["Lin", "Log", "Exp"]
-    affects: ["cv_out", "pressure_out"]
-    source: "manual"
-    notes: "Response curve for aftertouch (when the preset's Press mode is Aftertouch). No factory default is printed."
-
-  - id: "velocity_curve"
-    label: "Velocity curve"
-    menu_path: "Utility > Misc > Velocity curve"
-    kind: "enum"
-    options: ["Lin", "Log", "Exp"]
-    default: "Lin"
-    affects: ["cv_out", "pressure_out"]
-    source: "manual"
-    notes: "Response curve for velocity: Linear is the documented default, Log is easiest to play loud, Exponential is calmer at low dynamics."
-
-  - id: "relative_bend"
-    label: "Relative Bend"
-    menu_path: "Utility > Misc > Relative Bend"
-    kind: "bool"
-    affects: ["midi_out"]
-    source: "manual"
-    notes: "Bend starts at the point where the finger touches the bend strip instead of at the strip's centre. The table prints no options for this row - it is a toggle. No factory default is printed."
-
+- id: input_chan
+  grade: rig_critical
+  label: Input chan
+  menu_path: Utility > MIDI > Input chan
+  kind: channel
+  off_allowed: true
+  affects:
+  - midi_in
+  direction: in
+  source: manual
+  notes: 'The channel the unit answers. The menu prints `All, 1 … 16, None`: OFF records None (answers nothing), and `All` (omni) is not a channel, so a rig that needs omni must say so in its notes. No factory default is printed.'
+- id: output_chan
+  grade: rig_critical
+  label: Output chan
+  menu_path: Utility > MIDI > Output chan
+  kind: channel
+  affects:
+  - midi_out
+  direction: out
+  source: manual
+  notes: 'Transmit channel, 1-16. No default is recorded on purpose: §17.5 of the manual says ''by default, it will transmit on all channels'', which the 1-16 menu cannot express - the two statements disagree.'
+- id: output_dest
+  grade: rig_critical
+  label: Output dest
+  menu_path: Utility > MIDI > Output dest
+  kind: enum
+  options:
+  - None
+  - USB
+  - MIDI
+  - BOTH
+  affects:
+  - midi_out
+  - usb
+  source: manual
+  notes: Where MIDI data leaves. BOTH puts one stream on USB and on the TRS MIDI OUT, which is how the same notes reach a computer and a synth at once. No factory default is printed.
+- id: local
+  label: Local
+  menu_path: Utility > MIDI > Local
+  kind: bool
+  default: 'on'
+  affects:
+  - midi_in
+  source: manual
+  notes: Local ON reconnects keyboard and panel to the engine; OFF makes the unit a MIDI controller only (the manual's documented default is 'on'). Local OFF is the cure for double triggering when an external sequencer feeds it.
+- id: arp_seq_midi_out
+  label: Arp/Seq MIDI out
+  menu_path: Utility > MIDI > Arp/Seq MIDI out
+  kind: bool
+  affects:
+  - midi_out
+  source: manual
+  notes: Whether the arpeggiator/sequencer transmits notes. Off means the internal sequencer never reaches another machine. No factory default is printed.
+- id: thru
+  grade: rig_critical
+  label: Thru
+  menu_path: Utility > MIDI > Thru
+  kind: bool
+  affects:
+  - midi_out
+  source: manual
+  notes: 'Soft thru: ''when On, MIDI In data is echoed to the MIDI Out''. There is no THRU socket, so this menu state IS the forwarding path - and with it on, MIDI OUT becomes a merge of incoming data, its own clock and its own CC. No factory default is printed.'
+- id: knob_send_ccs
+  label: Knob send CCs
+  menu_path: Utility > MIDI > Knob send CCs
+  kind: bool
+  affects:
+  - midi_out
+  source: manual
+  notes: Whether the encoders transmit Control Change. With this Off no knob data leaves the unit at all, so a rig that wants it to drive another synth must set it. No factory default is printed.
+- id: merge
+  grade: rig_critical
+  label: Merge
+  menu_path: Utility > MIDI > Merge
+  kind: enum
+  options:
+  - USB+KBD
+  - MIDI+KBD
+  - BOTH+KBD
+  affects:
+  - midi_in
+  - midi_out
+  - usb
+  source: manual
+  notes: 'How keyboard data is merged into the MIDI stream: with USB, with MIDI, or with both. No factory default is printed.'
+- id: clock_source
+  grade: rig_critical
+  label: Source
+  menu_path: Utility > Sync > Source
+  kind: enum
+  options:
+  - Int
+  - USB
+  - MIDI
+  - Clock
+  - Auto
+  affects:
+  - midi_in
+  - clock_in
+  - clock_out
+  source: manual
+  notes: 'Where the tempo comes from: the internal clock, USB, MIDI, the analog Clock In jack, or Auto (whatever is present). Int means the unit is the master and sends clock; Auto can silently switch master on you when a source appears. No factory default is printed.'
+- id: clock_ppq
+  grade: rig_critical
+  label: Clock
+  menu_path: Utility > Sync > Clock
+  kind: enum
+  options:
+  - One step
+  - 2PPQ
+  - 24PPQ
+  - 48PPQ
+  affects:
+  - clock_in
+  - clock_out
+  source: manual
+  notes: 'Pulse standard for the analog Clock jacks: one pulse per step, 2, 24 or 48 pulses per quarter note. Both ends of a clock cable must agree. No factory default is printed.'
+- id: global_tempo
+  grade: rig_critical
+  label: Global Tempo
+  menu_path: Utility > Sync > Global Tempo
+  kind: bool
+  affects:
+  - clock_source
+  source: manual
+  notes: When On, a preset's stored tempo is ignored and the most recent tempo stays in force. No factory default is printed.
+- id: pitch_format
+  grade: rig_critical
+  label: Pitch format
+  menu_path: Utility > CV/Gate > Pitch format
+  kind: enum
+  options:
+  - 1V/Oct
+  - Hz/V
+  - 1.2V/Oct
+  default: 1V/Oct
+  affects:
+  - cv_out
+  source: manual
+  notes: 'Voltage standard at the Pitch jack: 1 V/Oct (0-10 V, Eurorack and most synths, the documented default), Hz/V, or 1.2 V/Oct (Buchla). A mismatch here does not silence anything - it makes the external oscillator play the wrong pitches.'
+- id: gate_format
+  grade: rig_critical
+  label: Gate format
+  menu_path: Utility > CV/Gate > Gate format
+  kind: enum
+  options:
+  - S-Trig
+  - V-Trig 5V
+  - V-Trig 12V
+  affects:
+  - gate_out
+  source: manual
+  notes: 'Gate polarity and level at the Gate jack: S-Trig (switch trigger, the vintage Korg/Roland style), V-Trig 5V or V-Trig 12V. The menu prints 12V; §17.1.1 prose says ''V-Trig 10V'' - the menu value is recorded, the prose is an inconsistency, not a range.'
+- id: pressure_range
+  label: Pressure range
+  menu_path: Utility > CV/Gate > Pressure range
+  kind: int
+  minimum: 1
+  maximum: 10
+  unit: V
+  affects:
+  - pressure_out
+  source: manual
+  notes: Height of the voltage at the Pressure jack, 1 V … 10 V. Match it to the receiving module's input range. No factory default is printed.
+- id: zero_v_reference
+  grade: rig_critical
+  label: 0V reference
+  menu_path: Utility > CV/Gate > 0V reference
+  kind: enum
+  options:
+  - C-1
+  - C#-1
+  - D-1
+  - D#-1
+  - E-1
+  - F-1
+  - F#-1
+  - G-1
+  - G#-1
+  - A-1
+  - A#-1
+  - B-1
+  - C0
+  - C#0
+  - D0
+  - D#0
+  - E0
+  - F0
+  - F#0
+  - G0
+  - G#0
+  - A0
+  - A#0
+  - B0
+  - C1
+  - C#1
+  - D1
+  - D#1
+  - E1
+  - F1
+  - F#1
+  - G1
+  - G#1
+  - A1
+  - A#1
+  - B1
+  - C2
+  - C#2
+  - D2
+  - D#2
+  - E2
+  - F2
+  - F#2
+  - G2
+  - G#2
+  - A2
+  - A#2
+  - B2
+  - C3
+  - C#3
+  - D3
+  - D#3
+  - E3
+  - F3
+  - F#3
+  - G3
+  - G#3
+  - A3
+  - A#3
+  - B3
+  - C4
+  - C#4
+  - D4
+  - D#4
+  - E4
+  - F4
+  - F#4
+  - G4
+  - G#4
+  - A4
+  - A#4
+  - B4
+  - C5
+  - C#5
+  - D5
+  - D#5
+  - E5
+  - F5
+  - F#5
+  - G5
+  - G#5
+  - A5
+  - A#5
+  - B5
+  - C6
+  - C#6
+  - D6
+  - D#6
+  - E6
+  - F6
+  - F#6
+  - G6
+  - G#6
+  - A6
+  - A#6
+  - B6
+  - C7
+  - C#7
+  - D7
+  - D#7
+  - E7
+  - F7
+  - F#7
+  - G7
+  - G#7
+  - A7
+  - A#7
+  - B7
+  - C8
+  - C#8
+  - D8
+  - D#8
+  - E8
+  - F8
+  - F#8
+  - G8
+  affects:
+  - cv_out
+  source: manual
+  notes: Which note outputs 0 V when `pitch_format` is 1 V/Oct or 1.2 V/Oct (menu prints C-1 … G8). The same choice moves the whole CV keyboard by an octave - the classic 'why is my VCO two octaves off' setting. No factory default is printed.
+- id: one_v_reference
+  grade: rig_critical
+  label: 1V reference
+  menu_path: Utility > CV/Gate > 1V reference
+  kind: enum
+  options:
+  - C-1
+  - C#-1
+  - D-1
+  - D#-1
+  - E-1
+  - F-1
+  - F#-1
+  - G-1
+  - G#-1
+  - A-1
+  - A#-1
+  - B-1
+  - C0
+  - C#0
+  - D0
+  - D#0
+  - E0
+  - F0
+  - F#0
+  - G0
+  - G#0
+  - A0
+  - A#0
+  - B0
+  - C1
+  - C#1
+  - D1
+  - D#1
+  - E1
+  - F1
+  - F#1
+  - G1
+  - G#1
+  - A1
+  - A#1
+  - B1
+  - C2
+  - C#2
+  - D2
+  - D#2
+  - E2
+  - F2
+  - F#2
+  - G2
+  - G#2
+  - A2
+  - A#2
+  - B2
+  - C3
+  - C#3
+  - D3
+  - D#3
+  - E3
+  - F3
+  - F#3
+  - G3
+  - G#3
+  - A3
+  - A#3
+  - B3
+  - C4
+  - C#4
+  - D4
+  - D#4
+  - E4
+  - F4
+  - F#4
+  - G4
+  - G#4
+  - A4
+  - A#4
+  - B4
+  - C5
+  - C#5
+  - D5
+  - D#5
+  - E5
+  - F5
+  - F#5
+  - G5
+  - G#5
+  - A5
+  - A#5
+  - B5
+  - C6
+  - C#6
+  - D6
+  - D#6
+  - E6
+  - F6
+  - F#6
+  - G6
+  - G#6
+  - A6
+  - A#6
+  - B6
+  - C7
+  - C#7
+  - D7
+  - D#7
+  - E7
+  - F7
+  - F#7
+  - G7
+  - G#7
+  - A7
+  - A#7
+  - B7
+  - C8
+  - C#8
+  - D8
+  - D#8
+  - E8
+  - F8
+  - F#8
+  - G8
+  affects:
+  - cv_out
+  source: manual
+  notes: Which note outputs 1 V when `pitch_format` is Hz/V (menu prints C-1 … G8). Irrelevant in 1 V/Oct mode. No factory default is printed.
+- id: knob_catch
+  label: Knob catch
+  menu_path: Utility > Browsing > Knob catch
+  kind: enum
+  options:
+  - Jump
+  - Hook
+  - Scaled
+  default: Scaled
+  affects:
+  - midi_out
+  source: manual
+  notes: 'How a 360-degree encoder meets its stored value when you move it: Jump takes the knob position at once, Hook waits until you pass the stored value, Scaled increments/decrements from the stored value. The manual names Scaled as the default mode.'
+- id: click_to_load
+  label: Click to load
+  menu_path: Utility > Browsing > Click to load
+  kind: bool
+  affects:
+  - midi_in
+  source: manual
+  notes: Whether scrolling through presets loads them immediately or only after a click. No factory default is printed.
+- id: cent_offset
+  label: Cent offset
+  menu_path: Utility > Master tuning > Cent offset
+  kind: int
+  minimum: -50
+  maximum: 50
+  unit: cents
+  affects:
+  - cv_out
+  source: manual
+  notes: Global detune in cents, -50 … +50. Moves the internal engine and the Pitch CV together, so it is a tuning decision, not a performance control. No factory default is printed.
+- id: a_reference
+  label: A Reference
+  menu_path: Utility > Master tuning > A Reference
+  kind: int
+  minimum: 427
+  maximum: 453
+  unit: Hz
+  affects:
+  - cv_out
+  source: manual
+  notes: The pitch that 'A' means. The menu prints a fractional range `427.4 - 452.89 Hz`; only whole Hz are recorded here, so the fractional ends cannot be expressed. It is effectively the same as Cent offset. No factory default is printed.
+- id: mem_protect
+  label: Mem protect
+  menu_path: Utility > Misc > Mem protect
+  kind: enum
+  options:
+  - 'Off'
+  - Factory only
+  - 'On'
+  affects:
+  - midi_in
+  source: manual
+  notes: 'Write protection: Off lets every preset be overwritten, Factory only protects the 128 factory presets, On protects your own presets as well.'
+- id: scale_global
+  label: Scale
+  menu_path: Utility > Misc > Scale
+  kind: enum
+  options:
+  - 'off'
+  - major
+  - minor
+  - harmominor
+  - dorian
+  - mixolydian
+  - blues
+  - penta
+  affects:
+  - cv_out
+  source: manual
+  notes: Global scale quantizer (the same list as Utility > Preset > Scale, which applies to one preset). Options are printed exactly as the manual spells them, including `harmominor` and `penta`. No factory default is printed.
+- id: root_note_global
+  label: Root Note
+  menu_path: Utility > Misc > Root Note
+  kind: enum
+  options:
+  - C
+  - C#
+  - D
+  - D#
+  - E
+  - F
+  - F#
+  - G
+  - G#
+  - A
+  - A#
+  - B
+  affects:
+  - cv_out
+  source: manual
+  notes: Root of the global scale quantizer. No factory default is printed.
+- id: kbd_sensitivity
+  label: KBD sensitivity
+  menu_path: Utility > Misc > KBD sensitivity
+  kind: int
+  minimum: 10
+  maximum: 100
+  unit: '%'
+  affects:
+  - cv_out
+  - pressure_out
+  source: manual
+  notes: Touch-keyboard response for both pressure and velocity, 10 % … 100 %. It also sets the height of the Pressure CV. No factory default is printed.
+- id: aftertouch_curve
+  label: Aftertouch curve
+  menu_path: Utility > Misc > Aftertouch curve
+  kind: enum
+  options:
+  - Lin
+  - Log
+  - Exp
+  affects:
+  - cv_out
+  - pressure_out
+  source: manual
+  notes: Response curve for aftertouch (when the preset's Press mode is Aftertouch). No factory default is printed.
+- id: velocity_curve
+  label: Velocity curve
+  menu_path: Utility > Misc > Velocity curve
+  kind: enum
+  options:
+  - Lin
+  - Log
+  - Exp
+  default: Lin
+  affects:
+  - cv_out
+  - pressure_out
+  source: manual
+  notes: 'Response curve for velocity: Linear is the documented default, Log is easiest to play loud, Exponential is calmer at low dynamics.'
+- id: relative_bend
+  label: Relative Bend
+  menu_path: Utility > Misc > Relative Bend
+  kind: bool
+  affects:
+  - midi_out
+  source: manual
+  notes: Bend starts at the point where the finger touches the bend strip instead of at the strip's centre. The table prints no options for this row - it is a toggle. No factory default is printed.
 notes:
   summary: 'What an Arturia MicroFreak can do: option sets and documented factory defaults only - the channel it answers, the clock source it follows and every other active choice belong to setups/<setup_id>.yaml. Read from manuals/arturia_microfreak.md (User Manual 3.0, revision date 9 February 2021).'
   cautions:
@@ -444,9 +814,9 @@ notes:
   - 'The manual never mentions program or preset change over MIDI, so reception is NOT claimed. This mirrors the Octatrack precedent (PROJECT_STATE §7 item 5): flip it once the hardware is measured.'
 economics:
   solves_problems:
-    - "budget_paraphonic_voice"
-    - "cv_controlled_external_oscillator"
-    - "self_contained_sequencer_and_arpeggiator"
-    - "midi_controller_keyboard"
-    - "wide_digital_oscillator_palette"
-  market_status: "in_production"
+  - budget_paraphonic_voice
+  - cv_controlled_external_oscillator
+  - self_contained_sequencer_and_arpeggiator
+  - midi_controller_keyboard
+  - wide_digital_oscillator_palette
+  market_status: in_production

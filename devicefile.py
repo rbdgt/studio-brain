@@ -6,16 +6,21 @@ that keeps every block a form cannot edit), `schema.DeviceDefinition` judges it,
 decides only what a **file** needs: an id that can be a file name, at least one port, and a refusal
 that never overwrites a class.
 
-What it deliberately does not do: rewrite an existing class. The hand-written classes carry prose
-and formatting a dump would destroy, and enriching one stays the builder's (or an agent's) job -
-`new_device` is the door a machine *comes in* through.
+What it does with an existing class: **rewrites it, in canonical form, and only that.** Until item
+106(b) this module refused - "the hand-written classes carry prose and formatting a dump would
+destroy". That reason is gone: the prose lives in `notes` as data now, and what a dump still cannot
+carry is *comments*, which is why a real class may carry exactly one (line 1, the schema pointer) and
+a test enforces it. `rewrite()` is the seam a `PATCH /api/devices/{id}` will sit on, so the canvas
+and the files cannot disagree about what a class looks like.
 """
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 from typing import Any, Optional
 
+import yaml
 from pydantic import ValidationError
 
 import ids
@@ -103,5 +108,62 @@ def new_device(
     return path, device
 
 
+def render(document: dict[str, Any]) -> str:
+    """One class document as its canonical file text - the only renderer, shared with `PATCH`.
+
+    Validation is not optional here: `builder.render_device_yaml` judges the document before it
+    renders, so text can never exist that the schema would refuse.
+    """
+    return render_device_yaml(document)
+
+
+def rewrite(path: Path, document: dict[str, Any]) -> Path:
+    """Rewrite an existing class in canonical form, atomically. Returns `path`.
+
+    A class is not a draft: a half-written one is a studio that no longer loads, so the write goes
+    through `atomicfile` exactly like `new_device` and `setupfile` do.
+    """
+    atomic_write(path, render(document))
+    return path
+
+
+def canonicalise(targets: list[Path]) -> list[Path]:
+    """Rewrite every class under `targets` (a file or a directory) in canonical form.
+
+    This is the remedy a failing canonical-form test names, and it exists so that message is true.
+    `_example.yaml` is skipped: it is the hand-authored template, the one file allowed to look
+    hand-written.
+    """
+    rewritten: list[Path] = []
+    for target in targets:
+        files = sorted(target.glob("*.yaml")) if target.is_dir() else [target]
+        for path in files:
+            if path.name.startswith("_"):
+                continue
+            before = path.read_text(encoding="utf-8")
+            document = yaml.safe_load(before) or {}
+            if render(document) != before:
+                rewrite(path, document)
+                rewritten.append(path)
+    return rewritten
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Render device classes in canonical form.")
+    parser.add_argument(
+        "--canonicalise",
+        nargs="+",
+        required=True,
+        metavar="PATH",
+        help="class files, or directories of them; `devices` is the usual target",
+    )
+    args = parser.parse_args(argv)
+    rewritten = canonicalise([Path(item) for item in args.canonicalise])
+    for path in rewritten:
+        print(f"canonicalised {path}")
+    print(f"{len(rewritten)} file(s) rewritten")
+    return 0
+
+
 if __name__ == "__main__":  # pragma: no cover - a convenience, not a second interface
-    raise SystemExit("devicefile is a library: create classes through the canvas or `app.py`")
+    raise SystemExit(main())

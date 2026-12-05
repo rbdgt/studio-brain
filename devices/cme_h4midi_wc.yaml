@@ -1,115 +1,116 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
-
+schema_version: '1.0'
 identity:
-  manufacturer: "CME"
-  model: "H4MIDI WC"
-  category: ["midi_router", "interface"]
-  manual_ref: "manuals/cme_h4midi_wc.md"
-
+  manufacturer: CME
+  model: H4MIDI WC
+  category:
+  - midi_router
+  - interface
+  manual_ref: manuals/cme_h4midi_wc.md
 ports:
-  - id: "usb_a_host"
-    label: "USB-A (HOST)"
-    dir: "bidir"
-    signal: "usb_data"
-    connector: "usb_a"
-    level: "digital"
-    notes: "Plug-and-play USB-MIDI devices. Up to 8 in / 8 out through a hub; supplies 5 V / max 1 A to the attached device. Host devices appear as extra router endpoints once connected."
-
-  - id: "usb_c"
-    label: "USB-C"
-    dir: "bidir"
-    signal: "usb_data"
-    connector: "usb_c"
-    level: "digital"
-    notes: "Computer / iOS / Android host link with four virtual MIDI ports in and out (class compliant, no driver). Also the 5 V power inlet for standalone use."
-
-  - id: "din_in_1"
-    label: "MIDI IN 1"
-    dir: "in"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-    notes: "5-pin DIN; takes the MIDI OUT or THRU of another device."
-
-  - id: "din_in_2"
-    label: "MIDI IN 2"
-    dir: "in"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-
-  - id: "din_out_1"
-    label: "MIDI OUT 1"
-    dir: "out"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-
-  - id: "din_out_2"
-    label: "MIDI OUT 2"
-    dir: "out"
-    signal: "midi"
-    connector: "din_5"
-    level: "midi_current_loop"
-
-  - id: "dc_in"
-    label: "DC 9V"
-    dir: "in"
-    signal: "power"
-    connector: "barrel_dc"
-    notes: "9 V 1 A adapter (not included). Positive terminal on the outside, negative on the inner pin; 5.5 mm outer diameter."
-
+- id: usb_a_host
+  label: USB-A (HOST)
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+  level: digital
+  notes: Plug-and-play USB-MIDI devices. Up to 8 in / 8 out through a hub; supplies 5 V / max 1 A to the attached device. Host devices appear as extra router endpoints once connected.
+- id: usb_c
+  label: USB-C
+  dir: bidir
+  signal: usb_data
+  connector: usb_c
+  level: digital
+  notes: Computer / iOS / Android host link with four virtual MIDI ports in and out (class compliant, no driver). Also the 5 V power inlet for standalone use.
+- id: din_in_1
+  label: MIDI IN 1
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 5-pin DIN; takes the MIDI OUT or THRU of another device.
+- id: din_in_2
+  label: MIDI IN 2
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_1
+  label: MIDI OUT 1
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_2
+  label: MIDI OUT 2
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: dc_in
+  label: DC 9V
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: 9 V 1 A adapter (not included). Positive terminal on the outside, negative on the inner pin; 5.5 mm outer diameter.
 power:
-  source: "multiple"
+  source: multiple
   dc_voltage_v: 9
   dc_current_ma: 1000
-  polarity: "center_negative"
-  barrel_size_mm: "5.5 mm outer (inner pin not stated)"
+  polarity: center_negative
+  barrel_size_mm: 5.5 mm outer (inner pin not stated)
   usb_bus_power: true
-  consumption_w: "318 mW"
-  notes: "Powered from USB-C (5 V bus or charger) or a DC 9 V 1 A adapter. No power switch: it starts as soon as power is applied. The USB-A host port passes up to 1 A to attached devices."
-
+  consumption_w: 318 mW
+  notes: 'Powered from USB-C (5 V bus or charger) or a DC 9 V 1 A adapter. No power switch: it starts as soon as power is applied. The USB-A host port passes up to 1 A to attached devices.'
 capabilities:
   multitimbral_parts: 0
-  architecture_summary: >
-    Standalone USB host / USB client MIDI interface and router. Seven router endpoints: four USB-C virtual
-    ports, an optional WIDI Core BLE pair, and two 5-pin DIN input/output pairs. Routing, mapping and filtering
-    run inside the unit and live in four presets, so it works with no computer attached. Up to 8 in / 8 out over
-    the USB-A host port through a hub; up to 128 MIDI channels are supported.
-  tags: ["midi_routing", "midi_merge", "midi_filtering", "usb_host", "standalone"]
+  architecture_summary: 'Standalone USB host / USB client MIDI interface and router. Seven router endpoints: four USB-C virtual ports, an optional WIDI Core BLE pair, and two 5-pin DIN input/output pairs. Routing, mapping and filtering run inside the unit and live in four presets, so it works with no computer attached. Up to 8 in / 8 out over the USB-A host port through a hub; up to 128 MIDI channels are supported.
 
+    '
+  tags:
+  - midi_routing
+  - midi_merge
+  - midi_filtering
+  - usb_host
+  - standalone
 midi_and_sync:
-  midi_channels: "up to 128 (as printed)"
+  midi_channels: up to 128 (as printed)
   clock_rx: true
   clock_tx: false
-  midi_thru_mode: "configurable_soft_thru"
+  midi_thru_mode: configurable_soft_thru
   program_change_rx: true
   key_parameters: []
-
 routing:
-  model: "programmable"
-  endpoints: ["usb_c", "din_in_1", "din_in_2", "din_out_1", "din_out_2"]
-  layers: ["router", "mapper", "filter"]
+  model: programmable
+  endpoints:
+  - usb_c
+  - din_in_1
+  - din_in_2
+  - din_out_1
+  - din_out_2
+  layers:
+  - router
+  - mapper
+  - filter
   presets: 4
   mapper_slots: 16
-  source: "software"
-  notes: "Read from HxMIDI Tools 8.6 (evidence in docs/h4midi/). Per endpoint pair the app stores a channel mask; filtering is per port x message type x channel; the mapper has 16 transformer slots. Port labels are per preset, so they belong to setups. BLE endpoints exist only when a WIDI Core module is fitted."
-
+  source: software
+  notes: Read from HxMIDI Tools 8.6 (evidence in docs/h4midi/). Per endpoint pair the app stores a channel mask; filtering is per port x message type x channel; the mapper has 16 transformer slots. Port labels are per preset, so they belong to setups. BLE endpoints exist only when a WIDI Core module is fitted.
 configurable_settings:
-  - id: "preset_recall"
-    menu_path: "Settings > Presets > Enable changing preset from MIDI messages"
-    kind: "bool"
-    source: "software"
-    notes: "Off in the captured preset. Factory default not stated."
-
-  - id: "preset_recall_message"
-    menu_path: "Settings > Presets > Message"
-    kind: "enum"
-    options: ["MIDI note", "Program Change", "Control Change"]
-    source: "software"
-    notes: "How a preset is recalled remotely. There is no factory CC number: the trigger is user-assigned, so any number belongs to a setup, not to this class."
-
+- id: preset_recall
+  menu_path: Settings > Presets > Enable changing preset from MIDI messages
+  kind: bool
+  source: software
+  notes: Off in the captured preset. Factory default not stated.
+- id: preset_recall_message
+  menu_path: Settings > Presets > Message
+  kind: enum
+  options:
+  - MIDI note
+  - Program Change
+  - Control Change
+  source: software
+  notes: 'How a preset is recalled remotely. There is no factory CC number: the trigger is user-assigned, so any number belongs to a setup, not to this class.'
 notes:
   cautions:
   - There is NO factory CC map and no CC-controlled parameter list. Preset recall is user-assigned (note / program change / control change) and switched off by default.
@@ -123,5 +124,10 @@ notes:
   - DC polarity is positive outside / negative inside. A pedalboard supply with the opposite polarity is the classic way to damage the unit.
   - Bluetooth endpoints stay greyed out until a WIDI Core module is fitted into the internal slot.
 economics:
-  solves_problems: ["midi_routing", "midi_merge", "midi_filtering", "usb_host_midi", "standalone_midi_hub"]
-  market_status: "in_production"
+  solves_problems:
+  - midi_routing
+  - midi_merge
+  - midi_filtering
+  - usb_host_midi
+  - standalone_midi_hub
+  market_status: in_production

@@ -1,321 +1,456 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
-
+schema_version: '1.0'
 identity:
-  manufacturer: "Elektron Music Machines MAV AB"
-  brand: "Elektron"
-  model: "Model:Cycles"
+  manufacturer: Elektron Music Machines MAV AB
+  brand: Elektron
+  model: Model:Cycles
   category:
-    - "groovebox"
-    - "drum_machine"
-    - "synthesizer"
-    - "digital"
-    - "sequencer"
-  manual_ref: "manuals/elektron_model_cycles.md"
-
+  - groovebox
+  - drum_machine
+  - synthesizer
+  - digital
+  - sequencer
+  manual_ref: manuals/elektron_model_cycles.md
 ports:
-  - id: "usb"
-    label: "USB (Micro B)"
-    dir: "bidir"
-    signal: "usb_data"
-    connector: "usb_b"
-    level: "digital"
-    notes: "Hi-speed USB 2.0, class compliant (no driver): carries audio and MIDI simultaneously. USB MODE selects A+M (sound card + MIDI interface) or MID (MIDI interface only)."
-
-  - id: "midi_in"
-    label: "MIDI IN"
-    dir: "in"
-    signal: "midi"
-    connector: "trs_3_5"
-    level: "midi_current_loop"
-    notes: "3.5 mm TRS jack. Accepts BOTH TRS MIDI polarities (Type A and Type B) in hardware - it never needs configuring. A 3.5 mm TRS to female 5-pin DIN cable is supplied with the unit. Receiving is gated by INP FROM (OFF / MID / USB / M+U) and by the FILTER menu (RCV NOTE, RCV CC)."
-
-  - id: "midi_out_thru"
-    label: "MIDI OUT / THRU"
-    dir: "out"
-    signal: "midi"
-    connector: "trs_3_5"
-    level: "midi_current_loop"
-    notes: "One 3.5 mm TRS jack whose job is a MENU SETTING, not a fixed hardware thru: OUT/THRU selects OUT or THRU, and OUT POL selects STD (Type A) or INV (Type B). Both are declared as configurable settings - the active choice belongs in the setup. Sending is gated by OUT TO (OFF / MID / USB / M+U)."
-
-  - id: "main_out_l"
-    label: "MAIN OUT L"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: "+10dBu"
-    notes: "Impedance-balanced 1/4\" output, +10 dBu, 33 ohm output impedance unbalanced. A mono TS plug gives an unbalanced connection. Whether the track/FX contributes is set per-source in the AUDIO menu (TRK OUT, DEL OUT, REV OUT, INT OUT)."
-
-  - id: "main_out_r"
-    label: "MAIN OUT R"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: "+10dBu"
-    notes: "Impedance-balanced 1/4\" output, +10 dBu, 33 ohm output impedance unbalanced. Fed by the same internal main bus as MAIN OUT L."
-
-  - id: "headphones"
-    label: "HEADPHONES"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: "+6dBu"
-    notes: "1/4\" stereo headphone jack, +6 dBu, 1 ohm output impedance. Volume ceiling is limited independently of MAIN OUT by HP MAX."
-
-  - id: "dc_in"
-    label: "DC IN"
-    dir: "in"
-    signal: "power"
-    connector: "barrel_dc"
-    notes: "5 V DC, 1 A, centre positive, 3.5 x 1.35 mm barrel. Recommended PSU: Elektron PSU-4/b (5 V DC, 1.2 A). No dedicated power switch: the unit is switched on/off by press-and-hold on MAIN VOLUME."
-
+- id: usb
+  label: USB (Micro B)
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  level: digital
+  notes: 'Hi-speed USB 2.0, class compliant (no driver): carries audio and MIDI simultaneously. USB MODE selects A+M (sound card + MIDI interface) or MID (MIDI interface only).'
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+  notes: 3.5 mm TRS jack. Accepts BOTH TRS MIDI polarities (Type A and Type B) in hardware - it never needs configuring. A 3.5 mm TRS to female 5-pin DIN cable is supplied with the unit. Receiving is gated by INP FROM (OFF / MID / USB / M+U) and by the FILTER menu (RCV NOTE, RCV CC).
+- id: midi_out_thru
+  label: MIDI OUT / THRU
+  dir: out
+  signal: midi
+  connector: trs_3_5
+  level: midi_current_loop
+  notes: 'One 3.5 mm TRS jack whose job is a MENU SETTING, not a fixed hardware thru: OUT/THRU selects OUT or THRU, and OUT POL selects STD (Type A) or INV (Type B). Both are declared as configurable settings - the active choice belongs in the setup. Sending is gated by OUT TO (OFF / MID / USB / M+U).'
+- id: main_out_l
+  label: MAIN OUT L
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: +10dBu
+  notes: Impedance-balanced 1/4" output, +10 dBu, 33 ohm output impedance unbalanced. A mono TS plug gives an unbalanced connection. Whether the track/FX contributes is set per-source in the AUDIO menu (TRK OUT, DEL OUT, REV OUT, INT OUT).
+- id: main_out_r
+  label: MAIN OUT R
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: +10dBu
+  notes: Impedance-balanced 1/4" output, +10 dBu, 33 ohm output impedance unbalanced. Fed by the same internal main bus as MAIN OUT L.
+- id: headphones
+  label: HEADPHONES
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: +6dBu
+  notes: 1/4" stereo headphone jack, +6 dBu, 1 ohm output impedance. Volume ceiling is limited independently of MAIN OUT by HP MAX.
+- id: dc_in
+  label: DC IN
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: '5 V DC, 1 A, centre positive, 3.5 x 1.35 mm barrel. Recommended PSU: Elektron PSU-4/b (5 V DC, 1.2 A). No dedicated power switch: the unit is switched on/off by press-and-hold on MAIN VOLUME.'
 power:
-  source: "external_adapter"
+  source: external_adapter
   dc_voltage_v: 5
   dc_current_ma: 1000
-  polarity: "center_positive"
-  barrel_size_mm: "3.5 x 1.35"
-  included_psu: "Elektron PSU-4/b"
-  consumption_w: "2-4 W depending on LED/LCD brightness"
-  notes: "Manual electrical spec is 5 V DC @ 1 A; the recommended PSU-4/b is rated 1.2 A. The 3.5 x 1.35 mm centre-positive barrel is smaller than the common 5.5 x 2.1/2.5 mm type and is not interchangeable with Elektron's 12 V units (Octatrack/Analog series)."
-
+  polarity: center_positive
+  barrel_size_mm: 3.5 x 1.35
+  included_psu: Elektron PSU-4/b
+  consumption_w: 2-4 W depending on LED/LCD brightness
+  notes: Manual electrical spec is 5 V DC @ 1 A; the recommended PSU-4/b is rated 1.2 A. The 3.5 x 1.35 mm centre-positive barrel is smaller than the common 5.5 x 2.1/2.5 mm type and is not interchangeable with Elektron's 12 V units (Octatrack/Analog series).
 capabilities:
   polyphony: 6
   multitimbral_parts: 6
-  architecture_summary: >
-    Six-track FM groovebox built on the Digitone's FM engine, re-arranged into six
-    purpose-built machines: Kick, Snare, Metal, Perc, Tone and Chord. Each of the six
-    tracks is one 4-operator FM voice with four macro controls (COLOR, SHAPE, SWEEP,
-    CONTOUR) that sweep several under-the-hood parameters at once, followed by an amp
-    envelope (DECAY, with GATE switching note-off / LEN behaviour) and per-track
-    PITCH / VOLUME + DIST / PAN / PUNCH. Per-track delay and reverb sends feed global
-    delay and reverb returns into the mixer. Any machine can be loaded on any track and
-    machines can be parameter locked per step. Storage: +Drive (96 projects) ->
-    project (96 patterns + general settings) -> pattern (six presets plus up to 64
-    preset locks). No internal MIDI merger; USB is class compliant and carries audio
-    and MIDI.
-  tags:
-    - "fm_synthesis"
-    - "drum_machine"
-    - "groovebox"
-    - "parameter_locks"
-    - "usb_audio_interface"
-    - "battery_free_portable"
+  architecture_summary: 'Six-track FM groovebox built on the Digitone''s FM engine, re-arranged into six purpose-built machines: Kick, Snare, Metal, Perc, Tone and Chord. Each of the six tracks is one 4-operator FM voice with four macro controls (COLOR, SHAPE, SWEEP, CONTOUR) that sweep several under-the-hood parameters at once, followed by an amp envelope (DECAY, with GATE switching note-off / LEN behaviour) and per-track PITCH / VOLUME + DIST / PAN / PUNCH. Per-track delay and reverb sends feed global delay and reverb returns into the mixer. Any machine can be loaded on any track and machines can be parameter locked per step. Storage: +Drive (96 projects) -> project (96 patterns + general settings) -> pattern (six presets plus up to 64 preset locks). No internal MIDI merger; USB is class compliant and carries audio and MIDI.
 
+    '
+  tags:
+  - fm_synthesis
+  - drum_machine
+  - groovebox
+  - parameter_locks
+  - usb_audio_interface
+  - battery_free_portable
 control_surface:
-  paradigm: "encoder_and_screen"
-  display: "small_monochrome_lcd"
+  paradigm: encoder_and_screen
+  display: small_monochrome_lcd
   tactile_inputs:
-    keys_or_pads: "6_velocity_pads_and_16_trig_keys"
+    keys_or_pads: 6_velocity_pads_and_16_trig_keys
     aftertouch: false
     performance_controls:
-      - "velocity_pads"
-      - "parameter_locks"
-      - "fill_mode"
-      - "tap_tempo"
+    - velocity_pads
+    - parameter_locks
+    - fill_mode
+    - tap_tempo
   dedicated_hands_on:
-    - "Six TRACK PARAMETER encoders acting on the active track (FUNC + turn = larger increments)"
-    - "Six velocity-sensitive pads T1-T6 select and trigger the track presets"
-    - "16 TRIG keys work as trigs, parameter locks and a 16-note chromatic keyboard in CHROMATIC mode"
-    - "Dedicated REVERB SIZE and DELAY TIME controls (FUNC + turn = reverb tone / delay feedback)"
-    - "LEVEL/DATA encoder sets the active track's volume and, as secondary function, its pan"
-    - "FILL mode (hold PAGE, or TRACK + PAGE to latch) for performance fills"
+  - Six TRACK PARAMETER encoders acting on the active track (FUNC + turn = larger increments)
+  - Six velocity-sensitive pads T1-T6 select and trigger the track presets
+  - 16 TRIG keys work as trigs, parameter locks and a 16-note chromatic keyboard in CHROMATIC mode
+  - Dedicated REVERB SIZE and DELAY TIME controls (FUNC + turn = reverb tone / delay feedback)
+  - LEVEL/DATA encoder sets the active track's volume and, as secondary function, its pan
+  - FILL mode (hold PAGE, or TRACK + PAGE to latch) for performance fills
   shift_or_menu_buried:
-    - "All MIDI routing lives under SETTINGS > CONFIG > MIDI: SYNC, IN CHAN, OUT CHAN, PORTS, FILTER"
-    - "Per-track receive/send channels, FX channels and the AUTO channel are menu values, not panel controls"
-    - "Audio topology is menu-only: HP MAX, INT OUT, TRK OUT, DEL OUT, REV OUT, USB GAIN"
-    - "USB MODE, LCD/LED brightness and CONTRAST are in SETTINGS > CONFIG > DEVICE"
-    - "LFO reset/fade/start phase (LFO SETUP) cannot be parameter locked"
+  - 'All MIDI routing lives under SETTINGS > CONFIG > MIDI: SYNC, IN CHAN, OUT CHAN, PORTS, FILTER'
+  - Per-track receive/send channels, FX channels and the AUTO channel are menu values, not panel controls
+  - 'Audio topology is menu-only: HP MAX, INT OUT, TRK OUT, DEL OUT, REV OUT, USB GAIN'
+  - USB MODE, LCD/LED brightness and CONTRAST are in SETTINGS > CONFIG > DEVICE
+  - LFO reset/fade/start phase (LFO SETUP) cannot be parameter locked
   ergonomic_notes:
-    - "128 x 64 pixel LCD; parameter names appear as four-character abbreviations"
-    - "Relative encoders spin endlessly, so a knob's physical position never reflects its value"
-    - "Machines can be swapped per step, so a track is not permanently tied to one drum role"
-
+  - 128 x 64 pixel LCD; parameter names appear as four-character abbreviations
+  - Relative encoders spin endlessly, so a knob's physical position never reflects its value
+  - Machines can be swapped per step, so a track is not permanently tied to one drum role
 midi_and_sync:
   clock_rx: true
   clock_tx: true
-  midi_thru_mode: "switchable_out_thru"
+  midi_thru_mode: switchable_out_thru
   program_change_rx: true
   key_parameters:
-    - { name: "Note", cc: 3, range: [0, 127] }
-    - { name: "Mute", cc: 94, range: [0, 127] }
-    - { name: "Track level", cc: 95, range: [0, 127] }
-    - { name: "Pan", cc: 10, range: [0, 127] }
-    - { name: "Pitch", cc: 65, range: [0, 127] }
-    - { name: "Decay Time", cc: 80, range: [0, 127] }
-    - { name: "Color", cc: 16, range: [0, 127] }
-    - { name: "Shape", cc: 17, range: [0, 127] }
-    - { name: "Sweep", cc: 18, range: [0, 127] }
-    - { name: "Contour", cc: 19, range: [0, 127] }
-    - { name: "Delay Send", cc: 12, range: [0, 127] }
-    - { name: "Reverb Send", cc: 13, range: [0, 127] }
-    - { name: "Volume + Dist", cc: 7, range: [0, 127] }
-    - { name: "Swing", cc: 15, range: [0, 127] }
-    - { name: "Chance", cc: 14, range: [0, 127] }
-    - { name: "Machine Selection", cc: 70, range: [0, 127] }
-    - { name: "Punch", cc: 66, range: [0, 127] }
-    - { name: "Gate", cc: 67, range: [0, 127] }
-    - { name: "LFO Speed", cc: 102, range: [0, 127] }
-    - { name: "LFO Multiplier", cc: 103, range: [0, 127] }
-    - { name: "LFO Fade In/Out", cc: 104, range: [0, 127] }
-    - { name: "LFO Destination", cc: 105, range: [0, 127] }
-    - { name: "LFO Waveform", cc: 106, range: [0, 127] }
-    - { name: "LFO Start Phase", cc: 107, range: [0, 127] }
-    - { name: "LFO Reset", cc: 108, range: [0, 127] }
-    - { name: "LFO Depth", cc: 109, lsb_cc: 110, range: [0, 127] }
-    - { name: "Delay Time", cc: 85, range: [0, 127] }
-    - { name: "Delay Feedback", cc: 86, range: [0, 127] }
-    - { name: "Reverb Size", cc: 87, range: [0, 127] }
-    - { name: "Reverb Tone", cc: 88, range: [0, 127] }
-
-channel_model: "auto_plus_per_part"
-
+  - name: Note
+    cc: 3
+    range:
+    - 0
+    - 127
+  - name: Mute
+    cc: 94
+    range:
+    - 0
+    - 127
+  - name: Track level
+    cc: 95
+    range:
+    - 0
+    - 127
+  - name: Pan
+    cc: 10
+    range:
+    - 0
+    - 127
+  - name: Pitch
+    cc: 65
+    range:
+    - 0
+    - 127
+  - name: Decay Time
+    cc: 80
+    range:
+    - 0
+    - 127
+  - name: Color
+    cc: 16
+    range:
+    - 0
+    - 127
+  - name: Shape
+    cc: 17
+    range:
+    - 0
+    - 127
+  - name: Sweep
+    cc: 18
+    range:
+    - 0
+    - 127
+  - name: Contour
+    cc: 19
+    range:
+    - 0
+    - 127
+  - name: Delay Send
+    cc: 12
+    range:
+    - 0
+    - 127
+  - name: Reverb Send
+    cc: 13
+    range:
+    - 0
+    - 127
+  - name: Volume + Dist
+    cc: 7
+    range:
+    - 0
+    - 127
+  - name: Swing
+    cc: 15
+    range:
+    - 0
+    - 127
+  - name: Chance
+    cc: 14
+    range:
+    - 0
+    - 127
+  - name: Machine Selection
+    cc: 70
+    range:
+    - 0
+    - 127
+  - name: Punch
+    cc: 66
+    range:
+    - 0
+    - 127
+  - name: Gate
+    cc: 67
+    range:
+    - 0
+    - 127
+  - name: LFO Speed
+    cc: 102
+    range:
+    - 0
+    - 127
+  - name: LFO Multiplier
+    cc: 103
+    range:
+    - 0
+    - 127
+  - name: LFO Fade In/Out
+    cc: 104
+    range:
+    - 0
+    - 127
+  - name: LFO Destination
+    cc: 105
+    range:
+    - 0
+    - 127
+  - name: LFO Waveform
+    cc: 106
+    range:
+    - 0
+    - 127
+  - name: LFO Start Phase
+    cc: 107
+    range:
+    - 0
+    - 127
+  - name: LFO Reset
+    cc: 108
+    range:
+    - 0
+    - 127
+  - name: LFO Depth
+    cc: 109
+    lsb_cc: 110
+    range:
+    - 0
+    - 127
+  - name: Delay Time
+    cc: 85
+    range:
+    - 0
+    - 127
+  - name: Delay Feedback
+    cc: 86
+    range:
+    - 0
+    - 127
+  - name: Reverb Size
+    cc: 87
+    range:
+    - 0
+    - 127
+  - name: Reverb Tone
+    cc: 88
+    range:
+    - 0
+    - 127
+channel_model: auto_plus_per_part
 parts:
-  - { id: "t1", label: "Track 1", kind: "midi_part" }
-  - { id: "t2", label: "Track 2", kind: "midi_part" }
-  - { id: "t3", label: "Track 3", kind: "midi_part" }
-  - { id: "t4", label: "Track 4", kind: "midi_part" }
-  - { id: "t5", label: "Track 5", kind: "midi_part" }
-  - { id: "t6", label: "Track 6", kind: "midi_part" }
-  - { id: "fx", label: "Delay / Reverb", kind: "fx_part" }
-
+- id: t1
+  label: Track 1
+  kind: midi_part
+- id: t2
+  label: Track 2
+  kind: midi_part
+- id: t3
+  label: Track 3
+  kind: midi_part
+- id: t4
+  label: Track 4
+  kind: midi_part
+- id: t5
+  label: Track 5
+  kind: midi_part
+- id: t6
+  label: Track 6
+  kind: midi_part
+- id: fx
+  label: Delay / Reverb
+  kind: fx_part
 part_settings:
-  - id: "in_channel"
-    grade: "rig_critical"
-    kind: "channel"
-    off_allowed: true
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Per-track receive channel for parameter data; OFF means no parameter data is received on that track. Defaults 1-6 are documented through the note map (notes 0-5 trigger tracks 1-6). The FX lane has its own receive channel (FX IN) for DELAY/REVERB parameters, so no parts filter applies."
-    defaults: { t1: "1", t2: "2", t3: "3", t4: "4", t5: "5", t6: "6" }
-
-  - id: "out_channel"
-    kind: "channel"
-    off_allowed: true
-    affects: ["midi_out_thru"]
-    source: "manual"
-    notes: "Per-track send channel for knob data; OFF sends nothing, and the track must also have MOUT enabled. Factory default not stated."
-
+- id: in_channel
+  grade: rig_critical
+  kind: channel
+  off_allowed: true
+  affects:
+  - midi_in
+  source: manual
+  notes: Per-track receive channel for parameter data; OFF means no parameter data is received on that track. Defaults 1-6 are documented through the note map (notes 0-5 trigger tracks 1-6). The FX lane has its own receive channel (FX IN) for DELAY/REVERB parameters, so no parts filter applies.
+  defaults:
+    t1: '1'
+    t2: '2'
+    t3: '3'
+    t4: '4'
+    t5: '5'
+    t6: '6'
+- id: out_channel
+  kind: channel
+  off_allowed: true
+  affects:
+  - midi_out_thru
+  source: manual
+  notes: Per-track send channel for knob data; OFF sends nothing, and the track must also have MOUT enabled. Factory default not stated.
 configurable_settings:
-  - id: "clk_in"
-    grade: "rig_critical"
-    menu_path: "SETTINGS > MIDI > SYNC > CLK IN"
-    kind: "bool"
-    affects: ["clock_reception", "transport_reception"]
-    source: "manual"
-    notes: "ON = responds to external MIDI clock and transport. The manual states the option but not the factory default."
-
-  - id: "clk_out"
-    grade: "rig_critical"
-    menu_path: "SETTINGS > MIDI > SYNC > CLK OUT"
-    kind: "bool"
-    affects: ["clock_transmission", "transport_transmission"]
-    source: "manual"
-    notes: "ON = transmits MIDI clock and transport. Factory default not stated in the manual."
-
-  - id: "pch_in"
-    menu_path: "SETTINGS > MIDI > SYNC > PCH IN"
-    kind: "bool"
-    affects: ["program_change_reception"]
-    source: "manual"
-    notes: "ON = responds to incoming program change to select patterns; the listening channel is set separately (PCH IN channel, or AUTO). Factory default not stated."
-
-  - id: "pch_out"
-    menu_path: "SETTINGS > MIDI > SYNC > PCH OUT"
-    kind: "bool"
-    affects: ["program_change_transmission"]
-    source: "manual"
-    notes: "ON = sends program change when the pattern changes, on the OUT CHAN PCH channel. Factory default not stated."
-
-  - id: "inp_from"
-    menu_path: "SETTINGS > MIDI > PORTS > INP FROM"
-    kind: "enum"
-    options: ["OFF", "MID", "USB", "M+U"]
-    affects: ["midi_in", "usb"]
-    source: "manual"
-    notes: "OFF ignores all incoming MIDI; M+U listens to DIN and USB at once, which double-delivers anything sent to both. Factory default not stated."
-
-  - id: "out_to"
-    grade: "rig_critical"
-    menu_path: "SETTINGS > MIDI > PORTS > OUT TO"
-    kind: "enum"
-    options: ["OFF", "MID", "USB", "M+U"]
-    affects: ["midi_out_thru", "usb"]
-    source: "manual"
-    notes: "M+U slows USB transfer down to the maximum MIDI DIN speed. Factory default not stated."
-
-  - id: "out_pol"
-    grade: "rig_critical"
-    label: "OUT POL"
-    menu_path: "SETTINGS > MIDI > PORTS > OUT POL"
-    kind: "enum"
-    options: ["STD", "INV"]
-    affects: ["midi_out_thru"]
-    source: "manual"
-    notes: "STD = Type A, INV = Type B. Only the OUT side is affected - the IN port accepts either polarity. Factory default not stated."
-
-  - id: "out_thru"
-    grade: "rig_critical"
-    menu_path: "SETTINGS > MIDI > PORTS > OUT/THRU"
-    kind: "enum"
-    options: ["OUT", "THRU"]
-    affects: ["midi_out_thru"]
-    source: "manual"
-    notes: "Whether the shared jack behaves as OUT or THRU. THRU duplicates what arrives at MIDI IN. Factory default not stated."
-
-  - id: "rcv_note"
-    grade: "rig_critical"
-    menu_path: "SETTINGS > MIDI > FILTER > RCV NOTE"
-    kind: "bool"
-    affects: ["note_reception"]
-    source: "manual"
-    notes: "Enables playing the unit from an external keyboard/controller. Factory default not stated."
-
-  - id: "rcv_cc"
-    grade: "rig_critical"
-    menu_path: "SETTINGS > MIDI > FILTER > RCV CC"
-    kind: "bool"
-    affects: ["cc_reception"]
-    source: "manual"
-    notes: "Enables external parameter control via CC (and NRPN in principle, but no NRPN numbers are published). Factory default not stated."
-
-  - id: "encs"
-    menu_path: "SETTINGS > MIDI > FILTER > ENCS"
-    kind: "enum"
-    options: ["INT", "I+E"]
-    affects: ["cc_transmission"]
-    source: "manual"
-    notes: "INT = knobs affect only the unit and send nothing; I+E = knobs also send MIDI. Factory default not stated."
-
-  - id: "auto_channel"
-    menu_path: "SETTINGS > MIDI > IN CHAN > AUTO"
-    kind: "int"
-    minimum: 1
-    maximum: 16
-    unit: "channel"
-    affects: ["note_reception"]
-    source: "manual"
-    notes: "Channel that addresses whichever track is currently active. Factory default not stated."
-
-  - id: "pch_in_channel"
-    grade: "rig_critical"
-    menu_path: "SETTINGS > MIDI > IN CHAN > PCH IN"
-    kind: "channel"
-    auto_allowed: true
-    affects: ["program_change_reception"]
-    source: "manual"
-    notes: "Channel that listens for program change; AUTO follows the AUTO channel. Reception must also be enabled in SYNC (pch_in). Factory default not stated."
-
-  - id: "pch_out_channel"
-    menu_path: "SETTINGS > MIDI > OUT CHAN > PCH OUT"
-    kind: "int"
-    minimum: 1
-    maximum: 16
-    unit: "channel"
-    affects: ["program_change_transmission"]
-    source: "manual"
-    notes: "Channel used to send program change on pattern change. Factory default not stated."
-
+- id: clk_in
+  grade: rig_critical
+  menu_path: SETTINGS > MIDI > SYNC > CLK IN
+  kind: bool
+  affects:
+  - clock_reception
+  - transport_reception
+  source: manual
+  notes: ON = responds to external MIDI clock and transport. The manual states the option but not the factory default.
+- id: clk_out
+  grade: rig_critical
+  menu_path: SETTINGS > MIDI > SYNC > CLK OUT
+  kind: bool
+  affects:
+  - clock_transmission
+  - transport_transmission
+  source: manual
+  notes: ON = transmits MIDI clock and transport. Factory default not stated in the manual.
+- id: pch_in
+  menu_path: SETTINGS > MIDI > SYNC > PCH IN
+  kind: bool
+  affects:
+  - program_change_reception
+  source: manual
+  notes: ON = responds to incoming program change to select patterns; the listening channel is set separately (PCH IN channel, or AUTO). Factory default not stated.
+- id: pch_out
+  menu_path: SETTINGS > MIDI > SYNC > PCH OUT
+  kind: bool
+  affects:
+  - program_change_transmission
+  source: manual
+  notes: ON = sends program change when the pattern changes, on the OUT CHAN PCH channel. Factory default not stated.
+- id: inp_from
+  menu_path: SETTINGS > MIDI > PORTS > INP FROM
+  kind: enum
+  options:
+  - 'OFF'
+  - MID
+  - USB
+  - M+U
+  affects:
+  - midi_in
+  - usb
+  source: manual
+  notes: OFF ignores all incoming MIDI; M+U listens to DIN and USB at once, which double-delivers anything sent to both. Factory default not stated.
+- id: out_to
+  grade: rig_critical
+  menu_path: SETTINGS > MIDI > PORTS > OUT TO
+  kind: enum
+  options:
+  - 'OFF'
+  - MID
+  - USB
+  - M+U
+  affects:
+  - midi_out_thru
+  - usb
+  source: manual
+  notes: M+U slows USB transfer down to the maximum MIDI DIN speed. Factory default not stated.
+- id: out_pol
+  grade: rig_critical
+  label: OUT POL
+  menu_path: SETTINGS > MIDI > PORTS > OUT POL
+  kind: enum
+  options:
+  - STD
+  - INV
+  affects:
+  - midi_out_thru
+  source: manual
+  notes: STD = Type A, INV = Type B. Only the OUT side is affected - the IN port accepts either polarity. Factory default not stated.
+- id: out_thru
+  grade: rig_critical
+  menu_path: SETTINGS > MIDI > PORTS > OUT/THRU
+  kind: enum
+  options:
+  - OUT
+  - THRU
+  affects:
+  - midi_out_thru
+  source: manual
+  notes: Whether the shared jack behaves as OUT or THRU. THRU duplicates what arrives at MIDI IN. Factory default not stated.
+- id: rcv_note
+  grade: rig_critical
+  menu_path: SETTINGS > MIDI > FILTER > RCV NOTE
+  kind: bool
+  affects:
+  - note_reception
+  source: manual
+  notes: Enables playing the unit from an external keyboard/controller. Factory default not stated.
+- id: rcv_cc
+  grade: rig_critical
+  menu_path: SETTINGS > MIDI > FILTER > RCV CC
+  kind: bool
+  affects:
+  - cc_reception
+  source: manual
+  notes: Enables external parameter control via CC (and NRPN in principle, but no NRPN numbers are published). Factory default not stated.
+- id: encs
+  menu_path: SETTINGS > MIDI > FILTER > ENCS
+  kind: enum
+  options:
+  - INT
+  - I+E
+  affects:
+  - cc_transmission
+  source: manual
+  notes: INT = knobs affect only the unit and send nothing; I+E = knobs also send MIDI. Factory default not stated.
+- id: auto_channel
+  menu_path: SETTINGS > MIDI > IN CHAN > AUTO
+  kind: int
+  minimum: 1
+  maximum: 16
+  unit: channel
+  affects:
+  - note_reception
+  source: manual
+  notes: Channel that addresses whichever track is currently active. Factory default not stated.
+- id: pch_in_channel
+  grade: rig_critical
+  menu_path: SETTINGS > MIDI > IN CHAN > PCH IN
+  kind: channel
+  auto_allowed: true
+  affects:
+  - program_change_reception
+  source: manual
+  notes: Channel that listens for program change; AUTO follows the AUTO channel. Reception must also be enabled in SYNC (pch_in). Factory default not stated.
+- id: pch_out_channel
+  menu_path: SETTINGS > MIDI > OUT CHAN > PCH OUT
+  kind: int
+  minimum: 1
+  maximum: 16
+  unit: channel
+  affects:
+  - program_change_transmission
+  source: manual
+  notes: Channel used to send program change on pattern change. Factory default not stated.
 notes:
   cautions:
   - OUT/THRU is a menu setting, not a passive hardware thru. Switching it to OUT while the unit sits in a MIDI chain silently turns a thru path into a second transmitter - the classic hidden feedback loop.
@@ -338,8 +473,8 @@ notes:
   - Per-machine COLOR/SHAPE/SWEEP/CONTOUR behaviour for Kick, Snare, Metal, Perc and Tone is printed only as graphics in the manual. Only the Chord machine's macro mapping survives as text, so the other machines' macro targets are not recorded here.
 economics:
   solves_problems:
-    - "fm_drum_synthesis"
-    - "compact_pattern_sequencing"
-    - "class_compliant_usb_midi_and_audio"
-    - "parameter_locked_performance_control"
-  market_status: "in_production"
+  - fm_drum_synthesis
+  - compact_pattern_sequencing
+  - class_compliant_usb_midi_and_audio
+  - parameter_locked_performance_control
+  market_status: in_production

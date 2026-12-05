@@ -21,6 +21,10 @@ from schema import DeviceDefinition
 
 UNKNOWN_DISPLAY = "(not stated)"
 SCHEMA_COMMENT = "# yaml-language-server: $schema=../schemas/device.schema.json"
+#: Wide enough that a setting, a port or a prose entry is never wrapped onto a second line.
+#: `setupfile.py` carries the same constant for rigs, for the same reason - a folded value rewrites
+#: wholesale in a diff, a single line does not.
+WIDTH = 1000
 
 #: Blocks the form owns. Everything else is preserved verbatim on save.
 FORM_KEYS = (
@@ -107,7 +111,12 @@ def build_device_document(
 
 
 def render_device_yaml(document: dict[str, Any], *, validate: bool = True) -> str:
-    """Validate the merged document and render it with the schema comment."""
+    """Validate the merged document and render it in canonical form, schema comment first.
+
+    `width=WIDTH` is not cosmetic: without it a long value folds, and a folded value rewrites
+    wholesale the moment one word changes. That is what made re-saving a class cost 15,445 lines.
+    """
     if validate:
         DeviceDefinition.model_validate(document)
-    return SCHEMA_COMMENT + "\n" + yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
+    body = yaml.safe_dump(document, sort_keys=False, allow_unicode=True, width=WIDTH)
+    return SCHEMA_COMMENT + "\n" + body

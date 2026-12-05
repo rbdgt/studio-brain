@@ -133,5 +133,25 @@ class NewDeviceTests(unittest.TestCase):
         self.assertEqual(["acme_thing.yaml"], sorted(path.name for path in (self.root / "devices").iterdir()))
 
 
+class CanonicaliseCommandTests(unittest.TestCase):
+    """The remedy the canonical-form guard names has to actually work."""
+
+    def test_it_rewrites_a_hand_edited_class_and_skips_the_template(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            template = directory / "_example.yaml"
+            template.write_text("keep: me  # a comment\n", encoding="utf-8")
+
+            source = (ROOT / "devices" / "samson_r6a.yaml").read_text(encoding="utf-8")
+            hand_edited = source.replace("schema_version: '1.0'", 'schema_version: "1.0"')
+            self.assertNotEqual(source, hand_edited, "fixture assumption: the dumper single-quotes 1.0")
+            target = directory / "samson_r6a.yaml"
+            target.write_text(hand_edited, encoding="utf-8")
+
+            self.assertEqual(0, devicefile.main(["--canonicalise", str(directory)]))
+            self.assertEqual(source, target.read_text(encoding="utf-8"))
+            self.assertIn("# a comment", template.read_text(encoding="utf-8"), "the template is left alone")
+
+
 if __name__ == "__main__":
     unittest.main()

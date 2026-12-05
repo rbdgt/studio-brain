@@ -1,157 +1,203 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
+schema_version: '1.0'
 identity:
-  manufacturer: "Roland"
-  model: "TR-626"
-  category: ["drum_machine", "sequencer"]
-  manual_ref: "manuals/roland_tr_626.md"
-
+  manufacturer: Roland
+  model: TR-626
+  category:
+  - drum_machine
+  - sequencer
+  manual_ref: manuals/roland_tr_626.md
 ports:
-  - { id: "mix_out_l", label: "Output L", dir: "out", signal: "audio", connector: "ts_1_4", notes: "Left half of the summed stereo output. A voice sent out of a multi-out is not also sent here." }
-  - { id: "mix_out_r", label: "Output R", dir: "out", signal: "audio", connector: "ts_1_4", notes: "Right half of the summed stereo output." }
-
-  - { id: "phones", label: "HEADPHONES", dir: "out", signal: "audio", connector: "trs_1_4", notes: "Listed on the specification page as 'Headphone Jack'; 1/4-inch stereo TRS (owner, 2026-11-29). The type is not printed." }
-
-  - { id: "multi_out_bass_drum", label: "BASS DRUM", dir: "out", signal: "audio", connector: "ts_1_4", notes: "Bass drum 1 and 2." }
-  - { id: "multi_out_snare",     label: "SNARE",     dir: "out", signal: "audio", connector: "ts_1_4", notes: "Snare drum 1/2/3 and rim shot." }
-  - { id: "multi_out_low_tom",   label: "LOW TOM",   dir: "out", signal: "audio", connector: "ts_1_4", notes: "Low tom 1 and 2." }
-  - { id: "multi_out_mid_tom",   label: "MID TOM",   dir: "out", signal: "audio", connector: "ts_1_4", notes: "Mid tom 1 and 2." }
-  - { id: "multi_out_hi_tom",    label: "HI TOM",    dir: "out", signal: "audio", connector: "ts_1_4", notes: "Hi tom 1 and 2." }
-  - { id: "multi_out_hi_hat",    label: "HI-HAT",    dir: "out", signal: "audio", connector: "ts_1_4", notes: "Closed and open hi-hat." }
-  - { id: "multi_out_crash",     label: "CRASH",     dir: "out", signal: "audio", connector: "ts_1_4", notes: "Crash cymbal and china cymbal." }
-  - { id: "multi_out_ride",      label: "RIDE",      dir: "out", signal: "audio", connector: "ts_1_4", notes: "Ride cymbal and cup." }
-
-  - id: "trigger_out"
-    label: "TRIGGER OUT"
-    dir: "out"
-    signal: "gate"
-    connector: "ts_1_4"
-    level: "cv_0_5v"
-    notes: "Fires when a rim shot in the pattern plays: a pulse of +5 V approx., 18 ms, to drive a trigger-receiving device."
-
-  - id: "pedal_in"
-    label: "START/STOP"
-    dir: "in"
-    signal: "gate"
-    connector: "ts_1_4"
-    notes: "Footswitch input for start/stop (Roland DP-2, BOSS FS-5L or similar). A switch closure, not a control voltage."
-
-  - id: "tape_inout"
-    label: "TAPE IN/OUT"
-    dir: "bidir"
-    signal: "audio"
-    connector: "ts_1_4"
-    notes: "Tape storage: pattern and track data are saved, verified and loaded through this jack. Separate from the tape-sync pair below."
-
-  - id: "tape_sync_out"
-    label: "TAPE SYNC OUT"
-    dir: "out"
-    signal: "clock"
-    connector: "ts_1_4"
-    notes: "The pilot tone that resolves a tape recorder or MTR to the TR-626's tempo; recorded to a tape track. Tape sync cannot work above tempo 180."
-
-  - id: "tape_sync_in"
-    label: "TAPE SYNC IN"
-    dir: "in"
-    signal: "clock"
-    connector: "ts_1_4"
-    notes: "Reads the recorded pilot tone back so the TR-626 follows the tape (SYNC mode TAPE SYNC)."
-
-  - { id: "midi_in",  label: "MIDI IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "midi_out", label: "MIDI OUT", dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop", notes: "The guide lists IN/OUT only: there is no THRU socket, so the TR-626 cannot forward another machine's data." }
-
-  - id: "dc_in"
-    label: "DC IN"
-    dir: "in"
-    signal: "power"
-    connector: "barrel_dc"
-    notes: "AC adaptor socket. The guide names BOSS PSA-120/220/240 by model only; the unit in the room takes 9 V DC / 50 mA, centre negative (owner, 2026-11-29). Barrel size is printed nowhere."
-
+- id: mix_out_l
+  label: Output L
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Left half of the summed stereo output. A voice sent out of a multi-out is not also sent here.
+- id: mix_out_r
+  label: Output R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Right half of the summed stereo output.
+- id: phones
+  label: HEADPHONES
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  notes: Listed on the specification page as 'Headphone Jack'; 1/4-inch stereo TRS (owner, 2026-11-29). The type is not printed.
+- id: multi_out_bass_drum
+  label: BASS DRUM
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Bass drum 1 and 2.
+- id: multi_out_snare
+  label: SNARE
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Snare drum 1/2/3 and rim shot.
+- id: multi_out_low_tom
+  label: LOW TOM
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Low tom 1 and 2.
+- id: multi_out_mid_tom
+  label: MID TOM
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Mid tom 1 and 2.
+- id: multi_out_hi_tom
+  label: HI TOM
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Hi tom 1 and 2.
+- id: multi_out_hi_hat
+  label: HI-HAT
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Closed and open hi-hat.
+- id: multi_out_crash
+  label: CRASH
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Crash cymbal and china cymbal.
+- id: multi_out_ride
+  label: RIDE
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Ride cymbal and cup.
+- id: trigger_out
+  label: TRIGGER OUT
+  dir: out
+  signal: gate
+  connector: ts_1_4
+  level: cv_0_5v
+  notes: 'Fires when a rim shot in the pattern plays: a pulse of +5 V approx., 18 ms, to drive a trigger-receiving device.'
+- id: pedal_in
+  label: START/STOP
+  dir: in
+  signal: gate
+  connector: ts_1_4
+  notes: Footswitch input for start/stop (Roland DP-2, BOSS FS-5L or similar). A switch closure, not a control voltage.
+- id: tape_inout
+  label: TAPE IN/OUT
+  dir: bidir
+  signal: audio
+  connector: ts_1_4
+  notes: 'Tape storage: pattern and track data are saved, verified and loaded through this jack. Separate from the tape-sync pair below.'
+- id: tape_sync_out
+  label: TAPE SYNC OUT
+  dir: out
+  signal: clock
+  connector: ts_1_4
+  notes: The pilot tone that resolves a tape recorder or MTR to the TR-626's tempo; recorded to a tape track. Tape sync cannot work above tempo 180.
+- id: tape_sync_in
+  label: TAPE SYNC IN
+  dir: in
+  signal: clock
+  connector: ts_1_4
+  notes: Reads the recorded pilot tone back so the TR-626 follows the tape (SYNC mode TAPE SYNC).
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 'The guide lists IN/OUT only: there is no THRU socket, so the TR-626 cannot forward another machine''s data.'
+- id: dc_in
+  label: DC IN
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: AC adaptor socket. The guide names BOSS PSA-120/220/240 by model only; the unit in the room takes 9 V DC / 50 mA, centre negative (owner, 2026-11-29). Barrel size is printed nowhere.
 power:
-  source: "external_adapter"
+  source: external_adapter
   dc_voltage_v: 9
   dc_current_ma: 50
-  polarity: "center_negative"
-  included_psu: "BOSS PSA-120 / PSA-220 / PSA-240 (per the manual)"
-  battery: "6 x UM-3 (AA) dry cells - memory backup only"
-  notes: >-
-    The socket is printed on the specification page as "AC Adaptor Jack (9V)" with "Use PSA series AC Adaptor only",
-    so 9 V is documented; the guide names the adaptors only by model (PSA-120 / 220 / 240) and prints no current or
-    polarity. The 50 mA and centre-negative figures are owner-confirmed (2026-11-29), as is the barrel size staying
-    unstated. The six UM-3 cells keep stored data alive when the unit is off: sixteen hours of service life, ten
-    minutes to change them before memory is lost, and they must stay fitted even on AC.
-
+  polarity: center_negative
+  included_psu: BOSS PSA-120 / PSA-220 / PSA-240 (per the manual)
+  battery: 6 x UM-3 (AA) dry cells - memory backup only
+  notes: 'The socket is printed on the specification page as "AC Adaptor Jack (9V)" with "Use PSA series AC Adaptor only", so 9 V is documented; the guide names the adaptors only by model (PSA-120 / 220 / 240) and prints no current or polarity. The 50 mA and centre-negative figures are owner-confirmed (2026-11-29), as is the barrel size staying unstated. The six UM-3 cells keep stored data alive when the unit is off: sixteen hours of service life, ten minutes to change them before memory is lost, and they must stay fitted even on AC.'
 capabilities:
   multitimbral_parts: 1
-  architecture_summary: >-
-    Drum machine with digitally recorded drum voices - the specification page counts 8 voice groups, 30 voices -
-    played from 16 Main Keys (block or individual switching) and organised in voice groups, so two voices of one
-    group cannot sound simultaneously. 96 rhythm patterns (48 preset in groups A-C, 48 user in D-F), 16 steps per
-    bar, 6 tracks of up to 999 bars, per-voice accent (-3..+3), pitch (-7..+7) and level (0..+5), two writing methods
-    (step and tap), accent/flam/shuffle, a tape interface (data save/load plus a tape-sync pilot pair), an optional
-    M-128D memory card that triples the memory (banks 2 and 3), stereo outs plus eight fixed multi-outs and a
-    headphone jack, a trigger out and a footswitch jack. MIDI in/out only. 400 x 194 x 55 mm.
-  tags: ["drum_machine", "multi_out", "trigger_out", "tape_sync", "memory_card", "preset_patterns"]
-
+  architecture_summary: Drum machine with digitally recorded drum voices - the specification page counts 8 voice groups, 30 voices - played from 16 Main Keys (block or individual switching) and organised in voice groups, so two voices of one group cannot sound simultaneously. 96 rhythm patterns (48 preset in groups A-C, 48 user in D-F), 16 steps per bar, 6 tracks of up to 999 bars, per-voice accent (-3..+3), pitch (-7..+7) and level (0..+5), two writing methods (step and tap), accent/flam/shuffle, a tape interface (data save/load plus a tape-sync pilot pair), an optional M-128D memory card that triples the memory (banks 2 and 3), stereo outs plus eight fixed multi-outs and a headphone jack, a trigger out and a footswitch jack. MIDI in/out only. 400 x 194 x 55 mm.
+  tags:
+  - drum_machine
+  - multi_out
+  - trigger_out
+  - tape_sync
+  - memory_card
+  - preset_patterns
 control_surface:
-  paradigm: "matrix"
+  paradigm: matrix
   tactile_inputs:
-    keys_or_pads: "16 main keys"
+    keys_or_pads: 16 main keys
     aftertouch: false
     performance_controls: []
   dedicated_hands_on:
-    - "16 Main Keys double as drum pads and pattern selectors"
-    - "Level and pitch per drum voice, plus accent, flam and shuffle while writing"
+  - 16 Main Keys double as drum pads and pattern selectors
+  - Level and pitch per drum voice, plus accent, flam and shuffle while writing
   shift_or_menu_buried:
-    - "The MIDI functions (channel, OMNI, key numbers, transmit channels, sync mode) sit behind Main Key 15 + Enter"
-    - "Step vs tap writing, block switching and track writing are all key sequences"
+  - The MIDI functions (channel, OMNI, key numbers, transmit channels, sync mode) sit behind Main Key 15 + Enter
+  - Step vs tap writing, block switching and track writing are all key sequences
   ergonomic_notes:
-    - "No velocity-sensitive pads documented: velocity arrives over MIDI and sets the voice's level."
-
+  - 'No velocity-sensitive pads documented: velocity arrives over MIDI and sets the voice''s level.'
 midi_and_sync:
-  midi_channels: "one basic reception channel (1-16) plus OMNI; per-voice transmit channels 1-16, factory 10"
+  midi_channels: one basic reception channel (1-16) plus OMNI; per-voice transmit channels 1-16, factory 10
   clock_rx: true
   clock_tx: true
-  midi_thru_mode: "none"
+  midi_thru_mode: none
   program_change_rx: false
   key_parameters: []
-
-
 configurable_settings:
-  - id: "basic_channel"
-    grade: "rig_critical"
-    label: "Basic channel"
-    menu_path: "MIDI function page (Main Key 15 + Enter)"
-    kind: "channel"
-    direction: "in"
-    affects: ["midi_in"]
-    source: "manual"
-    notes: >-
-      The reception channel, 1-16, changed with Up/Down and retained in memory even after power-off (the guide notes
-      it applies in every bank). No factory value is printed.
-
-  - id: "omni_mode"
-    grade: "rig_critical"
-    label: "OMNI"
-    menu_path: "MIDI function page (Main Key 15 + Enter)"
-    kind: "bool"
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "On = receive on every channel regardless of the basic channel. The guide suggests it when only one receiving device is connected. No factory value is printed."
-
-  - id: "sync_mode"
-    grade: "rig_critical"
-    label: "SYNC"
-    menu_path: "MIDI function page (Main Key 15 + Enter)"
-    kind: "enum"
-    options: ["SYNC OFF", "MIDI SYNC", "TAPE SYNC"]
-    affects: ["midi_in", "tape_inout", "clock_reception"]
-    source: "manual"
-    notes: >-
-      SYNC OFF = the TR-626 dictates tempo and start/stop; MIDI SYNC = it follows external MIDI clock; TAPE SYNC =
-      the pilot tone on the TAPE IN/OUT jack drives it. The trap: with MIDI SYNC selected, note data from a sequencer
-      is not treated as pattern playing data - the guide says to turn SYNC off to play from a sequencer.
-
+- id: basic_channel
+  grade: rig_critical
+  label: Basic channel
+  menu_path: MIDI function page (Main Key 15 + Enter)
+  kind: channel
+  direction: in
+  affects:
+  - midi_in
+  source: manual
+  notes: The reception channel, 1-16, changed with Up/Down and retained in memory even after power-off (the guide notes it applies in every bank). No factory value is printed.
+- id: omni_mode
+  grade: rig_critical
+  label: OMNI
+  menu_path: MIDI function page (Main Key 15 + Enter)
+  kind: bool
+  affects:
+  - midi_in
+  source: manual
+  notes: On = receive on every channel regardless of the basic channel. The guide suggests it when only one receiving device is connected. No factory value is printed.
+- id: sync_mode
+  grade: rig_critical
+  label: SYNC
+  menu_path: MIDI function page (Main Key 15 + Enter)
+  kind: enum
+  options:
+  - SYNC OFF
+  - MIDI SYNC
+  - TAPE SYNC
+  affects:
+  - midi_in
+  - tape_inout
+  - clock_reception
+  source: manual
+  notes: 'SYNC OFF = the TR-626 dictates tempo and start/stop; MIDI SYNC = it follows external MIDI clock; TAPE SYNC = the pilot tone on the TAPE IN/OUT jack drives it. The trap: with MIDI SYNC selected, note data from a sequencer is not treated as pattern playing data - the guide says to turn SYNC off to play from a sequencer.'
 notes:
   summary: What a Roland TR-626 can do. Read from manuals/roland_tr_626.md (Owner's Manual, OCR of the owner's scan - the PDF has no text layer).
   cautions:
@@ -177,10 +223,9 @@ notes:
   - 'No `channel_model` and no `parts`: the TR-626 has ONE reception channel and no independently addressable lanes. Its voices are addressed by key number (25-99) and its multi-out routing is fixed hardware, so there is nothing a rig could set per lane - a property of the machine, not an omission.'
 economics:
   solves_problems:
-    - "eight_individual_drum_outputs"
-    - "trigger_out_for_an_external_voice"
-    - "tape_sync_to_an_mtr"
-    - "pattern_based_drum_programming"
-    - "midi_clock_master_or_slave"
-  market_status: "discontinued_used_only"
-
+  - eight_individual_drum_outputs
+  - trigger_out_for_an_external_voice
+  - tape_sync_to_an_mtr
+  - pattern_based_drum_programming
+  - midi_clock_master_or_slave
+  market_status: discontinued_used_only

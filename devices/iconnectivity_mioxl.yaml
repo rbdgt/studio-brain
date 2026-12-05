@@ -1,116 +1,286 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
+schema_version: '1.0'
 identity:
-  manufacturer: "iConnectivity"
-  model: "MioXL"
-  category: ["midi_interface", "midi_router", "usb_host", "rack"]
-  manual_ref: "manuals/iconnectivity_mioxl.md"
-
+  manufacturer: iConnectivity
+  model: MioXL
+  category:
+  - midi_interface
+  - midi_router
+  - usb_host
+  - rack
+  manual_ref: manuals/iconnectivity_mioxl.md
 ports:
-  - { id: "din_in_1",  label: "DIN 1 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_in_2",  label: "DIN 2 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_in_3",  label: "DIN 3 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_in_4",  label: "DIN 4 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_in_5",  label: "DIN 5 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_in_6",  label: "DIN 6 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_in_7",  label: "DIN 7 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_in_8",  label: "DIN 8 IN",  dir: "in",  signal: "midi", connector: "din_5", level: "midi_current_loop" }
-
-  - { id: "din_out_1",  label: "DIN 1 OUT",  dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_2",  label: "DIN 2 OUT",  dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_3",  label: "DIN 3 OUT",  dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_4",  label: "DIN 4 OUT",  dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_5",  label: "DIN 5 OUT",  dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_6",  label: "DIN 6 OUT",  dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_7",  label: "DIN 7 OUT",  dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_8",  label: "DIN 8 OUT",  dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_9",  label: "DIN 9 OUT",  dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_10", label: "DIN 10 OUT", dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_11", label: "DIN 11 OUT", dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-  - { id: "din_out_12", label: "DIN 12 OUT", dir: "out", signal: "midi", connector: "din_5", level: "midi_current_loop" }
-
-  - { id: "usb_host_1",  label: "HST 1",  dir: "bidir", signal: "usb_data", connector: "usb_a", notes: "Number is assigned in plug-in order; only an Auracle reservation makes it stable." }
-  - { id: "usb_host_2",  label: "HST 2",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
-  - { id: "usb_host_3",  label: "HST 3",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
-  - { id: "usb_host_4",  label: "HST 4",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
-  - { id: "usb_host_5",  label: "HST 5",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
-  - { id: "usb_host_6",  label: "HST 6",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
-  - { id: "usb_host_7",  label: "HST 7",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
-  - { id: "usb_host_8",  label: "HST 8",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
-  - { id: "usb_host_9",  label: "HST 9",  dir: "bidir", signal: "usb_data", connector: "usb_a" }
-  - { id: "usb_host_10", label: "HST 10", dir: "bidir", signal: "usb_data", connector: "usb_a" }
-
-  - id: "usb_daw"
-    label: "USB-DAW"
-    dir: "bidir"
-    signal: "usb_data"
-    connector: "usb_b"
-    notes: "Device port: the unit appears on the computer as a USB MIDI interface. Windows needs iConnectivity's Unified Driver."
-
-  - id: "rtp"
-    label: "RTP / Network MIDI"
-    dir: "bidir"
-    signal: "network"
-    connector: "rj45"
-    notes: "RTP-MIDI over Ethernet; link LED yellow, traffic LED green. Another mioX or a computer on the same network can be a peer."
-
-  - id: "dc_in"
-    label: "Power"
-    dir: "in"
-    signal: "power"
-    connector: "barrel_dc"
-    notes: "12 V DC / 3 A from the supplied iCP4 adapter: 5.5 mm outside, 2.5 mm inside, centre positive."
-
+- id: din_in_1
+  label: DIN 1 IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_in_2
+  label: DIN 2 IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_in_3
+  label: DIN 3 IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_in_4
+  label: DIN 4 IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_in_5
+  label: DIN 5 IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_in_6
+  label: DIN 6 IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_in_7
+  label: DIN 7 IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_in_8
+  label: DIN 8 IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_1
+  label: DIN 1 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_2
+  label: DIN 2 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_3
+  label: DIN 3 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_4
+  label: DIN 4 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_5
+  label: DIN 5 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_6
+  label: DIN 6 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_7
+  label: DIN 7 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_8
+  label: DIN 8 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_9
+  label: DIN 9 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_10
+  label: DIN 10 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_11
+  label: DIN 11 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: din_out_12
+  label: DIN 12 OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+- id: usb_host_1
+  label: HST 1
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+  notes: Number is assigned in plug-in order; only an Auracle reservation makes it stable.
+- id: usb_host_2
+  label: HST 2
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+- id: usb_host_3
+  label: HST 3
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+- id: usb_host_4
+  label: HST 4
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+- id: usb_host_5
+  label: HST 5
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+- id: usb_host_6
+  label: HST 6
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+- id: usb_host_7
+  label: HST 7
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+- id: usb_host_8
+  label: HST 8
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+- id: usb_host_9
+  label: HST 9
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+- id: usb_host_10
+  label: HST 10
+  dir: bidir
+  signal: usb_data
+  connector: usb_a
+- id: usb_daw
+  label: USB-DAW
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  notes: 'Device port: the unit appears on the computer as a USB MIDI interface. Windows needs iConnectivity''s Unified Driver.'
+- id: rtp
+  label: RTP / Network MIDI
+  dir: bidir
+  signal: network
+  connector: rj45
+  notes: RTP-MIDI over Ethernet; link LED yellow, traffic LED green. Another mioX or a computer on the same network can be a peer.
+- id: dc_in
+  label: Power
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: '12 V DC / 3 A from the supplied iCP4 adapter: 5.5 mm outside, 2.5 mm inside, centre positive.'
 power:
-  source: "external_adapter"
+  source: external_adapter
   dc_voltage_v: 12
   dc_current_ma: 3000
-  polarity: "center_positive"
-  barrel_size_mm: "5.5 x 2.5"
-  included_psu: "iConnectivity iCP4"
-  notes: "Adapter output +12 V DC / 3 A (36 W), input 100-240 V AC, centre pin positive, 5.5 mm outside / 2.5 mm inside / 12 mm long. Up to 500 mA per USB host port and 3 A in total is delivered to hosted devices."
-
+  polarity: center_positive
+  barrel_size_mm: 5.5 x 2.5
+  included_psu: iConnectivity iCP4
+  notes: Adapter output +12 V DC / 3 A (36 W), input 100-240 V AC, centre pin positive, 5.5 mm outside / 2.5 mm inside / 12 mm long. Up to 500 mA per USB host port and 3 A in total is delivered to hosted devices.
 capabilities:
   multitimbral_parts: 1
-  architecture_summary: >
-    1U rack MIDI interface and router: 8 DIN-MIDI inputs, 12 DIN-MIDI outputs, 10 USB host ports for
-    USB-MIDI devices, one USB-B device port for a computer, and one RTP/Network-MIDI port. Every path
-    between those ports is drawn in a preset - 32 of them - which stores MIDI routing, MIDI filters and
-    channel remapping. Global settings are port names, USB host port reservations and the RTP setup. The
-    unit makes no sound and has no instruments or parts.
-  tags: ["midi_router", "usb_host", "rtp_midi", "rack_1u", "preset_routing"]
+  architecture_summary: '1U rack MIDI interface and router: 8 DIN-MIDI inputs, 12 DIN-MIDI outputs, 10 USB host ports for USB-MIDI devices, one USB-B device port for a computer, and one RTP/Network-MIDI port. Every path between those ports is drawn in a preset - 32 of them - which stores MIDI routing, MIDI filters and channel remapping. Global settings are port names, USB host port reservations and the RTP setup. The unit makes no sound and has no instruments or parts.
 
+    '
+  tags:
+  - midi_router
+  - usb_host
+  - rtp_midi
+  - rack_1u
+  - preset_routing
 control_surface:
-  paradigm: "encoder_and_screen"
-  display: "oled"
+  paradigm: encoder_and_screen
+  display: oled
   tactile_inputs:
-    keys_or_pads: "none"
+    keys_or_pads: none
     aftertouch: false
     performance_controls: []
   dedicated_hands_on:
-    - "Front touch panel with two rows of LEDs, an OLED display and one Parameter/Power knob"
+  - Front touch panel with two rows of LEDs, an OLED display and one Parameter/Power knob
   shift_or_menu_buried:
-    - "Routing, filters and channel remapping are NOT on the panel: they are drawn in Auracle for X-Series"
-    - "Preset load/save and the global parameters (port names, host reservations, RTP) are menu items on the device or in Auracle"
+  - 'Routing, filters and channel remapping are NOT on the panel: they are drawn in Auracle for X-Series'
+  - Preset load/save and the global parameters (port names, host reservations, RTP) are menu items on the device or in Auracle
   ergonomic_notes:
-    - "The front panel is for selecting and storing presets; the actual patch is software work."
-
+  - The front panel is for selecting and storing presets; the actual patch is software work.
 routing:
-  model: "programmable"
-  endpoints: ["din_in_1", "din_in_2", "din_in_3", "din_in_4", "din_in_5", "din_in_6", "din_in_7", "din_in_8", "din_out_1", "din_out_2", "din_out_3", "din_out_4", "din_out_5", "din_out_6", "din_out_7", "din_out_8", "din_out_9", "din_out_10", "din_out_11", "din_out_12", "usb_host_1", "usb_host_2", "usb_host_3", "usb_host_4", "usb_host_5", "usb_host_6", "usb_host_7", "usb_host_8", "usb_host_9", "usb_host_10", "usb_daw", "rtp"]
-  layers: ["router", "filter", "channel_remap"]
+  model: programmable
+  endpoints:
+  - din_in_1
+  - din_in_2
+  - din_in_3
+  - din_in_4
+  - din_in_5
+  - din_in_6
+  - din_in_7
+  - din_in_8
+  - din_out_1
+  - din_out_2
+  - din_out_3
+  - din_out_4
+  - din_out_5
+  - din_out_6
+  - din_out_7
+  - din_out_8
+  - din_out_9
+  - din_out_10
+  - din_out_11
+  - din_out_12
+  - usb_host_1
+  - usb_host_2
+  - usb_host_3
+  - usb_host_4
+  - usb_host_5
+  - usb_host_6
+  - usb_host_7
+  - usb_host_8
+  - usb_host_9
+  - usb_host_10
+  - usb_daw
+  - rtp
+  layers:
+  - router
+  - filter
+  - channel_remap
   presets: 32
-  source: "manual"
-  notes: "Routing, filtering and channel remapping are preset parameters drawn in Auracle for X-Series (owner decision 2026-11-29: not modelled). This declaration says only that the hardware CAN route; a rig that relies on a path through it must state its routes in the setup."
-
+  source: manual
+  notes: 'Routing, filtering and channel remapping are preset parameters drawn in Auracle for X-Series (owner decision 2026-11-29: not modelled). This declaration says only that the hardware CAN route; a rig that relies on a path through it must state its routes in the setup.'
 midi_and_sync:
-  midi_channels: "no channel of its own - it routes 16-channel streams between ports"
+  midi_channels: no channel of its own - it routes 16-channel streams between ports
   clock_rx: false
   clock_tx: false
-  midi_thru_mode: "none"
+  midi_thru_mode: none
   program_change_rx: false
   key_parameters: []
-
 notes:
   summary: 'What an iConnectivity mioXL can do. This class models CONNECTORS ONLY: MIDI routing, MIDI filters and channel remapping are not modelled (owner decision 2026-11-29) because they are three preset parameters drawn in Auracle, so `routing` is declared programmable with 32 presets and no routes - a rig containing it then reads as unverified instead of silently assuming a path through it. Read from manuals/iconnectivity_mioxl.md (mio X-Series User Guide v2020-04-08).'
   cautions:
@@ -127,8 +297,8 @@ notes:
   - Every port can be a source or destination in Auracle, and no preset is described here on purpose.
 economics:
   solves_problems:
-    - "many_din_ports_from_one_box"
-    - "usb_host_for_controllers"
-    - "rtp_midi_over_ethernet"
-    - "preset_based_midi_routing"
-  market_status: "in_production"
+  - many_din_ports_from_one_box
+  - usb_host_for_controllers
+  - rtp_midi_over_ethernet
+  - preset_based_midi_routing
+  market_status: in_production

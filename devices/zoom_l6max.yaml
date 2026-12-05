@@ -1,354 +1,355 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
-
+schema_version: '1.0'
 identity:
-  manufacturer: "ZOOM CORPORATION"
-  brand: "Zoom"
-  model: "L6max"
+  manufacturer: ZOOM CORPORATION
+  brand: Zoom
+  model: L6max
   category:
-    - "mixer"
-    - "interface"
-  manual_ref: "manuals/zoom_l6max.md"
-
+  - mixer
+  - interface
+  manual_ref: manuals/zoom_l6max.md
 ports:
-  - id: "input_1"
-    label: "INPUT 1 (XLR/TRS combo)"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    notes: "Mono channel, XLR pin 2 HOT / TRS tip HOT. Max input +4 dBu on XLR, +24 dBu on TRS. Impedance >= 3.8 kOhm (XLR) or >= 18 kOhm (TRS); Hi-Z raises the TRS input to >= 1 MOhm. +48 V phantom available (channel total <= 20 mA). PAD -20 dB switch attenuates line sources. The manual quotes maximum inputs, not a nominal operating level."
-
-  - id: "input_2"
-    label: "INPUT 2 (XLR/TRS combo)"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB."
-
-  - id: "input_3"
-    label: "INPUT 3 (XLR/TRS combo)"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB."
-
-  - id: "input_4"
-    label: "INPUT 4 (XLR/TRS combo)"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    notes: "Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB."
-
-  - id: "input_5_l"
-    label: "INPUT 5L"
-    dir: "in"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "input_5_r"
-    notes: "Left jack of stereo channel 5 (TS). The MONO button for channel 5 turns the channel into a mono input."
-
-  - id: "input_5_r"
-    label: "INPUT 5R"
-    dir: "in"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "input_5_l"
-    notes: "Right jack of stereo channel 5 (TS)."
-
-  - id: "input_6_l"
-    label: "INPUT 6L"
-    dir: "in"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "input_6_r"
-    notes: "Left jack of stereo channel 6 (TS). The MONO button for channel 6 turns the channel into a mono input - it is a separate button from channel 5."
-
-  - id: "input_6_r"
-    label: "INPUT 6R"
-    dir: "in"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "input_6_l"
-    notes: "Right jack of stereo channel 6 (TS)."
-
-  - id: "input_7_l"
-    label: "INPUT 7L (MONO)"
-    dir: "in"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "input_7_r"
-    notes: "Left jack of stereo channel 7, printed L(MONO). With only this jack patched the channel behaves as mono automatically; no button is involved. The channel can instead source USB 1/2 from a host."
-
-  - id: "input_7_r"
-    label: "INPUT 7R"
-    dir: "in"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "input_7_l"
-    notes: "Right jack of stereo channel 7 (TS). Patching both jacks makes the channel stereo."
-
-  - id: "input_8_l"
-    label: "INPUT 8L (MONO)"
-    dir: "in"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "input_8_r"
-    notes: "Left jack of stereo channel 8, printed L(MONO): with only this jack patched the channel behaves as mono automatically. Selecting USB 3/4 as this channel's source DISABLES the INPUT 8 jacks."
-
-  - id: "input_8_r"
-    label: "INPUT 8R"
-    dir: "in"
-    signal: "audio"
-    connector: "ts_1_4"
-    pair_with: "input_8_l"
-    notes: "Right jack of stereo channel 8 (TS). Patching only the R jack gives a stereo channel carrying the right side only."
-
-  - id: "aux_send_1"
-    label: "AUX SEND 1"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: "+9.5dBu"
-    notes: "Impedance-balanced output for an external effect, max output +9.5 dBu, output impedance 147 Ohm. Fed by the per-channel AUX1 send level."
-
-  - id: "aux_send_2"
-    label: "AUX SEND 2"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: "+9.5dBu"
-    notes: "Impedance-balanced output for a second external effect, max output +9.5 dBu, output impedance 147 Ohm. Fed by the per-channel AUX2 send level."
-
-  - id: "master_out_l"
-    label: "MASTER L"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: "+15dBu"
-    notes: "Balanced main output, max output +15 dBu, output impedance 147 Ohm. Passes the MASTER compressor; master level meters span -48 dB to 0 dB."
-
-  - id: "master_out_r"
-    label: "MASTER R"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: "+15dBu"
-    notes: "Balanced main output, max output +15 dBu, output impedance 147 Ohm. Same bus as MASTER L."
-
-  - id: "monitor_out"
-    label: "MONITOR"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    notes: "Headphone/monitor output with its own MONITOR knob. Manual states 50 mW + 50 mW into 63 Ohm at 14.7 Ohm output impedance - a power figure, so no dBu level is recorded here."
-
-  - id: "sub_out"
-    label: "SUB OUT"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    notes: "Separate SUB-MIX output with SUB-OUT switch and knob. Manual states 50 mW + 50 mW into 63 Ohm at 14.7 Ohm output impedance - a power figure, so no dBu level is recorded here."
-
-  - id: "midi_in"
-    label: "MIDI IN"
-    dir: "in"
-    signal: "midi"
-    connector: "trs_3_5_midi_a"
-    level: "midi_current_loop"
-    notes: "3.5 mm TRS. The manual explicitly specifies Type-A DIN-TRS adapter cables, so this is Type A, not Type B. Governed by Mixer Control via MIDI (currently OFF), MIDI Channel (CH 1-16) and MIDI Out Mode. With MIDI Clock Source = Auto (current setting) this jack takes priority over USB MIDI for clock."
-
-  - id: "midi_out"
-    label: "MIDI OUT"
-    dir: "out"
-    signal: "midi"
-    connector: "trs_3_5_midi_a"
-    level: "midi_current_loop"
-    notes: "3.5 mm TRS Type A. MIDI Out Mode selects Out (transmit what the L6max or a connected computer generates) or Thru (pass what arrives at MIDI IN straight out). The unit never transmits MIDI clock."
-
-  - id: "usb"
-    label: "USB Type-C"
-    dir: "bidir"
-    signal: "usb_data"
-    connector: "usb_c"
-    level: "digital"
-    notes: "Four roles: ZOOM L6 Editor / app control, file transfer (computer only), 14-in / 4-out audio interface at 48 kHz (32-bit float / 24-bit, USB 2.0), and MIDI control. Exposes three USB MIDI ports - the main port (which also drives the DIN jacks as a USB MIDI interface), MIDIIN2/MIDIOUT2 for mixer control, and MIDIIN3/MIDIOUT3 which are reserved for the editor. Also accepts USB bus power."
-
+- id: input_1
+  label: INPUT 1 (XLR/TRS combo)
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  notes: Mono channel, XLR pin 2 HOT / TRS tip HOT. Max input +4 dBu on XLR, +24 dBu on TRS. Impedance >= 3.8 kOhm (XLR) or >= 18 kOhm (TRS); Hi-Z raises the TRS input to >= 1 MOhm. +48 V phantom available (channel total <= 20 mA). PAD -20 dB switch attenuates line sources. The manual quotes maximum inputs, not a nominal operating level.
+- id: input_2
+  label: INPUT 2 (XLR/TRS combo)
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  notes: 'Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB.'
+- id: input_3
+  label: INPUT 3 (XLR/TRS combo)
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  notes: 'Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB.'
+- id: input_4
+  label: INPUT 4 (XLR/TRS combo)
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  notes: 'Identical to INPUT 1: XLR +4 dBu / TRS +24 dBu max, Hi-Z option, +48 V phantom available, PAD -20 dB.'
+- id: input_5_l
+  label: INPUT 5L
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  pair_with: input_5_r
+  notes: Left jack of stereo channel 5 (TS). The MONO button for channel 5 turns the channel into a mono input.
+- id: input_5_r
+  label: INPUT 5R
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  pair_with: input_5_l
+  notes: Right jack of stereo channel 5 (TS).
+- id: input_6_l
+  label: INPUT 6L
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  pair_with: input_6_r
+  notes: Left jack of stereo channel 6 (TS). The MONO button for channel 6 turns the channel into a mono input - it is a separate button from channel 5.
+- id: input_6_r
+  label: INPUT 6R
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  pair_with: input_6_l
+  notes: Right jack of stereo channel 6 (TS).
+- id: input_7_l
+  label: INPUT 7L (MONO)
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  pair_with: input_7_r
+  notes: Left jack of stereo channel 7, printed L(MONO). With only this jack patched the channel behaves as mono automatically; no button is involved. The channel can instead source USB 1/2 from a host.
+- id: input_7_r
+  label: INPUT 7R
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  pair_with: input_7_l
+  notes: Right jack of stereo channel 7 (TS). Patching both jacks makes the channel stereo.
+- id: input_8_l
+  label: INPUT 8L (MONO)
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  pair_with: input_8_r
+  notes: 'Left jack of stereo channel 8, printed L(MONO): with only this jack patched the channel behaves as mono automatically. Selecting USB 3/4 as this channel''s source DISABLES the INPUT 8 jacks.'
+- id: input_8_r
+  label: INPUT 8R
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  pair_with: input_8_l
+  notes: Right jack of stereo channel 8 (TS). Patching only the R jack gives a stereo channel carrying the right side only.
+- id: aux_send_1
+  label: AUX SEND 1
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: +9.5dBu
+  notes: Impedance-balanced output for an external effect, max output +9.5 dBu, output impedance 147 Ohm. Fed by the per-channel AUX1 send level.
+- id: aux_send_2
+  label: AUX SEND 2
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: +9.5dBu
+  notes: Impedance-balanced output for a second external effect, max output +9.5 dBu, output impedance 147 Ohm. Fed by the per-channel AUX2 send level.
+- id: master_out_l
+  label: MASTER L
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: +15dBu
+  notes: Balanced main output, max output +15 dBu, output impedance 147 Ohm. Passes the MASTER compressor; master level meters span -48 dB to 0 dB.
+- id: master_out_r
+  label: MASTER R
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: +15dBu
+  notes: Balanced main output, max output +15 dBu, output impedance 147 Ohm. Same bus as MASTER L.
+- id: monitor_out
+  label: MONITOR
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  notes: Headphone/monitor output with its own MONITOR knob. Manual states 50 mW + 50 mW into 63 Ohm at 14.7 Ohm output impedance - a power figure, so no dBu level is recorded here.
+- id: sub_out
+  label: SUB OUT
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  notes: Separate SUB-MIX output with SUB-OUT switch and knob. Manual states 50 mW + 50 mW into 63 Ohm at 14.7 Ohm output impedance - a power figure, so no dBu level is recorded here.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: trs_3_5_midi_a
+  level: midi_current_loop
+  notes: 3.5 mm TRS. The manual explicitly specifies Type-A DIN-TRS adapter cables, so this is Type A, not Type B. Governed by Mixer Control via MIDI (currently OFF), MIDI Channel (CH 1-16) and MIDI Out Mode. With MIDI Clock Source = Auto (current setting) this jack takes priority over USB MIDI for clock.
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: trs_3_5_midi_a
+  level: midi_current_loop
+  notes: 3.5 mm TRS Type A. MIDI Out Mode selects Out (transmit what the L6max or a connected computer generates) or Thru (pass what arrives at MIDI IN straight out). The unit never transmits MIDI clock.
+- id: usb
+  label: USB Type-C
+  dir: bidir
+  signal: usb_data
+  connector: usb_c
+  level: digital
+  notes: 'Four roles: ZOOM L6 Editor / app control, file transfer (computer only), 14-in / 4-out audio interface at 48 kHz (32-bit float / 24-bit, USB 2.0), and MIDI control. Exposes three USB MIDI ports - the main port (which also drives the DIN jacks as a USB MIDI interface), MIDIIN2/MIDIOUT2 for mixer control, and MIDIIN3/MIDIOUT3 which are reserved for the editor. Also accepts USB bus power.'
 power:
-  source: "multiple"
+  source: multiple
   dc_voltage_v: 5
   dc_current_ma: 1000
-  battery: "4 x AA (alkaline / lithium / NiMH)"
+  battery: 4 x AA (alkaline / lithium / NiMH)
   usb_bus_power: true
-  consumption_w: "5 W maximum"
-  notes: "Three power paths: ZOOM AD-17 adapter (DC 5 V / 1 A), 4 x AA cells, or USB bus power. The manual does not state whether the AD-17 is included. There is no barrel jack: the DC inlet is the USB/DC connector for the AD-17, so no barrel_dc port is recorded. Set the battery type in the menu or the runtime meter is wrong (alkaline ~1.5 h, NiMH 1900 mAh ~2.5 h, lithium ~5 h for 14-track recording with phantom off)."
-
+  consumption_w: 5 W maximum
+  notes: 'Three power paths: ZOOM AD-17 adapter (DC 5 V / 1 A), 4 x AA cells, or USB bus power. The manual does not state whether the AD-17 is included. There is no barrel jack: the DC inlet is the USB/DC connector for the AD-17, so no barrel_dc port is recorded. Set the battery type in the menu or the runtime meter is wrong (alkaline ~1.5 h, NiMH 1900 mAh ~2.5 h, lithium ~5 h for 14-track recording with phantom off).'
 capabilities:
   multitimbral_parts: 0
-  architecture_summary: >
-    Fourteen-track digital mixer / recorder and USB audio interface with four sound
-    pads - not a sound generator, so it has no internal voices or parts. Eight input
-    channels (1-4 mono XLR/TRS combo with phantom, Hi-Z and PAD -20 dB; 5-8 stereo
-    line, with 5/6 splittable to mono and 7/8 able to source USB 1/2 or USB 3/4) each
-    run a channel strip: 3-band EQ (HI / MID freq / MID level / LO) -> PAN -> LEVEL ->
-    SUB-MIX send, plus AUX1, AUX2 and EFX sends. Buses: MASTER (with compressor),
-    SUB-MIX, AUX SEND 1/2, SEND EFX (six internal types including Delay, Echo and AI
-    Noise Reduction). Outputs: MASTER L/R, MONITOR, SUB OUT. Dual A/D converter
-    circuits run in parallel so input gain never has to be set. The 14-track recorder
-    writes 32-bit float WAV at 48 kHz to microSD; BOUNCE folds 8 tracks into one. USB-C
-    serves editor control, file transfer, a 14-in / 4-out 48 kHz interface and MIDI.
-    Four scenes (A-D) store complete setups; MIDI can recall them by program change.
-    All CC numbers are user-assigned - the unit has no factory CC map.
-  tags:
-    - "multitrack_mixer"
-    - "multitrack_recorder"
-    - "usb_audio_interface"
-    - "standalone_recording"
-    - "battery_powered"
-    - "midi_controllable"
+  architecture_summary: 'Fourteen-track digital mixer / recorder and USB audio interface with four sound pads - not a sound generator, so it has no internal voices or parts. Eight input channels (1-4 mono XLR/TRS combo with phantom, Hi-Z and PAD -20 dB; 5-8 stereo line, with 5/6 splittable to mono and 7/8 able to source USB 1/2 or USB 3/4) each run a channel strip: 3-band EQ (HI / MID freq / MID level / LO) -> PAN -> LEVEL -> SUB-MIX send, plus AUX1, AUX2 and EFX sends. Buses: MASTER (with compressor), SUB-MIX, AUX SEND 1/2, SEND EFX (six internal types including Delay, Echo and AI Noise Reduction). Outputs: MASTER L/R, MONITOR, SUB OUT. Dual A/D converter circuits run in parallel so input gain never has to be set. The 14-track recorder writes 32-bit float WAV at 48 kHz to microSD; BOUNCE folds 8 tracks into one. USB-C serves editor control, file transfer, a 14-in / 4-out 48 kHz interface and MIDI. Four scenes (A-D) store complete setups; MIDI can recall them by program change. All CC numbers
+    are user-assigned - the unit has no factory CC map.
 
+    '
+  tags:
+  - multitrack_mixer
+  - multitrack_recorder
+  - usb_audio_interface
+  - standalone_recording
+  - battery_powered
+  - midi_controllable
 control_surface:
-  paradigm: "encoder_and_screen"
+  paradigm: encoder_and_screen
   tactile_inputs:
-    keys_or_pads: "4_sound_pads"
+    keys_or_pads: 4_sound_pads
     aftertouch: false
     performance_controls:
-      - "sound_pads"
-      - "scene_recall"
-      - "tap_tempo"
+    - sound_pads
+    - scene_recall
+    - tap_tempo
   dedicated_hands_on:
-    - "Per-channel encoders, armed by the LEVEL / PAN / SUB-MIX / AUX1 / AUX2 / EFX buttons"
-    - "Per-channel buttons for mute, MONO (5/6), PAD -20 dB, phantom power and Hi-Z"
-    - "MASTER knob, MASTER compressor (COMP) and -48 dB...0 dB level meters"
-    - "MONITOR knob and SUB-OUT switch plus SUB-OUT knob"
-    - "SOUND PAD 1-4 trigger assigned audio files, with a shared SOUND PAD level knob"
-    - "SEL / EFX RTN cycle and level the internal effect; TAP sets delay tempo"
-    - "Scene buttons A-D save and recall complete setups"
+  - Per-channel encoders, armed by the LEVEL / PAN / SUB-MIX / AUX1 / AUX2 / EFX buttons
+  - Per-channel buttons for mute, MONO (5/6), PAD -20 dB, phantom power and Hi-Z
+  - MASTER knob, MASTER compressor (COMP) and -48 dB...0 dB level meters
+  - MONITOR knob and SUB-OUT switch plus SUB-OUT knob
+  - SOUND PAD 1-4 trigger assigned audio files, with a shared SOUND PAD level knob
+  - SEL / EFX RTN cycle and level the internal effect; TAP sets delay tempo
+  - Scene buttons A-D save and recall complete setups
   shift_or_menu_buried:
-    - "All MIDI behaviour is in the Menu Screen: Mixer Control via MIDI, MIDI Out Mode, MIDI Channel, clock sync/source"
-    - "MIDI CC# Mapping can only be edited in ZOOM L6 Editor over USB, not on the unit"
-    - "Sound-pad MIDI notes, play modes and levels live in the menu or the editor app"
-    - "microSD format / card test, date and time, battery type, Auto Power Off, display brightness and display power saving are menu items"
-    - "Firmware version check and update are menu items"
+  - 'All MIDI behaviour is in the Menu Screen: Mixer Control via MIDI, MIDI Out Mode, MIDI Channel, clock sync/source'
+  - MIDI CC# Mapping can only be edited in ZOOM L6 Editor over USB, not on the unit
+  - Sound-pad MIDI notes, play modes and levels live in the menu or the editor app
+  - microSD format / card test, date and time, battery type, Auto Power Off, display brightness and display power saving are menu items
+  - Firmware version check and update are menu items
   ergonomic_notes:
-    - "Input gain is deliberately not adjustable: the dual A/D design picks the converter, so there is no gain knob to set. Level management is PAD -20 dB, Hi-Z and the channel level itself."
-    - "The manual documents display brightness and display power saving but never states the panel type or resolution, so no display type is recorded."
-    - "Meters run -48 dB to 0 dB; the compressor sits on MASTER only."
-
+  - 'Input gain is deliberately not adjustable: the dual A/D design picks the converter, so there is no gain knob to set. Level management is PAD -20 dB, Hi-Z and the channel level itself.'
+  - The manual documents display brightness and display power saving but never states the panel type or resolution, so no display type is recorded.
+  - Meters run -48 dB to 0 dB; the compressor sits on MASTER only.
 midi_and_sync:
-  midi_channels: "1-16 (a single global MIDI Channel is used for both sending and receiving)"
+  midi_channels: 1-16 (a single global MIDI Channel is used for both sending and receiving)
   clock_rx: true
   clock_tx: false
-  midi_thru_mode: "switchable_out_thru"
+  midi_thru_mode: switchable_out_thru
   program_change_rx: true
   key_parameters: []
-
 parts:
-  - { id: "ch1", label: "Channel 1 (mono)", kind: "mixer_channel" }
-  - { id: "ch2", label: "Channel 2 (mono)", kind: "mixer_channel" }
-  - { id: "ch3", label: "Channel 3 (mono)", kind: "mixer_channel" }
-  - { id: "ch4", label: "Channel 4 (mono)", kind: "mixer_channel" }
-  - { id: "ch5", label: "Channel 5 (stereo, 5L/5R)", kind: "mixer_channel" }
-  - { id: "ch6", label: "Channel 6 (stereo, 6L/6R)", kind: "mixer_channel" }
-  - { id: "ch7", label: "Channel 7 (stereo, 7L=MONO)", kind: "mixer_channel" }
-  - { id: "ch8", label: "Channel 8 (stereo, 8L=MONO)", kind: "mixer_channel" }
-
+- id: ch1
+  label: Channel 1 (mono)
+  kind: mixer_channel
+- id: ch2
+  label: Channel 2 (mono)
+  kind: mixer_channel
+- id: ch3
+  label: Channel 3 (mono)
+  kind: mixer_channel
+- id: ch4
+  label: Channel 4 (mono)
+  kind: mixer_channel
+- id: ch5
+  label: Channel 5 (stereo, 5L/5R)
+  kind: mixer_channel
+- id: ch6
+  label: Channel 6 (stereo, 6L/6R)
+  kind: mixer_channel
+- id: ch7
+  label: Channel 7 (stereo, 7L=MONO)
+  kind: mixer_channel
+- id: ch8
+  label: Channel 8 (stereo, 8L=MONO)
+  kind: mixer_channel
 part_settings:
-  - id: "phantom"
-    grade: "safety"
-    label: "48V"
-    kind: "bool"
-    parts: ["ch1", "ch2", "ch3", "ch4"]
-    source: "manual"
-    notes: "+48 V phantom power is available on INPUT 1-4 only, channel total <= 20 mA. Factory default not stated."
-
-  - id: "pad_minus_20"
-    grade: "safety"
-    label: "-20 dB"
-    kind: "bool"
-    parts: ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8"]
-    source: "manual"
-    notes: "PAD -20 dB attenuates the channel input: max input is +4 dBu at PAD 0 dB and +24 dBu at PAD -20 dB. Factory default not stated."
-
-  - id: "hi_z"
-    grade: "safety"
-    label: "HI-Z"
-    kind: "bool"
-    parts: ["ch1", "ch2", "ch3", "ch4"]
-    source: "manual"
-    notes: "Hi-Z raises the TRS input impedance from >= 18 kOhm to >= 1 MOhm for instruments. Phantom, Hi-Z and the combo jack exist on INPUT 1-4 only. Factory default not stated."
-
-  - id: "mono"
-    grade: "rig_critical"
-    label: "MONO"
-    kind: "bool"
-    parts: ["ch5", "ch6"]
-    affects: ["audio_routing"]
-    source: "manual"
-    notes: "Channels 5 and 6 each have their own MONO button: it turns that stereo channel into a mono input. The two buttons are independent. Factory default not stated."
-
-  - id: "usb_1_2_source"
-    grade: "rig_critical"
-    label: "USB 1/2"
-    kind: "bool"
-    parts: ["ch7"]
-    affects: ["usb_audio"]
-    source: "manual"
-    notes: "Channel 7 can instead take USB 1/2 from a host. Modelled separately from usb_3_4_source because the manual ties one USB pair to one lane. Factory default not stated."
-
-  - id: "usb_3_4_source"
-    grade: "rig_critical"
-    label: "USB 3/4"
-    kind: "bool"
-    parts: ["ch8"]
-    affects: ["usb_audio"]
-    source: "manual"
-    notes: "Channel 8 can instead take USB 3/4 from a host; selecting USB 3/4 DISABLES the INPUT 8 jacks. Factory default not stated."
-
+- id: phantom
+  grade: safety
+  label: 48V
+  kind: bool
+  parts:
+  - ch1
+  - ch2
+  - ch3
+  - ch4
+  source: manual
+  notes: +48 V phantom power is available on INPUT 1-4 only, channel total <= 20 mA. Factory default not stated.
+- id: pad_minus_20
+  grade: safety
+  label: -20 dB
+  kind: bool
+  parts:
+  - ch1
+  - ch2
+  - ch3
+  - ch4
+  - ch5
+  - ch6
+  - ch7
+  - ch8
+  source: manual
+  notes: 'PAD -20 dB attenuates the channel input: max input is +4 dBu at PAD 0 dB and +24 dBu at PAD -20 dB. Factory default not stated.'
+- id: hi_z
+  grade: safety
+  label: HI-Z
+  kind: bool
+  parts:
+  - ch1
+  - ch2
+  - ch3
+  - ch4
+  source: manual
+  notes: Hi-Z raises the TRS input impedance from >= 18 kOhm to >= 1 MOhm for instruments. Phantom, Hi-Z and the combo jack exist on INPUT 1-4 only. Factory default not stated.
+- id: mono
+  grade: rig_critical
+  label: MONO
+  kind: bool
+  parts:
+  - ch5
+  - ch6
+  affects:
+  - audio_routing
+  source: manual
+  notes: 'Channels 5 and 6 each have their own MONO button: it turns that stereo channel into a mono input. The two buttons are independent. Factory default not stated.'
+- id: usb_1_2_source
+  grade: rig_critical
+  label: USB 1/2
+  kind: bool
+  parts:
+  - ch7
+  affects:
+  - usb_audio
+  source: manual
+  notes: Channel 7 can instead take USB 1/2 from a host. Modelled separately from usb_3_4_source because the manual ties one USB pair to one lane. Factory default not stated.
+- id: usb_3_4_source
+  grade: rig_critical
+  label: USB 3/4
+  kind: bool
+  parts:
+  - ch8
+  affects:
+  - usb_audio
+  source: manual
+  notes: Channel 8 can instead take USB 3/4 from a host; selecting USB 3/4 DISABLES the INPUT 8 jacks. Factory default not stated.
 configurable_settings:
-  - id: "mixer_control_via_midi"
-    menu_path: "MENU > MIXER > Mixer Control via MIDI"
-    kind: "bool"
-    affects: ["midi_in"]
-    source: "manual"
-    notes: "Off = devices on MIDI IN cannot change mixer parameters. The manual scopes this to the MIDI IN/OUT jacks only; USB mixer control (MIDIIN2/MIDIOUT2) is unaffected. Factory default not stated."
-
-  - id: "midi_out_mode"
-    grade: "rig_critical"
-    menu_path: "MENU > MIDI > MIDI Out Mode"
-    kind: "enum"
-    options: ["Out", "Thru"]
-    affects: ["midi_out"]
-    source: "manual"
-    notes: "Out transmits L6max- or computer-generated MIDI; Thru passes what arrives at MIDI IN. Factory default not stated."
-
-  - id: "midi_channel"
-    grade: "rig_critical"
-    menu_path: "MENU > MIDI > MIDI Channel"
-    kind: "int"
-    minimum: 1
-    maximum: 16
-    unit: "channel"
-    affects: ["midi_in", "midi_out"]
-    source: "manual"
-    notes: "One global channel used for both sending and receiving. Factory default not stated."
-
-  - id: "midi_clock_source"
-    grade: "rig_critical"
-    menu_path: "MENU > MIDI > MIDI Clock Source"
-    kind: "enum"
-    options: ["Auto", "MIDI IN", "USB MIDI"]
-    affects: ["clock_reception"]
-    source: "manual"
-    notes: "Auto gives MIDI IN priority over USB MIDI. Factory default not stated."
-
-  - id: "midi_clock_sync"
-    grade: "rig_critical"
-    menu_path: "MENU > MIDI > MIDI Clock Sync"
-    kind: "bool"
-    affects: ["sound_pads"]
-    source: "manual"
-    notes: "Quantizes sound-pad recording/playback to incoming MIDI clock; changing it while pads play can break sync. Factory default not stated."
-
+- id: mixer_control_via_midi
+  menu_path: MENU > MIXER > Mixer Control via MIDI
+  kind: bool
+  affects:
+  - midi_in
+  source: manual
+  notes: Off = devices on MIDI IN cannot change mixer parameters. The manual scopes this to the MIDI IN/OUT jacks only; USB mixer control (MIDIIN2/MIDIOUT2) is unaffected. Factory default not stated.
+- id: midi_out_mode
+  grade: rig_critical
+  menu_path: MENU > MIDI > MIDI Out Mode
+  kind: enum
+  options:
+  - Out
+  - Thru
+  affects:
+  - midi_out
+  source: manual
+  notes: Out transmits L6max- or computer-generated MIDI; Thru passes what arrives at MIDI IN. Factory default not stated.
+- id: midi_channel
+  grade: rig_critical
+  menu_path: MENU > MIDI > MIDI Channel
+  kind: int
+  minimum: 1
+  maximum: 16
+  unit: channel
+  affects:
+  - midi_in
+  - midi_out
+  source: manual
+  notes: One global channel used for both sending and receiving. Factory default not stated.
+- id: midi_clock_source
+  grade: rig_critical
+  menu_path: MENU > MIDI > MIDI Clock Source
+  kind: enum
+  options:
+  - Auto
+  - MIDI IN
+  - USB MIDI
+  affects:
+  - clock_reception
+  source: manual
+  notes: Auto gives MIDI IN priority over USB MIDI. Factory default not stated.
+- id: midi_clock_sync
+  grade: rig_critical
+  menu_path: MENU > MIDI > MIDI Clock Sync
+  kind: bool
+  affects:
+  - sound_pads
+  source: manual
+  notes: Quantizes sound-pad recording/playback to incoming MIDI clock; changing it while pads play can break sync. Factory default not stated.
 notes:
   cautions:
   - There is NO factory CC map. Every control number is assigned per parameter in MIDI CC# Mapping (editor only), so no CC number may be assumed for any L6max function. A CC number found in another studio's notes is meaningless here.
@@ -376,8 +377,8 @@ notes:
   - 'The mixer''s channels are audio lanes, not MIDI parts: they carry no MIDI channel of their own (one global MIDI Channel addresses the whole unit), so `channel_model` is deliberately left unset while these lanes carry the per-channel switches.'
 economics:
   solves_problems:
-    - "standalone_multitrack_recording"
-    - "usb_audio_interface_14x4"
-    - "midi_controlled_mixing"
-    - "battery_powered_location_recording"
-  market_status: "in_production"
+  - standalone_multitrack_recording
+  - usb_audio_interface_14x4
+  - midi_controlled_mixing
+  - battery_powered_location_recording
+  market_status: in_production

@@ -1,304 +1,272 @@
 # yaml-language-server: $schema=../schemas/device.schema.json
-schema_version: "1.0"
-
+schema_version: '1.0'
 identity:
-  manufacturer: "Steinberg"
-  model: "UR824"
+  manufacturer: Steinberg
+  model: UR824
   category:
-    - "interface"
-    - "audio"
-  manual_ref: "manuals/steinberg_ur824.md"
-
+  - interface
+  - audio
+  manual_ref: manuals/steinberg_ur824.md
 ports:
-  - id: "mic_line_hiz_1"
-    label: "MIC/LINE/HI-Z 1"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    level: null
-    notes: "Front panel XLR/phone combo; HI-Z, PAD and +48 V switches. Balanced or unbalanced."
-
-  - id: "mic_line_hiz_2"
-    label: "MIC/LINE/HI-Z 2"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    level: null
-    notes: "Front panel XLR/phone combo; shares the HI-Z/PAD/+48 V controls."
-
-  - id: "mic_line_in_3"
-    label: "MIC/LINE INPUT 3"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    level: null
-    notes: "Rear panel XLR/phone combo."
-
-  - id: "mic_line_in_4"
-    label: "MIC/LINE INPUT 4"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    level: null
-    notes: "Rear panel XLR/phone combo."
-
-  - id: "mic_line_in_5"
-    label: "MIC/LINE INPUT 5"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    level: null
-    notes: "Rear panel XLR/phone combo."
-
-  - id: "mic_line_in_6"
-    label: "MIC/LINE INPUT 6"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    level: null
-    notes: "Rear panel XLR/phone combo."
-
-  - id: "mic_line_in_7"
-    label: "MIC/LINE INPUT 7"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    level: null
-    notes: "Rear panel XLR/phone combo."
-
-  - id: "mic_line_in_8"
-    label: "MIC/LINE INPUT 8"
-    dir: "in"
-    signal: "audio"
-    connector: "combo_xlr_trs"
-    level: null
-    notes: "Rear panel XLR/phone combo."
-
-  - id: "line_out_1"
-    label: "LINE OUTPUT 1"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Rear panel balanced/unbalanced line output."
-
-  - id: "line_out_2"
-    label: "LINE OUTPUT 2"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Rear panel balanced/unbalanced line output."
-
-  - id: "line_out_3"
-    label: "LINE OUTPUT 3"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Rear panel balanced/unbalanced line output."
-
-  - id: "line_out_4"
-    label: "LINE OUTPUT 4"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Rear panel balanced/unbalanced line output."
-
-  - id: "line_out_5"
-    label: "LINE OUTPUT 5"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Rear panel balanced/unbalanced line output."
-
-  - id: "line_out_6"
-    label: "LINE OUTPUT 6"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Rear panel balanced/unbalanced line output."
-
-  - id: "line_out_7"
-    label: "LINE OUTPUT 7"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Rear panel balanced/unbalanced line output."
-
-  - id: "line_out_8"
-    label: "LINE OUTPUT 8"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Rear panel balanced/unbalanced line output."
-
-  - id: "phones_1"
-    label: "PHONES 1"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Front panel stereo headphone jack; carries one of MIX 1-4."
-
-  - id: "phones_2"
-    label: "PHONES 2"
-    dir: "out"
-    signal: "audio"
-    connector: "trs_1_4"
-    level: null
-    notes: "Front panel stereo headphone jack; carries one of MIX 1-4."
-
-  - id: "optical_a_in"
-    label: "OPTICAL A IN"
-    dir: "in"
-    signal: "adat"
-    connector: "toslink"
-    level: "digital"
-    notes: "Switchable ADAT or S/PDIF in dspMixFx / Cubase settings."
-
-  - id: "optical_a_out"
-    label: "OPTICAL A OUT"
-    dir: "out"
-    signal: "adat"
-    connector: "toslink"
-    level: "digital"
-    notes: "Switchable ADAT or S/PDIF output."
-
-  - id: "optical_b_in"
-    label: "OPTICAL B IN"
-    dir: "in"
-    signal: "adat"
-    connector: "toslink"
-    level: "digital"
-    notes: "Switchable ADAT or S/PDIF input."
-
-  - id: "optical_b_out"
-    label: "OPTICAL B OUT"
-    dir: "out"
-    signal: "adat"
-    connector: "toslink"
-    level: "digital"
-    notes: "Switchable ADAT or S/PDIF output."
-
-  - id: "usb"
-    label: "USB 2.0"
-    dir: "bidir"
-    signal: "usb_data"
-    connector: "usb_b"
-    level: "digital"
-    notes: "USB Type B to computer or iPad; no MIDI."
-
-  - id: "dc_in"
-    label: "DC IN 16V"
-    dir: "in"
-    signal: "power"
-    connector: "barrel_dc"
-    level: null
-    notes: "External 16 V DC adaptor."
-
+- id: mic_line_hiz_1
+  label: MIC/LINE/HI-Z 1
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  level: null
+  notes: Front panel XLR/phone combo; HI-Z, PAD and +48 V switches. Balanced or unbalanced.
+- id: mic_line_hiz_2
+  label: MIC/LINE/HI-Z 2
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  level: null
+  notes: Front panel XLR/phone combo; shares the HI-Z/PAD/+48 V controls.
+- id: mic_line_in_3
+  label: MIC/LINE INPUT 3
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  level: null
+  notes: Rear panel XLR/phone combo.
+- id: mic_line_in_4
+  label: MIC/LINE INPUT 4
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  level: null
+  notes: Rear panel XLR/phone combo.
+- id: mic_line_in_5
+  label: MIC/LINE INPUT 5
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  level: null
+  notes: Rear panel XLR/phone combo.
+- id: mic_line_in_6
+  label: MIC/LINE INPUT 6
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  level: null
+  notes: Rear panel XLR/phone combo.
+- id: mic_line_in_7
+  label: MIC/LINE INPUT 7
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  level: null
+  notes: Rear panel XLR/phone combo.
+- id: mic_line_in_8
+  label: MIC/LINE INPUT 8
+  dir: in
+  signal: audio
+  connector: combo_xlr_trs
+  level: null
+  notes: Rear panel XLR/phone combo.
+- id: line_out_1
+  label: LINE OUTPUT 1
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Rear panel balanced/unbalanced line output.
+- id: line_out_2
+  label: LINE OUTPUT 2
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Rear panel balanced/unbalanced line output.
+- id: line_out_3
+  label: LINE OUTPUT 3
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Rear panel balanced/unbalanced line output.
+- id: line_out_4
+  label: LINE OUTPUT 4
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Rear panel balanced/unbalanced line output.
+- id: line_out_5
+  label: LINE OUTPUT 5
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Rear panel balanced/unbalanced line output.
+- id: line_out_6
+  label: LINE OUTPUT 6
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Rear panel balanced/unbalanced line output.
+- id: line_out_7
+  label: LINE OUTPUT 7
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Rear panel balanced/unbalanced line output.
+- id: line_out_8
+  label: LINE OUTPUT 8
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Rear panel balanced/unbalanced line output.
+- id: phones_1
+  label: PHONES 1
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Front panel stereo headphone jack; carries one of MIX 1-4.
+- id: phones_2
+  label: PHONES 2
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Front panel stereo headphone jack; carries one of MIX 1-4.
+- id: optical_a_in
+  label: OPTICAL A IN
+  dir: in
+  signal: adat
+  connector: toslink
+  level: digital
+  notes: Switchable ADAT or S/PDIF in dspMixFx / Cubase settings.
+- id: optical_a_out
+  label: OPTICAL A OUT
+  dir: out
+  signal: adat
+  connector: toslink
+  level: digital
+  notes: Switchable ADAT or S/PDIF output.
+- id: optical_b_in
+  label: OPTICAL B IN
+  dir: in
+  signal: adat
+  connector: toslink
+  level: digital
+  notes: Switchable ADAT or S/PDIF input.
+- id: optical_b_out
+  label: OPTICAL B OUT
+  dir: out
+  signal: adat
+  connector: toslink
+  level: digital
+  notes: Switchable ADAT or S/PDIF output.
+- id: usb
+  label: USB 2.0
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  level: digital
+  notes: USB Type B to computer or iPad; no MIDI.
+- id: dc_in
+  label: DC IN 16V
+  dir: in
+  signal: power
+  connector: barrel_dc
+  level: null
+  notes: External 16 V DC adaptor.
 power:
-  source: "external_adapter"
+  source: external_adapter
   dc_voltage_v: 16
-  included_psu: "16 V DC adaptor"
-  notes: "The manual gives the 16 V DC input but not current, consumption, weight or dimensions."
-
+  included_psu: 16 V DC adaptor
+  notes: The manual gives the 16 V DC input but not current, consumption, weight or dimensions.
 capabilities:
   multitimbral_parts: 1
-  architecture_summary: "USB 2.0 audio interface with 8 microphone preamps, 8 analog line outputs, two switchable ADAT/S/PDIF optical ports, word clock and dspMixFx (channel strip, REV-X, four monitor mixes). No MIDI I/O."
+  architecture_summary: USB 2.0 audio interface with 8 microphone preamps, 8 analog line outputs, two switchable ADAT/S/PDIF optical ports, word clock and dspMixFx (channel strip, REV-X, four monitor mixes). No MIDI I/O.
   tags:
-    - "audio_interface"
-    - "usb_audio"
-    - "adat"
-    - "dsp_mixer"
-
+  - audio_interface
+  - usb_audio
+  - adat
+  - dsp_mixer
 configurable_settings:
-  - id: "phantom_1_2"
-    grade: "safety"
-    label: "+48 V"
-    kind: "bool"
-    affects:
-      - "phantom_power"
-    source: "manual"
-    notes: "One +48 V switch serves inputs 1 and 2, on the front panel. Modelled per switch rather than per jack: the hardware cannot give one input of a pair phantom and the other none, so a per-jack key would let a rig record an impossible state."
-
-  - id: "phantom_3_4"
-    grade: "safety"
-    label: "+48 V"
-    kind: "bool"
-    affects:
-      - "phantom_power"
-    source: "owner"
-    notes: "Owner-confirmed 2026-12-02: inputs 3 and 4 share one +48 V switch. The manual prints only that phantom is supplied in adjacent pairs."
-
-  - id: "phantom_5_6"
-    grade: "safety"
-    label: "+48 V"
-    kind: "bool"
-    affects:
-      - "phantom_power"
-    source: "owner"
-    notes: "Owner-confirmed 2026-12-02: inputs 5 and 6 share one +48 V switch."
-
-  - id: "phantom_7_8"
-    grade: "safety"
-    label: "+48 V"
-    kind: "bool"
-    affects:
-      - "phantom_power"
-    source: "owner"
-    notes: "Owner-confirmed 2026-12-02: inputs 7 and 8 share one +48 V switch. All four phantom switches sit on the front panel, although the jacks for 3-8 are on the rear."
-
+- id: phantom_1_2
+  grade: safety
+  label: +48 V
+  kind: bool
+  affects:
+  - phantom_power
+  source: manual
+  notes: 'One +48 V switch serves inputs 1 and 2, on the front panel. Modelled per switch rather than per jack: the hardware cannot give one input of a pair phantom and the other none, so a per-jack key would let a rig record an impossible state.'
+- id: phantom_3_4
+  grade: safety
+  label: +48 V
+  kind: bool
+  affects:
+  - phantom_power
+  source: owner
+  notes: 'Owner-confirmed 2026-12-02: inputs 3 and 4 share one +48 V switch. The manual prints only that phantom is supplied in adjacent pairs.'
+- id: phantom_5_6
+  grade: safety
+  label: +48 V
+  kind: bool
+  affects:
+  - phantom_power
+  source: owner
+  notes: 'Owner-confirmed 2026-12-02: inputs 5 and 6 share one +48 V switch.'
+- id: phantom_7_8
+  grade: safety
+  label: +48 V
+  kind: bool
+  affects:
+  - phantom_power
+  source: owner
+  notes: 'Owner-confirmed 2026-12-02: inputs 7 and 8 share one +48 V switch. All four phantom switches sit on the front panel, although the jacks for 3-8 are on the rear.'
 port_settings:
-  - id: "pad"
-    grade: "safety"
-    label: "PAD"
-    ports:
-      - "mic_line_hiz_1"
-      - "mic_line_hiz_2"
-      - "mic_line_in_3"
-      - "mic_line_in_4"
-      - "mic_line_in_5"
-      - "mic_line_in_6"
-      - "mic_line_in_7"
-      - "mic_line_in_8"
-    kind: "bool"
-    affects:
-      - "input_pad"
-    source: "owner"
-    notes: "Per channel on all eight inputs (owner-confirmed 2026-12-02). The manual prints PAD (26 dB) for inputs 1-2 only, and it does not print where the switches for 3-8 sit."
-
-  - id: "hi_z"
-    grade: "safety"
-    label: "HI-Z"
-    ports:
-      - "mic_line_hiz_1"
-      - "mic_line_hiz_2"
-    kind: "bool"
-    affects:
-      - "input_impedance"
-    source: "manual"
-    notes: "Per-input switch on inputs 1 and 2 only - the only inputs the manual prints HI-Z for. It needs an unbalanced phone cable to matter."
-
-  - id: "format"
-    grade: "rig_critical"
-    label: "ADAT / S/PDIF"
-    ports:
-      - "optical_a_in"
-      - "optical_a_out"
-      - "optical_b_in"
-      - "optical_b_out"
-    kind: "enum"
-    options: ["ADAT", "S/PDIF"]
-    affects:
-      - "audio_flow"
-    source: "manual"
-    notes: "The manual says each optical port switches between ADAT and S/PDIF, selected in dspMixFx or Cubase, and does not say whether the two directions of one pair can differ - so it is declared once per port with a filter and a rig may state each socket. The class's optical ports carry the ADAT signal type; S/PDIF is the same socket in its other format."
+- id: pad
+  grade: safety
+  label: PAD
+  ports:
+  - mic_line_hiz_1
+  - mic_line_hiz_2
+  - mic_line_in_3
+  - mic_line_in_4
+  - mic_line_in_5
+  - mic_line_in_6
+  - mic_line_in_7
+  - mic_line_in_8
+  kind: bool
+  affects:
+  - input_pad
+  source: owner
+  notes: Per channel on all eight inputs (owner-confirmed 2026-12-02). The manual prints PAD (26 dB) for inputs 1-2 only, and it does not print where the switches for 3-8 sit.
+- id: hi_z
+  grade: safety
+  label: HI-Z
+  ports:
+  - mic_line_hiz_1
+  - mic_line_hiz_2
+  kind: bool
+  affects:
+  - input_impedance
+  source: manual
+  notes: Per-input switch on inputs 1 and 2 only - the only inputs the manual prints HI-Z for. It needs an unbalanced phone cable to matter.
+- id: format
+  grade: rig_critical
+  label: ADAT / S/PDIF
+  ports:
+  - optical_a_in
+  - optical_a_out
+  - optical_b_in
+  - optical_b_out
+  kind: enum
+  options:
+  - ADAT
+  - S/PDIF
+  affects:
+  - audio_flow
+  source: manual
+  notes: The manual says each optical port switches between ADAT and S/PDIF, selected in dspMixFx or Cubase, and does not say whether the two directions of one pair can differ - so it is declared once per port with a filter and a rig may state each socket. The class's optical ports carry the ADAT signal type; S/PDIF is the same socket in its other format.
 notes:
   cautions:
   - There is no MIDI I/O on the UR824; MIDI clock and CC maps are not applicable.
