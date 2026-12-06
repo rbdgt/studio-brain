@@ -1,0 +1,262 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Kawai
+  model: K1m
+  category:
+  - synthesizer
+  - digital
+  - polyphonic
+  manual_ref: manuals/kawai_k1m.md
+ports:
+- id: output_l
+  label: OUTPUT L(MONO)
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: output_r
+  notes: Left output; sums both channels to mono when it is the only output used. The manual prints no jack type or level, so the 1/4-inch TS connector and the absent level are UNVERIFIED.
+- id: output_r
+  label: OUTPUT R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: output_l
+  notes: Right output, the pair partner of OUTPUT L(MONO). Jack type UNVERIFIED.
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Stereo headphone jack. The manual prints no type, so the 1/4-inch TRS connector is UNVERIFIED.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: One of 'the three MIDI jacks on the rear panel'. No connector type is printed; 5-pin DIN is the era's standard and is UNVERIFIED.
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Used only for DATA DUMP on the K1m - every other transmit switch is K1-only.
+- id: midi_thru
+  label: MIDI THRU
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Hardware thru jack, so the unit forwards whatever arrives intact.
+- id: dc_in
+  label: DC IN
+  dir: in
+  signal: power
+  connector: barrel_dc
+  level: null
+  notes: Input for the supplied AC adapter. The manual prints neither the supply voltage nor the polarity nor the plug size, so all of that is UNVERIFIED.
+power:
+  source: external_adapter
+  included_psu: AC adapter (shipped with the unit)
+  consumption_w: 4 W
+  notes: 4 W consumption is printed; the voltage, current and polarity are not. The manual only warns to use the supplied adapter within the marked voltage.
+capabilities:
+  polyphony: 16
+  multitimbral_parts: 8
+  tags:
+  - additive_synth
+  - pcm
+  - digital
+  - multitimbral
+  - vintage
+  - rack_module
+  architecture_summary: 'Kawai''s VM additive synthesis engine in a keyboardless module: 256 waveforms (204 additive over the first 28 harmonics, 52 PCM), up to four waveforms mixed per SOURCE and four SOURCEs per SINGLE patch, 16 voices (32 SOURCEs), 64 SINGLE + 32 MULTI patches internally and the same again per DC-8 card, a nine-sound percussion section, and eight independently addressed SECTIONs in a MULTI patch.'
+control_surface:
+  paradigm: encoder_and_screen
+  display: small_monochrome_lcd
+  tactile_inputs:
+    keys_or_pads: none
+    aftertouch: false
+    performance_controls:
+    - joystick (STICK)
+  dedicated_hands_on:
+  - 'joystick: balances the four SOURCEs of a SINGLE patch or the four SECTIONs of a MULTI patch'
+  - PATCH SELECT, WRITE and SYSTEM switches
+  shift_or_menu_buried:
+  - every edit window, stepped through on the 16 x 2 LCD
+  - SYSTEM > RCV switches and the SECTION receive channels
+  - card format, save and load
+  ergonomic_notes:
+  - One 16 x 2 backlit LCD carries all editing; the joystick doubles as the value control.
+  - A MIDI activity sign appears at the upper left of the display whenever data arrives.
+midi_and_sync:
+  midi_channels: 1-16
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: hardware_thru_jack
+  program_change_rx: true
+  key_parameters: []
+channel_model: per_part
+parts:
+- id: s1
+  label: SECTION 1
+  kind: midi_part
+- id: s2
+  label: SECTION 2
+  kind: midi_part
+- id: s3
+  label: SECTION 3
+  kind: midi_part
+- id: s4
+  label: SECTION 4
+  kind: midi_part
+- id: s5
+  label: SECTION 5
+  kind: midi_part
+- id: s6
+  label: SECTION 6
+  kind: midi_part
+- id: s7
+  label: SECTION 7
+  kind: midi_part
+- id: s8
+  label: SECTION 8
+  kind: midi_part
+part_settings:
+- id: in_channel
+  kind: channel
+  grade: rig_critical
+  affects:
+  - midi_in
+  source: manual
+  notes: Each SECTION answers its own MIDI receive channel in a MULTI patch; the manual prints no factory default.
+configurable_settings:
+- id: rcv_ch
+  label: RCV CH
+  menu_path: SYSTEM switch > RCV-2 RCV CH
+  kind: channel
+  grade: rig_critical
+  affects:
+  - midi_in
+  default: null
+  source: manual
+  notes: The channel name the K1m answers on. In a MULTI patch the SECTIONs receive on independent channels instead.
+- id: rcv_omni
+  label: OMNI
+  menu_path: SYSTEM switch > RCV-3 OMNI
+  kind: bool
+  grade: rig_critical
+  affects:
+  - midi_in
+  default: null
+  source: manual
+  notes: OMNI ON makes the unit monitor every channel, which defeats any per-section channel plan a rig declares.
+- id: rcv_pgm
+  label: PGM
+  menu_path: SYSTEM switch > RCV-4 PGM
+  kind: enum
+  options:
+  - 'OFF'
+  - NORM
+  - SECT
+  - LINK
+  default: null
+  affects:
+  - program_change
+  source: manual
+  notes: 'How incoming program change is acted on: ignored, 0-63 SINGLE / 64-127 MULTI, per-SECTION, or step through the LINK series.'
+- id: rcv_vel
+  label: VEL
+  menu_path: SYSTEM switch > RCV-10 VEL
+  kind: bool
+  default: null
+  affects:
+  - midi_in
+  source: manual
+  notes: Whether velocity data is acted on.
+- id: rcv_prs
+  label: PRS
+  menu_path: SYSTEM switch > RCV-5 PRS
+  kind: bool
+  default: null
+  affects:
+  - midi_in
+  source: manual
+  notes: Whether pressure (aftertouch) is acted on - the module has no keyboard of its own to generate it.
+- id: rcv_bend
+  label: BEND
+  menu_path: SYSTEM switch > RCV-6 BEND
+  kind: bool
+  default: null
+  affects:
+  - midi_in
+  source: manual
+  notes: Whether pitch bend is acted on.
+- id: rcv_mod
+  label: MOD
+  menu_path: SYSTEM switch > RCV-7 MOD
+  kind: bool
+  default: null
+  affects:
+  - midi_in
+  source: manual
+  notes: Whether modulation data is acted on.
+- id: rcv_vol
+  label: VOL
+  menu_path: SYSTEM switch > RCV-8 VOL
+  kind: bool
+  default: null
+  affects:
+  - volume
+  source: manual
+  notes: Whether volume data is acted on - the only controller class the manual documents.
+- id: rcv_hold
+  label: HOLD
+  menu_path: SYSTEM switch > RCV-9 HOLD
+  kind: bool
+  default: null
+  affects:
+  - midi_in
+  source: manual
+  notes: Whether hold-pedal data is acted on. The HOLD pedal jack itself is K1-only.
+- id: rcv_excl
+  label: EXCL
+  menu_path: SYSTEM switch > RCV-11 EXCL
+  kind: bool
+  default: null
+  affects:
+  - sysex
+  source: manual
+  notes: Whether system exclusive data is acted on - what makes a DATA DUMP into the unit possible.
+- id: stick_control
+  label: STICK CONTROL
+  menu_path: SYSTEM switch > STICK CONTROL
+  kind: bool
+  default: null
+  affects:
+  - front_panel
+  source: manual
+  notes: 'The STICK switch: enables or disables the joystick''s control function. With it off, the panel cannot edit the four SOURCEs or SECTIONs with the stick.'
+notes:
+  summary: Kawai K1m module - the rack version of the K1 - from manuals/kawai_k1m.md, the 48-page K1/K1m Owners Manual, which marks every keyboard-only function '(K1 only)' and whose specification table had to be read as an image.
+  cautions:
+  - 'The K1m is essentially a MIDI receiver: every transmit switch (TRS CH, PGM, PRS, BEND, MOD, HOLD) is marked K1-only. Its only transmit function is DATA DUMP, so a rig must never expect notes, controllers or program changes to leave this unit.'
+  - No MIDI clock at all - the implementation chart marks Clock Commands X - so the K1m can neither follow nor drive a rig's timebase.
+  - OMNI ON makes the module answer every channel; in a rig that declares per-SECTION channels, that silently defeats the plan.
+  - A MULTI patch is eight SECTIONs on independent channels; a SINGLE patch answers one channel only. Which structure a patch uses decides how many of a rig's channels it can serve.
+  - Edits live in a temporary copy that disappears at power-off - a patch must be written to internal memory or a formatted DC-8 card to survive, and INT PROTECT or CARD PROTECT can refuse the write.
+  - A DC-8 card must be formatted for the K1/K1m before it can store anything.
+  - The manual publishes no CC map, so nothing on the panel is addressable by controller number - the only controller class it documents receiving is volume (RCV-8 VOL).
+  - 'PROGRAM CHANGE behaviour depends on RCV-4 PGM: in NORM and SECT the unit keeps the bank (INT/EXT) the current patch is in, so the same program number can land on a different patch than expected.'
+  - The OUTPUT L(MONO) jack sums both channels when it is the only output in use, which halves a rig's stereo spread if that is not intended.
+  limitations:
+  - No jack or connector type, and no size, is printed anywhere in the manual for any of the seven jacks, so every connector in this class is unverified; the unit was in storage on 2026-12-06 and could not be measured.
+  - The DC supply voltage, current and polarity are not printed either - only the 4 W consumption.
+  - The DC-8 card slot is a storage slot and this model has no connector type for it, so it is described here rather than modelled as a port.
+  - No CC or NRPN table exists; the implementation chart's per-value program-change table is OCR-damaged and is not transcribed.
+  - 'This class describes the K1m only: the K1 keyboard''s pitch-bend wheel, modulation wheel and HOLD pedal are outside it, and aftertouch/bend reach the module solely as incoming MIDI.'

@@ -182,3 +182,10 @@ devices:
     raw: "Traktor Kontrol X1 Manual English"
     pdf: "Traktor Kontrol X1 Manual English.pdf"
     notes: "Reference Manual (English, 39 pp) with a real text layer - no OCR needed. It prints no specification table at all (no dimensions, weight or consumption) and no CC number in text: the default MIDI mapping is two page-sized graphics (p38-39), read here by OCR of the rendered pages. The back panel is one USB socket plus a Kensington slot, and the manual prints no USB connector type."
+  kawai_k1m:
+    sheet: "kawai|k1m"
+    family: kawai
+    manual: "manuals/kawai_k1m.md"
+    raw: "k1m"
+    pdf: "k1m.pdf"
+    notes: "K1/K1m Owners Manual, a 48-page Manualslib scan whose only text layer is the watermark, so the body was transcribed with EasyOCR in five chunked runs at --scale 2.0 and the transcript is noisy. The specification table is a picture inside its page, so it was read by rendering PDF p46 at 3x. The manual marks every keyboard-only function '(K1 only)' and prints no jack type and no supply voltage."

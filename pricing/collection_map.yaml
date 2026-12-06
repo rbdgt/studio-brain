@@ -31,6 +31,7 @@ units:
   "sherman|filterbank 2": sherman_filterbank_2_1
   "steinberg|cc121": cc121_1
   "native instruments|traktor kontrol x1": traktor_kontrol_x1_1
+  "kawai|k1m": k1m_1
   # Two identical machines: first row in the sheet -> drehbank_1, second -> drehbank_2.
   "doepfer|drehbank": [drehbank_1, drehbank_2]
 

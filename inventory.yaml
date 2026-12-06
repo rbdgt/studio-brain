@@ -247,6 +247,15 @@ units:
     price_paid_eur: 25
     price_paid_date: '2026-05-29'
 
+  - unit_id: "k1m_1"
+    device_id: "kawai_k1m"
+    owned: true
+    availability: "other_location"
+    label: "Kawai K1m"
+    notes: "Stored in the attic on 2026-12-06, so nothing on it could be measured: the manual prints no jack type, no supply voltage and no polarity, and those gaps stay open until the unit comes down. It is a MIDI receiver (only DATA DUMP transmits), answers eight SECTIONs on independent channels in a MULTI patch, and has no MIDI clock. Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 150
+    price_paid_date: '2022'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"
