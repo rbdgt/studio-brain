@@ -77,9 +77,13 @@ class GraphTests(unittest.TestCase):
         by_id = {node["unit_id"]: node for node in self.model["nodes"]}
         self.assertEqual(by_id["drehbank_1"]["label"], "Drehbank 1")
         self.assertEqual(by_id["l6max_1"]["label"], "L6max")
-        pool = {row["unit_id"]: row for row in self.model["panels"]["pool"]}
-        self.assertEqual(pool["drehbank_2"]["label"], "Drehbank 2")
-        self.assertEqual(pool["mpc_1"]["label"], "MPC One G2")
+        units = {
+            unit["unit_id"]: unit
+            for row in self.model["panels"]["classes"]
+            for unit in row["units"]
+        }
+        self.assertEqual(units["drehbank_2"]["label"], "Drehbank 2")
+        self.assertEqual(units["mpc_1"]["label"], "MPC One G2")
 
     def test_every_finding_lands_on_the_object_it_names(self):
         edges = {edge["id"]: edge for edge in self.model["edges"]}
@@ -302,17 +306,34 @@ class PaletteDataTests(unittest.TestCase):
     def setUpClass(cls):
         cls.model = graph.build_graph("fsh_live", root=ROOT)
 
-    def test_the_pool_is_the_inventory_minus_the_rig(self):
-        pool = self.model["panels"]["pool"]
+    def test_the_palette_is_classes_with_their_units(self):
+        """Class-first: one entry per class the studio knows, with its units under it (item 103b)."""
+        rows = self.model["panels"]["classes"]
+        self.assertEqual(len({row["device_id"] for row in rows}), len(rows), "one entry per class")
+        units = {unit["unit_id"]: unit for row in rows for unit in row["units"]}
+        self.assertIn("mpc_1", units, "an unowned unit is offered")
+        self.assertFalse(units["mpc_1"]["owned"])
         participants = {node["unit_id"] for node in self.model["nodes"]}
-        self.assertFalse({row["unit_id"] for row in pool} & participants)
-        self.assertIn("mpc_1", {row["unit_id"] for row in pool}, "an unowned unit is offered")
-        mpc = next(row for row in pool if row["unit_id"] == "mpc_1")
-        self.assertFalse(mpc["owned"])
+        for unit_id in participants:
+            with self.subTest(unit=unit_id):
+                self.assertTrue(units[unit_id]["in_rig"], "a unit in the rig is marked, not hidden")
+        mpc = next(row for row in rows if row["device_id"] == "akai_mpc_one_g2")
         self.assertEqual(mpc["brand"], "Akai", "the palette groups by the short brand")
+        self.assertEqual(1, mpc["addable"])
 
-    def test_the_pool_is_ordered_by_type_then_brand(self):
-        rows = self.model["panels"]["pool"]
+    def test_a_class_with_no_unit_is_still_offered(self):
+        """The gap item 103b names: `devices/` is the library, `inventory.yaml` is the shelf.
+
+        `cme_h12midi_pro` is a class nobody owns - before this structure it was invisible in the
+        palette, so the only way to reach it was to type a class that already existed.
+        """
+        rows = {row["device_id"]: row for row in self.model["panels"]["classes"]}
+        self.assertEqual(set(validation.load_layers(ROOT).devices), set(rows), "every class is browsable")
+        self.assertEqual([], rows["cme_h12midi_pro"]["units"])
+        self.assertEqual(0, rows["cme_h12midi_pro"]["addable"])
+
+    def test_the_palette_is_ordered_by_type_then_brand(self):
+        rows = self.model["panels"]["classes"]
         keys = [(row["category"][0] if row["category"] else "zzz", row["brand"].lower()) for row in rows]
         self.assertEqual(keys, sorted(keys))
 

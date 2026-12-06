@@ -944,9 +944,14 @@ class OnboardingEndpointTests(unittest.TestCase):
 
         status, drawn = call(self.app, "GET", "/api/setups/fsh_live/graph")
         self.assertEqual(200, status)
-        pooled = {row["unit_id"]: row for row in drawn["panels"]["pool"]}
-        self.assertIn("acme_thing_1", pooled, "a machine the palette cannot offer is not addable")
-        self.assertEqual("Thing", pooled["acme_thing_1"]["model"])
+        palette = {row["device_id"]: row for row in drawn["panels"]["classes"]}
+        self.assertIn("acme_thing", palette, "a machine the palette cannot offer is not addable")
+        self.assertEqual("Thing", palette["acme_thing"]["model"])
+        self.assertIn(
+            "acme_thing_1",
+            {unit["unit_id"] for unit in palette["acme_thing"]["units"]},
+            "the new unit is under its class, which is where the palette adds from",
+        )
 
     def test_a_second_unit_of_an_existing_class_needs_no_new_class(self):
         self.create_device()

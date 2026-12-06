@@ -133,6 +133,21 @@ class CanvasContractTests(unittest.TestCase):
             "deleting a rig is an operation on the open rig, never a hand-built path",
         )
 
+    def test_the_palette_browses_classes_not_a_join_of_its_own(self):
+        """Item 103b: the grouping arrives from `graph.py`, and the palette only draws it.
+
+        A renderer that regrouped unit rows would be a second source of truth - and, before this,
+        a class with no unit could not appear at all. The two writes it triggers are the two layer
+        operations: a unit (`POST /api/units`) and a participant.
+        """
+        palette = sources()["editing.jsx"]
+        everything = "\n".join(sources().values())
+        self.assertIn("classes", palette, "the palette reads the model's class structure")
+        self.assertNotIn("pool", palette, "the palette no longer joins unit rows of its own")
+        self.assertIn("_classes(", (ROOT / "graph.py").read_text(encoding="utf-8"), "the model groups")
+        self.assertIn("send('POST', '/api/units'", everything, "a class with no unit becomes one")
+        self.assertIn("send('POST', rigUrl('/participants')", everything, "adding a machine is a participant")
+
     def test_a_class_is_edited_by_one_verb_only(self):
         """Item 106c: `PATCH /api/devices/{id}` is the one new write, and it is the only one.
 

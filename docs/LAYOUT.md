@@ -26,7 +26,7 @@ either points at a file that exists or fails `tests/test_layout.py`.
 | `builder.py` | Pure merge/render layer behind `app.py` (round-trip safe, unit-tested) |
 | `pricing.py` | Polite price fetcher and observation ledger (`pricing/`); only `apply` edits a class |
 | `cablebox.py` | Cable catalogue: load, validate, report and price a cable by class + length; `pick_list()` is the shared need/owned/pull/buy arithmetic |
-| `graph.py` | Phase 3 view model: one rig as nodes, sockets, edges and painted findings (pure, read-only, deterministic auto-layout, overridden by the optional stored layout) |
+| `graph.py` | Phase 3 view model: one rig as nodes, sockets, edges and painted findings (pure, read-only, deterministic auto-layout, overridden by the optional stored layout), plus the class-first `panels.classes` the palette browses |
 | `viewer.py` | Canvas server (Starlette): the graph, `link-ok`, `PUT …/layout` (positions and colour tokens), `POST/DELETE …/connections` and `…/participants`, `GET/PATCH …/settings`, `POST …/rename|duplicate` and `DELETE /api/setups/{id}`, `GET …/runbook.{html,md}`, `POST …/undo|redo`, `POST /api/devices`, `GET/PATCH /api/devices/{id}` and `POST /api/units`, health, and the built `web/dist`. Its writes go through the layer writers: operations only, never a document |
 | `atomicfile.py` | The one way text reaches the disk: write a sibling, then `os.replace` |
 | `ids.py` | The shape of an id (`slug`, `is_token`): a rig id, a class id and a unit id are one token |
@@ -89,6 +89,9 @@ so it writes into the repository no matter which directory it is started from.
 | `web/src/MachineNode.jsx` | One machine card: every class port as a socket, inputs left / outputs right, findings badge |
 | `web/src/CableEdge.jsx` | One cable: severity or its colour token, painted from the data the model already attached |
 | `web/src/panels.jsx` | The four tabs: rig summary, device facts + settings form + colour, cable editor, findings + channel plan |
+| `web/src/editing.jsx` | The **class-first** palette (type → brand → class → its units) and the right-click canvas menu; it groups nothing - `panels.classes` arrives ready from the model |
+| `web/src/onboarding.jsx` | The device wizard: identity, categories, a ports table and the inventory name - it posts a class, then its unit |
+| `web/src/classeditor.jsx` | The class form: identity, ports and `notes`, sent as one `PATCH /api/devices/{id}` with the fingerprint it was loaded with |
 | `web/src/severity.js` | The one place a severity becomes a colour class or an icon |
 | `web/src/theme.css` | The palette: ink/line/paper, severity tokens, and the colour tokens a rig may choose |
 | `web/src/styles.css` | Layout only; a `.js`/`.jsx` file hard-codes no colour |

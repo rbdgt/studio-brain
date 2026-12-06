@@ -373,35 +373,52 @@ def _channel_plan(
     return {"rows": rows, "shared": sharing}
 
 
-def _pool(
+def _classes(
     setup: SetupConfiguration,
     devices: dict[str, DeviceDefinition],
     units: dict[str, Any],
     display: dict[str, str],
 ) -> list[dict[str, Any]]:
-    """The inventory minus this rig: what the palette may add, with the names it groups by.
+    """Every class the studio knows, with the units that exist for it — the palette's one source.
 
-    Derived here rather than joined in the browser - the canvas draws what the model says, so a
-    palette that could disagree with the rig would be a second source of truth.
+    Class-first on purpose (item 103b): a **class** is what a model can do and a **unit** is which
+    machine exists, and the owner browses by the first. Grouping here rather than in the browser is
+    what keeps it one structure: a canvas cannot group by a field the model stopped sending, and a
+    second join would be a second source of truth.
+
+    A class with **no unit** is listed too, and that is the gap this closes - `devices/` is the
+    library, `inventory.yaml` is the shelf, so a model nobody owns yet is exactly what "add a machine
+    I already know" has to find. A unit already in this rig stays visible with `in_rig: true`:
+    "both Drehbanks are in the rig" is information, not an absence.
     """
     taken = {participant.unit_id for participant in setup.participants}
-    rows: list[dict[str, Any]] = []
+    by_class: dict[str, list[dict[str, Any]]] = {device_id: [] for device_id in devices}
     for unit_id in sorted(units):
-        if unit_id in taken:
-            continue
         unit = units[unit_id]
-        device = devices.get(unit.device_id)
-        identity = device.identity if device is not None else None
-        rows.append(
+        if unit.device_id not in by_class:
+            # A unit naming a class that does not load is a finding, not a palette row.
+            continue
+        by_class[unit.device_id].append(
             {
                 "unit_id": unit_id,
                 "label": display.get(unit_id, unit_id),
-                "device_id": unit.device_id,
                 "owned": bool(unit.owned),
                 "availability": unit.availability,
-                "brand": (identity.brand or identity.manufacturer) if identity else unit.device_id,
-                "model": identity.model if identity else unit.device_id,
-                "category": list(identity.category) if identity else [],
+                "in_rig": unit_id in taken,
+            }
+        )
+
+    rows: list[dict[str, Any]] = []
+    for device_id, device in devices.items():
+        identity = device.identity
+        rows.append(
+            {
+                "device_id": device_id,
+                "brand": identity.brand or identity.manufacturer,
+                "model": identity.model,
+                "category": list(identity.category),
+                "units": by_class[device_id],
+                "addable": sum(1 for unit in by_class[device_id] if not unit["in_rig"]),
             }
         )
     rows.sort(
@@ -409,7 +426,7 @@ def _pool(
             row["category"][0] if row["category"] else "zzz",
             row["brand"].lower(),
             row["model"].lower(),
-            row["unit_id"],
+            row["device_id"],
         )
     )
     return rows
@@ -570,7 +587,7 @@ def build_graph(
             "acquisitions": report.acquisitions,
             "cables": cable_rows,
             "cable_totals": cable_totals(cable_rows),
-            "pool": _pool(setup, devices, units, display),
+            "classes": _classes(setup, devices, units, display),
             "cablebox": [
                 {
                     "id": item.id,

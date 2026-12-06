@@ -446,26 +446,54 @@ export function App() {
     [classForm, send, model],
   );
 
+  /**
+   * Land a newly added card where the person is looking, not at its derived spot, and save that one
+   * position (item 64b).
+   */
+  const landCard = useCallback(
+    async (unitId) => {
+      const spot = canvasCentre(flowRef.current, canvasRef.current);
+      if (!spot) return;
+      setNodes((drawn) =>
+        drawn.map((node) => (node.id === unitId ? { ...node, position: spot } : node)),
+      );
+      await saveLayout({ [unitId]: spot });
+    },
+    [saveLayout, setNodes],
+  );
+
   const addDevice = useCallback(
-    async (row) => {
+    async (unitId) => {
       if (!model) return;
       try {
-        applyGraph(await send('POST', rigUrl('/participants'), { unit_id: row.unit_id }));
+        applyGraph(await send('POST', rigUrl('/participants'), { unit_id: unitId }));
         setPaletteOpen(false);
         setMenuAt(null);
-        // Land it where the person is looking, not at its derived spot (item 64b).
-        const spot = canvasCentre(flowRef.current, canvasRef.current);
-        if (spot) {
-          setNodes((drawn) =>
-            drawn.map((node) => (node.id === row.unit_id ? { ...node, position: spot } : node)),
-          );
-          await saveLayout({ [row.unit_id]: spot });
-        }
+        await landCard(unitId);
       } catch (error) {
         setNotice(String(error.message || error));
       }
     },
-    [model, send, rigUrl, applyGraph, saveLayout, setNodes],
+    [model, send, rigUrl, applyGraph, landCard],
+  );
+
+  /**
+   * A class the studio knows but the inventory has no unit for: create the unit (layer 2), then add
+   * it to the rig. Two steps because they are two facts - a machine exists, and it is in this rig -
+   * and the palette invents neither.
+   */
+  const addUnitOfClass = useCallback(
+    async (deviceId) => {
+      if (!model) return;
+      try {
+        const created = await send('POST', '/api/units', { device_id: deviceId });
+        await addDevice(created.created);
+        setNotice(`${created.created}: a new unit of ${deviceId}, now in this rig.`);
+      } catch (error) {
+        setNotice(String(error.message || error));
+      }
+    },
+    [model, send, addDevice],
   );
 
   const removeDevice = useCallback(
@@ -919,8 +947,10 @@ export function App() {
             <details className="palette-panel" open={paletteOpen} onToggle={(event) => setPaletteOpen(event.currentTarget.open)}>
               <summary>Add device</summary>
               <DevicePalette
-                pool={model.panels.pool}
-                onPick={(row) => addDevice(row)}
+                classes={model.panels.classes}
+                onPickUnit={addDevice}
+                onAddUnit={addUnitOfClass}
+                onEditClass={openClassEditor}
                 onAddNew={openWizard}
               />
             </details>

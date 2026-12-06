@@ -444,8 +444,14 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   to unplug the cable that caused a warning is the worst possible behaviour.
 - Every write answers with the whole graph plus `revision`/`can_undo`/`can_redo`, so the canvas never composes rig state;
   a refusal carries a `hint` (`{"cascade": true}`, `{"as_planning": true}`, `{"reload": true}`) instead of a finding code,
-  and the UI acts on it. Still out: editing settings or roles (the Device tab is its home), rig management
-  (new / duplicate / rename / delete) and a palette entry for gear that has a class but no unit.
+  and the UI acts on it. Still out: editing a participant's role, and obstacle-avoiding cable routing (smoothstep
+  first).
+- **The palette is class-first** (item 110). `graph._classes()` hands the canvas every class in `devices/` with the
+  units that exist for it, so the list reads type → brand → **model** → its units. A class nobody owns yet is
+  browsable and gets a first unit from the palette (`POST /api/units`, then the participant); a unit already in this
+  rig stays listed and disabled (`in_rig`) instead of vanishing, because "both Drehbanks are here" is information.
+  The grouping is made in the model - the palette draws it and joins nothing, which is what stops the two layers
+  being conflated again - and each class header carries the same **edit** affordance the Device tab has (item 109).
 - **The frontend is not part of the Python green bar.** `web/dist` is gitignored and generated; a change to
   `web/src` is verified by `npm run build` plus the contract test, never by hand-editing the build output.
 
