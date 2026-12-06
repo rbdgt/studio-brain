@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Steinberg
+  model: CC121
+  category:
+  - midi_controller
+  - daw_controller
+  manual_ref: manuals/steinberg_cc121.md
+ports:
+- id: usb_to_host
+  label: USB TO HOST
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  level: digital
+  notes: USB Type B socket to the computer. Bus power arrives here. The manual requires an AB-type USB cable of 1.5 m or less; the owner confirmed the Type B socket (2026-12-06).
+- id: foot_sw
+  label: FOOT SW
+  dir: in
+  signal: cv
+  connector: trs_1_4
+  level: null
+  notes: 1/4-inch TRS socket for an optional foot switch, assignable in Cubase. The manual prints no type; the owner confirmed TRS (2026-12-06). The socket is recorded rather than the pedal, because a TS foot switch closes tip-to-sleeve in the same socket either way.
+- id: dc_in
+  label: DC IN
+  dir: in
+  signal: power
+  connector: barrel_dc
+  level: null
+  notes: 12 V DC centre-positive (owner-confirmed 2026-12-06; the manual names PA-3C / PA-130 or equivalent but prints no voltage or polarity). Auxiliary supply for the motorized fader and touch sensitivity only.
+power:
+  source: usb_bus
+  usb_bus_power: true
+  dc_voltage_v: 12
+  polarity: center_positive
+  included_psu: Yamaha PA-3C / PA-130 or equivalent (12 V DC, centre positive)
+  consumption_w: 1.5 W bus-powered; 5 W with the adaptor
+  notes: The controller itself is USB bus-powered, so the unit is fully usable with nothing but a USB cable; the adaptor is auxiliary and adds the fader's motor and touch sensitivity - without it the fader moves by hand and does not detect a hand. The manual is explicit that the adaptor does not power the unit. Bus power requires a direct connection or a self-powered hub; the DC cable should be wrapped round the cable clip.
+capabilities:
+  multitimbral_parts: 1
+  tags:
+  - daw_controller
+  - usb_midi
+  - motorized_faders
+  - cubase_integration
+  architecture_summary: USB-MIDI control surface for Cubase - one 100 mm touch-sensitive motorized fader, pan knob, channel/EQ/transport/function sections and an AI KNOB. No audio path; it is a remote for Cubase, not a MIDI instrument.
+control_surface:
+  paradigm: hybrid_knob_and_shift
+  display: none
+  tactile_inputs:
+    keys_or_pads: none
+    aftertouch: false
+    performance_controls:
+    - touch-sensitive motorized fader
+    - AI KNOB
+    - VALUE knob
+    - PAN knob
+  dedicated_hands_on:
+  - EQ Q / F / G knobs for four bands
+  - fader and channel strip
+  shift_or_menu_buried:
+  - EQ TYPE mode
+  - Function bank functions
+  - AI KNOB LOCK / JOG
+  - User Assignable (Cubase Device Setup)
+  ergonomic_notes:
+  - The CUBASE READY lamp shows whether the host link is up; there is no display, so all state is read off illuminated buttons.
+configurable_settings:
+- id: touch_sensitivity
+  label: Touch sensitivity
+  menu_path: Rear panel STANDBY/ON (held with CHANNEL SELECT < and >) while powering on
+  kind: int
+  minimum: 1
+  maximum: 8
+  default: null
+  affects:
+  - fader
+  source: manual
+  notes: Stored in the unit's internal memory; 1 is the most gradual response and 8 the most sensitive. The manual prints the range and where it is stored but no factory value, so the default stays null.
+notes:
+  summary: Steinberg CC121 Cubase controller, from manuals/steinberg_cc121.md - the 28-page Operation Manual with a real text layer, whose page 24 carries the only specification block.
+  cautions:
+  - A CC121 with only a USB cable is a fully working controller; the AC adaptor is an auxiliary supply that adds the fader's motor and its touch sensitivity. The manual is explicit that the adaptor does not power the unit, so a missing adaptor costs fader feedback, never control of Cubase.
+  - Bus power works only when the unit is connected directly to the computer or through a self-powered hub, and the manual caps the USB cable at 1.5 m.
+  - 'Not class-compliant: TOOLS for CC121 installs the Yamaha USB-MIDI Driver and the Steinberg CC121 Extension, and Cubase reaches the unit as the Remote Device "Steinberg CC121". Without both, the surface does nothing.'
+  - Moving the USB cable to a different port requires reinstalling the driver.
+  - A foot switch must be connected before Cubase starts, or Cubase will not see it.
+  - The Link function needs Cubase or Cubase AI 5 or newer, and Cubase AI has no Control Room, so the Studio Control and Monitor Control bank functions are unavailable there.
+  - Touch sensitivity is stored in the unit at a value of 1-8; set too high, the fader stops as if it had been touched when it had not.
+  - While the unit is powered, a connected Mac cannot enter sleep and keeps drawing power, so set the STANDBY/ON switch to STANDBY when it is idle.
+  - 'There is no audio path: the CC121 controls Cubase, it never passes audio.'
+  limitations:
+  - The manual publishes no CC/NRPN table and no MIDI implementation chart; control uses the Steinberg extension's own remote protocol rather than CC messages, so key_parameters stays empty.
+  - No 5-pin DIN MIDI, no MIDI clock, no program change and no MIDI THRU, so midi_and_sync is omitted rather than declared with the model's permissive defaults.
+  - The USB Type B socket, the 1/4-inch TRS FOOT SW socket and the 12 V centre-positive DC input are owner-confirmed (2026-12-06); the manual prints none of them.
+  - 'There is no display: state shows through illuminated buttons and the CUBASE READY lamp, so the class claims display none rather than a display type.'
+  - User Assignable commands, EQ type choices, the active bank function and Jog mode/speed are Cubase project or control-panel content and stay out of the class.

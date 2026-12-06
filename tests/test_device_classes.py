@@ -192,6 +192,10 @@ class GradingReviewTests(unittest.TestCase):
     #: Reviewed 2026-12-02: settings exist, but none of them decides whether a rig works.
     UNGRADED_BY_REVIEW = {
         "cme_h4midi_wc": "both settings choose how a preset is recalled remotely; a rig states its own preset and routes",
+        #: Reviewed 2026-12-06 (item 112): the single setting is the fader's touch sensitivity, a
+        #: preference the surface works at any value of. It also governs nothing a rig connects, so a
+        #: `rig_critical` grade would make every rig report a false `SETTING_UNDECLARED`.
+        "steinberg_cc121": "the only setting is the fader's touch sensitivity; the surface works at any value and no cable makes it relevant",
     }
 
     def _settings(self, stem: str):

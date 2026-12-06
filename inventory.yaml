@@ -230,6 +230,15 @@ units:
     price_paid_eur: 450
     price_paid_date: '2014'
 
+  - unit_id: "cc121_1"
+    device_id: "steinberg_cc121"
+    owned: true
+    availability: "present"
+    label: "Steinberg CC121"
+    notes: "Owner-confirmed 2026-12-06: USB TO HOST is a USB Type B socket, FOOT SW is a 1/4-inch TRS socket and DC IN is 12 V DC centre-positive. The controller runs on USB bus power from the host, so the unit is fully usable without the adaptor; the supplied PA-3C / PA-130 adaptor is auxiliary and adds the fader's motor and touch sensitivity. No CC map is published - control runs through the Steinberg CC121 Extension, which is not class-compliant. Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 100
+    price_paid_date: '2025'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"
