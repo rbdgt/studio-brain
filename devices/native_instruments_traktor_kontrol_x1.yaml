@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Native Instruments
+  model: Traktor Kontrol X1
+  category:
+  - midi_controller
+  manual_ref: manuals/native_instruments_traktor_kontrol_x1.md
+ports:
+- id: usb
+  label: USB
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  level: digital
+  notes: The only connector. One cable carries control data and power. The manual prints no connector type - it says only 'USB socket' (p14) - and the Type B socket is owner-confirmed (2026-12-06).
+power:
+  source: usb_bus
+  usb_bus_power: true
+  notes: 'Single-cable device: no DC input, no battery, no mains inlet anywhere in the manual. The manual asks for a USB 2.0 port connected directly to the computer and offers a powered hub only as a troubleshooting fallback, and it prints no power-consumption figure at all.'
+capabilities:
+  multitimbral_parts: 1
+  tags:
+  - midi_controller
+  - usb_midi
+  - traktor_integration
+  architecture_summary: 'Two-deck controller with no audio path: FX control, browse/load, loop and transport sections over one USB cable. With TRAKTOR it speaks Native Instruments'' proprietary high-resolution NHL protocol; in MIDI mode it sends ordinary MIDI through a virtual port the driver exposes.'
+control_surface:
+  paradigm: hybrid_knob_and_shift
+  display: none
+  tactile_inputs:
+    keys_or_pads: none
+    aftertouch: false
+    performance_controls:
+    - eight analog FX knobs
+    - browse encoder
+    - loop encoder
+    - illuminated buttons
+  dedicated_hands_on:
+  - FX control section, one per deck
+  - loop section with its own encoder
+  - transport section
+  shift_or_menu_buried:
+  - the SHIFT function on every button
+  - MIDI mode (SHIFT + HOTCUE)
+  - LED on/off brightness
+  - SHIFT and HOTCUE as hold or toggle
+  ergonomic_notes:
+  - Colour-coded LEDs mirror TRAKTOR's own state, so the unit needs no display.
+  - Two units can be paired, each carrying one TRAKTOR deck pair.
+midi_and_sync:
+  midi_channels: 1-16
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: none
+  program_change_rx: false
+  key_parameters: []
+configurable_settings:
+- id: midi_mode_switching
+  label: MIDI Mode
+  menu_path: TRAKTOR > Preferences > Traktor Kontrol X1 > MIDI Mode
+  kind: bool
+  default: null
+  grade: rig_critical
+  affects:
+  - cc_transmission
+  source: software
+  notes: With this unchecked, SHIFT + HOTCUE no longer reaches MIDI mode, so the unit cannot send ordinary MIDI at all - a rig that drives other gear from it depends on this. The manual describes the checkbox but prints no factory state.
+- id: shift_hotcue_behaviour
+  label: Shift/Hotcue
+  menu_path: TRAKTOR > Preferences > Traktor Kontrol X1 > Page/Layer Switches
+  kind: enum
+  options:
+  - Hold (Gate)
+  - Toggle
+  default: null
+  affects:
+  - daw_control
+  source: software
+  notes: Whether SHIFT and HOTCUE act while held or latch. The manual names both options and prints no default.
+notes:
+  summary: Native Instruments TRAKTOR KONTROL X1, from manuals/native_instruments_traktor_kontrol_x1.md - the 39-page Reference Manual, which carries a real text layer but prints no specification table and no CC number in text.
+  cautions:
+  - 'In its default NHL mode the unit does not send MIDI at all: it speaks Native Instruments'' proprietary high-resolution protocol over USB. A rig that wants ordinary MIDI must put it in MIDI mode with SHIFT + HOTCUE, and the HOTCUE button then stays lit green.'
+  - NHL mode needs TRAKTOR 1.2.3 or later; earlier versions can only use MIDI mode, with mappings downloaded from Native Instruments rather than shipped in the unit.
+  - MIDI mode can be switched off completely in TRAKTOR's Preferences, after which the unit can never send MIDI - the SHIFT + HOTCUE combination simply does nothing.
+  - 'The CC numbers are not fixed device facts: they are assigned per control in the Native Instruments Controller Editor, so two units can be mapped differently and the manual''s default table is only a starting point.'
+  - One cable carries both data and power, and the manual asks for a USB 2.0 port connected directly to the computer; a powered hub is a troubleshooting fallback, not the normal arrangement.
+  - 'There is no audio path anywhere in the unit: TRAKTOR''s audio comes from whatever interface it is configured to use.'
+  - The eight analog knobs can drift over a product's lifetime; TRAKTOR's 'Effect Knobs - Recalibrate' routine turns them left, right and centre to restore the absolute range.
+  - LED brightness and the hold/toggle behaviour belong to TRAKTOR's Preferences, and changes take effect only after closing the Preferences panel or reconnecting the unit.
+  limitations:
+  - The manual prints no USB connector type - p14 says only 'USB socket' - so the Type B socket is owner-confirmed (2026-12-06) rather than printed.
+  - The default MIDI mapping (10.4.1 basic, 10.4.2 with SHIFT) is printed as two page-sized graphics. OCR of those pages reads CC 0-43 and CC 44-87 in a four-column, two-deck layout, but the control-to-CC pairing cannot be read reliably from a picture, so key_parameters stays empty rather than guessed.
+  - No dimensions, weight or power-consumption figure are printed anywhere in the 39 pages.
+  - No MIDI clock, program change or THRU is documented, so midi_and_sync declares those absent instead of relying on the model's permissive defaults.
+  - 'There is no display: state is shown only by the colour-coded LEDs on the buttons and encoders.'

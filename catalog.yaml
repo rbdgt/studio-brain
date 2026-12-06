@@ -175,3 +175,10 @@ devices:
     raw: "CC121_OperationManual_en"
     pdf: "CC121_OperationManual_en.pdf"
     notes: "Operation Manual (English, 28 pp) with a real text layer - no OCR needed. Page 24 is the only specification block; the manual prints no USB connector letter (it requires an AB-type cable), no FOOT SW jack type and no DC voltage or polarity, so those are owner-confirmed (2026-12-06). It publishes no CC/NRPN table and no implementation chart."
+  native_instruments_traktor_kontrol_x1:
+    sheet: "native instruments|traktor kontrol x1"
+    family: native_instruments
+    manual: "manuals/native_instruments_traktor_kontrol_x1.md"
+    raw: "Traktor Kontrol X1 Manual English"
+    pdf: "Traktor Kontrol X1 Manual English.pdf"
+    notes: "Reference Manual (English, 39 pp) with a real text layer - no OCR needed. It prints no specification table at all (no dimensions, weight or consumption) and no CC number in text: the default MIDI mapping is two page-sized graphics (p38-39), read here by OCR of the rendered pages. The back panel is one USB socket plus a Kensington slot, and the manual prints no USB connector type."

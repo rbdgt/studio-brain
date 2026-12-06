@@ -239,6 +239,14 @@ units:
     price_paid_eur: 100
     price_paid_date: '2025'
 
+  - unit_id: "traktor_kontrol_x1_1"
+    device_id: "native_instruments_traktor_kontrol_x1"
+    owned: true
+    label: "Traktor Kontrol X1"
+    notes: "Single USB cable for data and power - no DC input and no audio path. Out of the box it speaks Native Instruments' proprietary NHL protocol; MIDI mode (SHIFT + HOTCUE) must be switched on before any other device or DAW sees MIDI from it, and the CC numbers are assigned per control in the Controller Editor rather than fixed. The manual prints no USB connector type; the Type B socket is owner-confirmed (2026-12-06). Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 25
+    price_paid_date: '2026-05-29'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"

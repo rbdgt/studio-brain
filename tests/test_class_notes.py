@@ -28,10 +28,11 @@ MIGRATED_CAUTIONS = 288
 #: `MIGRATED_CAUTIONS` stays the floor ("nothing from the old block was lost"); these two are today's
 #: ledger. Onboarding a class adds its own notes, so its author bumps them in the same commit
 #: (item 111: `sherman_filterbank_2` added 9 cautions and 8 limitations; item 112: `steinberg_cc121`
-#: added 9 cautions and 5 limitations). Dropping an entry from an existing class makes the total fall,
+#: added 9 cautions and 5 limitations; item 113: `native_instruments_traktor_kontrol_x1` added 8 and 5).
+#: Dropping an entry from an existing class makes the total fall,
 #: which is exactly the failure these numbers exist to catch.
-ADJUDICATED_CAUTIONS = 314
-ADJUDICATED_LIMITATIONS = 31
+ADJUDICATED_CAUTIONS = 322
+ADJUDICATED_LIMITATIONS = 36
 
 MINIMAL = {
     "identity": {"manufacturer": "ACME", "model": "Thing"},
