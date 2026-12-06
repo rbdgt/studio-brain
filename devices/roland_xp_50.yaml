@@ -1,0 +1,577 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Roland
+  model: XP-50
+  category:
+  - synthesizer
+  - digital
+  - polyphonic
+  - sequencer
+  manual_ref: manuals/roland_xp_50.md
+ports:
+- id: out_l
+  label: OUTPUT L (MONO)
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  pair_with: out_r
+  notes: Left half of the single stereo output pair; use it alone for a mono feed ("for mono output, use the L output jack"). The master volume slider on the front panel sets its level. 1/4-inch is owner-confirmed (2026-12-06); the manual prints only "Mix Output jacks (stereo)".
+- id: out_r
+  label: OUTPUT R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  pair_with: out_l
+  notes: Right half of the output pair; same level control. There are no individual assignable outputs on this machine - the JV-1080's OUTPUT 1/2 pairs do not exist here.
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  notes: Stereo headphone jack fed by the same master volume slider. The manual asks for headphones of 8-150 ohms and prints no output power figure. 1/4-inch stereo TRS is owner-confirmed (2026-12-06).
+- id: pedal_1
+  label: PEDAL 1
+  dir: in
+  signal: cv
+  connector: ts_1_4
+  notes: 'Accepts either an expression pedal or a pedal switch - the manual says both fit PEDAL 1 and PEDAL 2. Its function is the PEDAL 1 ASSIGN global setting (the manual''s example is "102: TAP-TEMPO"), with its own Output (OFF/INT/MIDI/BOTH) and Polarity (STANDARD/REVERSE). 1/4-inch is owner-confirmed (2026-12-06).'
+- id: pedal_2
+  label: PEDAL 2
+  dir: in
+  signal: cv
+  connector: ts_1_4
+  notes: Second pedal jack, free to take an expression pedal or a switch with its own assign, output and polarity settings.
+- id: hold_pedal
+  label: HOLD PEDAL
+  dir: in
+  signal: gate
+  connector: ts_1_4
+  notes: A pedal switch here sustains the sound ("hold pedal"). Its polarity is a global setting (STANDARD/REVERSE) and its output can be INT, MIDI or BOTH. 1/4-inch is owner-confirmed (2026-12-06).
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Notes, CC, program change, bank select, channel aftertouch, pitch bend, SysEx and MIDI clock. What is acted on depends on the play mode (one channel in Patch mode, per-Part channels in Performance/GM) and on the Receive MIDI switches and the mode's Local switch.
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Carries what the keyboard and controllers send and what the sequencer plays back, on the Part or Patch transmit channel; SysEx when Tx Edit is on, Active Sensing when its switch is on, and the sync messages (Timing Clock, Start, Continue, Stop) when SyncOut is on. The SEQ MODE Thru switch also makes it re-transmit whatever arrives at MIDI IN.
+- id: midi_thru
+  label: MIDI THRU
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 'A real hardware THRU: the specification page lists "MIDI connectors (IN, OUT, THRU)" and the rear panel labels the three jacks THRU, OUT, IN. It forwards what arrives at MIDI IN unconditionally - no setting turns it off.'
+power:
+  source: internal_psu
+  mains_voltage: AC 117 V / AC 230 V / AC 240 V
+  consumption_w: 21 W
+  notes: 'Internal supply. Owner-confirmed 2026-12-06: this unit''s mains lead is permanently attached, so there is no AC inlet and no detachable cord - which matches the manual''s own note that "for 117 V models of the XP-50, the AC cable is permanently attached". The specification page prints the three mains voltages but never how they are selected, so the region is not inferred. 1023 x 348 x 97 mm, 9.3 kg.'
+capabilities:
+  polyphony: 64
+  multitimbral_parts: 16
+  architecture_summary: '64-voice PCM music workstation: the JV-1080 sound source (a Patch is up to four Tones - WG, TVF, TVA, envelopes, LFOs - combined in pairs by a Structure type 1-10) plus a 61-key keyboard and a built-in sequencer with a 3.5-inch floppy drive. 16 Parts, Part 10 fixed as the Rhythm Part. Modes: Patch (one receive channel), Performance (16 Parts with per-Part channels), Rhythm Set (edits Part 10), GM and the sequencer modes. Effects: EFX (40 sets) plus one Chorus set and one Reverb set (8 types) - per Patch in Patch mode, per Performance in Performance/GM mode, and a Rhythm Set always uses the Performance''s settings. One stereo output pair (OUTPUT L (MONO) / R) plus PHONES: Output Assign is MIX or EFX per Tone/Part, with EFX OUT choosing Mix, Chorus or Reverb. Four SR-JV80 expansion slots (A-D).'
+  tags:
+  - multitimbral_workstation
+  - 16_part_module
+  - gm_compatible
+  - rompler
+  - 61_key_keyboard
+  - built_in_sequencer
+control_surface:
+  paradigm: encoder_and_screen
+  display: small_monochrome_lcd
+  tactile_inputs:
+    keys_or_pads: 61 keys
+    aftertouch: true
+    performance_controls:
+    - Pitch bend / modulation lever
+    - Master volume slider
+    - C1 slider
+    - C2 slider
+  dedicated_hands_on:
+  - A 40 x 2 character backlit LCD with a VALUE dial, INC/DEC, cursor and numeric keys; C1 and C2 are assignable sliders beside the keyboard
+  - Function buttons change meaning with the mode and with the EDIT button, so Part on/off, RX, TX and the edit groups share the same row
+  - '[1-8/9-16] switches which eight Parts or Phrase tracks the function buttons address'
+  shift_or_menu_buried:
+  - The play mode, clock, and the Receive/Transmit MIDI switches live in SYSTEM, whose first MIDI display depends on the mode you were in when you pressed it
+  - Each Part's channel, Rx, Tx and Local switches are PERFORM > MIDI > MIDI, and the per-Part receive switches (Volume, Hold-1, Program Change) are a second page behind them
+  - SysEx unit number, Tx Edit and Rx.GM sit in SYSTEM > MIDI > SYS-EXC MIDI
+  ergonomic_notes:
+  - Part on/off, MIDI receive and MIDI transmit are the same eight buttons with three different button lights - pressing TX + RX together switches them to per-Part Local, which is easy to leave in the wrong state.
+  - The keyboard sends channel aftertouch but never polyphonic key pressure; the manual states this outright.
+  - Its sequencer is the only reason the machine can be a clock master - Patch and Performance modes never follow an external clock.
+midi_and_sync:
+  midi_channels: 1-16 per Part in Performance/GM mode; a single receive channel in Patch mode
+  clock_rx: true
+  clock_tx: true
+  midi_thru_mode: hardware_thru_jack
+  program_change_rx: true
+  key_parameters:
+  - name: Modulation
+    cc: 1
+    range:
+    - 0
+    - 127
+  - name: Breath
+    cc: 2
+    range:
+    - 0
+    - 127
+  - name: Foot
+    cc: 4
+    range:
+    - 0
+    - 127
+  - name: Portamento time
+    cc: 5
+    range:
+    - 0
+    - 127
+  - name: Volume
+    cc: 7
+    range:
+    - 0
+    - 127
+  - name: Balance
+    cc: 8
+    range:
+    - 0
+    - 127
+  - name: Panpot
+    cc: 10
+    range:
+    - 0
+    - 127
+  - name: Expression
+    cc: 11
+    range:
+    - 0
+    - 127
+  - name: Hold 1
+    cc: 64
+    range:
+    - 0
+    - 127
+  - name: Portamento
+    cc: 65
+    range:
+    - 0
+    - 127
+  - name: Sostenuto
+    cc: 66
+    range:
+    - 0
+    - 127
+  - name: Soft pedal
+    cc: 67
+    range:
+    - 0
+    - 127
+  - name: Hold 2
+    cc: 69
+    range:
+    - 0
+    - 127
+  - name: Portamento control
+    cc: 84
+    range:
+    - 0
+    - 127
+  - name: Reverb send
+    cc: 91
+    range:
+    - 0
+    - 127
+  - name: Chorus send
+    cc: 93
+    range:
+    - 0
+    - 127
+channel_model: per_part
+parts:
+- id: p1
+  label: Part 1
+  kind: midi_part
+- id: p2
+  label: Part 2
+  kind: midi_part
+- id: p3
+  label: Part 3
+  kind: midi_part
+- id: p4
+  label: Part 4
+  kind: midi_part
+- id: p5
+  label: Part 5
+  kind: midi_part
+- id: p6
+  label: Part 6
+  kind: midi_part
+- id: p7
+  label: Part 7
+  kind: midi_part
+- id: p8
+  label: Part 8
+  kind: midi_part
+- id: p9
+  label: Part 9
+  kind: midi_part
+- id: p10
+  label: Part 10
+  kind: midi_part
+  notes: 'The Rhythm Part: a Rhythm Set is assigned to Part 10, not a Patch ("Part 10 is the drum Part"), so it has no Patch-level EFX settings and cannot be chosen as the EFX Source.'
+- id: p11
+  label: Part 11
+  kind: midi_part
+- id: p12
+  label: Part 12
+  kind: midi_part
+- id: p13
+  label: Part 13
+  kind: midi_part
+- id: p14
+  label: Part 14
+  kind: midi_part
+- id: p15
+  label: Part 15
+  kind: midi_part
+- id: p16
+  label: Part 16
+  kind: midi_part
+part_settings:
+- id: in_channel
+  grade: rig_critical
+  label: Channel
+  kind: channel
+  affects:
+  - midi_in
+  direction: in
+  source: manual
+  notes: 'PERFORM: MIDI: MIDI > Channel, 1-16 - the channel this Part answers in Performance and GM mode. The manual prints no factory value. If it equals the Control Channel, a program change selects Performances instead of Patches. In Patch mode this setting does not apply: the whole mode answers the single Patch receive channel.'
+- id: rx_switch
+  label: Rx
+  kind: bool
+  affects:
+  - midi_in
+  source: manual
+  notes: Per-Part receive switch. Switched live by holding the RX button and pressing a PART button; with it OFF the Part answers neither the sequencer nor external MIDI.
+- id: tx_switch
+  label: Tx
+  kind: bool
+  affects:
+  - midi_out
+  source: manual
+  notes: 'Per-Part transmit switch: whether the controller section sends this Part''s MIDI messages out of MIDI OUT. Switched by holding the TX button and pressing a PART button - and, with Key Mode = SINGLE, not switchable per Part at all.'
+- id: local
+  label: Local
+  kind: bool
+  source: manual
+  notes: 'Per-Part local switch: disconnects the keyboard/controllers from THIS Part only, while the keyboard still transmits MIDI. Reached by lighting both the TX and RX buttons and pressing a PART button.'
+- id: rx_program_change
+  label: Program Change
+  kind: bool
+  affects:
+  - program_change
+  source: manual
+  notes: Per-Part program change reception. Ignored while the system RECEIVE MIDI > Program Change switch is OFF - the system switch is the outer gate.
+- id: output_assign
+  grade: rig_critical
+  label: Output Assign
+  kind: enum
+  options:
+  - PATCH
+  - MIX
+  - EFX
+  affects:
+  - output_routing
+  source: manual
+  notes: Where this Part leaves the machine. PATCH follows the Tone-level Output Assign of the Patch in the Part; MIX or EFX overrides it, and EFX then hands the destination to EFX OUT (Mix / Chorus / Reverb). With one output pair this decides whether the Part passes through the multi-effect at all.
+- id: voice_reserve
+  label: Voice Reserve
+  kind: int
+  minimum: 0
+  maximum: 64
+  source: manual
+  notes: Voices held back for this Part when more than 64 are requested. The manual's own limit - the total across all Parts cannot exceed 64 voices.
+configurable_settings:
+- id: play_mode
+  grade: rig_critical
+  label: MODE
+  menu_path: 'front panel: [PATCH] / [PERFORM] / [RHYTHM]; [SHIFT] + [PERFORM] = GM'
+  kind: enum
+  options:
+  - PATCH
+  - PERFORMANCE
+  - RHYTHM
+  - GM
+  affects:
+  - midi_in
+  - channel_model
+  - output_routing
+  source: manual
+  notes: 'Decides how many channels the unit answers and which effect settings apply: PATCH = one Patch on the Patch receive channel, PERFORMANCE = 16 Parts with per-Part channels, RHYTHM = the Rhythm Set on Part 10 (the unit is still multitimbral, so the Performance''s effects apply), GM = 16 GM Parts. No factory mode is printed, so a rig that needs Performance mode must say so.'
+- id: patch_rx_channel
+  grade: rig_critical
+  label: Rx-Ch
+  menu_path: SYSTEM > MIDI > PATCH MIDI > Rx-Ch
+  kind: channel
+  affects:
+  - midi_in
+  source: manual
+  notes: The single receive channel in Patch mode - the whole Patch-mode channel model lives here rather than on a Part. Factory value not printed.
+- id: patch_tx_channel
+  label: Tx-Ch
+  menu_path: SYSTEM > MIDI > PATCH MIDI > Tx-Ch
+  kind: channel
+  direction: out
+  affects:
+  - midi_out
+  source: manual
+  notes: The transmit channel in Patch mode; it can be set to always follow the Patch receive channel. Factory value not printed.
+- id: control_channel
+  grade: rig_critical
+  label: Control Channel
+  menu_path: SYSTEM > MIDI > PERFORM MIDI > Control Channel
+  kind: channel
+  off_allowed: true
+  affects:
+  - midi_in
+  - program_change
+  source: manual
+  notes: 'The channel on which program change and bank select messages select PERFORMANCES. Not a Part channel: if it equals a Part''s channel, performance selection wins and that Part can no longer be selected by MIDI. OFF receives nothing. Factory value not printed.'
+- id: local
+  label: Local
+  menu_path: SYSTEM > MIDI > PATCH MIDI / PERFORM MIDI / GM MODE MIDI > Local
+  kind: bool
+  affects:
+  - midi_in
+  source: manual
+  notes: 'Whether the controller section is connected to the internal sound source. OFF silences the keyboard while MIDI still flows - the setting a sequencer rig wants to avoid doubled notes. Neither the manual nor this class requires a value: whether a rig wants local off is a per-show choice.'
+- id: remote
+  label: Remote
+  menu_path: SYSTEM > MIDI > PATCH MIDI / PERFORM MIDI > Remote
+  kind: bool
+  affects:
+  - midi_in
+  source: manual
+  notes: Remote keyboard switch - lets an external MIDI keyboard drive the XP-50 on that keyboard's transmit channel instead of the unit's own. Factory value not printed.
+- id: rx_program_change
+  label: Program Change
+  menu_path: SYSTEM > MIDI > RECEIVE MIDI > Program Change
+  kind: bool
+  affects:
+  - program_change
+  source: manual
+  notes: System-level program change reception. The outer gate - a per-Part Receive Program Change switch does nothing while this is OFF. Factory value not printed.
+- id: rx_bank_select
+  label: Bank Select
+  menu_path: SYSTEM > MIDI > RECEIVE MIDI > Bank Select
+  kind: bool
+  affects:
+  - program_change
+  source: manual
+  notes: Bank select (CC 0 / CC 32) reception. With it OFF only the currently selected bank's patches can be reached by program change. Factory value not printed.
+- id: tx_program_change
+  label: Program
+  menu_path: SYSTEM > MIDI > TRANSMIT MIDI > Program
+  kind: bool
+  affects:
+  - midi_out
+  source: manual
+  notes: Whether a program change is transmitted when a sound is selected. Factory value not printed.
+- id: tx_bank_select
+  label: Bank Sel
+  menu_path: SYSTEM > MIDI > TRANSMIT MIDI > Bank Sel
+  kind: bool
+  affects:
+  - midi_out
+  source: manual
+  notes: Whether bank select is transmitted with it. Factory value not printed.
+- id: tx_active_sensing
+  label: Active Sensing
+  menu_path: SYSTEM > MIDI > TRANSMIT MIDI > Active Sensing
+  kind: bool
+  affects:
+  - midi_out
+  source: manual
+  notes: Transmit active sensing. Factory value not printed.
+- id: rx_sysex
+  label: Rx.Exc
+  menu_path: SYSTEM > MIDI > SYS-EXC MIDI > Rx.Exc
+  kind: bool
+  affects:
+  - midi_in
+  source: manual
+  notes: Receive system exclusive (patch, performance, rhythm and system dumps). Factory value not printed.
+- id: tx_edit
+  label: Tx Edit
+  menu_path: SYSTEM > MIDI > SYS-EXC MIDI > Tx Edit
+  kind: bool
+  affects:
+  - midi_out
+  source: manual
+  notes: Transmit a SysEx message for each parameter change while editing - together with Active Sensing the only thing the sound source itself puts on MIDI OUT. Factory value not printed.
+- id: rx_gm
+  label: Rx.GM
+  menu_path: SYSTEM > MIDI > SYS-EXC MIDI > Rx.GM
+  kind: bool
+  affects:
+  - midi_in
+  - channel_model
+  source: manual
+  notes: 'Receive GM-related exclusive messages. A live trap: with this ON an incoming GM System On message switches the unit into GM mode by itself, and GM System Off switches it back. Factory value not printed.'
+- id: unit_number
+  label: Unit#
+  menu_path: SYSTEM > MIDI > SYS-EXC MIDI > Unit#
+  kind: int
+  minimum: 17
+  maximum: 32
+  affects:
+  - midi_in
+  - midi_out
+  source: manual
+  notes: SysEx device ID. The range really starts at 17, not 1 - the JV-1080 sibling prints the same range - so a mismatch silently refuses SysEx in both directions. Factory value not printed.
+- id: sync_mode
+  grade: rig_critical
+  label: SyncMode
+  menu_path: SYSTEM > SEQUENCER > SEQ MODE > SyncMode
+  kind: enum
+  options:
+  - INTERNAL
+  - SLAVE
+  - REMOTE
+  affects:
+  - clock_transmission
+  - clock_reception
+  source: manual
+  notes: How the sequencer relates to MIDI clock. INTERNAL runs on its own clock and transmits MIDI clock (when SyncOut is on) while ignoring incoming clock; SLAVE locks the sequencer to incoming MIDI clock and does nothing while none arrives; REMOTE is start/stop control from outside without locking to clock. Factory value not printed. This is the only place a clock can enter or leave the machine - the Patch and Performance tempo menus offer PATCH/PERFORM versus SEQUENCER, never MIDI.
+- id: sync_out
+  label: SyncOut
+  menu_path: SYSTEM > SEQUENCER > SEQ MODE > SyncOut
+  kind: bool
+  affects:
+  - clock_transmission
+  source: manual
+  notes: Whether the sync messages (Timing Clock, Start, Continue, Stop) are transmitted. Factory value not printed.
+- id: soft_thru
+  label: Thru
+  menu_path: SYSTEM > SEQUENCER > SEQ MODE > Thru
+  kind: bool
+  affects:
+  - midi_out_thru
+  source: manual
+  notes: 'Soft Thru: MIDI OUT re-transmits everything received at MIDI IN unchanged. Normally left OFF. It is an EXTRA forwarding path alongside the hardware THRU jack, and it only exists in the sequencer menu - so a rig that turns it on has two ways for data to come back round.'
+- id: key_mode
+  label: Key Mode
+  menu_path: PERFORM > COMMON > Mode Key
+  kind: enum
+  options:
+  - LAYER
+  - SINGLE
+  source: manual
+  notes: 'SINGLE: the keyboard plays only the Part you selected, on that Part''s channel. LAYER: the keyboard plays every Part whose Tx switch is on, and its MIDI goes out on each of those channels. In SINGLE the per-Part Tx and Local switches cannot be switched from the panel. Factory value not printed.'
+- id: patch_tempo_source
+  label: Source
+  menu_path: PATCH > COMMON > PATCH CLOCK > Source
+  kind: enum
+  options:
+  - PATCH
+  - SEQUENCER
+  source: manual
+  notes: What drives the Patch's tempo-synced effect parameters - the Patch's own Tempo (20-250) or the sequencer's clock. There is no MIDI option here. Factory value not printed.
+- id: perform_tempo_source
+  label: Source
+  menu_path: PERFORM > COMMON > PERFORM CLOCK > Source
+  kind: enum
+  options:
+  - PERFORM
+  - SEQUENCER
+  source: manual
+  notes: The Performance equivalent - the Performance's own Tempo (20-250) or the sequencer's clock. Factory value not printed.
+- id: patch_remain
+  label: Patch Remain
+  menu_path: SYSTEM > SYSTEM SETUP > Patch Remain
+  kind: bool
+  source: manual
+  notes: Keeps the sound of the previous Patch or Rhythm Set going when another is selected - with 64 voices a long overlap steals notes from what is playing. Factory value not printed.
+- id: power_up_mode
+  label: PowerUp Mode
+  menu_path: SYSTEM > SYSTEM SETUP > Power Up Mode
+  kind: enum
+  options:
+  - LAST-SET
+  - DEFAULT
+  source: manual
+  notes: What the unit returns to at power-on - the last settings or the default. No factory value is printed for either option.
+- id: pedal_1_polarity
+  label: Polarity
+  menu_path: SYSTEM > CONTROL > PEDAL 1/2 ASSIGN > Polarity
+  kind: enum
+  options:
+  - STANDARD
+  - REVERSE
+  affects:
+  - pedal_1
+  source: manual
+  notes: Polarity of the PEDAL 1 jack. A wrong value makes an expression pedal or switch work backwards, which reads as a broken pedal. Factory value not printed.
+- id: pedal_2_polarity
+  label: Polarity
+  menu_path: SYSTEM > CONTROL > PEDAL 1/2 ASSIGN > Polarity
+  kind: enum
+  options:
+  - STANDARD
+  - REVERSE
+  affects:
+  - pedal_2
+  source: manual
+  notes: Polarity of the PEDAL 2 jack. Factory value not printed.
+- id: hold_pedal_polarity
+  label: Polarity
+  menu_path: SYSTEM > CONTROL > HOLD PEDAL > Polarity
+  kind: enum
+  options:
+  - STANDARD
+  - REVERSE
+  affects:
+  - hold_pedal
+  source: manual
+  notes: Polarity of the HOLD PEDAL jack; its output can also be set to OFF, INT, MIDI or BOTH. Factory value not printed.
+notes:
+  summary: 'What a Roland XP-50 can do: option sets and documented factory defaults only - the mode a unit is in, the channel each Part answers and every other active choice belong to setups/<setup_id>.yaml. Read from manuals/roland_xp_50.md, a normalized transcript of the owner''s image-only 186-page Owner''s Manual + Quick Start.'
+  cautions:
+  - 'Patch mode and Performance mode are different channel worlds: Patch answers one receive channel (Rx-Ch), Performance answers 16 Part channels. A rig that forgets `play_mode` has not said which one it is in.'
+  - In Performance, GM and Rhythm Set modes the EFX, Chorus and Reverb settings of the Patches inside the Parts are IGNORED - the Performance's own effect settings apply, so the same Patch sounds different in the two modes.
+  - The Control Channel is not a Part channel. Set it to the same number as a Part and an incoming program change selects the whole Performance instead of that Part's Patch.
+  - Part on/off, MIDI receive and MIDI transmit share eight buttons, distinguished only by which of the RX / TX / both indicators is lit. TX + RX together switches the buttons to per-Part Local - the state easiest to leave behind.
+  - The master volume slider moves OUTPUT and PHONES only; there is no other output trim and no individual outputs at all, so balance between Parts has to be done with each Part's Level and the Patch itself.
+  - '`Output Assign` is hierarchical: a Part set to PATCH follows the Tone-level assign of its Patch, while MIX or EFX overrides it; EFX then hands the destination to EFX OUT.'
+  - 'Two MIDI forwarding paths exist: the hardware THRU jack always forwards what arrives at MIDI IN, and SEQ MODE > Thru (soft thru) makes MIDI OUT forward it as well. Either can close a loop that a patch list looks innocent on.'
+  - 'MIDI clock is a SEQUENCER property: it is transmitted only with SyncMode INTERNAL and SyncOut ON, and followed only in SLAVE (REMOTE takes start/stop alone). Patch and Performance tempo menus never offer MIDI, so effect tempo cannot follow an external clock except through the sequencer.'
+  - With Rx.GM ON an incoming GM System On message switches the unit into GM mode by itself - the mode is not protected from the MIDI cable.
+  - '`Unit#` runs 17-32, not 1-32: a SysEx device-ID mismatch is silent in both directions.'
+  - 'A Part''s receive switches (Volume, Hold-1, Program Change) sit behind the system RECEIVE MIDI switches: with the system switch OFF, a per-Part ON does nothing.'
+  - The keyboard sends channel aftertouch but not polyphonic key pressure, so per-note pressure has to arrive over MIDI or not at all.
+  - 'Four SR-JV80 slots: a Patch or Rhythm Set that uses board waves only plays correctly with that board fitted, because Patches store wave references rather than wave data.'
+  limitations:
+  - 'The manual prints only "jacks"/"inlet" and never a plug type: the 1/4-inch audio, pedal and headphone jacks are owner-confirmed (2026-12-06), and no output level (dBu/dBV) figure is printed anywhere.'
+  - This unit runs on a permanently attached mains lead (owner, 2026-12-06), which is why the class models no AC port at all; the specification page lists the three mains voltages but not how the region is selected.
+  - 'No factory value is recorded for any setting: the parameter list prints ranges only, so every `default` is null rather than guessed.'
+  - The implementation chart's per-number `O`/`X` marks are damaged in this image-only scan; the control-change list in section 4 of the manual is what the reception chapter documents in prose, and no NRPN control is claimed.
+  - 'The pedal assign lists are not reproduced: the manual shows one example ("102: TAP-TEMPO") and prints no complete function table, so only polarity is modelled.'
+  - Which Patch, Performance, Rhythm Set or song is loaded is content, not a machine setting, and is never recorded here.
+economics:
+  solves_problems:
+  - 16_part_multitimbral_polyphony
+  - gm_compatible_sound_module
+  - jv_1080_sound_source_with_a_keyboard
+  - built_in_sequencer_and_floppy_storage
+  - master_keyboard_for_a_midi_rig
+  market_status: discontinued_used_only

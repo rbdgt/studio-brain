@@ -256,6 +256,15 @@ units:
     price_paid_eur: 150
     price_paid_date: '2022'
 
+  - unit_id: "xp50_1"
+    device_id: "roland_xp_50"
+    owned: true
+    availability: "other_location"
+    label: "Roland XP-50"
+    notes: "Stored in the attic (owner, 2026-12-06), so nothing on it could be measured: the manual prints no jack type at all, and this unit's mains lead is permanently attached - which is why the class models no AC port. The 1/4-inch audio/pedal jacks and the 1/4-inch stereo PHONES jack are owner-confirmed. The four SR-JV80 slots have not been inspected, so what is fitted is unknown. Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 150
+    price_paid_date: '2021'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"
