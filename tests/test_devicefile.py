@@ -12,9 +12,11 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Optional
 
 import yaml
 
@@ -151,6 +153,168 @@ class CanonicaliseCommandTests(unittest.TestCase):
             self.assertEqual(0, devicefile.main(["--canonicalise", str(directory)]))
             self.assertEqual(source, target.read_text(encoding="utf-8"))
             self.assertIn("# a comment", template.read_text(encoding="utf-8"), "the template is left alone")
+
+
+class PatchDeviceTests(unittest.TestCase):
+    """Editing a class: the write `PATCH /api/devices/{id}` sits on (item 106c).
+
+    The subject is a real class with parts, per-part settings and a CC map - exactly the blocks a form
+    must keep - copied into a temporary root, so the repository is never touched. Every assertion is
+    about one of two things: the facts a form edits reach the file, and nothing else does.
+    """
+
+    CLASS = "elektron_octatrack_mk2"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "devices").mkdir()
+        self.copy("elektron_octatrack_mk2")
+        self.addCleanup(self._tmp.cleanup)
+
+    def copy(self, device_id: str) -> Path:
+        target = self.root / "devices" / f"{device_id}.yaml"
+        shutil.copy(ROOT / "devices" / f"{device_id}.yaml", target)
+        return target
+
+    def path(self, device_id: str = CLASS) -> Path:
+        return self.root / "devices" / f"{device_id}.yaml"
+
+    def text(self, device_id: str = CLASS) -> str:
+        return self.path(device_id).read_text(encoding="utf-8")
+
+    def parsed(self, device_id: str = CLASS) -> dict:
+        return yaml.safe_load(self.text(device_id))
+
+    def form(self, device_id: str = CLASS):
+        return devicefile.load_class(device_id, root=self.root)
+
+    def patch(self, changes: dict, *, expected: Optional[str] = None, device_id: str = CLASS):
+        return devicefile.patch_device(device_id, changes, expected=expected, root=self.root)
+
+    def test_the_form_is_three_sections_and_the_rest_is_named_not_handed_out(self):
+        editable, stamp, preserved = self.form()
+        self.assertEqual({"identity", "ports", "notes"}, set(editable))
+        for block in ("parts", "part_settings", "configurable_settings", "channel_model", "power"):
+            with self.subTest(block=block):
+                self.assertIn(block, preserved, "a form must be told what it keeps verbatim")
+        self.assertNotIn("schema_version", preserved, "a pointer is not a block a person keeps")
+        self.assertEqual(devicefile.fingerprint(self.text()), stamp)
+
+    def test_a_patch_that_changes_nothing_changes_nothing(self):
+        """The writer is a fixpoint: a no-op edit is a no-op diff (item 108's guarantee, kept)."""
+        before = self.text()
+        _path, _device, report = self.patch({}, expected=self.form()[1])
+        self.assertEqual(before, self.text(), "a save with nothing to say rewrote the file")
+        self.assertEqual(devicefile.fingerprint(before), report["fingerprint"])
+        self.assertEqual([], report["changed"])
+
+    def test_a_notes_edit_keeps_every_block_it_did_not_open(self):
+        editable, stamp, _preserved = self.form()
+        notes = dict(editable["notes"])
+        notes["summary"] = "Rewritten by the canvas class editor."
+        before = self.parsed()
+        _path, device, report = self.patch({"notes": notes}, expected=stamp)
+
+        after = self.parsed()
+        self.assertEqual(["notes"], report["changed"])
+        self.assertEqual("Rewritten by the canvas class editor.", after["notes"]["summary"])
+        for key in before:
+            if key == "notes":
+                continue
+            with self.subTest(key=key):
+                self.assertEqual(before[key], after[key], f"{key} changed although the form did not open it")
+        self.assertEqual(len(before["configurable_settings"]), len(after["configurable_settings"]))
+        self.assertEqual("Octatrack MKII", device.identity.model)
+        self.assertNotEqual(stamp, report["fingerprint"], "the fingerprint must follow the content")
+        self.assertEqual(builder.render_device_yaml(after), self.text(), "the file stays canonical")
+
+
+    def test_a_port_edit_rewrites_only_that_row(self):
+        """A row carries every key the class had; the form overlays the columns it shows."""
+        editable, stamp, _preserved = self.form()
+        ports = [dict(port) for port in editable["ports"]]
+        target = next(port for port in ports if port.get("pair_with"))
+        original = dict(target)
+        target["label"] = f"{original['label']} (renamed)"
+        _path, _device, _report = self.patch({"ports": ports}, expected=stamp)
+
+        after = self.parsed()["ports"]
+        edited = next(port for port in after if port["id"] == original["id"])
+        self.assertEqual(f"{original['label']} (renamed)", edited["label"])
+        for key, value in original.items():
+            if key == "label":
+                continue
+            with self.subTest(key=key):
+                self.assertEqual(value, edited.get(key), f"a column the form does not show ({key}) was lost")
+
+    def test_an_identity_edit_renames_nothing(self):
+        """A model can be corrected; the id is what every unit and every caution points at."""
+        editable, stamp, _preserved = self.form()
+        identity = {**editable["identity"], "model": "Octatrack MKII (corrected)"}
+        path, device, _report = self.patch({"identity": identity}, expected=stamp)
+        self.assertEqual(self.path(), path, "an edit never moves the file")
+        self.assertEqual("Octatrack MKII (corrected)", device.identity.model)
+        self.assertIn("model: Octatrack MKII (corrected)", self.text())
+
+    def test_a_stale_fingerprint_is_refused_and_the_file_kept(self):
+        before = self.text()
+        with self.assertRaises(devicefile.DeviceFileChanged) as raised:
+            self.patch({"notes": {"summary": "late"}}, expected="not-the-fingerprint")
+        self.assertEqual(409, raised.exception.status)
+        self.assertEqual({"reload": True}, raised.exception.hint)
+        self.assertEqual(before, self.text(), "a stale write must not touch the file")
+
+    def test_a_block_the_form_does_not_edit_is_refused_by_name(self):
+        """The refusal names what it edits, and says why an id is not among them."""
+        before = self.text()
+        for section in ("parts", "part_settings", "configurable_settings", "power", "device_id"):
+            with self.subTest(section=section):
+                with self.assertRaises(devicefile.DeviceFileError) as raised:
+                    self.patch({section: []})
+                self.assertIn(section, str(raised.exception))
+                self.assertEqual(400, raised.exception.status)
+        self.assertIn("YAML job", str(raised.exception))
+        self.assertEqual(before, self.text())
+
+    def test_a_class_may_not_be_left_with_no_ports(self):
+        with self.assertRaises(devicefile.DeviceFileError) as raised:
+            self.patch({"ports": []})
+        self.assertIn("port", str(raised.exception))
+
+    def test_a_spec_the_schema_refuses_is_a_refusal_not_a_crash(self):
+        editable, stamp, _preserved = self.form()
+        broken = [{**editable["ports"][0], "connector": "not_a_connector"}]
+        before = self.text()
+        with self.assertRaises(devicefile.DeviceFileError) as raised:
+            self.patch({"ports": broken}, expected=stamp)
+        self.assertIn("connector", str(raised.exception).lower())
+        self.assertEqual(before, self.text(), "a refused spec writes nothing")
+
+    def test_a_class_that_is_not_there_is_404(self):
+        with self.assertRaises(devicefile.DeviceFileNotFound) as raised:
+            self.patch({}, device_id="no_such_class")
+        self.assertEqual(404, raised.exception.status)
+        with self.assertRaises(devicefile.DeviceFileNotFound):
+            self.form("no_such_class")
+
+    def test_an_id_that_cannot_name_a_file_never_reaches_the_disk(self):
+        for device_id in ("../../etc/passwd", "with space", "_example", ""):
+            with self.subTest(device_id=device_id):
+                with self.assertRaises(devicefile.DeviceFileError):
+                    self.patch({}, device_id=device_id)
+
+    def test_a_null_in_a_section_the_form_did_not_open_is_not_rewritten(self):
+        """`korg_wavestation_ad` carries explicit `null`s; opening notes must not tidy them away."""
+        self.copy("korg_wavestation_ad")
+        editable, stamp, _preserved = self.form("korg_wavestation_ad")
+        notes = dict(editable["notes"])
+        notes["summary"] = "A/D, notes only."
+        before = self.parsed("korg_wavestation_ad")
+        self.patch({"notes": notes}, expected=stamp, device_id="korg_wavestation_ad")
+        after = self.parsed("korg_wavestation_ad")
+        self.assertEqual(before["ports"], after["ports"], "an unopened block lost its nulls")
+        self.assertEqual(before["capabilities"], after["capabilities"])
 
 
 if __name__ == "__main__":

@@ -18,6 +18,8 @@ adds no judgement of its own:
     DELETE /api/setups/{setup_id}/participants/{unit}?cascade=true
     GET  /api/setups/{setup_id}/participants/{unit}/settings    the Device tab's form
     PATCH /api/setups/{setup_id}/participants/{unit}/settings   one setting, or null to clear it
+    GET  /api/devices/{device_id}                   one class: the sections a form may edit, its fingerprint
+    PATCH /api/devices/{device_id}                  edit identity/ports/notes -> canonical rewrite
     POST /api/setups/{setup_id}/undo | /redo
     GET  /api/setups/{setup_id}/runbook.{html,md}     the build sheet, streamed (never written)
     GET  /api/health                        is the SPA built?
@@ -217,6 +219,45 @@ def vocabulary_payload() -> dict[str, Any]:
 def settings_payload(ref: str, unit_id: str, root: Path = ROOT) -> dict[str, Any]:
     """One machine's settings form, as the view model derives it - a read, never a judgement."""
     return graph.setting_form(ref, unit_id, root=root)
+
+
+def device_payload(device_id: str, root: Path = ROOT) -> dict[str, Any]:
+    """One class as the class editor needs it: the three sections it may edit, and what it keeps.
+
+    Partial on purpose. A CC map, a part layout or a price band is not in the picture the browser gets,
+    so it cannot be sent back either; `preserved` names those blocks without handing them out.
+    `fingerprint` is what the `PATCH` must still carry, which is what stops a tab holding an old
+    picture from overwriting an edit somebody made in an editor since.
+    """
+    try:
+        editable, stamp, preserved = devicefile.load_class(device_id, root=root)
+    except devicefile.DeviceFileError as problem:
+        raise ViewerError(str(problem), problem.status) from problem
+    return {"device_id": device_id, "fingerprint": stamp, "preserved": preserved, **editable}
+
+
+def patch_device_payload(device_id: str, body: Any, root: Path = ROOT) -> dict[str, Any]:
+    """Apply the body's sections to one class through the writer, and answer with its new state.
+
+    Flat body so the request reads as the edit it is: `{"fingerprint": "...", "notes": {...}}`. Every
+    key but `fingerprint` is a section, and the writer refuses one it does not edit - so the browser
+    cannot rewrite a CC map, and a class id is never renamed.
+    """
+    if not isinstance(body, dict):
+        raise ViewerError("body must be a JSON object of sections", 400)
+    expected = body.get("fingerprint")
+    if expected is not None and not isinstance(expected, str):
+        raise ViewerError("fingerprint must be the string GET answered with", 400)
+    changes = {key: value for key, value in body.items() if key != "fingerprint"}
+    if not changes:
+        raise ViewerError(f"nothing to change - send one of {', '.join(devicefile.EDITABLE_SECTIONS)}", 400)
+    try:
+        _path, _device, report = devicefile.patch_device(
+            device_id, changes, expected=expected, root=root
+        )
+    except devicefile.DeviceFileError as problem:
+        raise ViewerError(str(problem), problem.status, getattr(problem, "hint", None)) from problem
+    return report
 
 
 def runbook_payload(ref: str, fmt: str, root: Path = ROOT) -> str:
@@ -648,6 +689,24 @@ def create_app(root: Path = ROOT, api_only: bool = False):
             return write_failure(problem)
         return JSONResponse({"created": path.stem})
 
+    async def one_device(request) -> JSONResponse:
+        """One class's form: its editable sections and the fingerprint a save must still match."""
+        try:
+            payload = device_payload(request.path_params["device_id"], root)
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        return JSONResponse(payload)
+
+    async def update_device(request) -> JSONResponse:
+        """Edit a class: identity, ports or notes -> one canonical rewrite through `devicefile`."""
+        try:
+            payload = patch_device_payload(
+                request.path_params["device_id"], await json_body(request), root
+            )
+        except ViewerError as problem:
+            return failure(problem, problem.status)
+        return JSONResponse(payload)
+
     async def duplicate_rig(request) -> JSONResponse:
         """Copy a rig, layout included - the one operation that starts from a saved rig."""
         try:
@@ -845,6 +904,8 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         Route("/api/setups/{setup_id}/redo", redo, methods=["POST"]),
         Route("/api/link-ok", link_ok, methods=["POST"]),
         Route("/api/devices", create_device, methods=["POST"]),
+        Route("/api/devices/{device_id}", one_device),
+        Route("/api/devices/{device_id}", update_device, methods=["PATCH"]),
         Route("/api/units", create_unit, methods=["POST"]),
         Route("/api/vocabulary", list_vocabulary),
     ]

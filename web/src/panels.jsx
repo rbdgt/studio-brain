@@ -405,7 +405,7 @@ export function TonePicker({ value, tones, busy, onPick }) {
   );
 }
 
-export function DeviceTab({ node, form, tones, busy, onPickSetting, onPickTone, onRemove, onClear }) {
+export function DeviceTab({ node, form, tones, busy, onPickSetting, onPickTone, onEditClass, onRemove, onClear }) {
   if (!node) {
     return <p className="muted">Click a machine on the canvas to see and change its settings.</p>;
   }
@@ -419,7 +419,20 @@ export function DeviceTab({ node, form, tones, busy, onPickSetting, onPickTone, 
       </div>
       <dl className="facts">
         <dt>class</dt>
-        <dd>{node.device_id || '—'}</dd>
+        <dd>
+          {node.device_id || '—'}
+          {node.device_id && onEditClass ? (
+            <button
+              type="button"
+              className="link"
+              disabled={busy}
+              title="what this model can do - its identity, ports and notes"
+              onClick={() => onEditClass(node.device_id)}
+            >
+              edit class
+            </button>
+          ) : null}
+        </dd>
         <dt>role</dt>
         <dd>{node.role || '—'}</dd>
         <dt>owned</dt>

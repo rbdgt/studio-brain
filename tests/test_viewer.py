@@ -27,6 +27,7 @@ from unittest import mock
 
 import yaml
 
+import devicefile
 import graph
 import runbook
 import setupfile
@@ -987,6 +988,116 @@ class OnboardingEndpointTests(unittest.TestCase):
         for method, path in (("GET", "/api/devices"), ("GET", "/api/units")):
             with self.subTest(path=path):
                 status, _payload = call(self.app, method, path)
+                self.assertEqual(405, status)
+
+
+class ClassEditorEndpointTests(unittest.TestCase):
+    """`GET`/`PATCH /api/devices/{id}`: the class form the canvas talks to (item 106c).
+
+    The endpoint is a passthrough to `devicefile`, so these tests are about the two things only an
+    HTTP layer can get wrong: the status a refusal carries, and whether the browser can send back
+    something the writer would never have accepted from a file.
+    """
+
+    CLASS = "elektron_octatrack_mk2"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        for name in ("devices", "setups"):
+            (self.root / name).mkdir()
+        for name in ("inventory.yaml", "cablebox.yaml"):
+            shutil.copy(ROOT / name, self.root / name)
+        for path in (ROOT / "devices").glob("*.yaml"):
+            shutil.copy(path, self.root / "devices" / path.name)
+        shutil.copy(ROOT / "setups" / "fsh_live.yaml", self.root / "setups" / "fsh_live.yaml")
+        self.app = viewer.create_app(self.root, api_only=True)
+        self.addCleanup(self._tmp.cleanup)
+
+    def path(self, device_id: str = CLASS) -> Path:
+        return self.root / "devices" / f"{device_id}.yaml"
+
+    def get(self, device_id: str = CLASS):
+        return call(self.app, "GET", f"/api/devices/{device_id}")
+
+    def patch(self, body: dict, device_id: str = CLASS):
+        return call(self.app, "PATCH", f"/api/devices/{device_id}", body)
+
+    def test_the_form_hands_out_three_sections_and_names_what_it_keeps(self):
+        status, payload = self.get()
+        self.assertEqual(200, status)
+        self.assertEqual(self.CLASS, payload["device_id"])
+        self.assertEqual({"identity", "ports", "notes"}, {key for key in payload if key in ("identity", "ports", "notes")})
+        self.assertIn("parts", payload["preserved"], "the form must say what it keeps verbatim")
+        self.assertNotIn("document", payload, "a block the form cannot edit is never handed to the browser")
+        self.assertEqual(devicefile.fingerprint(self.path().read_text(encoding="utf-8")), payload["fingerprint"])
+
+    def test_a_notes_edit_rewrites_the_class_and_nothing_else(self):
+        _status, form = self.get()
+        before = yaml.safe_load(self.path().read_text(encoding="utf-8"))
+        notes = {**form["notes"], "summary": "Edited from the canvas."}
+        status, payload = self.patch({"fingerprint": form["fingerprint"], "notes": notes})
+
+        self.assertEqual(200, status)
+        self.assertEqual(["notes"], payload["changed"])
+        self.assertNotEqual(form["fingerprint"], payload["fingerprint"])
+        after = yaml.safe_load(self.path().read_text(encoding="utf-8"))
+        self.assertEqual("Edited from the canvas.", after["notes"]["summary"])
+        self.assertEqual(before["parts"], after["parts"])
+        self.assertEqual(before["configurable_settings"], after["configurable_settings"])
+
+    def test_the_edit_reaches_the_rig_the_class_is_in(self):
+        """A class is what a rig draws from: a renamed port must show on the canvas, not only on disk."""
+        _status, form = self.get()
+        drawn = next(port for port in form["ports"] if port["signal"] != "power")
+        ports = [{**port, "label": f"{port['label']} RENAMED"} for port in form["ports"]]
+        status, _payload = self.patch({"fingerprint": form["fingerprint"], "ports": ports})
+        self.assertEqual(200, status)
+
+        status, graph = call(self.app, "GET", "/api/setups/fsh_live/graph")
+        self.assertEqual(200, status)
+        node = next(node for node in graph["nodes"] if node.get("device_id") == self.CLASS)
+        labels = {port["id"]: port["label"] for port in node["ports"]}
+        self.assertEqual(f"{drawn['label']} RENAMED", labels[drawn["id"]])
+
+    def test_a_stale_fingerprint_is_409_with_the_reload_permission(self):
+        _status, form = self.get()
+        before = self.path().read_bytes()
+        status, payload = self.patch({"fingerprint": "stale", "notes": {"summary": "late"}})
+        self.assertEqual(409, status)
+        self.assertEqual({"reload": True}, payload.get("hint"))
+        self.assertEqual(before, self.path().read_bytes())
+
+    def test_a_section_the_form_does_not_edit_is_400_and_writes_nothing(self):
+        _status, form = self.get()
+        before = self.path().read_bytes()
+        for section in ("parts", "configurable_settings", "power", "device_id"):
+            with self.subTest(section=section):
+                status, payload = self.patch({"fingerprint": form["fingerprint"], section: []})
+                self.assertEqual(400, status)
+                self.assertIn(section, payload["error"])
+        self.assertEqual(before, self.path().read_bytes())
+
+    def test_a_body_with_no_section_is_a_400(self):
+        _status, form = self.get()
+        status, payload = self.patch({"fingerprint": form["fingerprint"]})
+        self.assertEqual(400, status)
+        self.assertIn("nothing to change", payload["error"])
+
+    def test_an_unknown_class_is_404_and_a_template_is_not_editable(self):
+        status, payload = self.get("no_such_class")
+        self.assertEqual(404, status)
+        self.assertIn("no_such_class", payload["error"])
+        status, _payload = self.patch({"notes": {"summary": "x"}}, device_id="no_such_class")
+        self.assertEqual(404, status)
+        status, payload = self.get("_example")
+        self.assertEqual(400, status, "a template is a shape reference, never gear")
+        self.assertIn("_example", payload["error"])
+
+    def test_the_two_routes_answer_only_get_and_patch(self):
+        for method in ("PUT", "DELETE", "POST"):
+            with self.subTest(method=method):
+                status, _payload = call(self.app, method, f"/api/devices/{self.CLASS}", {})
                 self.assertEqual(405, status)
 
 

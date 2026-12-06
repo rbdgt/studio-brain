@@ -4,6 +4,7 @@ import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
 import { CableTab, Counts, DeviceTab, FindingsTab, RigTab, Tabs } from './panels.jsx';
 import { CanvasMenu, DevicePalette } from './editing.jsx';
+import { ClassEditor } from './classeditor.jsx';
 import { MenuBar, ShortcutsDialog } from './menu.jsx';
 import { DeviceWizard } from './onboarding.jsx';
 import { SIGNAL_DASH, severityClass, severityIcon } from './severity.js';
@@ -399,6 +400,50 @@ export function App() {
       return created.created;
     },
     [send, reloadCatalogue, model],
+  );
+
+  const [classForm, setClassForm] = useState(null);
+
+  /**
+   * Open the class editor for one unit's class. The form comes from the server (`GET /api/devices/:id`),
+   * which hands out only the sections it may edit plus a fingerprint; the option lists come from
+   * `GET /api/vocabulary`, the schema's own.
+   */
+  const openClassEditor = useCallback(async (deviceId) => {
+    if (!deviceId) return;
+    try {
+      const [deviceResponse, vocabularyResponse] = await Promise.all([
+        fetch(`/api/devices/${encodeURIComponent(deviceId)}`),
+        fetch('/api/vocabulary'),
+      ]);
+      const form = await readJson(deviceResponse);
+      const vocabulary = await readJson(vocabularyResponse);
+      setClassForm({ device_id: deviceId, form, vocabulary });
+    } catch (error) {
+      setNotice(String(error.message || error));
+    }
+  }, []);
+
+  /**
+   * Save the class: one `PATCH` carrying the fingerprint the form was opened with, then re-read the
+   * rig - the canvas draws from the class, so a renamed port or a corrected model has to appear.
+   * A refusal is thrown back into the dialog, which is where the person can act on it.
+   */
+  const saveClass = useCallback(
+    async ({ changes }) => {
+      if (!classForm) return null;
+      const payload = await send('PATCH', `/api/devices/${encodeURIComponent(classForm.device_id)}`, {
+        fingerprint: classForm.form.fingerprint,
+        ...changes,
+      });
+      setClassForm(null);
+      setNotice(
+        `${payload.device_id}: the class was rewritten (${payload.changed.join(', ')}). Other blocks are untouched.`,
+      );
+      if (model) setRevision((value) => value + 1);
+      return payload;
+    },
+    [classForm, send, model],
   );
 
   const addDevice = useCallback(
@@ -903,6 +948,7 @@ export function App() {
                   busy={busy}
                   onPickSetting={(key, value) => saveSetting(picked.id, key, value)}
                   onPickTone={saveTone}
+                  onEditClass={openClassEditor}
                   onRemove={() => removeDevice(picked.id)}
                   onClear={() => setPicked(null)}
                 />
@@ -940,6 +986,15 @@ export function App() {
           busy={busy}
           onCancel={() => setWizard(null)}
           onSubmit={createMachine}
+        />
+      ) : null}
+      {classForm ? (
+        <ClassEditor
+          form={classForm.form}
+          vocabulary={classForm.vocabulary}
+          busy={busy}
+          onCancel={() => setClassForm(null)}
+          onSubmit={saveClass}
         />
       ) : null}
     </div>

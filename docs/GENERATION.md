@@ -120,15 +120,23 @@ validated with `DeviceDefinition` before it is written. `tests/test_builder.py` 
 ### Through the API (a machine arrives without an agent)
 
 ```text
-POST /api/devices   {"identity": {...}, "ports": [...], "power": {...}?}   -> {"created": "<device_id>"}
+POST   /api/devices                    {"identity": {...}, "ports": [...], "power": {...}?}  -> {"created": "<device_id>"}
+GET    /api/devices/{device_id}        -> {"device_id", "identity", "ports", "notes", "preserved", "fingerprint"}
+PATCH  /api/devices/{device_id}        {"fingerprint": "...", "notes": {...}}  -> {"changed": [...], "fingerprint": "..."}
 ```
 
 `devicefile.new_device()` assembles the document through `builder` (so no block a form cannot edit is
 invented or dropped), validates it with `DeviceDefinition` and writes `devices/<id>.yaml` on the shared
 atomic path. It refuses: no manufacturer/model, **zero ports**, an id that cannot be a file name, an id
 that already exists (never a `_2`), and any spec the schema rejects - and it writes only what it was
-told, so CC maps, parts and per-port settings stay absent. It never edits a class in place: the only
-rewrite it performs is `rewrite()` / `--canonicalise`, which re-renders one through the same writer.
+told, so CC maps, parts and per-port settings stay absent.
+
+`devicefile.patch_device()` edits one in canonical form, which is what `PATCH /api/devices/{id}` serves:
+it accepts **identity, ports and `notes`** only, re-reads every other block from the file (a CC map, a
+part layout, a price band), refuses a class left with no ports or an id rename, and refuses the write
+if a section it does not edit would come out different. It expects the `fingerprint` `GET` answered with:
+a class changed meanwhile is a **409** with `{"reload": true}` rather than an undo of somebody's edit.
+`rewrite()` / `--canonicalise` remain the way to re-render a class touched by hand.
 
 ### By hand or by agent
 
@@ -392,6 +400,14 @@ python viewer.py                         # http://127.0.0.1:8765 ("/" serves web
   a class that was created while its unit failed is remembered, so pressing *Add machine* again adds only the unit. It
   writes no `power`, no CC map, no parts and no settings: absence means "not stated", and enrichment stays the builder's
   job.
+- **A class can be edited from the canvas** (item 106c). Device tab → `class <device_id>` → **edit class**
+  opens `GET /api/devices/<id>`: the identity, a ports table and the class's `notes`, with every other
+  block — `parts`, `part_settings`, `configurable_settings`, a price band — **named as kept verbatim**,
+  never handed to the browser. Saving is one `PATCH` carrying the **fingerprint the form was loaded
+  with**, so a class edited meanwhile answers **409** (`hint.reload`) instead of undoing that edit; the
+  canvas then re-reads the rig, because a renamed port or a corrected model is drawn from the class.
+  Only the sections that actually changed are sent, a port row keeps every key the class had
+  (`pair_with`, its own note), and a save with nothing changed is disabled rather than sent.
 - **A rig can be copied, renamed and deleted.** `Rig → Duplicate rig…` / `Rename rig…` / `Delete rig…` send
   `POST /api/setups/<id>/duplicate`, `POST /api/setups/<id>/rename` and `DELETE /api/setups/<id>`, all through
   `setupfile.duplicate_rig` / `rename_rig` / `delete_rig`. A **duplicate** copies the rig *and* its layout, labels it

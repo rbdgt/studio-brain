@@ -29,7 +29,7 @@ CODE = re.compile(r'"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"')
 def missing() -> list[str]:
     """Everything the canvas is built from, so a half-deleted frontend fails loudly."""
     required = ["package.json", "index.html", "vite.config.js"]
-    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "menu.jsx", "editing.jsx", "onboarding.jsx", "panels.jsx", "severity.js")]
+    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "menu.jsx", "editing.jsx", "onboarding.jsx", "classeditor.jsx", "panels.jsx", "severity.js")]
     return [path for path in required if not (WEB / path).is_file()]
 
 
@@ -88,6 +88,7 @@ class CanvasContractTests(unittest.TestCase):
             "/rename",
             "/duplicate",
             "/api/devices",
+            "/api/devices/",
             "/api/units",
             "/api/vocabulary",
         ):
@@ -131,6 +132,28 @@ class CanvasContractTests(unittest.TestCase):
             everything,
             "deleting a rig is an operation on the open rig, never a hand-built path",
         )
+
+    def test_a_class_is_edited_by_one_verb_only(self):
+        """Item 106c: `PATCH /api/devices/{id}` is the one new write, and it is the only one.
+
+        The class editor sends a *section*, never a document: identity, ports or notes, with the
+        fingerprint it was loaded with. A second verb on a device path would be a second way to
+        rewrite a class, which is exactly what the writer is there to prevent.
+        """
+        everything = "\n".join(sources().values())
+        self.assertIn(
+            "send('PATCH', `/api/devices/",
+            everything,
+            "the class editor saves through one PATCH on that class",
+        )
+        self.assertIn("fingerprint", everything, "a save carries the fingerprint it was loaded with")
+        for verb in ("PUT", "DELETE", "POST"):
+            with self.subTest(verb=verb):
+                self.assertNotIn(
+                    f"send('{verb}', `/api/devices/",
+                    everything,
+                    f"{verb} on a device path would be a second way to rewrite a class",
+                )
 
     def test_the_toolchain_is_pinned_for_this_machine(self):
         """The pin dates from a Node 21 box, where Vite 6 refused to start; a bump is deliberate."""
