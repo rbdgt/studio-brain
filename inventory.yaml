@@ -222,6 +222,14 @@ units:
     price_paid_date: '2009'
 
 
+  - unit_id: "sherman_filterbank_2_1"
+    device_id: "sherman_filterbank_2"
+    owned: true
+    label: "Sherman Filterbank 2"
+    notes: "Owner-confirmed 2026-12-06: all audio, CV, gate and pedal jacks are 1/4-inch TS, the MIDI ports are 5-pin DIN, and the unit runs from the supplied 15 V AC / 500 mA adaptor (an AC output - not a DC adaptor). The class models 17 ports including the three MIDI THRU jacks. Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 450
+    price_paid_date: '2014'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"

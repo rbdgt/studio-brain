@@ -25,8 +25,12 @@ DEVICES = ROOT / "devices"
 #: What the migration moved on 2026-12-04: 291 entries minus the 3 template lines in `_example.yaml`.
 MIGRATED_CAUTIONS = 288
 #: What the comment audit added on 2026-12-04 (item 107): 71 prose lines -> 8 cautions + 18 limitations.
-ADJUDICATED_CAUTIONS = 296
-ADJUDICATED_LIMITATIONS = 18
+#: `MIGRATED_CAUTIONS` stays the floor ("nothing from the old block was lost"); these two are today's
+#: ledger. Onboarding a class adds its own notes, so its author bumps them in the same commit
+#: (item 111: `sherman_filterbank_2` added 9 cautions and 8 limitations). Dropping an entry from an
+#: existing class makes the total fall, which is exactly the failure these numbers exist to catch.
+ADJUDICATED_CAUTIONS = 305
+ADJUDICATED_LIMITATIONS = 26
 
 MINIMAL = {
     "identity": {"manufacturer": "ACME", "model": "Thing"},

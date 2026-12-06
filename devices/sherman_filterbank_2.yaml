@@ -1,0 +1,184 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Sherman
+  model: Filterbank 2
+  category:
+  - fx
+  - analog
+  manual_ref: manuals/sherman_filterbank_2.md
+ports:
+- id: input
+  label: INPUT
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  notes: The audio input. A 3-way switch selects hi boost, neutral or hi cut; the INPUT level knob sets the overdrive.
+- id: fm_in
+  label: FM IN
+  dir: in
+  signal: cv
+  connector: ts_1_4
+  notes: Frequency-modulation input. Accepts audio and DC (external LFO, ADSR, CV).
+- id: am_in
+  label: AM IN
+  dir: in
+  signal: cv
+  connector: ts_1_4
+  notes: Amplitude / ring-modulation input. Accepts audio and DC.
+- id: trigger_adsr
+  label: TRIGGER ADSR
+  dir: in
+  signal: gate
+  connector: ts_1_4
+  notes: Triggers the ADSR from a pulse, sound burst or CV/Gate signal.
+- id: trigger_ar
+  label: TRIGGER AR
+  dir: in
+  signal: gate
+  connector: ts_1_4
+  notes: Triggers the AR from a pulse, sound burst or CV/Gate signal.
+- id: pedal
+  label: PEDAL
+  dir: in
+  signal: cv
+  connector: ts_1_4
+  notes: Foot control of FREQ 1 and Bypass/Effect. Sherman sells a dedicated footpedal; any footswitch works for Bypass/Effect.
+- id: link_in
+  label: LINK IN
+  dir: in
+  signal: cv
+  connector: ts_1_4
+  notes: Pair with LINK OUT to chain Filterbanks; the master's filter 1 conducts the slaves.
+- id: main_out
+  label: MAIN OUT
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: The VCA'd mix. Patching OUT 1 removes filter 1 from this output.
+- id: out_1
+  label: OUT 1
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  notes: Filter 1 only, ahead of the main VCA. Patching it takes filter 1 out of MAIN OUT.
+- id: adsr_out
+  label: ADSR OUT
+  dir: out
+  signal: cv
+  connector: ts_1_4
+  notes: The ADSR envelope as a control voltage. Documented use - drive TRIGGER AR for a delayed AR trigger.
+- id: link_out
+  label: LINK OUT
+  dir: out
+  signal: cv
+  connector: ts_1_4
+  notes: Pair with LINK IN for a master/slave filter chain.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Receives the 12 documented controller functions, the trigger notes and the channel-change program change.
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Sends trigger notes only (F#4 and A#4), always on channel 16.
+- id: midi_thru_1
+  label: MIDI THRU 1
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: One of three thru jacks that act as a normal MIDI thru box fed by MIDI IN.
+- id: midi_thru_2
+  label: MIDI THRU 2
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Second of the three thru jacks.
+- id: midi_thru_3
+  label: MIDI THRU 3
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Third of the three thru jacks.
+- id: power_in
+  label: DC IN 15 V AC
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: 'Inlet for the supplied adaptor: "OUTPUT 15V AC, 500mA". An AC output, not DC; barrel size and consumption are not printed.'
+power:
+  source: external_adapter
+  included_psu: Sherman 15 V AC / 500 mA adaptor
+  notes: The safety section prints "USE ONLY THE ORIGINAL ADAPTOR (OUTPUT 15V AC, 500mA)". The supply is AC, so no dc_voltage_v or polarity is recorded - that would misstate it. Consumption, weight and dimensions are not printed.
+capabilities:
+  multitimbral_parts: 0
+  architecture_summary: 'Analog dual filter effect box with a tube-sound overdrive input stage: two independent 24 dB filters (frequency, resonance, Lp/Bp/Hp balance and a correction knob each) routable in parallel or in series, a harmonic switch that locks filter 2 to filter 1, a monophonic tracking pitch follower, LFO, AR and ADSR envelopes, an envelope follower, FM and AM/ring modulation, and a bypass/effect balance. No oscillators - it processes a signal, it does not generate one.'
+  tags:
+  - analog
+  - filter
+  - effect
+  - dual_filter
+  - envelope_follower
+control_surface:
+  paradigm: knob_per_function
+  display: none
+  tactile_inputs:
+    keys_or_pads: none
+    aftertouch: false
+    performance_controls: []
+  dedicated_hands_on:
+  - INPUT level with SENS./LIMIT and HI BOOST / HI CUT
+  - FREQ 1 and FREQ 2
+  - RESO 1 and RESO 2
+  - L-B-H 1 and L-B-H 2 with CORR 1 and CORR 2
+  - HARMONICS (free, 1-6)
+  - TRACKING (normal, track low, +quint)
+  - PAR <> SER
+  - BYP <-> EFF
+  - LFO SPEED and DEPTH
+  - AR attack and release
+  - ADSR attack, decay, sustain and release
+  - FM and AM depth
+  - ADSR DEPTH 1 and ADSR DEPTH 2
+  ergonomic_notes:
+  - 37 numbered controls and no menus - every parameter is a knob or a switch, and nothing is stored.
+  - 'Knobs are colour-coded: blue frequency, yellow ADSR, green volume, orange resonance/power, white balance, red anti-phase correction.'
+  - Two trigger LEDs and two trigger-level indicators sit on the front; the green LED shows effect on and the blue LED shows filter 2 in sync.
+  - Two rack hooks screw onto the sides; leave space above the unit to reach the rear connections.
+midi_and_sync:
+  midi_channels: 16 at power-up; 1-16 after a channel change by program change
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: hardware_thru_jack
+  program_change_rx: false
+  key_parameters: []
+notes:
+  summary: Analog dual filter effect box from Sherman (Filterbank version 2), read from the English Abuser's Manual and the 3-page multilingual front sheet (manuals/raw/manual2en.md).
+  cautions:
+  - '**A program change does not select a patch - it retunes the receive channel.** Any PC on the current channel arms a channel change: the channel of the next MIDI message becomes the new receive channel, silently.'
+  - A MIDI main-volume value can mute the outputs - the manual's own "no sound?" checklist asks whether a MIDI volume message was sent.
+  - 'Patching OUT 1 removes filter 1 from MAIN OUT: the two outputs separate the filters rather than doubling filter 1.'
+  - A jack in any input disconnects that input's normal internal routing (figure 24), so a dormant patch changes the sound without a knob moving.
+  - The modulation wheel at 127 in sync mode pitches the whole machine one octave up; values between 0 and 127 do odd things in sync mode. Leave it at 0 when unused, and mind the tweeters.
+  - Audio triggering keeps re-firing an envelope while a signal is present. To trigger from MIDI only, block the audio trigger with C#4 (ADSR) or D#4 (AR) - the toggles are unreachable any other way.
+  - The unit reaches below 1 Hz; at high volume that can burn speaker coils (the manual's "dangerous frequency range" warning).
+  - 'The supply is 15 V AC, not DC: a DC adaptor of the same rating is not a substitute.'
+  - Three MIDI THRU jacks off one MIDI IN make it a star distributor, but the manual warns that long chains and long cables give bad thru - and a thru can close a MIDI loop.
+  limitations:
+  - No CC numbers are printed - the manual names the controllers and numbers only "U.C. 5" and "U.C. 16-19", so key_parameters stays empty rather than guessing what a name maps to.
+  - '''MIDI panic'' appears in the index (page 51) but the page documents no panic message.'
+  - No MIDI clock, MTC or Song Position is documented; the later 2B adds clock features and this manual is not that machine.
+  - No SysEx or exclusive-message format is documented.
+  - No dimensions, weight, power consumption, adaptor polarity or barrel size are printed.
+  - No presets, no memory and no menus - two software toggles (audio-trigger block) and the receive channel are the only non-knob state.
+  - Not a sound generator - multitimbral_parts is 0; it needs an audio source and cannot be a rig's only machine.
+  - The manual never distinguishes a Filterbank 2 from a 2B; the collection sheet lists a Filterbank 2 and the owner confirmed the unit (2026-12-06).

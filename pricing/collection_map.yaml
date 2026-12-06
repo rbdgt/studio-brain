@@ -28,6 +28,7 @@ units:
   "iconnectivity|mioxl": mio_xl_1
   "novation|nova": nova_1
   "roland|tr-626": tr626_1
+  "sherman|filterbank 2": sherman_filterbank_2_1
   # Two identical machines: first row in the sheet -> drehbank_1, second -> drehbank_2.
   "doepfer|drehbank": [drehbank_1, drehbank_2]
 
