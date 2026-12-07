@@ -1,0 +1,358 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Casio
+  model: CZ-1
+  category:
+  - synthesizer
+  - digital
+  - polyphonic
+  manual_ref: manuals/casio_cz_1.md
+ports:
+- id: line_out_a
+  label: LINE OUT A/A + B
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: line_out_b
+  notes: One of the two line-output jacks. The specification page names the pair '(A/A + B, B)' while the connection diagram calls it 'LINE OUT jack (R/L)' and never says which terminal is left or right. A single plug in either jack carries the A + B mix. 1/4-inch jack confirmed by the owner; the manual prints no connector type or level.
+- id: line_out_b
+  label: LINE OUT B
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: line_out_a
+  notes: Second line-output jack, the pair partner of LINE OUT A/A + B. The manual's stereo-output table gives each jack a different layer once TONE MIX or KEY SPLIT is in use. 1/4-inch jack confirmed by the owner.
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Stereo headphone jack for the optional CP-2. The unit has no built-in speaker, so this is the only way to hear it without an amplifier. 1/4-inch stereo jack confirmed by the owner.
+- id: sustain
+  label: SUSTAIN
+  dir: in
+  signal: gate
+  connector: ts_1_4
+  level: null
+  notes: Footswitch input for the optional SP-1 sustain pedal. A pedal connected here takes priority over the panel setting, and in KEY SPLIT mode the panel decides whether it applies to LOWER, UPPER or both. 1/4-inch jack confirmed by the owner.
+- id: foot_volume
+  label: FOOT VOLUME
+  dir: in
+  signal: cv
+  connector: ts_1_4
+  level: null
+  notes: Continuous foot-volume input for the optional VP-2 pedal; it controls the overall volume level. 1/4-inch jack confirmed by the owner.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Drawn on the rear panel as 'IN', right of OUT. Receives notes, controllers, program change and SysEx - all gated by the MIDI ON/OFF key. No connector type is printed; the diagram draws the usual 5-pin socket.
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Drawn between THRU and IN. Sends what the unit plays and generates, on KBCH in POLY mode or on the tone channels in MULTI CHANNEL mode.
+- id: midi_thru
+  label: MIDI THRU
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Hardware thru - 'transmits without modification data received via MIDI IN'. It is not merged with the CZ-1's own data, so the unit can sit in a chain without injecting anything.
+power:
+  source: internal_psu
+  mains_voltage: 100 / 120 / 220 / 240 V AC (voltage selector)
+  consumption_w: 30 W
+  included_psu: detachable mains cord (accessory 'AC power cord, plug and cord set')
+  notes: Internal supply with a voltage selector; the manual warns that changing the selector may need a different line cord. The inlet's connector style is not printed and could not be measured (the unit is stored away), so no power port is modelled - see notes.limitations.
+capabilities:
+  polyphony: 16
+  multitimbral_parts: 8
+  architecture_summary: 'PD (phase distortion) digital synthesis in two independent lines. Each line has a DCO with 33 waveforms and an 8-step pitch envelope, an 8-step DCW (wave) envelope with key follow, an 8-step DCA (amp) envelope with key follow, and its own level; LINE SELECT chooses 1, 2, 1+2'' or 1+1'', and ring or noise modulation can be applied to either line. Velocity reaches amp, wave and pitch separately, and vibrato, octave and detune act per line. Polyphony is 16 notes with one DCO, 8 with two, 4 in TONE MIX and 1 with SOLO. There is no resonant filter: the PD waveform and its DCW envelope are the timbre. One stereo chorus is fed from both lines.'
+  tags:
+  - phase_distortion
+  - digital
+  - vintage
+  - 61_keys
+  - multitimbral
+  - no_filter
+control_surface:
+  paradigm: encoder_and_screen
+  display: small_monochrome_lcd
+  tactile_inputs:
+    keys_or_pads: 61_keys
+    aftertouch: true
+    performance_controls:
+    - pitch_wheel
+    - modulation_wheel
+  dedicated_hands_on:
+  - MASTER VOLUME and the STEREO CHORUS strength knob
+  - 'one parameter key per section for each line: WAVEFORM, DCO ENV, DCW KEY FOLLOW, DCW ENV, DCA KEY FOLLOW, DCA ENV, LEVEL, VELOCITY'
+  - MODE SELECT keys (NORMAL / TONE MIX / KEY SPLIT / OPERATION MEMORY) plus the SOLO, PORTAMENTO and GLIDE switches
+  shift_or_menu_buried:
+  - every value is set with the two VALUE keys after moving the cursor with the CURSOR keys
+  - MIDI mode, KBCH/CH, PRG, TONE DATA and the per-channel POLY/LEVEL of MULTI CHANNEL mode live behind the MIDI key and PAGE UP/DOWN
+  - envelope SUSTAIN and END points are entered with the ENV POINT keys
+  - transpose, master tune and the operation-memory store/recall all run through the same small display
+  ergonomic_notes:
+  - All editing happens on a 32-character dot-matrix LCD. The panel has a dedicated key per parameter but only two VALUE keys, so a deep edit is many presses.
+  - The VALUE keys double as SAVE/LOAD and NO/YES during cartridge and initialise operations, and the panel label changes with context.
+  - The keyboard transmits both initial velocity and channel after-touch, which is what the after-touch settings in the EFFECT section act on.
+midi_and_sync:
+  midi_channels: '1-16 (POLY mode: one send channel KBCH and one receive channel CH; MULTI CHANNEL mode: a basic channel plus up to eight tone channels)'
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: hardware_thru_jack
+  program_change_rx: true
+  key_parameters: []
+channel_model: per_part
+parts:
+- id: t1
+  label: Tone channel 1
+  kind: midi_part
+- id: t2
+  label: Tone channel 2
+  kind: midi_part
+- id: t3
+  label: Tone channel 3
+  kind: midi_part
+- id: t4
+  label: Tone channel 4
+  kind: midi_part
+- id: t5
+  label: Tone channel 5
+  kind: midi_part
+- id: t6
+  label: Tone channel 6
+  kind: midi_part
+- id: t7
+  label: Tone channel 7
+  kind: midi_part
+- id: t8
+  label: Tone channel 8
+  kind: midi_part
+part_settings:
+- id: in_channel
+  label: CHANNEL
+  kind: channel
+  grade: rig_critical
+  direction: in
+  affects:
+  - midi_in
+  source: manual
+  defaults:
+    t1: '1'
+    t2: '2'
+    t3: '3'
+    t4: '4'
+    t5: '5'
+    t6: '6'
+    t7: '7'
+    t8: '8'
+  notes: The MIDI channel a tone channel answers in MULTI CHANNEL mode, set on the CHECK CHANNEL page; the channels need not be sequential. TABLE 1 initialises CH1-8, so slot n answers channel n. These lanes do not apply in POLY mode, where the whole instrument answers CH.
+- id: poly
+  label: POLY
+  kind: int
+  minimum: 0
+  maximum: 8
+  grade: rig_critical
+  affects:
+  - midi_in
+  source: manual
+  default: '1'
+  notes: Voices assigned to this tone channel, 0-8 on the specification page (the page text says only "eight or less"). TABLE 1 initialises every channel to POLY=1. The sum across the tone channels must stay inside the 8-voice ceiling, and POLY=1 switches SOLO on, so that channel is monophonic. The manual does not say what 0 does.
+- id: level
+  label: LEVEL
+  kind: int
+  minimum: 1
+  maximum: 15
+  affects:
+  - volume
+  source: manual
+  default: '15'
+  notes: Per-tone-channel volume (01-15) on the CHECK CHANNEL page; TABLE 1 initialises every channel to LEVEL=15.
+configurable_settings:
+- id: midi_enable
+  label: MIDI
+  menu_path: OVERALL CONTROL SECTION > MIDI ON/OFF key
+  kind: bool
+  grade: rig_critical
+  affects:
+  - midi_in
+  - midi_out
+  default: 'on'
+  source: manual
+  notes: The master MIDI gate. The manual states MIDI ON is in effect and the indicator lit when the power is switched on, and that with it OFF "MIDI message communications are impossible" - notes, controllers, program change and SysEx all stop.
+- id: midi_mode
+  label: POLY
+  menu_path: MIDI key > POLY page (VALUE at the POLY cursor switches to MULTI)
+  kind: enum
+  options:
+  - POLY
+  - MULTI
+  grade: rig_critical
+  affects:
+  - midi_in
+  - channel_model
+  default: POLY
+  source: manual
+  notes: 'POLY answers one receive channel as a whole instrument. MULTI = MULTI CHANNEL mode: a basic channel plus up to eight tone channels, each with its own tone, POLY and LEVEL. TABLE 1 initialises the POLY pair (KBCH=01, CH=01), so a SYSTEM INITIALIZE leaves the unit in POLY mode; the manual prints no separate power-on mode.'
+- id: tx_channel
+  label: KBCH
+  menu_path: MIDI key > POLY page > KBCH
+  kind: channel
+  grade: rig_critical
+  direction: out
+  affects:
+  - midi_out
+  default: '1'
+  source: manual
+  notes: The POLY-mode send channel (01-16), initialised to 01. In MULTI CHANNEL mode data leaves on the currently addressed tone channel instead.
+- id: rx_channel
+  label: CH
+  menu_path: MIDI key > POLY page > CH
+  kind: channel
+  grade: rig_critical
+  direction: in
+  affects:
+  - midi_in
+  default: '1'
+  source: manual
+  notes: The POLY-mode receive channel (01-16), initialised to 01. In MULTI CHANNEL mode the tone channels answer their own channels instead.
+- id: basic_channel
+  label: CH (MULTI)
+  menu_path: MIDI key > MULTI page > CH
+  kind: channel
+  grade: rig_critical
+  direction: in
+  affects:
+  - midi_in
+  default: '1'
+  source: manual
+  notes: The basic channel of MULTI CHANNEL mode - one of the tone channels chosen as the representative. Pitch bend and the modulation wheel are valid only on it, and the messages that apply to all channels (modulation wheel, portamento time and ON/OFF, sustain pedal, local off, main volume) arrive there. TABLE 1 initialises MULTI to CH1-8, i.e. channel 1.
+- id: prg_enable
+  label: PRG
+  menu_path: MIDI key > POLY or MULTI page > PRG
+  kind: enum
+  options:
+  - ENA
+  - DIS
+  affects:
+  - program_change
+  default: null
+  source: manual
+  notes: Gates tone-number (program change) and volume-level communication. The manual prints PRG = ENA in its sample display but TABLE 1 lists no PRG value, so no factory default is claimed.
+- id: tone_data
+  label: TONE DATA
+  menu_path: MIDI key > PAGE UP/DOWN > SYSTEM EXCLUSIVE TONE DATA
+  kind: enum
+  options:
+  - ENA
+  - DIS
+  affects:
+  - sysex
+  default: null
+  source: manual
+  notes: Gates all tone and operation-memory SysEx traffic in both directions. Both units need ENA for a bulk transfer, and the PROTECT switch must be ON again afterwards.
+- id: memory_protect
+  label: PROTECT
+  menu_path: rear panel > PROTECT switch
+  kind: enum
+  options:
+  - 'ON'
+  - 'OFF'
+  grade: safety
+  affects:
+  - memory
+  default: 'ON'
+  source: manual
+  notes: 'A physical switch, not a menu. The manual says to leave it ON except during WRITE, EXCHANGE, SAVE and LOAD: with it ON, WRITE is impossible and loading a RAM cartridge cannot alter internal memory.'
+- id: play_mode
+  label: MODE
+  menu_path: MODE SELECT SECTION > NORMAL / TONE MIX / KEY SPLIT / OPERATION MEMORY
+  kind: enum
+  options:
+  - NORMAL
+  - TONE MIX
+  - KEY SPLIT
+  affects:
+  - keyboard_mapping
+  default: null
+  source: manual
+  notes: 'What the keyboard plays: one tone, two layered tones, or two tones split at SPLIT POINT. The manual says the unit remembers the mode it was in at power-off, so no factory default is claimed. OPERATION MEMORY is the storage mode in which the other three indicators are lit, not a fourth way of playing.'
+- id: master_tune
+  label: MASTER TUNE
+  menu_path: OVERALL CONTROL SECTION > MASTER TUNE key
+  kind: int
+  minimum: -100
+  maximum: 100
+  unit: cents
+  default: '0'
+  source: manual
+  notes: Tuning offset in cents around A4 = 442 Hz, 1.7 cents per VALUE press. TABLE 1 initialises MASTER TUNE to A = 442 Hz, i.e. no offset.
+- id: key_transpose
+  label: KEY TRANSPOSE
+  menu_path: OVERALL CONTROL SECTION > KEY TRANSPOSE key
+  kind: enum
+  options:
+  - G
+  - G#
+  - A
+  - A#
+  - B
+  - C
+  - C#
+  - D
+  - D#
+  - E
+  - F
+  - F#
+  default: C
+  source: manual
+  notes: Transposes in semitone steps; the manual prints the range as G to F#. TABLE 1 initialises KEY = C.
+- id: solo
+  label: SOLO
+  menu_path: MODE SELECT SECTION > SOLO key
+  kind: bool
+  default: null
+  source: manual
+  notes: Switches the instrument monophonic. A tone channel given POLY=1 in MULTI CHANNEL mode lights SOLO by itself. No factory state is printed.
+notes:
+  summary: Casio CZ-1 - the 1986 flagship of Casio's PD (phase distortion) line, a 61-key phase-distortion synthesizer with two lines of DCO/DCW/DCA, 33 waveforms, an 8-step envelope per section and a stereo chorus that has no filter at all. Read from manuals/casio_cz_1.md, the 68-page Operation Manual, which is an image-only scan (GPU OCR, with the specification page and both MIDI charts re-read as page images).
+  cautions:
+  - 'No MIDI clock of any kind: the implementation chart has no clock or transport row, so a rig can neither follow nor drive a timebase from this unit.'
+  - MIDI ON/OFF is a master gate. With the indicator dark the CZ-1 sends and receives nothing, which reads exactly like a dead MIDI cable.
+  - MULTI CHANNEL mode drops after-touch, and pitch bend and the modulation wheel count only on the basic channel; the tone channels share one 8-voice pool, so their POLY values must sum to 8 or less.
+  - A tone channel set to POLY=1 switches SOLO on by itself, so that channel plays monophonically - a four-channel split on channels 1-4 at POLY=1 is four monophonic parts, not four polyphonic ones.
+  - PROTECT = ON makes WRITE impossible; a rig that expects a tone or operation memory to be stored needs it OFF while writing and back ON afterwards.
+  - 'The instrument publishes no CC map: no controller number reaches a parameter, so only the messages in the implementation chart (notes/velocity, after-touch, modulation wheel, portamento time and on/off, sustain pedal, pitch bend, program change, master volume, mono/poly, local off, SysEx) can be used.'
+  - SYSTEM INITIALIZE (hold INITIALIZE while switching the power on, then YES) rewrites every internal tone and operation memory to the factory set, and nothing undoes it.
+  - The internal memory is held by a lithium battery of about five years; when it fails, tones and operation memories are lost or altered. A CZ-1 that forgets its tones is a battery symptom, not a MIDI fault.
+  - 'The two line-out jacks are not a plain left/right pair: the manual''s stereo-output table distributes the TONE MIX layers and the KEY SPLIT upper/lower layers across the A/A+B and B jacks, so a mis-patched pair changes what is heard, not just the stereo image. A single plug in either jack returns the A+B mono sum.'
+  - Portamento and glide cannot both be in effect.
+  - AFTER TOUCH is transmitted and received in POLY mode but not in MULTI CHANNEL mode, so a rig that plays the CZ-1 from a controller with after-touch must keep it in POLY mode.
+  limitations:
+  - 'Owner-confirmed on 2026-12-07: 1/4-inch phone jacks for LINE OUT, PHONES, SUSTAIN and FOOT VOLUME, and a detachable mains cord into a socket on the unit. The manual prints no connector type for any jack; the MIDI sockets are 5-pin DIN as drawn in the connection diagram. The mains inlet''s connector style was neither printed nor measured (the unit is stored elsewhere), so no power port is modelled.'
+  - The line-out terminals keep the specification page's names (A/A + B and B) because the manual never says which one is left or right, even though the connection diagram labels the pair R/L.
+  - 'The per-mode system-exclusive matrix in §5-2 of the manual is printed as a tick grid whose marks only partly survived the scan: the manual summarizes its row names, not the grid, so a half-read matrix cannot become a false spec.'
+  - TONE MIX and KEY SPLIT are modelled as the play mode only. Their layer settings - split point, per-layer level, tone-2 pitch, octave shift, per-layer chorus and sustain-pedal enable - are operation-memory content and are deliberately not modelling targets (ARCHITECTURE §11).
+  - 'No tone, patch or operation-memory content is modelled: patch names, parameter values, the 64 internal tones, the 64 operation memories and the ROM cartridge are content.'
+  - KEY SPLIT is not given its own polyphony by the manual; only the four figures 16 (1 DCO), 8 (2 DCO), 4 (TONE MIX) and 1 (SOLO) are printed, so `polyphony` is 16 and the mode the rig chooses decides what is actually available.
+  - 'The stereo chorus is a continuous panel knob plus a per-tone ON/OFF. The class records neither: the strength is a show-level value and the ON/OFF lives inside the tone.'
+  - The CZ-1 predates GM and has no GM/GM2 mode, no song/pattern memory and no arpeggiator, so none of those appear here.
+economics:
+  solves_problems:
+  - phase_distortion_timbres_unavailable_elsewhere
+  - 8_step_envelopes_per_section
+  - vintage_1986_poly_synth
+  - keyboard_plus_midi_thru_for_a_chain
+  market_status: discontinued_used_only
+  price_tier: mid_300_800

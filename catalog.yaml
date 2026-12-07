@@ -132,6 +132,16 @@ devices:
     raw: "XP-50_OM"
     pdf: "XP-50_OM.pdf"
     notes: "Image-only scan of the combined Owner's Manual + Quick Start (186 pp, no text layer on any page), transcribed with EasyOCR in five page ranges; the rear panel, the two MIDI implementation charts and the specification page were re-read at 4x because their tables are the most damaged. Prints no plug type for any jack, so the 1/4-inch jacks are owner-confirmed (2026-12-06); this unit runs on a permanently attached mains lead, so the class models no AC port."
+  casio_cz_1:
+    sheet: "casio|cz-1"
+    family: cz
+    raw: "cz1ownersmanual"
+    pdf: "cz1ownersmanual.pdf"
+    notes: "Image-only scan of the 69-page Operation Manual (no text layer on any page), transcribed with EasyOCR
+      at --scale 2.0 in seven page ranges; the specification page and both MIDI implementation charts were then
+      re-read as rendered page images because their tables are grids of tick marks. Prints no plug type for any
+      jack: the 1/4-inch audio/pedal jacks and the detachable mains cord are owner-confirmed (2026-12-07), and
+      the mains inlet's connector style stays unmodelled."
   arturia_microfreak:
     sheet: "arturia|microfreak"
     family: microfreak

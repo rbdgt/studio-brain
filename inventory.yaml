@@ -265,6 +265,19 @@ units:
     price_paid_eur: 150
     price_paid_date: '2021'
 
+  - unit_id: "cz1_1"
+    device_id: "casio_cz_1"
+    owned: true
+    availability: "other_location"
+    label: "Casio CZ-1"
+    notes: "Stored elsewhere (owner, 2026-12-07), so the inlet and the jack types could not be measured: the
+      manual prints no connector type for any jack, and the owner confirmed 1/4-inch phone jacks on LINE OUT,
+      PHONES, SUSTAIN and FOOT VOLUME plus a detachable mains cord. No MIDI clock at all and no CC map; MIDI
+      THRU is a hardware pass-through; in MULTI CHANNEL mode up to eight tone channels share one 8-voice pool.
+      Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 350
+    price_paid_date: '2022'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"
