@@ -142,6 +142,17 @@ devices:
       re-read as rendered page images because their tables are grids of tick marks. Prints no plug type for any
       jack: the 1/4-inch audio/pedal jacks and the detachable mains cord are owner-confirmed (2026-12-07), and
       the mains inlet's connector style stays unmodelled."
+  access_virus_a:
+    sheet: "access|virus a"
+    family: virus
+    raw: "access_virus_a_os2_manual"
+    pdf: "access_virus_a_os2_manual.pdf"
+    notes: "VIRUS Owner's Manual for software OS 2.x, 80 pages WITH a text layer (no OCR). It prints no
+      specification page at all - no jack types, levels, dimensions, weight or power rating - and the MIDI
+      Implementation Chart promised on page 80 is a blank page in this copy, so only the text's own statements are
+      recorded. The 'Virus Addendum 2.5.2e.pdf' in the same folder belongs to the 1999 Virus b/kb (vocoder, unison,
+      modulation matrix) and is deliberately NOT used. 1/4-inch jacks, the PHONES jack, the 12 V DC / 1 A supply and
+      OS 2.x are owner-confirmed (2026-12-07)."
   arturia_microfreak:
     sheet: "arturia|microfreak"
     family: microfreak

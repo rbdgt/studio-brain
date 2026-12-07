@@ -278,6 +278,21 @@ units:
     price_paid_eur: 350
     price_paid_date: '2022'
 
+  - unit_id: "virus_a_1"
+    device_id: "access_virus_a"
+    owned: true
+    label: "Access Virus A"
+    firmware: "OS 2.x"
+    notes: "Desktop/rack module (no keyboard), in the room on 2026-12-07. Owner-confirmed: 1/4-inch jacks on
+      OUT 1-3 L/R and IN L/R, a PHONES jack, and a detachable 12 V DC / 1000 mA centre-positive external supply read
+      off its own label (the barrel size was not measured). The manual prints no jack type, level or power rating and
+      has no specification page, so those stay UNVERIFIED; its MIDI implementation chart page is blank in this copy.
+      Three stereo output pairs plus a dual audio input make it useful as a 16-part module, an external-audio
+      processor or a 6-channel sound source. Price and date come from the owner's collection sheet, matched through
+      pricing/collection_map.yaml."
+    price_paid_eur: 400
+    price_paid_date: '2010'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"

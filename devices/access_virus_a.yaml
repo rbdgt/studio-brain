@@ -1,0 +1,476 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Access
+  model: Virus A
+  category:
+  - synthesizer
+  - digital
+  - polyphonic
+  manual_ref: manuals/access_virus_a.md
+ports:
+- id: out1_l
+  label: OUT 1 L
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: out1_r
+  notes: Left jack of dual Output 1. 1/4-inch jack confirmed by the owner; the manual prints no jack type, no nominal level and no balanced/unbalanced statement, so the TS choice is UNVERIFIED.
+- id: out1_r
+  label: OUT 1 R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: out1_l
+  notes: Right jack of dual Output 1 and the socket the manual calls OUT 1 R/MONO - on its own it carries the summed signal. Jack type UNVERIFIED as for OUT 1 L.
+- id: out2_l
+  label: OUT 2 L
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: out2_r
+  notes: Left jack of dual Output 2 (stereo pair 2). Jack type UNVERIFIED.
+- id: out2_r
+  label: OUT 2 R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: out2_l
+  notes: Right jack of dual Output 2. Jack type UNVERIFIED.
+- id: out3_l
+  label: OUT 3 L
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: out3_r
+  notes: Left jack of dual Output 3 (stereo pair 3). Jack type UNVERIFIED.
+- id: out3_r
+  label: OUT 3 R
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: out3_l
+  notes: Right jack of dual Output 3. Jack type UNVERIFIED.
+- id: in_l
+  label: IN L
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: in_r
+  notes: Left channel of the external dual audio input; any PART can route it through its filters, envelopes and amplifier (INPUT MODE / INPUT SELECT). Jack type UNVERIFIED; the manual gives no nominal level, only a 0-36 dB digital INPUT BOOST.
+- id: in_r
+  label: IN R
+  dir: in
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: in_l
+  notes: Right channel of the external dual audio input; IN L+R makes a stereo source and forces the program into TWIN mode. Jack type UNVERIFIED.
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_1_4
+  level: null
+  notes: Headphone jack - not mentioned anywhere in the manual; owner-confirmed on the unit (2026-12-07). Stereo 1/4-inch TRS is assumed from the jack's function and is UNVERIFIED.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Receives notes, controllers, PolyPressure, program change, SysEx and MIDI clock. 5-pin DIN is the era standard; the manual names the socket but prints no connector type, so it is UNVERIFIED.
+- id: midi_out
+  label: MIDI OUT
+  dir: out
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 'Transmits. There is no MIDI THRU socket: with MIDI SOFT THRU = ON this jack also re-sends everything arriving at MIDI IN, so it carries both streams at once.'
+- id: dc_in
+  label: DC IN
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: Input for the external supply. Owner read the supplied unit's label - 12 V DC / 1000 mA, centre positive - but the barrel size is not printed and was not measured, so it stays UNVERIFIED.
+power:
+  source: external_adapter
+  dc_voltage_v: 12.0
+  dc_current_ma: 1000
+  polarity: center_positive
+  included_psu: external PSU (12 V DC / 1 A, centre positive)
+  notes: The manual prints no power specification at all. The rating comes from the supplied supply's own label, read by the owner on 2026-12-07; the barrel size is unprinted and unmeasured. Power consumption is not stated anywhere.
+capabilities:
+  polyphony: 12
+  multitimbral_parts: 16
+  architecture_summary: 'Virtual-analog DSP synthesizer. Per voice: two audio oscillators with 66 waveshapes each (three of them dynamically mixable), oscillator sync and FM from OSC 2, a sub-oscillator and a noise generator, then two multimode filters (LP/HP/BP/BS) with four routings - Ser 4, Ser 6 (36 dB/oct), Par 4 and Split - with a saturation stage embedded between them, a stereo VCA and panorama. Two envelopes with a bipolar SUSTAIN TIME, three LFOs (five shapes each, poly or mono, key-triggerable), TWIN MODE (two voices per note, halving polyphony), a chorus/flanger per program (four instances in a MULTI) and one delay shared by a MULTI program. Twelve voices are allocated dynamically over up to sixteen PARTS. Three stereo outputs, a dual external audio input that any PART can process, and two internal stereo aux paths that let one PART feed another''s filters.'
+  tags:
+  - virtual_analog
+  - digital
+  - multitimbral
+  - desc_module
+  - 3_stereo_outputs
+  - audio_input
+  - saturation
+  - arpeggiator
+control_surface:
+  paradigm: hybrid_knob_and_shift
+  display: small_monochrome_lcd
+  tactile_inputs:
+    keys_or_pads: none
+    aftertouch: false
+    performance_controls: []
+  dedicated_hands_on:
+  - 'the whole oscillator, mixer, filter, envelope, LFO and effect sections have their own knobs: CUTOFF, RESONANCE, ENV AMOUNT, KEY FOLLOW, FILTER BALANCE, CUTOFF 2, SATURATION, the two envelopes, OSC BAL, SUB OSC, OSC VOL, NOISE, LFO 1/2 and the CHORUS and DELAY controls'
+  - MODE buttons SINGLE / MULTI, the STORE and PARAMETER buttons, and the VALUE knob
+  shift_or_menu_buried:
+  - everything else lives in the EDIT and CTRL menus, stepped through with the PARAMETER buttons
+  - 'the per-PART parameters of MULTI mode: SINGLE SELECT, PART VOLUME, TRANSPOSE, DETUNE, PANORAMA, OUTPUT SELECT, INPUT MODE/SELECT and the MIDI gates'
+  - EXPERT MODE (marked (EX) in the manual) opens the second layer of sound parameters
+  ergonomic_notes:
+  - A desktop/rack module with no keyboard and no wheels - bend and modulation arrive over MIDI, so a controller or keyboard is required to play it.
+  - The display is a two-line LCD; a menu parameter shows one value at a time, so deep edits are many presses.
+  - KNOB MODE (OFF/JUMP/SNAP/RELATIVE) decides what a knob does when a value was loaded or received - RELATIVE is the setting that avoids value jumps.
+midi_and_sync:
+  midi_channels: 1-16 (one global channel for SINGLE mode; a channel per PART, 16 parts, in MULTI mode)
+  clock_rx: true
+  clock_tx: false
+  midi_thru_mode: configurable_soft_thru
+  program_change_rx: true
+  key_parameters:
+  - name: Bank Select
+    cc: 0
+    range:
+    - 0
+    - 1
+  - name: Modulation Wheel
+    cc: 1
+  - name: Portamento Time
+    cc: 5
+  - name: Channel Volume
+    cc: 7
+  - name: Panorama
+    cc: 10
+  - name: Bank Select
+    cc: 32
+    range:
+    - 0
+    - 1
+  - name: Hold Pedal
+    cc: 64
+  - name: All Notes Off
+    cc: 123
+    range:
+    - 0
+    - 0
+channel_model: per_part
+parts:
+- id: p1
+  label: Part 1
+  kind: midi_part
+- id: p2
+  label: Part 2
+  kind: midi_part
+- id: p3
+  label: Part 3
+  kind: midi_part
+- id: p4
+  label: Part 4
+  kind: midi_part
+- id: p5
+  label: Part 5
+  kind: midi_part
+- id: p6
+  label: Part 6
+  kind: midi_part
+- id: p7
+  label: Part 7
+  kind: midi_part
+- id: p8
+  label: Part 8
+  kind: midi_part
+- id: p9
+  label: Part 9
+  kind: midi_part
+- id: p10
+  label: Part 10
+  kind: midi_part
+- id: p11
+  label: Part 11
+  kind: midi_part
+- id: p12
+  label: Part 12
+  kind: midi_part
+- id: p13
+  label: Part 13
+  kind: midi_part
+- id: p14
+  label: Part 14
+  kind: midi_part
+- id: p15
+  label: Part 15
+  kind: midi_part
+- id: p16
+  label: Part 16
+  kind: midi_part
+part_settings:
+- id: in_channel
+  label: MIDI CHANNEL
+  kind: channel
+  grade: rig_critical
+  direction: in
+  affects:
+  - midi_in
+  source: manual
+  notes: The MIDI channel this PART answers in MULTI mode (CTRL > MULTI > MIDI CHANNEL, 1-16). The manual prints no factory value. In SINGLE mode the part structure does not apply - the whole unit answers GLOBAL CHANNEL. When several PARTS share a channel, only the one with the lowest PART number receives Controller data.
+- id: part_enable
+  label: PART ENABLE
+  kind: bool
+  grade: rig_critical
+  affects:
+  - midi_in
+  source: manual
+  notes: Switches the PART's MIDI reception on and off. A SINGLE program is permanently enabled, so this gate only exists inside a MULTI program.
+- id: output_select
+  label: OUTPUT SELECT
+  kind: enum
+  grade: rig_critical
+  options:
+  - OUT 1 L
+  - OUT 1 L+R
+  - OUT 1 R
+  - OUT 2 L
+  - OUT 2 L+R
+  - OUT 2 R
+  - OUT 3 L
+  - OUT 3 L+R
+  - OUT 3 R
+  - AUX 1 L
+  - AUX 1 L+R
+  - AUX 1 R
+  - AUX 2 L
+  - AUX 2 L+R
+  - AUX 2 R
+  affects:
+  - output_routing
+  source: manual
+  notes: 'Where this PART leaves the machine: one of the three stereo output pairs (one jack = mono, both = stereo) or one of the two internal aux paths, which another PART can then process through its filters. THE routing decision of a Virus rig, and the manual prints no factory value.'
+- id: input_mode
+  label: INPUT MODE
+  kind: enum
+  options:
+  - 'OFF'
+  - DYNAMIC
+  - STATIC
+  affects:
+  - input_routing
+  source: manual
+  notes: 'OFF: the PART uses its own oscillators. DYNAMIC: an external signal replaces them but notes still gate the envelopes. STATIC: the filters and amplifier are held open and incoming notes are ignored, so the PART becomes an effects section for the input - one or two voices (per INPUT SELECT) are used without playing.'
+- id: input_select
+  label: INPUT SELECT
+  kind: enum
+  options:
+  - IN L
+  - IN L+R
+  - IN R
+  - AUX 1 L
+  - AUX 1 L+R
+  - AUX 1 R
+  - AUX 2 L
+  - AUX 2 L+R
+  - AUX 2 R
+  affects:
+  - input_routing
+  source: manual
+  notes: 'Which source feeds INPUT MODE: a channel of the external input, both channels of it, or one of the two internal aux paths (which needs another PART routed to that aux). A stereo choice forces the program into TWIN mode internally, halving the voices this PART can use.'
+- id: volume_enable
+  label: VOLUME ENABLE
+  kind: bool
+  affects:
+  - volume
+  source: manual
+  notes: Per-PART gate for MIDI Controller 7; a global MIDI VOLUME ENABLE sits above it.
+- id: hold_pedal_enable
+  label: HOLD PEDAL ENABLE
+  kind: bool
+  affects:
+  - midi_in
+  source: manual
+  notes: Per-PART gate for MIDI Controller 64 (sustain).
+- id: prg_chg_enable
+  label: PRG CHG ENABLE
+  kind: bool
+  affects:
+  - program_change
+  source: manual
+  notes: Per-PART gate for program change; the global PRG CHANGE ENABLE is the outer gate.
+- id: low_key
+  label: LOW KEY
+  kind: int
+  minimum: 0
+  maximum: 127
+  unit: note
+  affects:
+  - midi_in
+  source: manual
+  notes: Lowest MIDI note the PART answers. The manual prints no factory value and no separate range; the value is a MIDI note number (0-127).
+- id: high_key
+  label: HIGH KEY
+  kind: int
+  minimum: 0
+  maximum: 127
+  unit: note
+  affects:
+  - midi_in
+  source: manual
+  notes: Highest MIDI note the PART answers. LOW/HIGH KEY is the only split mechanism in the machine - a MULTI program builds a split by giving parts separate note ranges, not by a dedicated split mode.
+configurable_settings:
+- id: global_channel
+  label: GLOBAL CHANNEL
+  menu_path: CTRL > MIDI > GLOBAL CHANNEL
+  kind: channel
+  grade: rig_critical
+  direction: in
+  affects:
+  - midi_in
+  default: null
+  source: manual
+  notes: The channel a SINGLE program answers (1-16); in MULTI mode it also selects the program-change behaviour for whole MULTI programs. The manual prints no factory value.
+- id: panel_destination
+  label: PANEL DESTINATION
+  menu_path: CTRL > MIDI > MIDI PANEL DESTINATION
+  kind: enum
+  options:
+  - INTERNAL
+  - INT+MIDI
+  - MIDI
+  grade: rig_critical
+  affects:
+  - front_panel
+  - midi_out
+  default: null
+  source: manual
+  notes: INTERNAL sends panel/controller action to the sound engine only, INT+MIDI to both, and MIDI only to MIDI OUT - which severs the internal path and is "equivalent to the classic Local Off". No factory value is printed, so a rig that must make sound should state it.
+- id: midi_soft_thru
+  label: SOFT THRU
+  menu_path: CTRL > MIDI > MIDI SOFT THRU
+  kind: bool
+  affects:
+  - midi_out_thru
+  default: null
+  source: manual
+  notes: ON routes everything arriving at MIDI IN to MIDI OUT "much like a MIDI THRU"; there is no THRU socket. In a chain this makes THE loop risk of the machine.
+- id: midi_volume_enable
+  label: VOLUME ENABLE
+  menu_path: CTRL > MIDI > MIDI VOLUME ENABLE
+  kind: bool
+  affects:
+  - volume
+  default: null
+  source: manual
+  notes: Global gate for MIDI Controller 7, above the per-PART VOLUME ENABLE switches.
+- id: prg_change_enable
+  label: PRG CHANGE ENABLE
+  menu_path: CTRL > MIDI > PRG CHANGE ENABLE
+  kind: bool
+  affects:
+  - program_change
+  default: null
+  source: manual
+  notes: Global gate for program change reception, above the per-PART switch.
+- id: control_low_page
+  label: CONTROL LOW PAGE
+  menu_path: CTRL > MIDI > MIDI CONTROL LOW PAGE
+  kind: enum
+  options:
+  - CONTR
+  - SYS EX
+  affects:
+  - cc_reception
+  default: null
+  source: manual
+  notes: Whether the first 128 parameters (the page-1 map) travel as MIDI Controllers or as system exclusive. Set to SYS EX, a rig sending CCs silently controls nothing.
+- id: control_high_page
+  label: CONTROL HIGH PAGE
+  menu_path: CTRL > MIDI > MIDI CONTROL HIGH PAGE
+  kind: enum
+  options:
+  - POLY PRS
+  - SYS EX
+  affects:
+  - cc_reception
+  default: null
+  source: manual
+  notes: Whether the second 128 parameters (the page-2 map) travel as PolyPressure or as system exclusive.
+- id: memory_protect
+  label: MEMORY PROTECT
+  menu_path: CTRL > SYSTEM > SYSTEM MEMORY PROTECT
+  kind: bool
+  grade: safety
+  affects:
+  - memory
+  default: null
+  source: manual
+  notes: Locks the program memory so STORE cannot overwrite anything. No factory value is printed.
+- id: clock_tempo
+  label: CLOCK TEMPO
+  menu_path: CTRL > COMMON > CLOCK TEMPO
+  kind: int
+  minimum: 62
+  maximum: 190
+  unit: BPM
+  affects:
+  - tempo
+  default: null
+  source: manual
+  notes: The internal clock, 62-190 BPM. It is ignored while MIDI clock arrives. In SINGLE mode it is stored with the program; in MULTI mode one tempo covers the whole MULTI program.
+- id: input_boost
+  label: INPUT BOOST
+  menu_path: CTRL > INPUT BOOST
+  kind: int
+  minimum: 0
+  maximum: 36
+  unit: dB
+  affects:
+  - input_routing
+  default: null
+  source: manual
+  notes: Digital gain on the two external inputs, 0-36 dB, global rather than per program. The manual warns it lifts converter noise and that the cleanest loudest source should be dialled in first.
+notes:
+  summary: Access Virus A - the 1997 original of Access's virtual-analog line, a 12-voice desktop module with two oscillators (66 waveshapes each), a sub-oscillator, noise, two multimode filters with a saturation stage between them, three LFOs, TWIN mode, a chorus and a delay, three stereo outputs and a dual audio input that any of its sixteen MULTI parts can process. Read from manuals/access_virus_a.md, the 80-page OS 2.x Owner's Manual, which has a real text layer (no OCR) but no specification page and a blank implementation-chart page.
+  cautions:
+  - There is no MIDI THRU socket. MIDI SOFT THRU = ON turns MIDI OUT into a soft thru, so in a chain it carries the forwarded stream AND the Virus's own data - the machine's one loop risk.
+  - 'MIDI PANEL DESTINATION = MIDI severs the internal path ("equivalent to the classic Local Off"): the panel and incoming controllers then change nothing you can hear while the unit still sends.'
+  - When several PARTS share a MIDI channel, only the PART with the lowest PART number acts on Controller data - a layered part on the same channel silently ignores CC.
+  - Twelve voices are shared dynamically by up to sixteen PARTS. TWIN MODE halves that, and choosing a stereo INPUT SELECT forces TWIN internally, so an input-processing part quietly costs twice the voices.
+  - A PART in INPUT MODE STATIC holds its filter and amplifier open, ignores notes and takes one or two voices even when nothing is played - it is an effects section, not a silent part.
+  - MIDI clock is received only. The Virus is never a clock master, and the manual explicitly warns that MIDI Time Code is not MIDI clock.
+  - 'The parameter set is split over two pages: page 1 by Controller number, page 2 by PolyPressure. Most sequencers do not send PolyPressure unless told to, and the same number means different things on the two pages (CC 7 = Channel Volume, PP 7 = Lfo3 Rate).'
+  - Either controller page can be switched to SysEx (MIDI CONTROL LOW/HIGH PAGE). In that state a rig sending CCs or PolyPressure controls nothing, with no error and no sound change.
+  - MEMORY PROTECT ON blocks STORE, and STORE overwrites whichever bank/number the menu shows - the Virus has no undo.
+  - The 1999 "Virus b/kb" addendum in the same folder (vocoder, unison, modulation matrix, 512 singles, keyboard version) describes a DIFFERENT machine and is not a source for this class.
+  limitations:
+  - 'The manual prints no jack type, no nominal level, no dimensions, no weight and no power consumption. Owner facts (2026-12-07): 1/4-inch jacks on OUT 1-3 and IN L/R, a PHONES jack, and a 12 V DC / 1000 mA centre-positive external supply read off its own label. The TS choice for the audio jacks is UNVERIFIED (the manual never says balanced or unbalanced) and the barrel size was not measured, so neither is claimed.'
+  - 'The manual prints no factory default for ANY parameter - it has no specification page at all - so every setting here carries default: null rather than an invented value.'
+  - 'The MIDI Implementation Chart is missing from this copy: page 80 is blank, so transmit/receive is recorded only where the manual text states it (§5 of the manual).'
+  - The PolyPressure table prints controller 52 and 53 both as "Filter1 EnvAmt Velocity"; they are transcribed as printed, with the duplicate noted rather than silently corrected to Filter 2.
+  - 'Not modelled, deliberately: SINGLE and MULTI program content (128 + 128 singles, 128 multis), PATCH VOLUME and PART VOLUME levels, PART TRANSPOSE/DETUNE/PANORAMA, KNOB MODE/KNOB DISPLAY/LCD CONTRAST and the LFO, envelope and arpeggiator values - those are performance and patch content, not rig wiring (ARCHITECTURE §11).'
+  - Voice allocation is dynamic, so there is no per-part voice reservation to model; the class states the 12-voice ceiling and the two things that halve it (TWIN, stereo input).
+  - The third parameter page (MULTI and global parameters) is SysEx-only and its numbers are not tabulated in the manual, so it is described rather than modelled.
+  - 'Audio levels are not documented: the only gain figure in the whole manual is the 0-36 dB INPUT BOOST, so a rig sheet can say nothing about the Virus''s output level.'
+economics:
+  solves_problems:
+  - virtual_analog_polyphony
+  - saturation_between_two_filters
+  - three_stereo_outputs_for_a_rig
+  - external_audio_processing_through_a_synth
+  - multitimbral_16_part_module
+  market_status: discontinued_used_only
+  price_tier: mid_300_800
