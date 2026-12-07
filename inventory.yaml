@@ -323,6 +323,21 @@ units:
     price_paid_eur: 180
     price_paid_date: '2021'
 
+  - unit_id: "cat_1"
+    device_id: "behringer_cat"
+    owned: true
+    label: "Behringer Cat"
+    notes: "Desktop enclosure as shipped (owner, 2026-12-07). Duophonic analogue with a REAL patch bay: KB CV, gate,
+      ADSR and AR outputs (all 3.5 mm TS, printed 0-8 V / 0-12 V / 0-8.8 V / 0-6.5 V) and gate, VCO1 CV, VCO2 CV,
+      VCF FC, VCF Q and VCA CV inputs (all with printed voltage ranges in the spec table). VCO1 CV moves BOTH
+      oscillators; two jacks are both printed GATE, one in and one out. No presets and no memory: the sound is the
+      panel, and the only stored settings are the MIDI channel and the Poly Chain mode, both set from the
+      SynthTool.exe utility rather than on the unit. No clock, no CC map, no program change - MIDI is notes, all
+      notes off and pitch bend. Firmware version has not been read. Price and date come from the owner's collection
+      sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 180
+    price_paid_date: '2021'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"

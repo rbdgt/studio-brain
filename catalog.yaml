@@ -142,6 +142,20 @@ devices:
       re-read as rendered page images because their tables are grids of tick marks. Prints no plug type for any
       jack: the 1/4-inch audio/pedal jacks and the detachable mains cord are owner-confirmed (2026-12-07), and
       the mains inlet's connector style stays unmodelled."
+  behringer_cat:
+    sheet: "behringer|cat"
+    family: cat
+    raw: "QSG_BE_0718-AAH_CAT_WW"
+    pdf: "QSG_BE_0718-AAH_CAT_WW.pdf"
+    notes: "The 54-page Quick Start Guide covers 12 languages; the English body is the Controls pages, plus the
+      Poly Chain, MIDI, MIDI-channel and specification pages which are English-only. It has a complete specification
+      table INCLUDING the voltage range of every patch point, and a five-row MIDI message table with example strings
+      - and no MIDI implementation chart. Two documentation faults are recorded rather than smoothed over: item (57)
+      promises 'MIDI SysEx tables later in this manual' that do not exist, and 'Step 4' says the MIDI channel is set
+      with the SynthTool.exe utility and is NOT auto-selected, which contradicts both the DIP switches and the SysEx
+      claim. The numbered list does cover the whole patch bay - the panel art was checked and shows the same sockets,
+      so there was no hidden-jack problem here. OctaveCat_searchable.pdf is the ORIGINAL Octave Cat and the two
+      CAT_RECALL_SHEET files are blank forms: neither is a source."
   behringer_wasp:
     sheet: "behringer|wasp"
     family: wasp

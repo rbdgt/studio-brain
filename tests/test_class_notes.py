@@ -31,11 +31,12 @@ MIGRATED_CAUTIONS = 288
 #: added 9 cautions and 5 limitations; item 113: `native_instruments_traktor_kontrol_x1` added 8 and 5;
 #: item 115: `kawai_k1m` added 9 and 5; item 116: `roland_xp_50` added 13 and 6; item 117: `casio_cz_1`
 #: added 11 and 8; item 118: `access_virus_a` added 10 and 8; item 119: `behringer_model_d` added 11 and 8;
-#: item 120: `behringer_wasp` added 12 and 8).
+#: item 120: `behringer_wasp` added 12 and 8; item 121 corrected that class without changing the counts;
+#: item 122: `behringer_cat` added 10 and 8).
 #: Dropping an entry from an existing class makes the total fall,
 #: which is exactly the failure these numbers exist to catch.
-ADJUDICATED_CAUTIONS = 388
-ADJUDICATED_LIMITATIONS = 79
+ADJUDICATED_CAUTIONS = 398
+ADJUDICATED_LIMITATIONS = 87
 
 MINIMAL = {
     "identity": {"manufacturer": "ACME", "model": "Thing"},

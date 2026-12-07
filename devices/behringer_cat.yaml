@@ -1,0 +1,267 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Behringer
+  model: Cat
+  category:
+  - synthesizer
+  - analog
+  - polyphonic
+  manual_ref: manuals/behringer_cat.md
+ports:
+- id: main_out_high
+  label: MAIN OUT HIGH
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Rear panel, mono line-level output - the manual says LOW and HIGH are both mono, "not left/right". Printed max. +10 dBu into 1 kOhm, which has no nominal-level enum equivalent, so `level` stays unset.
+- id: main_out_low
+  label: MAIN OUT LOW
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Rear panel, mono instrument-level output, printed 30 dB below HIGH into 750 Ohm.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 5-pin DIN. Receives note on/off, all notes off and pitch bend on one channel, 1-16 - nothing else.
+- id: midi_thru
+  label: MIDI THRU
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Hardware thru - it passes what arrives at MIDI IN, which is how a Poly Chain is wired.
+- id: usb
+  label: USB
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  level: digital
+  notes: Class-compliant USB 2.0 type B with MIDI in and out; no driver on Windows or macOS.
+- id: dc_in
+  label: DC INPUT
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: 12 V DC / 1000 mA adaptor (supplied, 100-240 V on the adaptor side). Polarity and barrel size are not printed; in a Eurorack case the unit is fed from the case through the 10-pin to 16-pin ribbon on X17 (+12 V on pins 9-10 at 1 A).
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_3_5
+  level: null
+  notes: Front panel, 3.5 mm (1/8") TRS stereo, printed max. -10.4 dBu into 8 Ohm.
+- id: main_out_35
+  label: MAIN OUT
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Front panel, 3.5 mm TS, printed max. +9.4 dBu. In a Eurorack case this is THE output, because the rear 1/4-inch jacks are then absent.
+- id: ext_audio_in
+  label: EXT. AUDIO
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Front panel, 3.5 mm, printed input impedance 100 kOhm - a line-level source into the filter. Unlike the Model D and the Wasp, the manual documents no internal fallback connection for this jack.
+- id: kb_cv_out
+  label: KB CV
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point. The keyboard control voltage, printed 0 V to +8 V - the signal that makes the Cat a keyboard for other modules.
+- id: gate_out
+  label: GATE OUT
+  dir: out
+  signal: gate
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point, printed 0 V / +12 V. The manual prints the same word "GATE" on this output and on the input below; this class distinguishes them by id.
+- id: adsr_out
+  label: ADSR
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point. The ADSR envelope as a control voltage, printed 0 V to +8.8 V.
+- id: ar_out
+  label: AR
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point. The AR envelope as a control voltage, printed 0 V to +6.5 V.
+- id: gate_in
+  label: GATE IN
+  dir: in
+  signal: gate
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point. Triggers the GATED mode of ADSR REPEAT; the specification prints "more than +2.1 V" as the threshold.
+- id: vco1_cv_in
+  label: VCO1 CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point, printed -5 V to +5 V. The manual says it is added to the VCO1 AND VCO2 frequency setting, so this one jack moves both oscillators.
+- id: vco2_cv_in
+  label: VCO2 CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point, printed -5 V to +5 V, added to the VCO2 frequency setting only.
+- id: vcf_fc_in
+  label: VCF FC
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point, printed -5 V to +5 V on the filter cutoff.
+- id: vcf_q_in
+  label: VCF Q
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point, printed 0 V to +5 V on the filter resonance - unipolar, so it can only add Q.
+- id: vca_cv_in
+  label: VCA CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Front panel patch point, printed 0 V to +5 V on the VCA volume - an amplitude control that bypasses the envelope when the VCA switch is set to BYPASS.
+power:
+  source: external_adapter
+  dc_voltage_v: 12.0
+  dc_current_ma: 1000
+  included_psu: external 12 V DC / 1000 mA adaptor (supplied)
+  consumption_w: 6.2 W max.
+  notes: The specification page prints 12 V DC / 1000 mA and 6.2 W maximum but neither polarity nor barrel size. Racked, the unit takes +12 V at 1 A from the case through the supplied ribbon on X17.
+capabilities:
+  polyphony: 2
+  multitimbral_parts: 1
+  architecture_summary: 'Duophonic analogue synthesizer in the Octave Cat mould, in the same 70 HP Eurorack-ready desktop case as the Model D and the Wasp Deluxe - but with the patch bay the Wasp lacks. Two VCOs, each with several waveforms sounding simultaneously and a level slider per waveform (VCO1: sub-octave, sawtooth, triangle, pulse; VCO2: sub-octave, square, sawtooth), per-waveform modulation depths, and VCO2 able to sync VCO1. A noise generator and an external audio input join the mix into one 4-pole low-pass filter (24 dB/oct) with FC and Q sliders, keyboard tracking and waveform modulation of the cutoff. An ADSR and an AR envelope are both available, and the VCA switch picks one or bypasses the VCA entirely. ADSR REPEAT re-fires the envelope at the LFO rate (gated or auto) and SAMPLE + HOLD turns the LFO into stepped random. The patch bay carries KB CV, gate, ADSR and AR out, and gate, VCO1/VCO2 CV, VCF FC, VCF Q and VCA CV in, all with printed voltage ranges. No presets, no display,
+    no clock, no CC map: only the MIDI channel and the Poly Chain mode are stored, both from a PC utility.'
+  tags:
+  - analog
+  - duophonic
+  - semi_modular
+  - eurorack
+  - cv_patch_points
+  - no_presets
+  - ladder_filter
+  - poly_chain
+control_surface:
+  paradigm: knob_per_function
+  display: none
+  tactile_inputs:
+    keys_or_pads: none
+    aftertouch: false
+    performance_controls: []
+  dedicated_hands_on:
+  - 'every function is a slider, knob or switch on one panel: two VCOs with per-waveform level sliders, the filter, both envelopes, the LFO, the patch bay and the output section'
+  - the VCA switch, the ADSR REPEAT and SAMPLE + HOLD switches and the OCTAVE SHIFT
+  shift_or_menu_buried:
+  - nothing on the instrument. The only stored settings - MIDI channel and Poly Chain mode - live outside it, in the SynthTool.exe utility, and are shown only by the colour of the POWER LED.
+  ergonomic_notes:
+  - A desktop case that is also a 70 HP Eurorack module; racking it removes the rear 1/4-inch outputs and the channel DIP switches, so the MIDI channel has to be set from the utility.
+  - 'The panel is a wall of sliders: fast to read and impossible to recall - a photo is the only patch memory.'
+  - The POWER LED doubling as the Poly Chain indicator (amber / red / green) is the one status signal on the machine.
+midi_and_sync:
+  midi_channels: 1-16 (one channel, from the four rear DIP switches or from the SynthTool.exe utility; no factory channel is printed)
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: hardware_thru_jack
+  program_change_rx: false
+  key_parameters: []
+configurable_settings:
+- id: midi_channel
+  label: MIDI CHANNEL
+  menu_path: rear panel > 4 DIP switches, or SynthTool.exe
+  kind: channel
+  grade: rig_critical
+  direction: in
+  affects:
+  - midi_in
+  default: null
+  source: manual
+  notes: 'The single channel the Cat answers, 1-16. Two routes are documented and they disagree: four rear DIP switches, or the SynthTool.exe utility - and "Step 4" says the channel is saved by that utility and that channel 1 is NOT automatically selected, so no factory value is printed. Item (57) also promises SysEx channel commands and their tables, which do not exist in the manual.'
+- id: poly_chain
+  label: POLY CHAIN
+  menu_path: SynthTool.exe; shown by the POWER LED
+  kind: bool
+  affects:
+  - poly_chain
+  default: null
+  source: manual
+  notes: 'Turns a stack of Cats into one polyphonic instrument (the cover says 16 voices). Configured only from the utility, and the state is visible on the panel: POWER LED amber = normal, red = poly chain idle, green = poly chain playing.'
+- id: keyboard_control
+  label: KEYBOARD CONTROL
+  menu_path: front panel > VCO1 section, KEYBOARD CONTROL switch
+  kind: enum
+  options:
+  - MONO
+  - POLY
+  - 'OFF'
+  grade: rig_critical
+  affects:
+  - midi_in
+  default: null
+  source: manual
+  notes: 'Decides what the two voices do: MONO gives both VCOs the lowest note held, POLY gives VCO1 the highest and VCO2 the lowest (the duophonic mode, and the only way to hear two notes), OFF frees VCO1 from the keyboard so it drones against VCO2. A live panel switch, not a stored setting, and no factory position is printed.'
+- id: vca_mode
+  label: VCA
+  menu_path: front panel > VCA switch
+  kind: enum
+  options:
+  - ADSR
+  - AR
+  - BYPASS
+  grade: rig_critical
+  affects:
+  - audio_out
+  default: null
+  source: manual
+  notes: Which envelope drives the amplifier - the ADSR, the AR, or BYPASS, which takes the VCA out of the signal path so the instrument sounds continuously. BYPASS is a drone switch, and a rig that expects silence will not get it.
+notes:
+  summary: Behringer Cat - a duophonic analogue reproduction of the Octave Cat in the same 70 HP Eurorack-ready desktop case as the Model D and the Wasp Deluxe, and the one that actually has the patch bay - KB CV, gate, ADSR and AR outputs, gate, VCO1/VCO2 CV, VCF FC, VCF Q and VCA CV inputs, every one with a printed voltage range. Two VCOs with a level slider per waveform, a 4-pole 24 dB low-pass filter, an ADSR and an AR envelope, an LFO with delay, ADSR repeat and sample-and-hold. Read from manuals/behringer_cat.md, the 54-page Quick Start Guide, which has a full specification table, a five-row MIDI message table, and no implementation chart or SysEx tables at all.
+  cautions:
+  - 'Duophonic, not polyphonic: two notes at most, and only with KEYBOARD CONTROL in POLY. MONO collapses both VCOs onto the lowest note held, and OFF frees VCO1 from the keyboard so it drones against VCO2 - a switch that decides whether a rig hears one note, two, or a drone.'
+  - VCA BYPASS takes the amplifier out of the signal path, so the instrument sounds continuously. A rig that expects silence between notes will not get it.
+  - 'No clock and no sync anywhere: the LFO is the only time base, and it drives ADSR REPEAT and the sample-and-hold. Nothing else can lock to it, so the Cat has to be triggered - by notes or by a gate into its GATE input.'
+  - 'No presets and no memory: the sound is the panel. The only stored settings are the MIDI channel and the Poly Chain mode, and both are set from a Windows utility rather than on the instrument.'
+  - 'That utility is also where the manual contradicts itself: item (57) says the channel can be changed by MIDI SysEx "as shown in the MIDI SysEx tables later in this manual", but no SysEx tables exist; and "Step 4" says to use SynthTool.exe and that channel 1 is not automatically selected. There is no factory channel.'
+  - 'MIDI is minimal: note on/off, all notes off and pitch bend, and nothing else. No CC automation, no program change, no documented velocity response.'
+  - Two different jacks are both printed GATE - one output (0 V / +12 V) and one input (>+2.1 V). Feeding a gate output into the gate output is an easy and silent mistake; this class separates them as gate_out and gate_in.
+  - VCO1 CV is added to the VCO1 AND VCO2 frequency setting, so that one jack moves both oscillators - VCO2 CV is the one that moves only VCO2.
+  - VCF Q CV is unipolar (0 V to +5 V), so it can only add resonance, never subtract it - and at maximum Q the filter self-oscillates and little else gets through.
+  - Racked in a Eurorack case the rear 1/4-inch outputs and the channel DIP switches disappear, so the channel can only be set from the utility, and the 3.5 mm MAIN OUT becomes the output.
+  limitations:
+  - The manual prints no connector type beyond "1/8 inch"/"3.5 mm" and "1/4 inch", and no polarity or barrel size for the 12 V input; nothing was measured on the unit.
+  - There is no MIDI implementation chart. The only MIDI documentation is the five-row message table (note off, note on, all notes off, pitch bend) plus three example strings, and this manual reproduces exactly that.
+  - The SysEx tables the manual refers to do not exist in it, so no SysEx command surface is recorded.
+  - The 4-switch MIDI channel table is a graphic; its text capture reduces to the bare numbers 1-16 in a grid, so the class models the channel value rather than the switch pattern.
+  - 'No factory value is printed for anything - not even the MIDI channel, which the manual says is not automatically set to 1 - so every setting carries default: null.'
+  - Only two panel switches are modelled (KEYBOARD CONTROL and VCA) because they change what a rig hears; the rest of the panel - waveform switches, modulation depths, all the level sliders, ADSR REPEAT and SAMPLE + HOLD - is live performance state, i.e. content, and is deliberately not in the class.
+  - Velocity arrives inside note-on, but the manual never says whether the sound responds to it, so the class claims nothing about it.
+  - 'The OctaveCat_searchable.pdf in the same folder is the ORIGINAL Octave Cat - a different machine - and the two CAT_RECALL_SHEET files are blank forms: neither is a source for this class.'
+economics:
+  solves_problems:
+  - duophonic_analogue_voice
+  - semi_modular_patch_bay_with_printed_cv_ranges
+  - two_envelopes_and_sample_and_hold
+  - eurorack_format_analogue_voice
+  - cheap_polyphony_by_chaining_units
+  market_status: in_production
+  price_tier: budget_100_300
