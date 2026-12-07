@@ -353,6 +353,25 @@ units:
       been read. Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
     price_paid_eur: 200
     price_paid_date: '2021'
+  - unit_id: "gray_meanie_1"
+    device_id: "behringer_arp_2600_gray_meanie"
+    owned: true
+    label: "Behringer ARP 2600 Gray Meanie"
+    notes: "19-inch / 95 HP rack case as shipped, no keyboard of its own (owner's collection sheet plus the
+      guide's case dimensions). The semi-modular ARP 2600 whose special edition uses a real mechanical spring
+      reverb where the standard 2600 is digital. Three VCOs, a 4-pole filter switchable between the 4012 and
+      4072 circuits, a ring modulator, noise, AR and ADSR envelopes, an LFO, an envelope follower with a
+      three-range preamp, a voltage processor (mult, two inverters, a lag processor), a sample and hold with its
+      own clock and a bidirectional A/B/C electronic switch, into a two-channel mixer, pan, reverb and parallel
+      1/4-inch and 3.5 mm stereo outputs. The patch bay is 92 jacks on 3.5 mm TS and a plug BREAKS the
+      pre-wired connection the panel prints under it - the single fact a patch has to be read against. Two
+      jacks print PREAMP INPUT and two print GATE IN; VCO 3's second FM input is NOISE GEN where the other two
+      oscillators get S/H OUT. No presets: the only stored setting is the MIDI channel on four rear DIP
+      switches. Firmware version has not been read, and the 12 V DC polarity and barrel size are not printed in
+      the guide. Price and date come from the owner's collection sheet, matched through
+      pricing/collection_map.yaml."
+    price_paid_eur: 450
+    price_paid_date: '2021'
 
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:

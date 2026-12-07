@@ -150,10 +150,12 @@ devices:
     notes: "The 43-page multilingual Quick Start Guide, full text layer, English controls on pp. 6-10 and the English
       specification block near the end. It prints a complete per-group I/O table with voltages and impedances, the
       pre-wired-connection convention, and NO MIDI CC, SysEx or implementation chart at all - the least documented
-      MIDI surface of the five Behringer units here. The manual is normalized (7 sections) but the CLASS IS NOT
-      WRITTEN: six jack groups are documented only as counts (11 FM control, 2 PWM, 5 VCF audio, 3 VCF control, 2 VCA
-      audio, processor inputs 1/3/5), and their per-jack silk-screen was not legible in the scan - naming them would
-      be inventing specs. PROJECT_STATE item 124 holds the blocker. The ARP 2600 patch book and the
+      MIDI surface of the five Behringer units here. The manual is normalized (7 sections). The six jack groups the
+      specification only COUNTS (11 FM control, 2 PWM, 5 VCF audio, 3 VCF control, 2 VCA audio, processor inputs
+      1/3/5) were named on 2026-12-08 from the panel artwork inside the same PDF: it is pure vector (9,285 paths,
+      no raster image), so rendering pages 6-9 at 700-1200 dpi reads the silk-screen cleanly - which is what the
+      earlier OCR of the scan could not do. The panel shows TWELVE FM control jacks (four per VCO) against the
+      specification's eleven, and the class models the twelve it can name. The ARP 2600 patch book and the
       'Arp 2600 Patch Book to Behringer 2600 Conversion' are the ORIGINAL instrument's content and artwork, not
       sources for the class."
   behringer_neutron:

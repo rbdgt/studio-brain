@@ -1,0 +1,960 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Behringer
+  model: ARP 2600 Gray Meanie
+  category:
+  - synthesizer
+  - analog
+  - polyphonic
+  manual_ref: manuals/behringer_arp_2600_gray_meanie.md
+ports:
+- id: vco1_fm_kybd_cv
+  label: FM CONTROL KYBD CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: One of VCO 1's four FM CONTROL inputs. The box under the jack names the pre-wired connection it interrupts - the keyboard control voltage - so a plug here takes VCO 1 off the keyboard. Printed CV range for every FM input is -10 V to +10 V.
+- id: vco1_fm_sh_out
+  label: FM CONTROL S/H OUT
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired sample-and-hold feed into VCO 1, printed S/H OUT. CV range -10 V to +10 V.
+- id: vco1_fm_adsr
+  label: FM CONTROL ADSR
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired ADSR envelope feed into VCO 1. CV range -10 V to +10 V.
+- id: vco1_fm_lfo
+  label: FM CONTROL LFO
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired LFO feed into VCO 1; the panel prints LFO with its waveform beside it. This is the jack the specification table's count of eleven FM inputs does not account for - see the limitations. CV range -10 V to +10 V.
+- id: vco2_fm_kybd_cv
+  label: FM CONTROL KYBD CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The keyboard control voltage into VCO 2, one of its four FM CONTROL inputs. CV range -10 V to +10 V.
+- id: vco2_fm_sh_out
+  label: FM CONTROL S/H OUT
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired sample-and-hold feed into VCO 2. CV range -10 V to +10 V.
+- id: vco2_fm_adsr
+  label: FM CONTROL ADSR
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired ADSR envelope feed into VCO 2. CV range -10 V to +10 V.
+- id: vco2_fm_vco1
+  label: FM CONTROL VCO 1
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired VCO 1 feed into VCO 2; the panel prints VCO 1 above a pulse waveform. CV range -10 V to +10 V.
+- id: vco3_fm_kybd_cv
+  label: FM CONTROL KYBD CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The keyboard control voltage into VCO 3, one of its four FM CONTROL inputs. CV range -10 V to +10 V.
+- id: vco3_fm_noise_gen
+  label: FM CONTROL NOISE GEN
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired noise generator feed into VCO 3. VCO 3's second FM input is noise, where VCO 1 and VCO 2 both get the sample-and-hold output - the three groups are not copies of each other. CV range -10 V to +10 V.
+- id: vco3_fm_adsr
+  label: FM CONTROL ADSR
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired ADSR envelope feed into VCO 3. CV range -10 V to +10 V.
+- id: vco3_fm_vco2
+  label: FM CONTROL VCO 2
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired VCO 2 feed into VCO 3; the panel prints VCO 2 above a sine waveform. CV range -10 V to +10 V.
+- id: vco2_pwm
+  label: PWM NOISE GEN
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Takes VCO 2's pulse width away from the PULSE WIDTH slider. The box under the jack prints NOISE GEN, so the pre-wired source it interrupts is the noise generator. CV range -5 V to +5 V at 1 V per 10 percent.
+- id: vco3_pwm
+  label: PWM ADSR
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Takes VCO 3's pulse width away from the PULSE WIDTH slider; the box under the jack prints ADSR. CV range -5 V to +5 V at 1 V per 10 percent.
+- id: vcf_audio_ring_mod
+  label: VCF AUDIO RING MOD
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: One of the filter's five audio inputs, printed 50 kOhm unbalanced. The box under it names the pre-wired connection it breaks - the ring modulator output.
+- id: vcf_audio_vco1
+  label: VCF AUDIO VCO 1
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired VCO 1 feed into the filter; the panel prints VCO 1 above a pulse waveform, which is why the manual describes the pulse outputs as composite. 50 kOhm unbalanced.
+- id: vcf_audio_vco2
+  label: VCF AUDIO VCO 2
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired VCO 2 feed into the filter (VCO 2 with a pulse waveform). 50 kOhm unbalanced.
+- id: vcf_audio_vco3
+  label: VCF AUDIO VCO 3
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired VCO 3 feed into the filter; here the panel prints VCO 3 above a sawtooth, not a pulse. 50 kOhm unbalanced.
+- id: vcf_audio_noise_gen
+  label: VCF AUDIO NOISE GEN
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired noise generator feed into the filter. 50 kOhm unbalanced.
+- id: vcf_ctrl_kybd_cv
+  label: VCF CONTROL KYBD CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: One of the filter's three control inputs, printed CV range -10 V to +10 V. Breaks the pre-wired keyboard CV, so the filter stops tracking the keyboard when it is patched.
+- id: vcf_ctrl_adsr
+  label: VCF CONTROL ADSR
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired ADSR envelope feed into the filter - the standard 2600 filter contour. CV range -10 V to +10 V.
+- id: vcf_ctrl_vco2
+  label: VCF CONTROL VCO 2
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired VCO 2 feed into the filter's control input (VCO 2 with a sine waveform), so VCO 2 can sweep the cutoff. CV range -10 V to +10 V.
+- id: ar_sh_clock
+  label: S&H CLOCK
+  dir: in
+  signal: clock
+  connector: ts_3_5
+  level: null
+  notes: The AR routing switch chooses between the S&H clock pre-wire, GATE IN and TRIG IN, and this jack substitutes another signal for the sample-and-hold clock. Printed threshold above 6 V.
+- id: ar_gate_in
+  label: GATE IN
+  dir: in
+  signal: gate
+  connector: ts_3_5
+  level: null
+  notes: One of the AR routing switch's three choices. Printed threshold +4 V.
+- id: ar_trig_in
+  label: TRIG IN
+  dir: in
+  signal: gate
+  connector: ts_3_5
+  level: null
+  notes: The third choice on the AR routing switch. Printed threshold +5 V.
+- id: adsr_gate_in
+  label: GATE IN
+  dir: in
+  signal: gate
+  connector: ts_3_5
+  level: null
+  notes: The ADSR's gate input. The panel prints GATE IN on two different jacks - this one and the AR's - and the guide prints no threshold for this one, so the class separates them by id and claims no voltage.
+- id: vca_audio_vcf
+  label: VCA AUDIO VCF
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired VCF feed into the amplifier, printed 50 kOhm unbalanced. The box under the jack prints VCF.
+- id: vca_audio_ring_mod
+  label: VCA AUDIO RING MOD
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Breaks the pre-wired ring modulator feed into the amplifier. 50 kOhm unbalanced.
+- id: vca_ctrl_linear
+  label: VCA CNTRL AR
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The linear-response control input on the amplifier; the box under it prints AR, the envelope that feeds it pre-wired. CV range -10 V to +10 V.
+- id: vca_ctrl_exponential
+  label: VCA CNTRL ADSR
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The exponential-response control input; the box under it prints ADSR. Two inputs with different responses, so they are not interchangeable. CV range -10 V to +10 V.
+- id: mixer_audio_vcf
+  label: MIXER AUDIO VCF
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: One of the mixer's two audio inputs, printed 50 kOhm unbalanced. Inserting a plug disables the pre-wired VCF connection; the box under the jack prints VCF.
+- id: mixer_audio_vca
+  label: MIXER AUDIO VCA
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: The second mixer input, which disables the pre-wired VCA connection; the box under it prints VCA. 50 kOhm unbalanced.
+- id: reverb_left_input
+  label: REVERB LEFT INPUT
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Adds a signal to the reverb's left output, summed with it and panned hard left. 50 kOhm unbalanced.
+- id: reverb_right_input
+  label: REVERB RIGHT INPUT
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Adds a signal to the reverb's right output, summed and panned hard right. 50 kOhm unbalanced.
+- id: ext_vib_in
+  label: EXT VIB IN
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Blends an external LFO signal into the delayed LFO sine that makes the vibrato. 50 kOhm unbalanced.
+- id: preamp_input
+  label: PREAMP INPUT
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Feeds the preamp, whose base gain the X10 / X100 / X1000 RANGE switch sets before the GAIN slider. 100 kOhm unbalanced.
+- id: env_follower_input
+  label: PREAMP INPUT
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: The envelope follower's own input, which bypasses the preamp; a signal here can be blended with the pre-wired preamp feed. The guide prints the same two words for this jack and for the preamp input, so patching the wrong one is silent and looks right. 100 kOhm unbalanced.
+- id: ring_mod_vco1_in
+  label: RING MOD VCO 1
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Replaces the pre-wired VCO 1 sawtooth that feeds the ring modulator; the gain slider beside it sets the blend. 100 kOhm unbalanced.
+- id: ring_mod_vco2_in
+  label: RING MOD VCO 2
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Replaces the pre-wired VCO 2 sine that feeds the ring modulator. 100 kOhm unbalanced.
+- id: vp_minus_10_in
+  label: VP -10 V
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: One of the voltage processor's four attenuated inputs; the guide says this one attenuates the incoming signal by 10 V. Printed maximum input level +10 V.
+- id: vp_kybd_cv_in
+  label: VP KYBD CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The voltage processor's keyboard input, optimized for a keyboard control voltage. Maximum input level +10 V.
+- id: vp_plus_10_in
+  label: VP +10 V
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Boosts the incoming signal by +10 V. Maximum input level +10 V.
+- id: vp_env_foll_in
+  label: VP ENV FOLL
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The lag processor's input, which takes control voltages and audio but is optimized for the envelope follower output. Maximum input level +10 V.
+- id: vp_input_1
+  label: VP 1
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: One of the three numbered jacks the specification table lists as Inputs 1 / 3 / 5, printed on the panel with the bare numeral as their only silk-screen. Inverter 1 sums four inputs - the -10 V and KYBD CV rows plus this jack and input 3 - then inverts the sum. Maximum input level +10 V.
+- id: vp_input_3
+  label: VP 3
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The second summing input of Inverter 1. Maximum input level +10 V.
+- id: vp_input_5
+  label: VP 5
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The numbered input of Inverter 2, which sums two signals - the +10 V row and this jack - and inverts them. Maximum input level +10 V.
+- id: sh_noise_gen_in
+  label: S&H NOISE GEN
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Interrupts the pre-wired noise generator feed into the sample and hold, so another signal can be sampled instead. 50 kOhm unbalanced.
+- id: sh_ext_clk_in
+  label: EXT CLK IN
+  dir: in
+  signal: clock
+  connector: ts_3_5
+  level: null
+  notes: Disables the internal S&H clock for as long as a plug is in it, which also makes the RATE slider do nothing. Printed threshold above 3 V.
+- id: interval_latch
+  label: INTERVAL LATCH
+  dir: in
+  signal: gate
+  connector: trs_1_4
+  level: null
+  notes: Back panel footswitch jack, printed 1/4-inch TRS. Holds the interval between two notes in DUO voice mode. The guide prints the connector but no polarity and no voltage.
+- id: portamento_footswitch
+  label: PORTAMENTO FOOTSWITCH
+  dir: in
+  signal: gate
+  connector: trs_1_4
+  level: null
+  notes: Back panel footswitch jack, printed 1/4-inch TRS, working beside the panel's PORTAMENTO ON/OFF switch and the momentary MOMEN button. No polarity and no voltage are printed.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 5-pin DIN. One channel, 1-16, chosen by four DIP switches on the back panel. The guide documents no CC, no SysEx and no implementation chart, so notes and pitch bend are the only assumption a rig may make.
+- id: dc_in
+  label: DC INPUT
+  dir: in
+  signal: power
+  connector: barrel_dc
+  level: null
+  notes: 12 V DC / 2000 mA, 15 W maximum. The guide prints neither polarity nor barrel size, and nothing was measured on the unit.
+- id: vco1_saw
+  label: VCO 1 SAW
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm unbalanced. VCO 1 has two waveform outputs where VCO 2 and VCO 3 have four.
+- id: vco1_pulse
+  label: VCO 1 PULSE
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 800 Ohm. The pulse outputs double as composite outputs - a slider beside this jack mixes the LFO into it, which is why the filter's VCO 1 audio input is silk-screened with a pulse waveform.
+- id: vco2_tri
+  label: VCO 2 TRI
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm unbalanced; VCO 2 and VCO 3 are the only oscillators with a triangle output.
+- id: vco2_saw
+  label: VCO 2 SAW
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm unbalanced.
+- id: vco2_sine
+  label: VCO 2 SINE
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm unbalanced. This is the sine the ring modulator and the filter's VCO 2 control input are silk-screened with.
+- id: vco2_pulse
+  label: VCO 2 PULSE
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 800 Ohm. Composite output - a slider mixes the noise generator into it.
+- id: vco3_tri
+  label: VCO 3 TRI
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm unbalanced.
+- id: vco3_saw
+  label: VCO 3 SAW
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm unbalanced. This is the waveform the filter's VCO 3 audio input is silk-screened with.
+- id: vco3_sine
+  label: VCO 3 SINE
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm unbalanced.
+- id: vco3_pulse
+  label: VCO 3 PULSE
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 800 Ohm. Composite output - a slider mixes the ADSR envelope into it.
+- id: vcf_output
+  label: VCF OUTPUT
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: The filter's own output, printed 1 kOhm unbalanced, for use where the pre-wired VCF-to-VCA feed is not wanted.
+- id: ar_output
+  label: AR OUTPUT
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The AR envelope as a control voltage, printed 0 V to +10 V, for use where a pre-wired AR connection does not exist.
+- id: adsr_output
+  label: ADSR OUTPUT
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The ADSR envelope as a control voltage, printed 0 V to +10 V.
+- id: vca_output
+  label: VCA OUTPUT
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: The amplifier's final output, printed 1 kOhm unbalanced, for use where the pre-wired VCA signal is not available.
+- id: post_atten_1
+  label: POST-ATTENUATOR OUTPUT 1
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: The output immediately after mixer channel 1's attenuator, so its slider can attenuate audio or control voltage for use elsewhere. Printed 1 kOhm unbalanced. The panel prints no number on the pair and this class only numbers them by id.
+- id: post_atten_2
+  label: POST-ATTENUATOR OUTPUT 2
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: The same tap on mixer channel 2. Printed 1 kOhm unbalanced.
+- id: post_mixer_output
+  label: POST-MIXER OUTPUT
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm unbalanced. Patching it breaks the pre-wired mixer-to-PAN link, while the mixer keeps feeding the reverb through its own pre-wire.
+- id: mixer_out
+  label: MIXER OUT
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: A second mixer output that taps the pre-wired feed into the reverb circuit. Printed 1 kOhm unbalanced.
+- id: reverb_out
+  label: REVERB OUT
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Taps the right reverb signal, printed 1 kOhm unbalanced. The spring tank is a real mechanical one, unlike the digital reverb of the standard 2600.
+- id: out_l_14
+  label: L OUTPUT 1/4
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: out_r_14
+  notes: Printed 500 Ohm unbalanced, 1/4-inch TS. The final mix also leaves on a parallel 3.5 mm pair carrying exactly the same signal.
+- id: out_r_14
+  label: R OUTPUT 1/4
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  pair_with: out_l_14
+  notes: Printed 500 Ohm unbalanced, 1/4-inch TS.
+- id: out_l_35
+  label: L OUTPUT 3.5
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  pair_with: out_r_35
+  notes: The 3.5 mm twin of the 1/4-inch left output, printed 500 Ohm. They are parallel pairs, not a split - patching both into one mixer doubles the level rather than adding a channel.
+- id: out_r_35
+  label: R OUTPUT 3.5
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  pair_with: out_l_35
+  notes: The 3.5 mm twin of the 1/4-inch right output, printed 500 Ohm.
+- id: lfo_saw_out
+  label: LFO (SAW)
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm. The controls text names it LFO (SAW); the specification table calls the same jack LFO (triangle) - see the limitations.
+- id: lfo_square_out
+  label: LFO (SQUARE)
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Printed 1.8 kOhm - the highest output impedance on the machine, and the reason this one is not interchangeable with the other two LFO outputs.
+- id: lfo_sine_delayed_out
+  label: LFO (SINE) DELAYED
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Printed 1 kOhm. A copy of the LFO's pre-wired sine, delayed by the VIB DELAY slider; the pre-wired sine itself goes to VCO 1 and has no separate jack.
+- id: preamp_output
+  label: PREAMP OUTPUT
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: A copy of the preamp signal, so its gain follows the RANGE switch (X10 / X100 / X1000) and the GAIN slider. The specification table lists three preamp outputs with +20 / +40 / +60 dB where the panel and the controls text print this one jack - see the limitations.
+- id: env_follower_output
+  label: OUTPUT (ENVELOPE FOLLOWER)
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The envelope follower's final control voltage, printed max +14 V. The guide states it has no pre-wired connection anywhere in the synth, so it only ever travels by cable.
+- id: ring_mod_output
+  label: RING MOD OUTPUT
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: The summed ring modulator output, printed -10 V to +10 V.
+- id: noise_output
+  label: NOISE GENERATOR OUTPUT
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Printed -10 V to +10 V. The colour switch picks white, pink or low frequency noise, and the level slider sets the overall amount before this jack.
+- id: inverter_1_output
+  label: INVERTER 1
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Printed -10 V to +10 V. Sums four inputs - the -10 V and KYBD CV rows plus numbered inputs 1 and 3 - and inverts them, so a +10 V input leaves -10 V here and audio comes out 180 degrees out of phase.
+- id: inverter_2_output
+  label: INVERTER 2
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Printed -10 V to +10 V. Sums two inputs - the +10 V row and numbered input 5 - and inverts them.
+- id: lag_output
+  label: LAG
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Printed -10 V to +10 V. The lag processor's output; the slider beside it (INCREASE LAG TIME) sets how far sudden changes are slowed, which for audio works as a low-pass.
+- id: sh_int_clock_out
+  label: INT CLOCK OUT
+  dir: out
+  signal: clock
+  connector: ts_3_5
+  level: null
+  notes: The internal S&H clock exported, printed max +10 V. It also drives the electronic switch.
+- id: sh_output
+  label: S/H OUT
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The sample and hold's stepped output, printed max +14 V. It is pre-wired wherever the panel prints S/H OUT - the VCO FM groups take it, which is why those jacks break it.
+- id: elec_switch_a
+  label: ELEC SWITCH A
+  dir: bidir
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Bidirectional. With A and B as inputs, C alternates between them; with C as the input, it alternates between A and B. Clocked by the sample-and-hold clock.
+- id: elec_switch_b
+  label: ELEC SWITCH B
+  dir: bidir
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The other throw of the electronic switch. A/C on or B/C on - never A to B.
+- id: elec_switch_c
+  label: ELEC SWITCH C
+  dir: bidir
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The common of the electronic switch, usable as its input or as its output.
+- id: trig_out
+  label: TRIG OUT
+  dir: out
+  signal: gate
+  connector: ts_3_5
+  level: null
+  notes: Printed +14 V. Follows the keyboard section's REPEAT and TRIG MODE switches, so it can fire once per key or repeatedly.
+- id: gate_out
+  label: GATE OUT
+  dir: out
+  signal: gate
+  connector: ts_3_5
+  level: null
+  notes: Printed +10 V. The keyboard gate, for driving other envelopes.
+- id: upper_voice_out
+  label: UPPER VOICE
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Printed max +10 V. Carries the highest note held, and only in DUO voice mode - in MONO it has nothing of its own to say.
+- id: kybd_cv_out
+  label: KYBD CV
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Printed max +7 V. The complete keyboard control voltage, which is also the signal the panel's KYBD CV inputs are silk-screened with.
+- id: mult_1
+  label: MULT 1
+  dir: bidir
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: One of four directly connected jacks - the mult is one node, not four buffers, and works in either direction.
+- id: mult_2
+  label: MULT 2
+  dir: bidir
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The second of the four mult jacks. Four jacks give one source to three destinations.
+- id: mult_3
+  label: MULT 3
+  dir: bidir
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The third of the four mult jacks.
+- id: mult_4
+  label: MULT 4
+  dir: bidir
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The fourth of the four mult jacks.
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_3_5
+  level: null
+  notes: 1/8-inch TRS stereo, printed max 5 dBu into 8 Ohm - the only TRS jack on the instrument, since the whole patch bay is TS.
+- id: midi_thru
+  label: MIDI THRU
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: A hardware thru, not a soft merge - it passes what arrives at MIDI IN unchanged, which is what makes a chain safe.
+- id: usb
+  label: USB
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  level: digital
+  notes: Class-compliant USB-MIDI type B with MIDI in and out (Windows 7+ and macOS 10.6.8+ per the guide). No audio streaming.
+internal_routing:
+- from: vco1_pulse
+  to: vcf_audio_vco1
+  behavior: normalled
+- from: vco2_pulse
+  to: vcf_audio_vco2
+  behavior: normalled
+- from: vco3_saw
+  to: vcf_audio_vco3
+  behavior: normalled
+- from: noise_output
+  to: vcf_audio_noise_gen
+  behavior: normalled
+- from: ring_mod_output
+  to: vcf_audio_ring_mod
+  behavior: normalled
+- from: kybd_cv_out
+  to: vcf_ctrl_kybd_cv
+  behavior: normalled
+- from: adsr_output
+  to: vcf_ctrl_adsr
+  behavior: normalled
+- from: vco2_sine
+  to: vcf_ctrl_vco2
+  behavior: normalled
+- from: vcf_output
+  to: vca_audio_vcf
+  behavior: normalled
+- from: ring_mod_output
+  to: vca_audio_ring_mod
+  behavior: normalled
+- from: ar_output
+  to: vca_ctrl_linear
+  behavior: normalled
+- from: adsr_output
+  to: vca_ctrl_exponential
+  behavior: normalled
+- from: vcf_output
+  to: mixer_audio_vcf
+  behavior: normalled
+- from: vca_output
+  to: mixer_audio_vca
+  behavior: normalled
+- from: kybd_cv_out
+  to: vco1_fm_kybd_cv
+  behavior: normalled
+- from: kybd_cv_out
+  to: vco2_fm_kybd_cv
+  behavior: normalled
+- from: kybd_cv_out
+  to: vco3_fm_kybd_cv
+  behavior: normalled
+- from: sh_output
+  to: vco1_fm_sh_out
+  behavior: normalled
+- from: sh_output
+  to: vco2_fm_sh_out
+  behavior: normalled
+- from: adsr_output
+  to: vco1_fm_adsr
+  behavior: normalled
+- from: adsr_output
+  to: vco2_fm_adsr
+  behavior: normalled
+- from: adsr_output
+  to: vco3_fm_adsr
+  behavior: normalled
+- from: vco1_pulse
+  to: vco2_fm_vco1
+  behavior: normalled
+- from: vco2_sine
+  to: vco3_fm_vco2
+  behavior: normalled
+- from: lfo_sine_delayed_out
+  to: vco1_fm_lfo
+  behavior: normalled
+- from: noise_output
+  to: vco3_fm_noise_gen
+  behavior: normalled
+- from: noise_output
+  to: vco2_pwm
+  behavior: normalled
+- from: adsr_output
+  to: vco3_pwm
+  behavior: normalled
+- from: noise_output
+  to: sh_noise_gen_in
+  behavior: normalled
+- from: preamp_output
+  to: env_follower_input
+  behavior: normalled
+power:
+  source: external_adapter
+  dc_voltage_v: 12.0
+  dc_current_ma: 2000
+  included_psu: external 12 V DC / 2000 mA adaptor (supplied)
+  consumption_w: 15 W maximum
+  notes: The specification page prints 12 V DC / 2000 mA and 15 W maximum but neither polarity nor barrel size, and nothing was measured on the unit - so both stay unstated rather than guessed.
+capabilities:
+  polyphony: 2
+  multitimbral_parts: 1
+  architecture_summary: 'Semi-modular analogue synthesizer in a 19-inch / 95 HP case - Behringer''s ARP 2600, in the special edition that uses a real mechanical spring reverb where the standard 2600 uses a digital one. Three VCOs (each switchable between audio and LFO ranges, with fine tune, pulse width, sync, and their own waveform outputs whose PULSE jacks double as composite outputs) feed one 4-pole low-pass VCF/RESONATOR switchable between the two classic circuits (4012 or 4072), a ring modulator, a noise generator and a voltage-controlled amplifier into a two-channel mixer with pan, then the spring reverb and parallel 1/4-inch and 3.5 mm stereo outputs. AR and ADSR envelopes, an LFO, an envelope follower with a three-range preamp, a voltage processor (four-jack mult, two inverters, a lag processor), a sample and hold with its own clock and a bidirectional A/B/C electronic switch, and a keyboard section whose MONO/DUO voice mode is the only polyphony - two notes - with UPPER VOICE, KYBD
+    CV, GATE OUT and TRIG OUT as outputs. The patch bay is the original ARP idea of semi-modular: everything is pre-wired, a 3.5 mm plug breaks the pre-wired connection, and the panel silk-screens which connection each jack interrupts. No presets - the sound is the panel and the cables, and the only stored setting is the MIDI channel on four rear DIP switches.'
+  tags:
+  - analog
+  - semi_modular
+  - duophonic
+  - patch_bay
+  - cv_patch_points
+  - three_vcos
+  - spring_reverb
+  - no_presets
+  - rack_mount
+control_surface:
+  paradigm: knob_per_function
+  display: none
+  tactile_inputs:
+    keys_or_pads: none
+    aftertouch: false
+    performance_controls: []
+  dedicated_hands_on:
+  - every function is a slider, knob or switch on one panel - three VCOs, the filter, both envelopes, the LFO, the mixer, the preamp and envelope follower, the voltage processor, the sample and hold and the whole patch bay
+  - the sliding switches that decide how a rig hears it - VOICE MODE, REPEAT, TRIG MODE, both TIME FACTOR switches and the 4012/4072 FILTER MODE
+  shift_or_menu_buried:
+  - nothing. The one stored setting is the MIDI channel, set by four DIP switches on the back panel and documented by a table in the guide.
+  ergonomic_notes:
+  - A 95 HP / 19-inch case with no keyboard - the keyboard section is the voice and trigger logic, driven by MIDI or by triggers patched into GATE IN and TRIG IN.
+  - The panel is a wall of sliders around a 92-jack 3.5 mm patch bay, so a photo captures the sliders but never the patch - a rig is the only place a 2600 patch can be written down.
+  - 'The panel''s own convention is the teaching aid: each patch-bay input sits above the label of the connection it interrupts, so reading the silk-screen tells you what a plug will break.'
+midi_and_sync:
+  midi_channels: 1-16 (four DIP switches on the back panel; no factory channel is printed)
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: hardware_thru_jack
+  program_change_rx: false
+  key_parameters: []
+configurable_settings:
+- id: midi_channel
+  label: MIDI CHANNEL
+  menu_path: back panel > 4 DIP switches
+  kind: channel
+  grade: rig_critical
+  direction: in
+  affects:
+  - midi_in
+  default: null
+  source: manual
+  notes: The single channel the Gray Meanie answers, 1-16, set by four DIP switches on the back panel and read off the silk-screened matrix beside them. The guide points at a table in the document but prints no factory channel, so default stays null.
+- id: voice_mode
+  label: VOICE MODE
+  menu_path: front panel > keyboard section > VOICE MODE
+  kind: enum
+  options:
+  - MONO
+  - DUO
+  grade: rig_critical
+  affects:
+  - midi_in
+  - upper_voice_out
+  default: null
+  source: manual
+  notes: MONO plays one voice; DUO plays two, with the higher note available as UPPER VOICE. It is the only polyphony the instrument has, so a rig that expects a second note must have it in DUO - and no factory position is printed.
+- id: filter_mode
+  label: MODE
+  menu_path: front panel > VCF section > MODE (4012/4072)
+  kind: enum
+  options:
+  - '4012'
+  - '4072'
+  grade: setting
+  affects:
+  - vcf_output
+  default: null
+  source: manual
+  notes: Chooses between the two classic ARP filter circuits - the 4012 (the original design, 16 Hz maximum cutoff) and the 4072 (a lower maximum cutoff, 11 Hz). It changes the character of every sound but not whether a rig works, so it is a setting rather than a requirement.
+- id: repeat
+  label: REPEAT
+  menu_path: front panel > keyboard section > REPEAT
+  kind: enum
+  options:
+  - KYBD
+  - 'OFF'
+  - AUTO
+  grade: setting
+  affects:
+  - trig_out
+  default: null
+  source: manual
+  notes: How the keyboard sends triggers - repeating pulses from the keyboard itself (KYBD), a single pulse per key (OFF, the middle position) or a stream at the LFO rate (AUTO). It decides whether a patched envelope retriggers, so it is a performance setting a rig may prescribe.
+- id: trig_mode
+  label: TRIG MODE
+  menu_path: front panel > keyboard section > TRIG MODE
+  kind: enum
+  options:
+  - SINGLE
+  - MULT
+  grade: setting
+  affects:
+  - trig_out
+  default: null
+  source: manual
+  notes: SINGLE fires only when no other key is held, MULT fires on every key press even with keys down - the difference between legato and retriggered playing.
+notes:
+  summary: Behringer ARP 2600 Gray Meanie - the semi-modular ARP 2600 in the special edition with a real mechanical spring reverb, in a 19-inch / 95 HP case with no keyboard of its own. Three VCOs, a 4-pole VCF that switches between the 4012 and 4072 circuits, a ring modulator, noise, an AR and an ADSR, an LFO, an envelope follower with a three-range preamp, a voltage processor (four-jack mult, two inverters, a lag processor), a sample and hold with its own clock, a bidirectional electronic switch, a two-channel mixer with pan and spring reverb, and the 2600's original semi-modular patch bay - where everything is pre-wired and a 3.5 mm plug breaks the connection the panel silk-screens beneath the jack. Read from manuals/behringer_arp_2600_gray_meanie.md, the 43-page Quick Start Guide, whose English controls run pp. 6-10 in front of a full per-group specification table - and whose per-jack names had to be read off the panel drawing itself, because the specification only counts the groups.
+  cautions:
+  - 'The panel''s convention is the whole machine: every patch-bay input sits above the label of the pre-wired connection it interrupts, so a plug does not add a signal, it REPLACES one. Patching a KYBD CV input or a VCF AUDIO input disconnects what was there - the source of many silent sections.'
+  - Two different jacks are printed PREAMP INPUT - one into the preamp, one straight into the envelope follower. Patching the wrong one is silent and looks correct; this class separates them as preamp_input and env_follower_input.
+  - Two different jacks are printed GATE IN - one for the AR and one for the ADSR - and the guide prints a threshold only for the AR's (+4 V). This class separates them as ar_gate_in and adsr_gate_in and claims no threshold for the ADSR one.
+  - 'The three VCO FM groups are not copies of each other: VCO 1 gets LFO, VCO 2 gets VCO 1, but VCO 3''s second FM input is NOISE GEN where the other two get S/H OUT. Patching by pattern across the three groups puts the wrong signal in the wrong oscillator.'
+  - The VCA's two control inputs are not interchangeable - one is linear and fed by the AR, the other exponential and fed by the ADSR - so a patch that sounds fine on one is wrong on the other.
+  - 'POST-MIXER OUTPUT breaks the mixer-to-PAN link when a plug goes in, while the mixer keeps feeding the reverb through its own pre-wire: patch it and the main outputs can carry only reverb while the dry mix leaves on the cable.'
+  - EXT CLK IN disables the sample-and-hold's internal clock for as long as a plug sits in it, which also stops the RATE slider doing anything and stops the electronic switch being clocked by it.
+  - The 1/4-inch and 3.5 mm stereo outputs are parallel pairs carrying the same mix - patching both into one mixer doubles the level rather than adding a channel.
+  - The phones jack is 1/8-inch TRS, while the entire patch bay is TS and the main outputs are 1/4-inch TS. A TRS cable into a patch-bay jack is the wrong cable, not a balanced one.
+  - 'No presets and no memory: the sound is the panel plus the cables, so a 2600 patch exists only in a rig. Nothing on the instrument can recall what was dialled.'
+  - MIDI is documented as sockets and a channel and nothing else - no CC map, no SysEx, no implementation chart. Notes and pitch bend are the only safe assumption, and a rig that needs velocity or aftertouch response should treat it as unverified until it is heard.
+  limitations:
+  - 'The specification table counts eleven FM control jacks; the panel drawing in the same guide, and the manufacturer''s photograph of the unit, both show twelve - four per VCO (VCO 1: KYBD CV, S/H OUT, ADSR, LFO; VCO 2: KYBD CV, S/H OUT, ADSR, VCO 1; VCO 3: KYBD CV, NOISE GEN, ADSR, VCO 2). The class models the twelve jacks the panel names, because a count cannot name a jack, and it does not claim which of the two numbers is the typo.'
+  - The six jack groups the specification only counts were transcribed from the panel drawing at 900-1200 dpi (the artwork is vector, so it renders sharper than any scan) - 4+4+4 FM, 2 PWM, 5 VCF audio, 3 VCF control, 2 VCA audio and the three numbered voltage-processor inputs. Every other jack was already named in the guide text.
+  - Two names in the guide disagree with themselves and the class repeats both rather than choosing - the controls text calls one LFO output LFO (SAW) while the specification table calls the same jack LFO (triangle), and the specification table lists three preamp outputs (x10, x100, x1000 at +20 / +40 / +60 dB) where the controls text and the panel print one PREAMP OUTPUT whose gain the RANGE switch selects, so one jack is modelled.
+  - The guide prints the 4012 filter's maximum cutoff as ''16 Hz'' and the 4072's as ''11 Hz'', which is presumably kHz; the class repeats the printed numbers verbatim in the setting note instead of correcting them.
+  - There is no MIDI implementation chart, no CC table and no SysEx table anywhere in the guide, so the class records notes and pitch bend as the assumption and nothing else; velocity and aftertouch response are unverified.
+  - The guide prints neither polarity nor barrel size for the 12 V DC input, and no port was measured on the unit; the connector types recorded here are the printed ones (3.5 mm TS patch bay, 1/4-inch TS outputs, 1/8-inch TRS phones, 5-pin DIN, USB type B, 1/4-inch TRS footswitch jacks).
+  - 'Labels compose the section bracket with the printed text where one word appears on many jacks (KYBD CV, ADSR, NOISE GEN, VCO 1, VCO 2): the jack''s own silk-screen is only the second half, so a sheet prints FM CONTROL KYBD CV where the panel prints KYBD CV under an FM CONTROL bracket. The four mult jacks, the two post-attenuator outputs and the two inverter outputs are printed once for the whole group, so this class numbers those by id and says so in each note.'
+  - The instrument has no keyboard of its own (a 19-inch rack case), and the guide prints no key count, no velocity response and no aftertouch, so the class claims no keys, no performance controllers and no aftertouch.
+  - internal_routing records the pre-wired connections the panel silk-screens, using the module's output jack id as the source where the module also has a jack (adsr_output into the VCO FM and VCF control groups, sh_output into two VCO groups, noise_output into the filter, VCO 3's FM and VCO 2's PWM). The pre-wire is internal, so nothing validates those pairs - they are a reading of the panel, not a cable the machine reports.
+  - 'Deliberately not modelled: every sound parameter - oscillator ranges, fine tune, pulse width, resonance, all envelope times and levels, the LFO rates, the preamp gain, the noise colour and the mixer levels. They are performance state, like the patch itself.'
+economics:
+  solves_problems:
+  - semi_modular_patch_bay_for_a_rig
+  - three_oscillator_analogue_voice
+  - spring_reverb
+  - cv_utility_modules_in_one_box
+  - envelope_follower_with_preamp
+  - sample_and_hold_and_electronic_switch
+  - keyboard_cv_gate_and_trigger_source
+  market_status: in_production
+  price_tier: mid_300_800

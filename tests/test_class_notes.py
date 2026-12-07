@@ -32,11 +32,12 @@ MIGRATED_CAUTIONS = 288
 #: item 115: `kawai_k1m` added 9 and 5; item 116: `roland_xp_50` added 13 and 6; item 117: `casio_cz_1`
 #: added 11 and 8; item 118: `access_virus_a` added 10 and 8; item 119: `behringer_model_d` added 11 and 8;
 #: item 120: `behringer_wasp` added 12 and 8; item 121 corrected that class without changing the counts;
-#: item 122: `behringer_cat` added 10 and 8; item 123: `behringer_neutron` added 10 and 8).
+#: item 122: `behringer_cat` added 10 and 8; item 123: `behringer_neutron` added 10 and 8; item 125:
+#: `behringer_arp_2600_gray_meanie` added 11 and 10).
 #: Dropping an entry from an existing class makes the total fall,
 #: which is exactly the failure these numbers exist to catch.
-ADJUDICATED_CAUTIONS = 408
-ADJUDICATED_LIMITATIONS = 95
+ADJUDICATED_CAUTIONS = 419
+ADJUDICATED_LIMITATIONS = 105
 
 MINIMAL = {
     "identity": {"manufacturer": "ACME", "model": "Thing"},
