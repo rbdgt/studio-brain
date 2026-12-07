@@ -152,8 +152,10 @@ devices:
       70 HP) and a SysEx command table WITH defaults and worked hexadecimal examples, and no MIDI implementation
       chart at all. It is an adaptation of the Model D book and shows it in two places: the MIDI THRU text names
       'another MODEL D synthesizer', and the SysEx note recommends 'the recommended A-440 method' although this
-      panel has no A-440 switch. The EDP Wasp service manual in the same folder is the ORIGINAL Wasp (a different
-      machine) and the patch sheet is content - neither is a source for the class."
+      panel has no A-440 switch. **Its panel art is a source in its own right**: the drawing on p. 7 prints OSC 1
+      and OSC 2 output jacks that the numbered list (items 1-37) never mentions - so for any unit with a patch
+      area, read the drawing as well as the prose. The EDP Wasp service manual in the same folder is the ORIGINAL
+      Wasp (a different machine) and the patch sheet is a blank form - neither is a source for the class."
   behringer_model_d:
     sheet: "behringer|model d"
     family: model

@@ -84,15 +84,26 @@ the Model D - **no CV or gate patch points at all**: its 3.5 mm jacks are audio 
 | `MIDI CHANNEL` | rear | 4 DIP switches, 1-16 |
 | `DC INPUT` | rear | 12 V DC adaptor input |
 | `POWER` | rear | mains switch |
+| `OSC 1` | top | 3.5 mm audio output - the **raw upper oscillator, before the mixer and the filter** |
+| `OSC 2` | top | 3.5 mm audio output - the **raw lower oscillator, before the mixer and the filter** |
 | `EXT. AUDIO` | top | 3.5 mm line-level audio input - the third sound source; **with nothing plugged in the main audio output is internally connected here** |
 | `MAIN AUDIO` | top | 3.5 mm TRS unbalanced, max. 0 dBu |
 | `PHONES` | top | 3.5 mm TRS, max. -2 dBu at 32 Ohm, with its own volume knob |
 
 - **Both rear outputs are mono, "not left/right"** - the same wording as the Model D, and the same consequence: no
   stereo image without a second unit or outboard processing.
-- **There are no CV or gate jacks.** The `EXT. AUDIO` input is for audio, and nothing on this instrument can be
-  voltage-controlled from outside. It is a Eurorack-format synth, not a semi-modular one - the point that
-  distinguishes it from the Model D.
+- **There are no CV or gate jacks** - nothing on this instrument can be voltage-controlled from outside, and it
+  cannot send a control voltage either. It is a Eurorack-format synth in that sense, not a semi-modular one.
+- **But it does have audio patch points**: the two raw oscillator outputs (`OSC 1`, `OSC 2`), the `EXT. AUDIO`
+  input and the `MAIN AUDIO` output. Two of those are taps taken **before the mixer and the filter**, so whatever
+  the panel's MIX and FILTER settings do, what leaves `OSC 1` and `OSC 2` is unaffected - a rig can feed two
+  destinations independently from one voice.
+- **The two oscillator outputs are documented ONLY as silkscreen.** They are printed on the panel drawing (p. 7)
+  between `MIDI THRU` and `EXT. AUDIO`, but the numbered text list (items 1-37) has no entry for them: it goes
+  from (30) `MIDI THRU` straight to (31) `EXT. AUDIO`. No level, impedance or description is printed anywhere in
+  the guide, and the other two files in the folder do not cover them either (one is a blank patch sheet, the other
+  is the service manual for the ORIGINAL EDP Wasp). Their function is therefore recorded from the panel art plus
+  the owner's reading of the hardware, not from the manual's prose.
 - **The headphone jack is called 1/8" in the panel text and 3.5 mm on the specification page** - the same jack under
   two names, which is why this manual normalises to 3.5 mm everywhere.
 

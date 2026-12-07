@@ -50,6 +50,20 @@ ports:
   signal: power
   connector: barrel_dc
   notes: 12 V DC / 1000 mA adaptor (supplied); the adaptor accepts 100-240 V mains. The manual prints neither the polarity nor the barrel size, so both stay unstated.
+- id: osc1_out
+  label: OSC 1
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: 'Top panel, 3.5 mm audio output carrying the RAW upper oscillator - tapped before the mixer and before the filter, so the MIX balance and the FILTER section have no effect on what leaves this jack. Documented only as silkscreen on the panel drawing: the manual''s numbered list (items 1-37) has no entry for it and prints no level or impedance. Function recorded from the panel art plus the owner''s reading of the hardware (2026-12-07).'
+- id: osc2_out
+  label: OSC 2
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Top panel, 3.5 mm audio output carrying the RAW lower oscillator, pre-mixer and pre-filter, so the panel's MIX and FILTER settings do not change what it sends. Like OSC 1 it exists only as silkscreen - no numbered entry, no printed level - and is recorded from the panel art plus the owner (2026-12-07).
 - id: ext_audio_in
   label: EXT. AUDIO
   dir: in
@@ -85,7 +99,8 @@ power:
 capabilities:
   polyphony: 1
   multitimbral_parts: 1
-  architecture_summary: 'Monophonic analogue synthesizer in the EDP Wasp mould. Two digitally controlled oscillators (upper and lower, each with a foot pitch, a WIDTH % control and a waveform knob offering sine, sawtooth, square and an ENH enhancer) plus white noise and an external audio input are blended in the MIX and fed to one multimode filter switched low-pass, band-pass, notch or high-pass, then a VCA. A control oscillator that makes no sound - noise level, frequency, pitch modulation and a six-way waveform switch including random - drives the oscillator pitch difference and the filter. Two envelopes: VCA (attack, decay, sustain level that becomes a repeat speed at the end of its travel, plus a HOLD switch) and filter control (attack, decay, delay of up to one second). No presets, no display, no clock, no CC map - and, unlike the Model D in the same case, no CV or gate patch points: the 3.5 mm jacks are audio in, audio out and headphones.'
+  architecture_summary: 'Monophonic analogue synthesizer in the EDP Wasp mould. Two digitally controlled oscillators (upper and lower, each with a foot pitch, a WIDTH % control and a waveform knob offering sine, sawtooth, square and an ENH enhancer) plus white noise and an external audio input are blended in the MIX and fed to one multimode filter switched low-pass, band-pass, notch or high-pass, then a VCA. A control oscillator that makes no sound - noise level, frequency, pitch modulation and a six-way waveform switch including random - drives the oscillator pitch difference and the filter. Two envelopes: VCA (attack, decay, sustain level that becomes a repeat speed at the end of its travel, plus a HOLD switch) and filter control (attack, decay, delay of up to one second). No presets, no display, no clock, no CC map - and, unlike the Model D in the same case, no CV or gate at all: its 3.5 mm patch points are the two raw oscillator outputs, an external audio input, a main output and headphones
+    - audio only.'
   tags:
   - analog
   - monophonic
@@ -262,9 +277,9 @@ configurable_settings:
   source: manual
   notes: The response curve of modulation into the pitch modulation depth.
 notes:
-  summary: Behringer Wasp Deluxe - a monophonic analogue reproduction of the EDP Wasp in the same 70 HP Eurorack- ready desktop case as the Model D, with two digitally controlled oscillators, a six-way control oscillator including random, a four-mode filter (low/band/notch/high), two envelopes and - unlike its sibling - no CV or gate patch points at all. Read from manuals/behringer_wasp.md, the 15-page Quick Start Guide, which does print a full specification table and a SysEx command table with defaults, and prints no MIDI implementation chart.
+  summary: Behringer Wasp Deluxe - a monophonic analogue reproduction of the EDP Wasp in the same 70 HP Eurorack- ready desktop case as the Model D, with two digitally controlled oscillators, a six-way control oscillator including random, a four-mode filter (low/band/notch/high), two envelopes, and - unlike its sibling - no CV or gate, though it does break out both raw oscillators. Read from manuals/behringer_wasp.md, the 15-page Quick Start Guide, which does print a full specification table and a SysEx command table with defaults, and prints no MIDI implementation chart.
   cautions:
-  - 'This is a Eurorack-FORMAT machine, not a semi-modular one: there are no CV or gate jacks, only an audio input, an audio output and headphones. The Model D pattern (item 119) stops at the audio jacks here.'
+  - 'This is a Eurorack-FORMAT machine, not a semi-modular one: it has audio patch points - both raw oscillator outputs, an external audio input and a main output - but no CV or gate anywhere. The Model D pattern (item 119) therefore applies to its audio jacks only, and its two oscillator taps leave BEFORE the mixer and filter, so the panel MIX and FILTER settings do not change what they send.'
   - With nothing patched into EXT. AUDIO, the main audio output is internally connected to it, so the EXT. knob becomes a feedback amount into the mixer - the same deliberate trick as the Model D.
   - One voice per unit. Poly Chain needs one MIDI channel for all units, MIDI THRU wired to MIDI IN, Poly Chain ON only on the FIRST unit, and a different Device ID on each - and it changes note priority while it is on.
   - 'The poly chain STYLE matters as much as the switch: new style (the default) gives each unit only its own simultaneous note, old style lets earlier units hold what they are already playing. The manual prints both allocation tables rather than describing them.'

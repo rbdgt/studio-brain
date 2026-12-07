@@ -310,8 +310,11 @@ units:
     device_id: "behringer_wasp"
     owned: true
     label: "Behringer Wasp Deluxe"
-    notes: "Same 70 HP Eurorack-ready desktop case as the Model D but NOT semi-modular: its 3.5 mm jacks are audio
-      in, audio out and headphones, with no CV or gate patch points anywhere. Monophonic analogue, no presets and no
+    notes: "Same 70 HP Eurorack-ready desktop case as the Model D but not semi-modular: no CV or gate anywhere,
+      though it does have audio patch points - the two RAW oscillator outputs (OSC 1 and OSC 2, pre-mixer and
+      pre-filter), an external audio input and a main output. Those two oscillator jacks are documented only as
+      silkscreen on the manual's panel drawing: the numbered text list omits them entirely, and the owner confirmed
+      what they carry (2026-12-07). Monophonic analogue, no presets and no
       memory - the sound is the knob positions, so only the SysEx globals can be recorded in a rig. No MIDI clock, no
       program change, no CC map, no documented velocity; a real hardware MIDI THRU for Poly Chain (one voice per
       unit). The manual is an adaptation of the Model D book and still refers to a MODEL D in its MIDI THRU text and
