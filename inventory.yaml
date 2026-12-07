@@ -338,6 +338,22 @@ units:
     price_paid_eur: 180
     price_paid_date: '2021'
 
+  - unit_id: "neutron_1"
+    device_id: "behringer_neutron"
+    owned: true
+    label: "Behringer Neutron"
+    notes: "Desktop enclosure as shipped (owner, 2026-12-07). Paraphonic semi-modular: two notes share one filter,
+      amplifier and delay. The largest patch bay in the studio - 32 inputs and 24 outputs on 3.5 mm TS, each with a
+      printed voltage range (VCA CV takes -9 to +9 V, the utilities up to +/-9.5 V, so over-voltage is a real risk).
+      The VCF mode is a long press, not a switch; the ASSIGN jack carries one selectable source at a time (default
+      OSC 1 CV, which is what makes MIDI velocity, mod wheel and aftertouch reach the patch bay). Sending the MIDI
+      channel by SysEx permanently disables the rear DIP switches. The rear 1/4-inch OUTPUT and the patch-bay 3.5 mm
+      OUTPUT are the same post-delay signal. No presets: the stored state is the SysEx global table (19 settings),
+      and a patch is the cables - which is why a rig for this unit will be worth writing. Firmware version has not
+      been read. Price and date come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 200
+    price_paid_date: '2021'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"

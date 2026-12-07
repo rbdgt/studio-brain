@@ -142,6 +142,18 @@ devices:
       re-read as rendered page images because their tables are grids of tick marks. Prints no plug type for any
       jack: the 1/4-inch audio/pedal jacks and the detachable mains cord are owner-confirmed (2026-12-07), and
       the mains inlet's connector style stays unmodelled."
+  behringer_neutron:
+    sheet: "behringer|neutron"
+    family: neutron
+    raw: "NEUTRON_M_EN"
+    pdf: "NEUTRON_M_EN.pdf"
+    notes: "The 34-page ENGLISH-ONLY User Manual is the primary source: it carries a CC appendix (exactly two
+      functions), a SysEx global-setting table WITH defaults and the full hex spellings, calibration commands, the
+      complete per-jack voltage list, calibration procedures and the patch bay chapter. The multilingual
+      QSG_BE_0718-AAB_NEUTRON_WW.pdf in the same folder is kept as the second source for the panel drawing. It is the
+      richest Behringer document handled so far and the first one here whose MIDI surface is worth quoting verbatim.
+      Neutron_Patch_Sheet.pdf and the .ai/.svg/'Indesign Neutron.zip' files are artwork and a blank patch form - not
+      sources."
   behringer_cat:
     sheet: "behringer|cat"
     family: cat
