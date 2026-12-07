@@ -142,6 +142,18 @@ devices:
       re-read as rendered page images because their tables are grids of tick marks. Prints no plug type for any
       jack: the 1/4-inch audio/pedal jacks and the detachable mains cord are owner-confirmed (2026-12-07), and
       the mains inlet's connector style stays unmodelled."
+  behringer_wasp:
+    sheet: "behringer|wasp"
+    family: wasp
+    raw: "Behringer_Wasp_Deluxe_quick_start_guide"
+    pdf: "Behringer_Wasp_Deluxe_quick_start_guide.pdf"
+    notes: "The 15-page Quick Start Guide covers six languages; the English body is pp. 9-12 plus the Eurorack
+      installation and specification pages. It prints a complete specification table (levels, impedances, 2 W,
+      70 HP) and a SysEx command table WITH defaults and worked hexadecimal examples, and no MIDI implementation
+      chart at all. It is an adaptation of the Model D book and shows it in two places: the MIDI THRU text names
+      'another MODEL D synthesizer', and the SysEx note recommends 'the recommended A-440 method' although this
+      panel has no A-440 switch. The EDP Wasp service manual in the same folder is the ORIGINAL Wasp (a different
+      machine) and the patch sheet is content - neither is a source for the class."
   behringer_model_d:
     sheet: "behringer|model d"
     family: model

@@ -306,6 +306,20 @@ units:
     price_paid_eur: 200
     price_paid_date: '2021-04-02'
 
+  - unit_id: "wasp_deluxe_1"
+    device_id: "behringer_wasp"
+    owned: true
+    label: "Behringer Wasp Deluxe"
+    notes: "Same 70 HP Eurorack-ready desktop case as the Model D but NOT semi-modular: its 3.5 mm jacks are audio
+      in, audio out and headphones, with no CV or gate patch points anywhere. Monophonic analogue, no presets and no
+      memory - the sound is the knob positions, so only the SysEx globals can be recorded in a rig. No MIDI clock, no
+      program change, no CC map, no documented velocity; a real hardware MIDI THRU for Poly Chain (one voice per
+      unit). The manual is an adaptation of the Model D book and still refers to a MODEL D in its MIDI THRU text and
+      to an A-440 switch this panel does not have. Firmware version has not been read. Price and date come from the
+      owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 180
+    price_paid_date: '2021'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"

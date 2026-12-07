@@ -1,0 +1,296 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Behringer
+  model: Wasp Deluxe
+  category:
+  - synthesizer
+  - analog
+  - monophonic
+  manual_ref: manuals/behringer_wasp.md
+ports:
+- id: main_out_high
+  label: MAIN OUT HIGH
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Rear panel, mono line-level output - the manual says it and the LOW jack are both mono, "not left/right". Printed max. 0 dBu into 1.3 kOhm; the figure has no nominal-level enum equivalent, so `level` stays unset.
+- id: main_out_low
+  label: MAIN OUT LOW
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Rear panel, mono instrument-level output, printed 27 dB below HIGH into 1 kOhm - the one to use into a guitar amp or a pedal.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 5-pin DIN. Receives notes, pitch bend and SysEx on one channel, 1-16.
+- id: midi_thru
+  label: MIDI THRU
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: Hardware thru - it passes what arrives at MIDI IN to the next unit. This is the wire a Poly Chain runs along, and it is the only way this instrument becomes polyphonic.
+- id: usb
+  label: USB
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  level: digital
+  notes: Class-compliant USB 2.0 type B with MIDI in and out; no driver on Windows or macOS.
+- id: dc_in
+  label: DC INPUT
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: 12 V DC / 1000 mA adaptor (supplied); the adaptor accepts 100-240 V mains. The manual prints neither the polarity nor the barrel size, so both stay unstated.
+- id: ext_audio_in
+  label: EXT. AUDIO
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: 'Top panel, 3.5 mm line-level audio input - the third sound source of the mixer, blended in with the EXT. knob. This is NOT a CV patch point: the Wasp Deluxe has no CV or gate inputs at all. With nothing plugged in, the main audio output is internally connected here (see internal_routing).'
+- id: main_audio_out
+  label: MAIN AUDIO
+  dir: out
+  signal: audio
+  connector: trs_3_5
+  level: null
+  notes: Top panel, 3.5 mm TRS, printed max. 0 dBu. In a Eurorack case this replaces the rear 1/4-inch outputs, which are then absent.
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_3_5
+  level: null
+  notes: Top panel, 3.5 mm TRS with its own volume knob; printed max. -2 dBu at 32 Ohm, output impedance 25 Ohm. The panel text calls it 1/8 inch while the specification page says 3.5 mm - the same jack.
+internal_routing:
+- from: main_audio_out
+  to: ext_audio_in
+  behavior: normalled
+power:
+  source: external_adapter
+  dc_voltage_v: 12.0
+  dc_current_ma: 1000
+  included_psu: external 12 V DC / 1000 mA adaptor (supplied)
+  consumption_w: 2 W
+  notes: The specification page prints 12 V DC / 1000 mA and 2 W but neither polarity nor barrel size. In a Eurorack case the unit is powered from the case instead, through the supplied 10-pin to 16-pin adapter ribbon on connector X23, which expects +12 V DC on pins 9-10 and ground on pins 3-8 at 1 A.
+capabilities:
+  polyphony: 1
+  multitimbral_parts: 1
+  architecture_summary: 'Monophonic analogue synthesizer in the EDP Wasp mould. Two digitally controlled oscillators (upper and lower, each with a foot pitch, a WIDTH % control and a waveform knob offering sine, sawtooth, square and an ENH enhancer) plus white noise and an external audio input are blended in the MIX and fed to one multimode filter switched low-pass, band-pass, notch or high-pass, then a VCA. A control oscillator that makes no sound - noise level, frequency, pitch modulation and a six-way waveform switch including random - drives the oscillator pitch difference and the filter. Two envelopes: VCA (attack, decay, sustain level that becomes a repeat speed at the end of its travel, plus a HOLD switch) and filter control (attack, decay, delay of up to one second). No presets, no display, no clock, no CC map - and, unlike the Model D in the same case, no CV or gate patch points: the 3.5 mm jacks are audio in, audio out and headphones.'
+  tags:
+  - analog
+  - monophonic
+  - eurorack
+  - no_presets
+  - multimode_filter
+  - control_oscillator
+  - poly_chain
+  - no_cv_patch_points
+control_surface:
+  paradigm: knob_per_function
+  display: none
+  tactile_inputs:
+    keys_or_pads: none
+    aftertouch: false
+    performance_controls: []
+  dedicated_hands_on:
+  - 'every sound function is a physical knob or switch: two oscillators, the control oscillator, the mixer, the four-mode filter, both envelopes and the output section'
+  - the panel volumes, the HOLD switch and the BEND/TUNE/GLIDE keyboard knobs
+  shift_or_menu_buried:
+  - 'nothing: there is no menu and no display. The only stored state is the SysEx global table, reachable over MIDI only - and on this unit there is no A-440 switch, so even the power-on route of the Model D does not exist.'
+  ergonomic_notes:
+  - A desktop case that is also a 70 HP Eurorack module; racking it removes the rear 1/4-inch outputs and the MIDI DIP switches, sets the unit to channel 1 at boot, and makes the 3.5 mm MAIN AUDIO jack the output.
+  - The Q control changes meaning with the filter mode (width for band and notch, slope for low and high pass), which is the panel's one genuinely counter-intuitive control.
+  - SUSTAIN LEVEL doubles as a repeat speed at the counter-clockwise end of its travel, so the envelope can turn into a tremolo - useful, and surprising if the knob was left at the end.
+  - The analogue circuits want about 15 minutes of warm-up before tuning is trustworthy.
+midi_and_sync:
+  midi_channels: 1-16 (a single channel, set by the four rear-panel DIP switches or by SysEx; in a Eurorack case it boots on channel 1 and only SysEx can change it)
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: hardware_thru_jack
+  program_change_rx: false
+  key_parameters: []
+configurable_settings:
+- id: midi_channel
+  label: MIDI CHANNEL
+  menu_path: rear panel > 4 DIP switches, or SysEx 0xA / sub 00
+  kind: channel
+  grade: rig_critical
+  direction: in
+  affects:
+  - midi_in
+  default: '1'
+  source: manual
+  notes: The single channel the Wasp Deluxe answers (1-16; the SysEx value is 0-15, so the printed default 0 is channel 1). In a Eurorack case the unit boots on channel 1 and the switches are absent, so only SysEx can change it.
+- id: channel_switches_enable
+  label: CHANNEL SWITCHES
+  menu_path: SysEx 0xA / sub 0A
+  kind: bool
+  affects:
+  - midi_in
+  default: 'on'
+  source: manual
+  notes: Enables or disables the four rear DIP switches. The rack procedure is to disable them first and then set the channel by SysEx.
+- id: key_priority
+  label: KEY PRIORITY
+  menu_path: SysEx 0xA / sub 01
+  kind: enum
+  options:
+  - LOW
+  - HIGH
+  - LAST
+  grade: rig_critical
+  affects:
+  - midi_in
+  default: LOW
+  source: manual
+  notes: Which held note sounds on a one-voice instrument. Forced to LOW while Poly Chain is on, and Poly Chain itself "will affect the note priority function".
+- id: multi_trigger
+  label: MULTI TRIGGER
+  menu_path: SysEx 0xA / sub 02
+  kind: enum
+  options:
+  - 'OFF'
+  - ON (1.05 style)
+  - ON (1.06 style)
+  grade: rig_critical
+  affects:
+  - envelope_trigger
+  default: 'OFF'
+  source: manual
+  notes: 'Chooses the retriggering style the manual prints as a two-row table: in the old (1.05) style releasing the first of two held notes re-triggers, in the new (1.06) style it does not. OFF corresponds to the legato behaviour.'
+- id: pitch_bend_semitones
+  label: BEND SEMITONES
+  menu_path: SysEx 0xA / sub 03
+  kind: int
+  minimum: 0
+  maximum: 12
+  unit: semitones
+  affects:
+  - pitch_bend
+  default: '12'
+  source: manual
+  notes: The pitch-wheel range; it only takes effect while BEND MODE is SETTABLE.
+- id: pitch_bend_mode
+  label: BEND MODE
+  menu_path: SysEx 0xA / sub 0C
+  kind: enum
+  options:
+  - FIXED
+  - SETTABLE
+  affects:
+  - pitch_bend
+  default: FIXED
+  source: manual
+  notes: FIXED ignores the semitone range above; SETTABLE lets a rig choose it.
+- id: midi_in_transpose
+  label: MIDI IN TRANSPOSE
+  menu_path: SysEx 0xA / sub 06
+  kind: int
+  minimum: 0
+  maximum: 24
+  unit: steps (12 = no transpose)
+  affects:
+  - midi_in
+  default: '12'
+  source: manual
+  notes: Printed as 0-24 because the range is -12 to +12 offset by 12, so 12 means no transposition.
+- id: note_zero_volts
+  label: NOTE ZERO VOLTS
+  menu_path: SysEx 0xA / sub 07
+  kind: int
+  minimum: 0
+  maximum: 127
+  unit: MIDI note
+  affects:
+  - pitch_cv
+  default: '36'
+  source: manual
+  notes: Printed in the SysEx table with a default, and the manual even gives an example of setting C5 as zero volts - but this instrument has no CV input jack, so what it addresses is not stated anywhere. Recorded because it is documented, not because it has a visible target.
+- id: poly_chain
+  label: POLY CHAIN
+  menu_path: SysEx 0xA / sub 08
+  kind: bool
+  affects:
+  - poly_chain
+  default: 'off'
+  source: manual
+  notes: Only the FIRST unit of a chain has this ON; all units share one MIDI channel, the chain runs MIDI THRU to MIDI IN, and the units need different Device IDs. With a single unit it stays OFF.
+- id: poly_chain_style
+  label: POLY CHAIN STYLE
+  menu_path: SysEx 0xA / sub 0D
+  kind: enum
+  options:
+  - NEW
+  - OLD
+  affects:
+  - poly_chain
+  default: NEW
+  source: manual
+  notes: New style gives each unit only its own simultaneous note; old style lets earlier units hold what they already play. The manual prints both allocation tables.
+- id: device_id
+  label: DEVICE ID
+  menu_path: SysEx 0xA / sub 09
+  kind: int
+  minimum: 0
+  maximum: 15
+  affects:
+  - sysex
+  default: '0'
+  source: manual
+  notes: The SysEx device ID and the Poly Chain ID - explicitly not the MIDI channel. The manual's own note gives the chain numbering as 0, 1, 3 for the first three units, which reads like a typo and is not corrected here.
+- id: modulation_curve
+  label: MODULATION CURVE
+  menu_path: SysEx 0xA / sub 0B
+  kind: enum
+  options:
+  - SOFT
+  - MED
+  - HARD
+  affects:
+  - modulation
+  default: SOFT
+  source: manual
+  notes: The response curve of modulation into the pitch modulation depth.
+notes:
+  summary: Behringer Wasp Deluxe - a monophonic analogue reproduction of the EDP Wasp in the same 70 HP Eurorack- ready desktop case as the Model D, with two digitally controlled oscillators, a six-way control oscillator including random, a four-mode filter (low/band/notch/high), two envelopes and - unlike its sibling - no CV or gate patch points at all. Read from manuals/behringer_wasp.md, the 15-page Quick Start Guide, which does print a full specification table and a SysEx command table with defaults, and prints no MIDI implementation chart.
+  cautions:
+  - 'This is a Eurorack-FORMAT machine, not a semi-modular one: there are no CV or gate jacks, only an audio input, an audio output and headphones. The Model D pattern (item 119) stops at the audio jacks here.'
+  - With nothing patched into EXT. AUDIO, the main audio output is internally connected to it, so the EXT. knob becomes a feedback amount into the mixer - the same deliberate trick as the Model D.
+  - One voice per unit. Poly Chain needs one MIDI channel for all units, MIDI THRU wired to MIDI IN, Poly Chain ON only on the FIRST unit, and a different Device ID on each - and it changes note priority while it is on.
+  - 'The poly chain STYLE matters as much as the switch: new style (the default) gives each unit only its own simultaneous note, old style lets earlier units hold what they are already playing. The manual prints both allocation tables rather than describing them.'
+  - Q does two different jobs depending on the filter mode - width for band-pass and notch, slope for low-pass and high-pass - so a sound does not survive a mode change unchanged.
+  - 'SUSTAIN LEVEL doubles as a repeat speed at the counter-clockwise end of its travel: the envelope becomes a repeating pulse, with ATTACK and DECAY setting the rate.'
+  - 'No presets and no memory: the sound is the physical knob positions. Nothing about the voice is recallable by MIDI, so a rig records only the SysEx globals and the panel has to be photographed.'
+  - 'No MIDI clock, no program change, no CC map and no documented velocity: notes, pitch bend and SysEx are the whole surface, so nothing in a DAW can automate a knob or keep it in time.'
+  - Racked in a Eurorack case the rear 1/4-inch outputs and the four channel DIP switches disappear, the unit boots on MIDI channel 1, and the channel can only be changed by disabling the (absent) switches by SysEx and then sending the channel by SysEx. The case must supply +12 V at 1 A through the supplied ribbon on X23.
+  - 'The manual is an adaptation of the Model D book and still shows it: the MIDI THRU text names "another MODEL D synthesizer", and the SysEx note recommends "the recommended A-440 method" for switching Poly Chain on although this panel has no A-440 switch. On this unit those settings are SysEx-only.'
+  - The analogue circuits want about 15 minutes of warm-up, more if the unit was carried in from the cold.
+  - The HOLD switch sustains a note indefinitely at the envelope's current point, so a rig can be left droning.
+  limitations:
+  - The manual prints no connector type beyond "1/4 inch" and "3.5 mm", and it names the headphone jack both 1/8 inch (panel text) and 3.5 mm (specification page). This class normalises it to 3.5 mm.
+  - The 12 V DC input states volts and current but neither polarity nor barrel size, and the supplied adaptor was not measured, so both are unstated.
+  - There is no MIDI implementation chart, and velocity, aftertouch, Control Change, Program Change and Omni appear nowhere in the manual - so the matrix records only what the text asserts.
+  - The SysEx table prints MIDI Note Zero Volts plus two CV-calibration commands although the instrument has no CV input jack; what they address is not stated, so they are recorded as documented-but-targetless.
+  - The poly-chain Device ID numbering is printed as 0, 1, 3 for the first three units; it is transcribed as printed, because the step of two may be a typo rather than a rule.
+  - The 4-switch MIDI channel pattern table is a printed graphic and is not transcribed; the class models the resulting channel value.
+  - No factory knob positions exist - analogue, no memory - so the only documented defaults are the SysEx column.
+  - 'The EDP Wasp service manual in the same folder is the ORIGINAL Wasp, a different machine, and the patch sheet is content: neither is a source for this class.'
+economics:
+  solves_problems:
+  - wasp_character_filter_and_control_oscillator
+  - eurorack_format_analogue_voice
+  - multimode_filter_with_notch
+  - external_audio_through_a_filter
+  - cheap_polyphony_by_chaining_units
+  market_status: in_production
+  price_tier: budget_100_300
