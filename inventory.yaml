@@ -293,6 +293,19 @@ units:
     price_paid_eur: 400
     price_paid_date: '2010'
 
+  - unit_id: "model_d_1"
+    device_id: "behringer_model_d"
+    owned: true
+    label: "Behringer Model D"
+    notes: "Desktop enclosure as shipped (owner, 2026-12-07), so the rear 1/4-inch HIGH/LOW outputs, the four MIDI
+      channel DIP switches and the DC input are all in use; the front 3.5 mm jacks are Eurorack spec. Monophonic
+      analogue, no presets and no memory - the sound is the knob positions, so this unit's state can only be
+      recorded as a photo of the panel, and a rig can pin down only its MIDI/global settings. No MIDI clock, no
+      program change and no CC map; a real hardware MIDI THRU. Firmware version has not been read. Price and date
+      come from the owner's collection sheet, matched through pricing/collection_map.yaml."
+    price_paid_eur: 200
+    price_paid_date: '2021-04-02'
+
 # Cables the studio owns: Layer 2, like units. Prices live in `cablebox.yaml`;
 # a row here says "this cable exists, this long". Copy one in to start:
 #   - unit_id: "ts_60_01"

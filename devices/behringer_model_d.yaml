@@ -1,0 +1,400 @@
+# yaml-language-server: $schema=../schemas/device.schema.json
+schema_version: '1.0'
+identity:
+  manufacturer: Behringer
+  model: Model D
+  category:
+  - synthesizer
+  - analog
+  - monophonic
+  manual_ref: manuals/behringer_model_d.md
+ports:
+- id: main_out_high
+  label: MAIN OUTPUT HIGH
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Mono line-level output (the manual says twice that it is "not left/right"), max. 0 dBu into 1.2 kOhm. The spec page calls it TS unbalanced while the panel guide calls it TRS; the spec page wins here. The printed level does not map onto a nominal-level enum value, so `level` stays unset and the figure lives here.
+- id: main_out_low
+  label: MAIN OUTPUT LOW
+  dir: out
+  signal: audio
+  connector: ts_1_4
+  level: null
+  notes: Mono instrument-level output, 30 dB below HIGH, 1 kOhm - the one to use into a guitar amp or a pedal.
+- id: midi_in
+  label: MIDI IN
+  dir: in
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: 5-pin DIN. Receives notes, pitch bend, the modulation wheel and SysEx; one channel, 1-16.
+- id: midi_thru
+  label: MIDI THRU
+  dir: passive_thru
+  signal: midi
+  connector: din_5
+  level: midi_current_loop
+  notes: A real hardware thru - it passes what arrives at MIDI IN unchanged. Used to chain units for a Poly Chain, which is the only way this instrument becomes polyphonic.
+- id: usb
+  label: USB
+  dir: bidir
+  signal: usb_data
+  connector: usb_b
+  level: digital
+  notes: Class-compliant USB 2.0 type B with MIDI in and out - no driver on Windows or macOS.
+- id: dc_in
+  label: DC INPUT
+  dir: in
+  signal: power
+  connector: barrel_dc
+  notes: 12 V DC / 1000 mA external adaptor (supplied). The manual prints neither the polarity nor the barrel size, and this unit's adaptor was not measured, so both stay unstated.
+- id: mod_source_in
+  label: MOD SOURCE
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Eurorack patch point. External modulation source; with nothing patched the internal noise generator is the source, which is a switched default rather than a patch.
+- id: osc1_v_oct_in
+  label: OSC 1V/OCT
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: 'Eurorack patch point: 1 V per octave on all three oscillators. The pitch CV reference is set by the NOTE ZERO VOLTS global (default 36).'
+- id: lfo_cv_in
+  label: LFO CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: 'Eurorack patch point: voltage control of the LFO frequency (which reaches 300 Hz this way, against 200 Hz from the knob).'
+- id: cut_cv_in
+  label: CUT CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: 'Eurorack patch point: voltage control of the filter cutoff frequency.'
+- id: fc_gate_in
+  label: FC GATE
+  dir: in
+  signal: gate
+  connector: ts_3_5
+  level: null
+  notes: 'Eurorack patch point: an external trigger fires the FILTER contour, so a sequencer or a pulse source can run the filter without playing a note.'
+- id: lc_gate_in
+  label: LC GATE
+  dir: in
+  signal: gate
+  connector: ts_3_5
+  level: null
+  notes: 'Eurorack patch point: an external trigger fires the LOUDNESS contour.'
+- id: loud_cv_in
+  label: LOUD CV
+  dir: in
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: 'Eurorack patch point: voltage control of the loudness contour.'
+- id: ext_in
+  label: EXT
+  dir: in
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: Eurorack patch point for a line-level external audio source - the fifth input of the mixer. With nothing patched, the MAIN output is internally connected here, which is a deliberate feedback path (see internal_routing and notes.cautions).
+- id: lfo_tri_out
+  label: LFO TRIANGULAR
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Eurorack patch point outputting the internal LFO triangle, printed +/-2 V.
+- id: lfo_sqr_out
+  label: LFO SQUARE
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: Eurorack patch point outputting the internal LFO square, printed +/-2 V.
+- id: mix_out
+  label: MIX
+  dir: out
+  signal: audio
+  connector: ts_3_5
+  level: null
+  notes: The mixer output before the filter, printed max. 0 dBu - the tap to use when the Model D should only contribute oscillators to another filter.
+- id: filt_cont_out
+  label: FILT CONT
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The filter contour as a control voltage, printed 0 to +4 V - it can drive another module's cutoff or VCA.
+- id: loud_cont_out
+  label: LOUD CONTOUR
+  dir: out
+  signal: cv
+  connector: ts_3_5
+  level: null
+  notes: The loudness contour as a control voltage, printed 0 to +4.6 V.
+- id: main_out_35
+  label: MAIN
+  dir: out
+  signal: audio
+  connector: trs_3_5
+  level: null
+  notes: Main audio output on 3.5 mm TRS, printed max. 0 dBu. In a Eurorack case this becomes THE output, because the rear 1/4-inch jacks are then unused.
+- id: phones
+  label: PHONES
+  dir: out
+  signal: audio
+  connector: trs_3_5
+  level: null
+  notes: 3.5 mm TRS headphone output, printed max. -3.5 dBu into 8 Ohm, with its own volume knob.
+internal_routing:
+- from: main_out_35
+  to: ext_in
+  behavior: normalled
+power:
+  source: external_adapter
+  dc_voltage_v: 12.0
+  dc_current_ma: 1000
+  included_psu: external 12 V DC / 1000 mA adaptor (supplied)
+  consumption_w: 7 W max.
+  notes: The specification page prints 12 V DC / 1000 mA and 7 W max. but no polarity and no barrel size, so both stay unstated rather than guessed. The manual insists on the supplied adaptor only.
+capabilities:
+  polyphony: 1
+  multitimbral_parts: 1
+  architecture_summary: 'Monophonic analogue synthesizer in the Minimoog mould. Three voltage-controlled oscillators (0.1 Hz-20 kHz over six ranges, six waveforms each, with OSC 2 adjustable against OSC 1 and OSC 3 free of the keyboard) plus a white/pink noise generator and an external audio input feed a five-source mixer with an overload LED. That drives one 24 dB/octave ladder filter, switched low-pass OR high-pass, with cutoff, emphasis and amount of contour, then the loudness contour into an output section with main and headphone volumes and a mute. One LFO (triangle or square, 0.05-200 Hz, 300 Hz with CV) and a modulation mixer whose sources are OSC 3 or the filter envelope against noise or the LFO. Both contours are also patchable in and out as gates and CVs, the LFO has two CV outputs, and the mixer output is available before the filter - a semi-modular surface that ends in one mono voice. No presets, no display, no clock, no CC map: the sound is the knob positions, and the only stored
+    settings are the SysEx globals.'
+  tags:
+  - analog
+  - monophonic
+  - semi_modular
+  - eurorack
+  - ladder_filter
+  - no_presets
+  - feedback_path
+  - cv_patch_points
+control_surface:
+  paradigm: knob_per_function
+  display: none
+  tactile_inputs:
+    keys_or_pads: none
+    aftertouch: false
+    performance_controls: []
+  dedicated_hands_on:
+  - 'every sound function is a physical knob or switch: three oscillators, the mixer, the ladder filter, both contours, the LFO, the modulation mixer and the output section'
+  - the A-440 test tone, the main/headphone volumes and the main-output mute switch
+  shift_or_menu_buried:
+  - 'nothing: there is no menu and no display. The only menu-like state is the SysEx global table, which is reachable over MIDI only (or, for three of its items, by toggling A-440 during the first five seconds after power-on).'
+  ergonomic_notes:
+  - A desktop case that is also a 70 HP Eurorack module; racking it removes the rear 1/4-inch outputs and the MIDI DIP switches, after which MAIN (3.5 mm) is the output and SysEx is the only way to set the channel.
+  - The panel is 374 mm wide with all knobs on one surface - fast to read, impossible to recall, so a photo is the only patch memory.
+  - The analogue circuits want 15 minutes of warm-up before tuning and recording; the manual is explicit about it.
+  - The OVERLOAD LED sits in the mixer, so gain problems are visible before they are audible.
+midi_and_sync:
+  midi_channels: 1-16 (a single channel, set by the four rear-panel DIP switches or by SysEx)
+  clock_rx: false
+  clock_tx: false
+  midi_thru_mode: hardware_thru_jack
+  program_change_rx: false
+  key_parameters: []
+configurable_settings:
+- id: midi_channel
+  label: MIDI CHANNEL
+  menu_path: rear panel > 4 DIP switches, or SysEx 0xA / sub 00
+  kind: channel
+  grade: rig_critical
+  direction: in
+  affects:
+  - midi_in
+  default: '1'
+  source: manual
+  notes: The single channel the Model D answers, 1-16, addressed as 0-15 in SysEx. The printed default is the SysEx value 0, which is channel 1. Which of the two sources wins when the switches and SysEx disagree is not stated - see notes.limitations.
+- id: channel_switches_enable
+  label: CHANNEL SWITCHES
+  menu_path: SysEx 0xA / sub 0A
+  kind: bool
+  affects:
+  - midi_in
+  default: 'on'
+  source: manual
+  notes: Enables or disables the four rear-panel DIP switches. Disabled, only SysEx can set the channel - which is the situation in a Eurorack case, where the switches no longer exist.
+- id: key_priority
+  label: KEY PRIORITY
+  menu_path: SysEx 0xA / sub 01 (or A-440 toggles at power-on)
+  kind: enum
+  options:
+  - LOW
+  - HIGH
+  - LAST
+  grade: rig_critical
+  affects:
+  - midi_in
+  default: LOW
+  source: manual
+  notes: Which held note sounds on this one-voice instrument. Forced to LOW while Poly Chain is on.
+- id: multi_trigger
+  label: MULTI TRIGGER
+  menu_path: SysEx 0xA / sub 02 (or A-440 toggles at power-on)
+  kind: enum
+  options:
+  - 'OFF'
+  - ON (1.05 style)
+  - ON (1.06 style)
+  grade: rig_critical
+  affects:
+  - envelope_trigger
+  default: 'OFF'
+  source: manual
+  notes: 'OFF (the default) is legato: a new note inherits the held note''s contours and only re-attacks once every key is released. ON re-fires the filter and loudness contours on every note. The two ON variants are the firmware''s 1.05 and 1.06 behaviours.'
+- id: pitch_bend_semitones
+  label: BEND SEMITONES
+  menu_path: SysEx 0xA / sub 03
+  kind: int
+  minimum: 0
+  maximum: 12
+  unit: semitones
+  affects:
+  - pitch_bend
+  default: '12'
+  source: manual
+  notes: The pitch-wheel range. It only takes effect while PITCH BEND MODE is SETTABLE; in FIXED the range is fixed.
+- id: pitch_bend_mode
+  label: BEND MODE
+  menu_path: SysEx 0xA / sub 0C
+  kind: enum
+  options:
+  - FIXED
+  - SETTABLE
+  affects:
+  - pitch_bend
+  default: FIXED
+  source: manual
+  notes: FIXED ignores the semitone setting above; SETTABLE lets a rig choose the bend range.
+- id: midi_in_transpose
+  label: MIDI IN TRANSPOSE
+  menu_path: SysEx 0xA / sub 06
+  kind: int
+  minimum: 0
+  maximum: 24
+  unit: steps (12 = no transpose)
+  affects:
+  - midi_in
+  default: '12'
+  source: manual
+  notes: Written as 0-24 because the printed range is -12 to +12 offset by 12, so 12 means no transposition.
+- id: note_zero_volts
+  label: NOTE ZERO VOLTS
+  menu_path: SysEx 0xA / sub 07
+  kind: int
+  minimum: 0
+  maximum: 127
+  unit: MIDI note
+  grade: rig_critical
+  affects:
+  - pitch_cv
+  default: '36'
+  source: manual
+  notes: The MIDI note that corresponds to 0 V at the OSC 1V/OCT input - i.e. where the CV pitch grid starts. Only matters when a rig drives the oscillators from a CV source rather than from MIDI notes.
+- id: poly_chain
+  label: POLY CHAIN
+  menu_path: SysEx 0xA / sub 08 (or A-440 toggles at power-on)
+  kind: bool
+  affects:
+  - poly_chain
+  default: 'off'
+  source: manual
+  notes: Only the FIRST unit of a poly chain has this ON; every unit in the chain must share one MIDI channel and be wired MIDI THRU to MIDI IN. With a single unit it must be OFF.
+- id: poly_chain_style
+  label: POLY CHAIN STYLE
+  menu_path: SysEx 0xA / sub 0D
+  kind: enum
+  options:
+  - NEW
+  - OLD
+  affects:
+  - poly_chain
+  default: NEW
+  source: manual
+  notes: Which note-allocation scheme the chain uses.
+- id: device_id
+  label: DEVICE ID
+  menu_path: SysEx 0xA / sub 09
+  kind: int
+  minimum: 0
+  maximum: 15
+  affects:
+  - sysex
+  default: '0'
+  source: manual
+  notes: The SysEx device ID, which is the same number as the Poly Chain ID and explicitly NOT the MIDI channel. Two units that must be addressed separately need different IDs.
+- id: modulation_curve
+  label: MODULATION CURVE
+  menu_path: SysEx 0xA / sub 0B
+  kind: enum
+  options:
+  - SOFT
+  - MED
+  - HARD
+  affects:
+  - modulation
+  default: SOFT
+  source: manual
+  notes: The response curve of the modulation wheel into MOD DEPTH.
+- id: a440
+  label: A-440
+  menu_path: front panel > A-440 switch
+  kind: bool
+  affects:
+  - audio_out
+  default: null
+  source: manual
+  notes: 'The test-tone switch: ON puts a 440 Hz tone on the main output. The same switch is the power-on mode selector, so a rig that cares about this must also treat it as a power-on ritual rather than a stored value.'
+- id: main_output_enable
+  label: 'ON'
+  menu_path: front panel > ON switch
+  kind: bool
+  grade: rig_critical
+  affects:
+  - audio_out
+  default: null
+  source: manual
+  notes: The mute switch for the main audio output. The manual prints no default, and it is a hardware toggle, so a rig that expects sound from this unit may state it; the class cannot know which way it is set.
+notes:
+  summary: Behringer Model D - a monophonic analogue Minimoog reproduction in a desktop case that is also a 70 HP Eurorack module, with three VCOs, a 24 dB ladder filter switched low-pass or high-pass, two contours, an LFO, a gate/CV patch surface and three audio outputs. Read from manuals/behringer_model_d.md, the 71-page Quick Start Guide V 7.0, which is a full manual in disguise - a complete specification table, a SysEx command table with documented defaults, and no MIDI implementation chart at all.
+  cautions:
+  - With nothing patched into EXT, the main output is internally fed back into the mixer, so the EXT IN VOLUME knob becomes a feedback amount - the manual calls the result "extra phat bass or extra crunch" and the OVERLOAD LED warns when it is too much.
+  - 'No presets and no memory: the sound is the physical knob positions. Nothing about the voice can be recalled by MIDI, so a rig can only pin down the MIDI/global settings - the panel itself has to be photographed.'
+  - One voice. Chords need several Model D units in a Poly Chain (one shared MIDI channel, MIDI THRU to MIDI IN, Poly Chain ON only on the first unit), and in a chain the note priority is forced to LOW.
+  - 'No MIDI clock, no program change and no CC map: a DAW can play it and bend it but cannot automate a knob, and it cannot be in time with anything except by being triggered.'
+  - The rear MAIN OUTPUT HIGH and LOW jacks are both mono - the manual says twice that they are "not left/right" - so two units or post-processing are the only routes to a stereo image.
+  - 'The front 3.5 mm outputs are control voltages as well as audio: LFO +/-2 V, contours 0 to +4 V and 0 to +4.6 V. Patching one into a line input is a level and impedance mismatch, not a signal.'
+  - The manual warns in its own words that the 3.5 mm inputs "can only accept the correct level of voltages" and that over-voltage "may damage the MODEL D or external units".
+  - 'Multi-trigger is OFF by default, which makes the instrument legato: a new note inherits the held note''s contours, so it arrives without its own attack and decay.'
+  - 'The A-440 switch is both the test tone and the power-on mode selector: toggling it within five seconds of power-on changes multi-trigger, note priority and poly chain, confirmed only by LED flashes.'
+  - The filter is low-pass OR high-pass at 24 dB/octave - there is no 12 dB slope and no band-pass - and keyboard tracking is four switch steps (off, 1/3, 2/3, full), not a knob.
+  - The analogue circuits need about 15 minutes of warm-up before the tuning is trustworthy, and more if the unit was carried in from the cold.
+  limitations:
+  - 'The manual never prints a connector type beyond "3.5 mm" and "1/4 inch", and it contradicts itself on the rear outputs: the panel guide calls them 1/4-inch TRS, the specification page calls them 1/4-inch TS unbalanced. This class follows the specification page. The owner confirms the front jacks are Eurorack spec (2026-12-07).'
+  - The 12 V DC input states volts and current but neither polarity nor barrel size, and the supplied adaptor was not measured, so both are unstated.
+  - No MIDI implementation chart exists in this manual, and the words velocity, aftertouch, Control Change, Program Change and Omni appear nowhere in its 71 pages - so the matrix in §5 of the normalized manual records only what the text asserts.
+  - The 4-switch MIDI channel pattern table is a printed graphic and is not transcribed; the class models the resulting channel value instead.
+  - Which wins when the DIP switches and a SysEx channel command disagree is not stated anywhere, so it stays an open question rather than a rule.
+  - 'There are no factory knob positions to record: the instrument is analogue and remembers nothing, so only the SysEx global defaults are documented and every other setting is a live value.'
+  - Multi-trigger, note priority and poly chain have two ways in - SysEx and the A-440 power-on ritual - and the ritual is not a stored value a rig can declare, so a setup records the outcome and the sheet has to describe the button dance.
+  - 'The manual''s step-by-step tutorial and the separate patch sheet are content, not facts: no patch, knob position or sound is modelled here (ARCHITECTURE §11).'
+economics:
+  solves_problems:
+  - classic_monosynth_voice
+  - eurorack_format_analogue_voice
+  - cv_gate_patch_surface
+  - external_audio_through_a_ladder_filter
+  - cheap_polyphony_by_chaining_units
+  market_status: in_production
+  price_tier: budget_100_300

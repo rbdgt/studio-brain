@@ -142,6 +142,18 @@ devices:
       re-read as rendered page images because their tables are grids of tick marks. Prints no plug type for any
       jack: the 1/4-inch audio/pedal jacks and the detachable mains cord are owner-confirmed (2026-12-07), and
       the mains inlet's connector style stays unmodelled."
+  behringer_model_d:
+    sheet: "behringer|model d"
+    family: model
+    raw: "QSG_BE_0718-AAC_MODEL D_WW"
+    pdf: "QSG_BE_0718-AAC_MODEL D_WW.pdf"
+    notes: "The 71-page Quick Start Guide V 7.0 is a full manual in disguise: 12 languages, with the English body
+      on pp. 12-13 (every knob, switch and jack), p. 30 (getting started, poly chain, the A-440 power-on modes),
+      p. 42 (the SysEx command table WITH defaults) and pp. 65-66 (a complete specification table with levels,
+      impedances, CV voltages, power, dimensions and HP width). It has NO MIDI implementation chart, and the words
+      velocity, aftertouch, Control Change, Program Change and Omni appear nowhere - so the normalized manual
+      records only what the text asserts. The two other files in the folder (MINIMOOG PATCH BOOK, Model_D_Patch_
+      Sheet) are patch content and are not sources for the class."
   access_virus_a:
     sheet: "access|virus a"
     family: virus
