@@ -38,7 +38,7 @@ python -m unittest discover -s tests -v          # the full suite
 | Cable prices (the cablebox) | `python tools/seed_cablebox.py discover` then `fetch` | `pricing/observations/cablebox.yaml` |
 | A cablebox report | `python cablebox.py` (`--check`, `--json`) | stdout |
 | A rig's view model (read-only) | `python graph.py --setup <id>` (`--json`, `--check`) | stdout |
-| The canvas, built | `npm --prefix web install` (once), `npm --prefix web run build`, then `python viewer.py` | `web/dist` (gitignored), served on `http://127.0.0.1:8765` |
+| The canvas, built | `cd web; npm install` (once), `cd web; npm run build`, then `python viewer.py` | `web/dist` (gitignored), served on `http://127.0.0.1:8765` |
 | The canvas, developing | `python viewer.py --api-only` **and** `npm --prefix web run dev` | browser on `http://127.0.0.1:5173` (Vite proxies `/api`) |
 | A canvas check | `python viewer.py --check` | stdout: every rig builds, and the canvas is `built`, `not built` or `stale` (older than `web/src`) |
 | A session handoff | `python handoff.py` (brief) / `--format md` (checkpoint) | stdout, or `--out docs/HANDOFF.md` |
@@ -349,10 +349,15 @@ any generator - record it as the work starts.
 
 ```powershell
 python viewer.py --check                 # every rig builds; does web/dist exist?
-npm --prefix web install                 # once (Node >= 20; Vite is pinned to 5)
-npm --prefix web run build               # -> web/dist
+cd web; npm install                      # once (Node >= 20; Vite is pinned to 5)
+cd web; npm run build                    # -> web/dist
 python viewer.py                         # http://127.0.0.1:8765 ("/" serves web/dist)
 ```
+
+`npm --prefix web install` looks like the same thing and is not: npm resolves the **install root from
+the working directory**, so from the repository root it fails with `ENOENT … path <repo>/package.json`
+(measured 2026-12-08). `npm --prefix web run build` is unaffected, because a script runs in its own
+project - the install is the one command that must be run inside `web/`.
 
 - **The first run needs a build.** `web/dist` is gitignored, so a clone has no page until it is built: the CLI prints
   `viewer: the canvas is not built - run: ...`, `/` serves a short page carrying the same command (503, while
