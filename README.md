@@ -139,7 +139,7 @@ python schema.py                          # regenerate the JSON schemas after an
 python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
 python cablebox.py --check                # validate the cable catalogue
 python graph.py --setup fsh_live --check  # the read-only view model (nodes, edges, findings)
-python -m unittest discover -s tests -v   # 344 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, cablebox, graph view model, handoff, live seam, validator rules, clock tokens, USB host cable, panel labels, class hygiene, layout, schema freshness + links
+python -m unittest discover -s tests -v   # 731 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, cablebox, graph view model, handoff, live seam, validator rules, clock tokens, USB host cable, panel labels, class hygiene + notes, layout, coverage ledger, schema freshness + links
 python runbook.py --setup current_studio --format html   # writes runbooks/current_studio.html
 python handoff.py --format md --out docs/HANDOFF.md   # checkpoint before a break or a handover
 ```
@@ -171,7 +171,8 @@ If a spec can't be expressed by the schema, **extend the schema** (lists *and* m
 ## Status
 
 - **Coverage is derived, never asserted:** `python coverage.py report` reads the files and prints the live
-  numbers. Today: **17 normalized manuals**, **20 device classes**, **23 units** (22 owned) and three rigs.
+  numbers. Today: **36 normalized manuals**, **39 device classes**, **42 units** (41 owned) and three rigs;
+  `python coverage.py report --next` names what is closest to done.
 - **H4MIDI WC export format: decoded** - router source cells/destination bits and filter port/channel/message
   masks, derived from 15 probe exports (`docs/h4midi/`). The studio rig is written as `setups/fsh_live.yaml`,
   with the H4MIDI preset recorded as routes plus filters.
@@ -182,12 +183,17 @@ If a spec can't be expressed by the schema, **extend the schema** (lists *and* m
   the studio actually owns, so each line splits into **pull** (off the shelf) and **buy**
   (whole packs); a shortage is an info finding, never an error.
 - **Rigs:** `current_studio` (membership-only skeleton, no wiring captured yet), `fsh_live` (validated; its one
-  MIDI cycle is inert and the rig's own preset explains it) and `fsh_live_2` (provisional - `mpc_1` is not
-  owned, so `--strict` is red **by design** until the unit arrives).
-- **Canvas groundwork (roadmap phase 3):** `graph.py` already turns a rig into the view
-  model a canvas needs — nodes with every port as a socket, edges with their cable facts,
-  and every validator finding painted on the connection or unit it names. It is pure and
-  read-only, so the renderer (next) is a drawing layer, not a second brain.
-- **Next:** roadmap phase 3, slice 2 - the renderer and its stack decision. The cablebox's
-  gaps (real run lengths, a male-to-male 3.5 mm class, BAX) and the empty cable shelf are
-  open items in `PROJECT_STATE.md` §7/§9.
+  MIDI cycle is inert and the rig's own preset explains it) and `fsh_live_2` (provisional: `mpc_1` is not
+  owned, so the rig is reported as **theoretical** — an info finding and a Required Acquisitions line, never a
+  blocker, which is why `--strict` is green).
+- **The canvas is built (roadmap phase 3).** `graph.py` turns a rig into the view model — nodes with every
+  port as a socket, edges with their cable facts, every validator finding painted on the connection or unit it
+  names — and `viewer.py` serves it to a React Flow canvas in `web/` with Rig / Device / Cable / Findings
+  tabs: machines drag, cables are drawn through `/api/link-ok` before they are saved, settings are edited one
+  `PATCH` at a time, rigs are created / duplicated / renamed / deleted, a class can be edited in place, and the
+  palette is class-first, so a machine the inventory does not own can still be browsed and turned into a unit.
+- **Onboarding is how the gear gets in:** each machine is one normalized manual plus one class
+  (`manuals/<id>.md`, `devices/<id>.yaml`) plus one unit in `inventory.yaml`. `PROJECT_STATE.md` §7 carries the
+  open items and §9 the next step; **17 owned rows still have no class** and `python collection.py report`
+  names them.
+
