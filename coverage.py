@@ -22,7 +22,7 @@ from typing import Any, Optional
 
 import yaml
 
-from collection import SheetRow, normalise, read_sheet
+from collection import CollectionError, SheetRow, normalise, read_sheet
 from schema import Inventory
 from validation import load_device_classes, load_inventory
 
@@ -83,6 +83,7 @@ class Ledger:
     unclaimed_pdf: list[str] = field(default_factory=list)
     inventory_only: list[dict[str, Any]] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    infos: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -92,6 +93,7 @@ class Ledger:
             "unclaimed_pdf": self.unclaimed_pdf,
             "inventory_only": self.inventory_only,
             "errors": self.errors,
+            "infos": self.infos,
         }
 
 
@@ -147,6 +149,12 @@ def build_ledger(
     if inventory is None:
         raise CoverageError(problem.message if problem else "inventory.yaml could not be loaded")
     devices, _ = load_device_classes(root)
+
+    # The owner's PDFs live on one machine only (item 127b), so their absence is a state of
+    # this checkout rather than a broken catalog: `check` says it once instead of failing per row.
+    pdf_dir = root / "pdfs_to_process"
+    originals_here = pdf_dir.is_dir() and any(path.suffix.lower() == ".pdf" for path in pdf_dir.iterdir())
+    pdfs_absent: list[str] = []
 
     owned_rows = [row for row in rows if row.owned]
     by_key: dict[str, list[SheetRow]] = {}
@@ -207,7 +215,10 @@ def build_ledger(
             next_action = "review"
 
         if entry.pdfs and not has_pdf:
-            ledger.errors.append(f"{entry.device_id}: none of the catalog PDFs exist: {entry.pdfs}")
+            if originals_here:
+                ledger.errors.append(f"{entry.device_id}: none of the catalog PDFs exist: {entry.pdfs}")
+            else:
+                pdfs_absent.append(entry.device_id)
         if entry.sheet and not sheet_rows and not unit_ids:
             ledger.errors.append(f"{entry.device_id}: sheet key {entry.sheet!r} has no owned row")
 
@@ -224,6 +235,12 @@ def build_ledger(
                 next_action=next_action,
                 notes=entry.notes,
             )
+        )
+
+    if pdfs_absent:
+        ledger.infos.append(
+            f"{len(pdfs_absent)} catalogued PDF(s) are not on this machine - the PDF column is "
+            "unchecked here, and the originals stay where their manuals were ingested"
         )
 
     catalogued_keys = {entry.sheet for entry in entries.values() if entry.sheet}
@@ -251,7 +268,6 @@ def build_ledger(
     claimed_pdf: set[str] = set()
     for entry in entries.values():
         claimed_pdf.update(entry.pdfs)
-    pdf_dir = root / "pdfs_to_process"
     if pdf_dir.exists():
         for path in sorted(pdf_dir.iterdir()):
             if path.suffix.lower() == ".pdf" and path.name not in claimed_pdf:
@@ -316,6 +332,10 @@ def render(ledger: Ledger, *, next_only: bool = False) -> list[str]:
             "inventory-only units (no sheet row): "
             + ", ".join(f"{item['device_id']} ({', '.join(item['units'])})" for item in ledger.inventory_only)
         )
+    if ledger.infos:
+        lines.append("notes:")
+        for info in ledger.infos:
+            lines.append(f"  - {info}")
     if ledger.errors:
         lines.append("errors:")
         for error in ledger.errors:
@@ -345,6 +365,8 @@ def cmd_check(args: argparse.Namespace) -> int:
         csv_path=Path(args.csv) if args.csv else None,
         catalog_path=Path(args.catalog) if args.catalog else None,
     )
+    for info in ledger.infos:
+        print(f"note: {info}")
     if ledger.errors:
         print("\n".join(f"- {error}" for error in ledger.errors), file=sys.stderr)
         return 1
@@ -374,7 +396,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (CoverageError, OSError, ValueError) as exc:
+    except (CoverageError, CollectionError, OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

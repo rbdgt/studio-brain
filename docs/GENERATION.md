@@ -545,6 +545,10 @@ python coverage.py report --json
 python coverage.py check           # exit 1 on a catalog/manual inconsistency
 ```
 
+`check` audits the `pdf` column only where the originals live: a checkout with no
+`pdfs_to_process/` prints one note and stays green, while a PDF the catalog names but the
+folder lacks - when other PDFs are present - is still an error (`docs/COVERAGE.md`).
+
 Status is file evidence, not memory: `devices/<id>.yaml`, `manuals/<id>.md` with
 frontmatter + all seven headings, `manuals/raw/<raw>.md`, `pdfs_to_process/<pdf>.pdf`,
 and the units in `inventory.yaml`. `catalog.yaml` is the reviewed sheet-key -> `device_id`

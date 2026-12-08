@@ -11,6 +11,15 @@ python coverage.py report --json   # for an agent
 python coverage.py check           # exit 1 on a catalog/manual inconsistency
 ```
 
+### One machine, one set of originals
+
+The owner's PDFs live on **one** machine (`pdfs_to_process/` and `Y:\` are gitignored), so the
+`pdf` column is only audited where the originals are. If the folder holds no PDF at all, the
+absence is reported as a **note** and `check` stays green — it is a state of this checkout, not a
+broken catalog. A PDF the catalog names but the folder lacks **while other PDFs are present** is
+still an error, because that is a rename or a bad row. The note prints under `notes:` in
+`report` and as `note: …` from `check`.
+
 ## Where status comes from
 
 | Column | Evidence |
