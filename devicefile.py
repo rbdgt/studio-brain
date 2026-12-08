@@ -149,14 +149,37 @@ def render(document: dict[str, Any]) -> str:
     return render_device_yaml(document)
 
 
+def save_document(path: Path, document: dict[str, Any]) -> Path:
+    """Save a class a form composed: canonical, validated, and atomic. Returns `path`.
+
+    The Streamlit builder used to render text itself and call `Path.write_text`, so its save was
+    neither atomic (a crash mid-write left half a class) nor name-checked. Both belong to the one
+    writer, which is why this exists and `rewrite` delegates to it.
+    """
+    atomic_write(path, render(document))
+    return path
+
+
+def path_from_filename(name: object, root: Path = ROOT) -> Path:
+    """`devices/<id>.yaml` from a file name a form supplied - refusing a path.
+
+    The builder form's target filename is free text, so it is checked before it ever meets `Path`:
+    an optional `.yaml` suffix is dropped, and the stem must be a device id, so a typed
+    `../../x` cannot walk out of `devices/`.
+    """
+    text = str(name or "").strip()
+    if text.lower().endswith(".yaml"):
+        text = text[: -len(".yaml")]
+    return document_path(text, root)
+
+
 def rewrite(path: Path, document: dict[str, Any]) -> Path:
     """Rewrite an existing class in canonical form, atomically. Returns `path`.
 
     A class is not a draft: a half-written one is a studio that no longer loads, so the write goes
     through `atomicfile` exactly like `new_device` and `setupfile` do.
     """
-    atomic_write(path, render(document))
-    return path
+    return save_document(path, document)
 
 
 def canonicalise(targets: list[Path]) -> list[Path]:

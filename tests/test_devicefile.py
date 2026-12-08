@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Optional
 
 import yaml
+from pydantic import ValidationError
 
 import builder
 import devicefile
@@ -315,6 +316,60 @@ class PatchDeviceTests(unittest.TestCase):
         after = self.parsed("korg_wavestation_ad")
         self.assertEqual(before["ports"], after["ports"], "an unopened block lost its nulls")
         self.assertEqual(before["capabilities"], after["capabilities"])
+
+
+class SaveDocumentTests(unittest.TestCase):
+    """The builder form's save path: one writer, one atomic write, one name rule (item 129).
+
+    `app.py` used to render text itself and call `Path.write_text`, so the Streamlit save was
+    neither atomic nor name-checked. It now saves through `devicefile`, and these tests pin what
+    that guarantees: the bytes are the canonical rendering, the temporary sibling never survives,
+    a document the schema refuses is never written, and a typed filename cannot become a path.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "devices").mkdir()
+        self.addCleanup(self._tmp.cleanup)
+        path, _ = devicefile.new_device(identity=IDENTITY, ports=PORTS, root=self.root)
+        self.document = yaml.safe_load(path.read_text(encoding="utf-8"))
+
+    def test_save_document_writes_exactly_the_canonical_rendering(self):
+        target = self.root / "devices" / "acme_thing_copy.yaml"
+        saved = devicefile.save_document(target, self.document)
+        self.assertEqual(target, saved)
+        self.assertEqual(devicefile.render(self.document), target.read_text(encoding="utf-8"))
+
+    def test_save_document_leaves_no_temporary_file_behind(self):
+        target = self.root / "devices" / "acme_thing.yaml"
+        devicefile.save_document(target, self.document)
+        self.assertEqual(["acme_thing.yaml"], sorted(path.name for path in (self.root / "devices").iterdir()))
+
+    def test_save_document_refuses_a_document_the_schema_would_reject(self):
+        broken = {**self.document, "identity": {"model": "Nameless"}}
+        target = self.root / "devices" / "broken.yaml"
+        with self.assertRaises(ValidationError):
+            devicefile.save_document(target, broken)
+        self.assertFalse(target.exists(), "a refused document must not reach the disk")
+
+    def test_path_from_filename_accepts_an_optional_yaml_suffix(self):
+        expected = self.root / "devices" / "acme_thing.yaml"
+        self.assertEqual(expected, devicefile.path_from_filename("acme_thing", root=self.root))
+        self.assertEqual(expected, devicefile.path_from_filename(" acme_thing.yaml ", root=self.root))
+
+    def test_path_from_filename_refuses_a_path_rather_than_a_file_name(self):
+        for bad in ("../evil", "sub/evil", "C:evil", "_example", "1acme", ""):
+            with self.subTest(candidate=bad):
+                with self.assertRaises(devicefile.DeviceFileError):
+                    devicefile.path_from_filename(bad, root=self.root)
+
+    def test_the_streamlit_form_saves_through_the_writer(self):
+        """One way onto disk: the form may not grow its own `write_text` back."""
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertNotIn(".write_text(", source)
+        self.assertIn("save_document", source)
+        self.assertIn("path_from_filename", source)
 
 
 if __name__ == "__main__":

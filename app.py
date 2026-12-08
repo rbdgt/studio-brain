@@ -14,8 +14,8 @@ from builder import (
     build_device_document,
     display_value,
     preserved_blocks,
-    render_device_yaml,
 )
+import devicefile
 
 ROOT = Path(__file__).parent
 DEVICES_DIR = ROOT / "devices"
@@ -383,13 +383,15 @@ default_filename = selected_file or (
 target_filename = st.text_input("Output filename inside `devices/`", value=default_filename)
 
 try:
-    yaml_output = render_device_yaml(document)
+    yaml_output = devicefile.render(document)
     st.code(yaml_output, language="yaml")
 
     if st.button("Save Validated YAML to Disk", type="primary"):
-        out_path = DEVICES_DIR / target_filename
-        out_path.write_text(yaml_output, encoding="utf-8")
-        st.success(f"Saved valid device profile to `{out_path}`")
+        out_path = devicefile.path_from_filename(target_filename)
+        devicefile.save_document(out_path, document)
+        st.success(f"Saved valid device profile to `{out_path.relative_to(ROOT)}`")
 except ValidationError as exc:
     st.error("Fix validation errors before saving:")
     st.code(str(exc))
+except devicefile.DeviceFileError as problem:
+    st.error(str(problem))
