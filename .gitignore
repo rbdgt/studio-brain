@@ -8,6 +8,10 @@ __pycache__/
 /web/dist
 # Generated session checkpoint: derived from PROJECT_STATE.md, never committed.
 /docs/HANDOFF.md
+# A scratch screenshot of the canvas wizard, taken while testing it with placeholder values -
+# no document cites it, so it stays out of the repo. A real documentation asset belongs beside
+# the page it illustrates (docs/<vendor>/), not in a catch-all folder. PROJECT_STATE item 126.
+/docs/resources/image.png
 # Generated build sheets: a real rig's sheet is derived (python runbook.py --setup <id>).
 # Only the template rig's sample is tracked, so the format cannot drift unnoticed.
 /runbooks/*
