@@ -3,6 +3,7 @@ import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState 
 import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
 import { CableTab, Counts, DeviceTab, FindingsTab, RigTab, Tabs } from './panels.jsx';
+import { laneOffsets } from './routing.js';
 import { CanvasMenu, DevicePalette } from './editing.jsx';
 import { ClassEditor } from './classeditor.jsx';
 import { MenuBar, ShortcutsDialog } from './menu.jsx';
@@ -38,7 +39,17 @@ function toFlowNodes(model) {
   }));
 }
 
+/**
+ * Every cable as a drawn edge, each in its own lane.
+ *
+ * The lanes are derived here, once per rig, because only the whole rig knows how many cables share
+ * a corridor - an edge that decided its own lane would not know about its neighbours. The order is
+ * by cable id, so the same rig always draws the same way.
+ */
 function toFlowEdges(model) {
+  const lanes = laneOffsets(
+    model.edges.map((edge) => ({ id: edge.id, from: edge.from.unit_id, to: edge.to.unit_id })),
+  );
   return model.edges.map((edge) => ({
     id: edge.id,
     type: 'cable',
@@ -46,7 +57,7 @@ function toFlowEdges(model) {
     target: edge.to.unit_id,
     sourceHandle: edge.from.port_id,
     targetHandle: edge.to.port_id,
-    data: edge,
+    data: { ...edge, lane: lanes.get(edge.id) ?? 0 },
     style: { strokeDasharray: SIGNAL_DASH[edge.signal] },
   }));
 }

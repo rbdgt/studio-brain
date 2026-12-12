@@ -87,12 +87,14 @@ so it writes into the repository no matter which directory it is started from.
 | `web/src/App.jsx` | The shell: the menu bar, the graph (machines at `node.layout`, cables from the model), the four-tab panel, the keyboard shortcuts, and the placement of a machine added from the palette |
 | `web/src/menu.jsx` | The window's command bar and the shortcuts dialog - each entry runs an operation the app already has |
 | `web/src/MachineNode.jsx` | One machine card: every class port as a socket, inputs left / outputs right, findings badge |
-| `web/src/CableEdge.jsx` | One cable: severity or its colour token, painted from the data the model already attached |
+| `web/src/CableEdge.jsx` | One cable: it paints the path `routing.js` returns, plus severity or its colour token - it computes no geometry itself |
 | `web/src/panels.jsx` | The four tabs: rig summary, device facts + settings form + colour, cable editor, findings + channel plan |
 | `web/src/editing.jsx` | The **class-first** palette (type → brand → class → its units) and the right-click canvas menu; it groups nothing - `panels.classes` arrives ready from the model |
 | `web/src/onboarding.jsx` | The device wizard: identity, categories, a ports table and the inventory name - it posts a class, then its unit |
 | `web/src/classeditor.jsx` | The class form: identity, ports and `notes`, sent as one `PATCH /api/devices/{id}` with the fingerprint it was loaded with |
 | `web/src/severity.js` | The one place a severity becomes a colour class or an icon |
+| `web/src/routing.js` | Where a cable runs: pure geometry, no React and no colour. `laneOffsets` spreads the cables that share a corridor, `routeCable` turns one into an orthogonal path. Derived per render, stored nowhere |
+| `web/src/routing.test.mjs` | The route arithmetic, tested by `npm --prefix web test` (`node --test`, no dependency) - the bar a `.jsx` file could not have |
 | `web/src/theme.css` | The palette: ink/line/paper, severity tokens, and the colour tokens a rig may choose |
 | `web/src/styles.css` | Layout only; a `.js`/`.jsx` file hard-codes no colour |
 

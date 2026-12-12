@@ -449,16 +449,25 @@ project - the install is the one command that must be run inside `web/`.
   to unplug the cable that caused a warning is the worst possible behaviour.
 - Every write answers with the whole graph plus `revision`/`can_undo`/`can_redo`, so the canvas never composes rig state;
   a refusal carries a `hint` (`{"cascade": true}`, `{"as_planning": true}`, `{"reload": true}`) instead of a finding code,
-  and the UI acts on it. Still out: editing a participant's role, and obstacle-avoiding cable routing (smoothstep
-  first).
+  and the UI acts on it. Still out: editing a participant's role.
+- **A cable's route is computed once, in `web/src/routing.js`** (item 64d). Two cables between the same machines used to
+  draw on top of each other, because every edge asked the library for a smoothstep of its own. `laneOffsets` now groups
+  the cables of a **corridor** - a pair of machines, in either direction - orders the members by cable id and spreads
+  them `LANE_GAP` apart, and `routeCable` turns one into an orthogonal path: out of the socket, along its own lane, into
+  the socket opposite. Lanes are **derived per render and never stored**, because where a cable sits is presentation and
+  `setups/<id>.layout.yaml` stays the only file on disk that says how a rig is drawn. Corner rounding moved with the
+  geometry, so `CableEdge.jsx` holds no path of its own and the contract test can assert that one home exists.
 - **The palette is class-first** (item 110). `graph._classes()` hands the canvas every class in `devices/` with the
   units that exist for it, so the list reads type → brand → **model** → its units. A class nobody owns yet is
   browsable and gets a first unit from the palette (`POST /api/units`, then the participant); a unit already in this
   rig stays listed and disabled (`in_rig`) instead of vanishing, because "both Drehbanks are here" is information.
   The grouping is made in the model - the palette draws it and joins nothing, which is what stops the two layers
   being conflated again - and each class header carries the same **edit** affordance the Device tab has (item 109).
-- **The frontend is not part of the Python green bar.** `web/dist` is gitignored and generated; a change to
-  `web/src` is verified by `npm run build` plus the contract test, never by hand-editing the build output.
+- **The frontend has its own bar, and it is still not the Python one.** `web/dist` is gitignored and generated; a change
+  to `web/src` is verified by `npm --prefix web run build` and the contract test, never by hand-editing the build output.
+  Anything with arithmetic in it also gets `npm --prefix web test`, which runs `node --test` - Node 20+ ships the runner,
+  so this adds no dependency. `web/src/routing.test.mjs` is the first such file, and it exists for a reason: geometry in
+  a `.jsx` file cannot be tested at all, so the route moved into a pure module to have a bar.
 
 ## 10. Order of operations
 

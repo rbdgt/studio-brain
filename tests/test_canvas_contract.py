@@ -29,7 +29,7 @@ CODE = re.compile(r'"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"')
 def missing() -> list[str]:
     """Everything the canvas is built from, so a half-deleted frontend fails loudly."""
     required = ["package.json", "index.html", "vite.config.js"]
-    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "menu.jsx", "editing.jsx", "onboarding.jsx", "classeditor.jsx", "panels.jsx", "severity.js")]
+    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "routing.js", "menu.jsx", "editing.jsx", "onboarding.jsx", "classeditor.jsx", "panels.jsx", "severity.js")]
     return [path for path in required if not (WEB / path).is_file()]
 
 
@@ -169,6 +169,27 @@ class CanvasContractTests(unittest.TestCase):
                     everything,
                     f"{verb} on a device path would be a second way to rewrite a class",
                 )
+
+    def test_the_route_is_decided_in_one_pure_module(self):
+        """Item 64d: geometry has one home, so a cable and the path it follows cannot disagree.
+
+        Two cables between the same machines used to draw on top of each other, because each edge
+        asked the library for a smoothstep of its own. The lane arithmetic now lives in
+        `routing.js`, which is pure - no React, no severity, no colour - so the route can be tested
+        without a browser. `node --test` is the runner Node ships with (no dependency), and
+        `routing.test.mjs` is where the geometry is pinned; this test only pins *where* it lives.
+        """
+        everything = sources()
+        self.assertIn("routing.js", everything, "the route module the edge draws from")
+        edge = everything["CableEdge.jsx"]
+        self.assertIn("from './routing.js'", edge, "the edge draws the route routing.js computed")
+        self.assertNotIn("getSmoothStepPath", edge, "geometry has one home, and it is not the edge")
+        routing = everything["routing.js"]
+        for library in ("@xyflow", "from 'react'", "./severity"):
+            self.assertNotIn(library, routing, f"routing.js must stay pure, but it imports {library}")
+        package = json.loads((WEB / "package.json").read_text(encoding="utf-8"))
+        self.assertIn("node --test", package["scripts"].get("test", ""), "the route has a test bar")
+        self.assertTrue((SRC / "routing.test.mjs").is_file(), "the route module's tests exist")
 
     def test_the_toolchain_is_pinned_for_this_machine(self):
         """The pin dates from a Node 21 box, where Vite 6 refused to start; a bump is deliberate."""
