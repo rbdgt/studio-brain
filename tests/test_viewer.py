@@ -256,7 +256,7 @@ class AppShapeTests(unittest.TestCase):
             status, body = call(viewer.create_app(root), "GET", "/")
         self.assertEqual(status, 503)
         self.assertIn("canvas is not built", body, "a browser gets a page, not raw JSON")
-        self.assertIn("npm --prefix web install", body, "the page names the command that fixes it")
+        self.assertIn("cd web; npm install", body, "the page names the command that fixes it")
 
     def test_the_cli_check_names_every_rig_without_starting_a_server(self):
         out = io.StringIO()
@@ -292,7 +292,32 @@ class CanvasBuildTests(unittest.TestCase):
         note = viewer.startup_note(self.root)
         self.assertIsNotNone(note)
         self.assertIn("the canvas is not built", note)
-        self.assertIn("npm --prefix web install", note, "the fix is install + build, not a rebuild alone")
+        self.assertIn(
+            "cd web; npm install",
+            note,
+            "the fix is install + build, not a rebuild alone",
+        )
+
+    def test_every_instruction_names_the_install_command_that_works(self):
+        """Item 132: the install command in the docs, the page and the editor task must be the one
+        that works.
+
+        `npm --prefix web install` dies from the repository root with ENOENT, because npm resolves
+        the install root from the working directory and the root has no `package.json` (item 130a
+        corrected the docs). The viewer's own hint, `web/README.md` and the `Canvas: build` task
+        kept printing it - the worst places for it, since that is what a first-run user reads. This
+        asserts the *instruction*, not the prose: a file may still quote the broken form while
+        explaining why it fails, which `docs/GENERATION.md` does on purpose.
+        """
+        self.assertIn("cd web; npm install", viewer.BUILD_HINT, "the hint names the install that works")
+        self.assertNotIn("npm --prefix web install", viewer.BUILD_HINT, "and not the prefixed form")
+
+        tasks = json.loads((ROOT / ".vscode" / "tasks.json").read_text(encoding="utf-8"))
+        build = next(task for task in tasks["tasks"] if task["label"] == "Canvas: build")
+        self.assertIn("cd web; npm install", build["command"], "the task runs the install that works")
+
+        readme = (ROOT / "web" / "README.md").read_text(encoding="utf-8")
+        self.assertIn("cd web; npm install", readme, "the first-run block names it")
 
     def test_a_build_older_than_its_source_is_stale(self):
         built = self.write("web/dist/index.html", '<div id="root"></div>')

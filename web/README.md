@@ -5,14 +5,14 @@ judges.** No finding code appears in `web/src`: a finding can only show up becau
 node or a connection, and `tests/test_canvas_contract.py` fails if that ever stops being true.
 
 ```powershell
-npm --prefix web install            # once
-npm --prefix web run build          # -> web/dist (gitignored)
-python viewer.py                    # http://127.0.0.1:8765
+cd web; npm install                 # once - not `npm --prefix web install`, which fails from the root
+cd ..; npm --prefix web run build    # -> web/dist (gitignored)
+python viewer.py                     # http://127.0.0.1:8765
 ```
 
 - **Developing:** `python viewer.py --api-only` and, in another terminal, `npm --prefix web run dev`
   (Vite on 5173 proxies `/api` to 8765).
-- **Node 20 or newer** (this machine runs Node 26.7.0). Vite is pinned to **5.4** with a committed lockfile; the pin
+- **Node 20 or newer** (this machine runs Node 21.6.1). Vite is pinned to **5.4** with a committed lockfile; the pin
   dates from a Node 21 box, where Vite 6 refused to start (`^18 || ^20 || >=22`). Vite 7 needs 20.19+/22.12+, so the
   bump is a one-line change when it is worth re-testing.
 - **`web/dist` is generated and gitignored**, exactly like `runbooks/*`: never commit or hand-edit it, rebuild it.

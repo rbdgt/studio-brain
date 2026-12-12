@@ -81,7 +81,11 @@ from validation import (
 
 ROOT = Path(__file__).resolve().parent
 DIST = Path("web") / "dist"
-BUILD_HINT = "npm --prefix web install && npm --prefix web run build"
+#: The install step is `cd web; npm install`, never `npm --prefix web install`: npm resolves the
+#: install root from the working directory, and the repository root has no `package.json`, so the
+#: prefixed form dies with ENOENT (measured 2026-12-08, item 130a). A build *script* is unaffected,
+#: because a script runs in its own project - which is why only the install half carries the `cd`.
+BUILD_HINT = "cd web; npm install; cd ..; npm --prefix web run build"
 REBUILD_HINT = "npm --prefix web run build"
 #: What a build is made of. `web/dist` is derived, so it lags whenever one of these changes.
 BUILD_INPUTS = ("src", "index.html", "vite.config.js", "package.json")

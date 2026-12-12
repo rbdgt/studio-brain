@@ -31,7 +31,7 @@
       "label": "Canvas: build",
       "detail": "npm install (once) + Vite build -> web/dist, which python viewer.py serves (gitignored, derived).",
       "type": "shell",
-      "command": "npm --prefix web install; npm --prefix web run build",
+      "command": "cd web; npm install; cd ..; npm --prefix web run build",
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": [],
       "presentation": { "reveal": "always", "panel": "dedicated" }
