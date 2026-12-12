@@ -44,6 +44,7 @@ own scope names — a cablebox is a catalogue, not a layer) and the **ids** repl
 | A validator rule | `validation.py` + one case in `tests/test_validation_rules.py` | full suite |
 | The canvas (phase 3) | `graph.py` (view model), then `viewer.py` + `web/` | `tests/test_graph.py`, `tests/test_viewer.py`, `tests/test_canvas_contract.py`, `npm --prefix web test` (geometry) |
 | Process / docs | `PROJECT_STATE.md` §7 | `handoff.py --check` |
+| An audit pass | `docs/AUDIT.md` (paste its prompt into a fresh window) | `handoff.py --check` + the full suite |
 
 The procedure behind each row (what to read, what to ask the owner) is `ARCHITECTURE.md` §10 A–H; the exact commands
 are `docs/GENERATION.md`.
@@ -67,6 +68,7 @@ are `docs/GENERATION.md`.
 | Which command produces what? | `docs/GENERATION.md` |
 | Where does a file live? | `docs/LAYOUT.md` |
 | How do I open a task? | this page |
+| How do I have the repo audited? | `docs/AUDIT.md` (findings only, in a fresh window) |
 
 **Done** is defined once, in `.clinerules` rule 8: the green bar reported honestly, a `DONE`/`OPEN` item in
 `PROJECT_STATE` §7, the checkpoint regenerated, and a commit whose message says *why*.

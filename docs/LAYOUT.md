@@ -130,3 +130,4 @@ branch on severity outside `severity.js`, and may not hard-code a colour.
 | `.vscode/tasks.json` | The handoff commands as tasks: brief (session start), checkpoint (task end), check (staleness) |
 | `docs/LAYOUT.md` | This page |
 | `docs/START_HERE.md` | How to open a task: the ritual, the brief to paste, which file a task starts in |
+| `docs/AUDIT.md` | The audit brief: paste it into a fresh, higher-reasoning window for a read-only check of seams and claims (findings, never edits) |
