@@ -31,6 +31,11 @@ export function SheetDialog({ sections, busy, onClose, onOpen, onDownload }) {
       <div className="modal-card" role="dialog" aria-modal="true" aria-label="Build sheet">
         <h2>Build sheet</h2>
         <p className="hint">Tick the parts to generate. The choice is not saved - it belongs to this click.</p>
+        {sections.length === 0 ? (
+          <p className="problem">
+            This page has no parts to offer: the running <code>viewer.py</code> predates them. Restart it and reload.
+          </p>
+        ) : null}
         <ul className="sheet-parts">
           {sections.map((part) => (
             <li key={part.id}>
