@@ -457,6 +457,20 @@ project - the install is the one command that must be run inside `web/`.
   the socket opposite. Lanes are **derived per render and never stored**, because where a cable sits is presentation and
   `setups/<id>.layout.yaml` stays the only file on disk that says how a rig is drawn. Corner rounding moved with the
   geometry, so `CableEdge.jsx` holds no path of its own and the contract test can assert that one home exists.
+  **The rig is routed in one pass, never cable by cable** (`routeAll`): two cables that each dodge a machine are
+  perfectly happy to end up on the same line, so the shell measures the drawn cards (`obstaclesOf`: the browser's
+  `measured`, the model's `nodes[].size` while the first frame is unmeasured), places the sockets (`handlePoints`, from
+  the port's row - which is why `CARD_HEADER`/`SOCKET_ROW` are mirrored in JS), and routes in cable-id order, each cable
+  avoiding the cards *and* the ink already laid down. A channel is *chosen* with clearance (`MARGIN`) but a route is
+  *judged* against the cards themselves, because a socket sits a few pixels outside its own chassis and an inflated
+  rectangle would refuse every route it could ever take. Candidate shapes are, in order: the cable's own lane, another
+  vertical channel (plus a lane either side), and a detour - out, up to a free band, across, back in - which is the only
+  shape that can carry a cable right-to-left across a column of machines. Crossing a chassis beats sharing ink only as a
+  last resort, and a route with nothing free is drawn anyway: nothing may leave a rig undrawable. A `bidir` socket has a
+  handle on **each** side, so which one a cable uses is the cable's decision, not the socket's.
+  **Measured on the real rigs** (a throwaway pass over `graph.py`'s model, 2026-12-12): `fsh_live` went from 4 cables
+  drawn through a card to 0, and `fsh_live_2` from 14 to 0; shared ink fell from 11 to 7 pairs on `fsh_live_2` (that rig
+  is hand-dragged into two dense columns, and its remaining pairs are cables that must enter the same column).
 - **The palette is class-first** (item 110). `graph._classes()` hands the canvas every class in `devices/` with the
   units that exist for it, so the list reads type → brand → **model** → its units. A class nobody owns yet is
   browsable and gets a first unit from the palette (`POST /api/units`, then the participant); a unit already in this

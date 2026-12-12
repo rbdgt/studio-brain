@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState } from '@xyflow/react';
 import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
 import { CableTab, Counts, DeviceTab, FindingsTab, RigTab, Tabs } from './panels.jsx';
-import { laneOffsets } from './routing.js';
+import { handlePoints, laneOffsets, obstaclesOf, routeAll } from './routing.js';
 import { CanvasMenu, DevicePalette } from './editing.jsx';
 import { ClassEditor } from './classeditor.jsx';
 import { MenuBar, ShortcutsDialog } from './menu.jsx';
@@ -40,16 +40,9 @@ function toFlowNodes(model) {
 }
 
 /**
- * Every cable as a drawn edge, each in its own lane.
- *
- * The lanes are derived here, once per rig, because only the whole rig knows how many cables share
- * a corridor - an edge that decided its own lane would not know about its neighbours. The order is
- * by cable id, so the same rig always draws the same way.
+ * Every cable as a drawn edge. Lanes and routes are decided in `drawnEdges`, from the whole rig.
  */
 function toFlowEdges(model) {
-  const lanes = laneOffsets(
-    model.edges.map((edge) => ({ id: edge.id, from: edge.from.unit_id, to: edge.to.unit_id })),
-  );
   return model.edges.map((edge) => ({
     id: edge.id,
     type: 'cable',
@@ -57,7 +50,7 @@ function toFlowEdges(model) {
     target: edge.to.unit_id,
     sourceHandle: edge.from.port_id,
     targetHandle: edge.to.port_id,
-    data: { ...edge, lane: lanes.get(edge.id) ?? 0 },
+    data: edge,
     style: { strokeDasharray: SIGNAL_DASH[edge.signal] },
   }));
 }
@@ -143,6 +136,47 @@ export function App() {
   const canvasRef = useRef(null);
   const saveTimer = useRef(null);
   const saveNoteTimer = useRef(null);
+
+  /**
+   * Every cable, routed around the cards and around each other.
+   *
+   * The route is decided for the whole rig in one pass (`routeAll`), because a cable cannot be
+   * routed alone: two cables that each dodge a machine are perfectly happy to end up on the same
+   * line. Lanes come first - so cables sharing a corridor are already apart - and then each cable
+   * avoids the cards and the ink already laid down, in cable-id order, which is what makes the
+   * picture stable across renders, drags and undo.
+   *
+   * The rectangles come from the drawn nodes (measured by the browser, the model's own estimate
+   * while the first frame is still unmeasured), so a cable steps aside as a machine is dragged.
+   * All of it is derived on every render and stored nowhere: where a cable runs is presentation,
+   * and `setups/<id>.layout.yaml` remains the only thing on disk that says how a rig is drawn.
+   */
+  const drawnEdges = useMemo(() => {
+    const obstacles = obstaclesOf(nodes);
+    const lanes = laneOffsets(
+      edges.map((edge) => ({ id: edge.id, from: edge.source, to: edge.target })),
+    );
+    const routes = routeAll({
+      cables: edges
+        .filter((edge) => !edge.data?.pending)
+        .map((edge) => ({
+          id: edge.id,
+          from: { unit: edge.source, port: edge.sourceHandle },
+          to: { unit: edge.target, port: edge.targetHandle },
+        })),
+      obstacles,
+      anchors: handlePoints(nodes),
+      lanes,
+    });
+    return edges.map((edge) => ({
+      ...edge,
+      data: {
+        ...edge.data,
+        lane: lanes.get(edge.id) ?? 0,
+        points: routes.get(edge.id) || null,
+      },
+    }));
+  }, [edges, nodes]);
 
   useEffect(() => {
     nodesRef.current = nodes;
@@ -864,7 +898,7 @@ export function App() {
           <ReactFlow
             key={model.setup_id}
             nodes={nodes}
-            edges={edges}
+            edges={drawnEdges}
             nodeTypes={NODE_TYPES}
             edgeTypes={EDGE_TYPES}
             onNodesChange={onNodesChange}

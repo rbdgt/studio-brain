@@ -184,6 +184,11 @@ class CanvasContractTests(unittest.TestCase):
         edge = everything["CableEdge.jsx"]
         self.assertIn("from './routing.js'", edge, "the edge draws the route routing.js computed")
         self.assertNotIn("getSmoothStepPath", edge, "geometry has one home, and it is not the edge")
+        self.assertIn("roundedPath", edge, "the edge paints the points it is handed")
+        self.assertIn("data.points", edge, "the shell routes the rig and hands each cable its points")
+        shell = everything["App.jsx"]
+        self.assertIn("routeAll", shell, "the rig is routed in one pass, so no cable is routed blind")
+        self.assertIn("obstaclesOf", shell, "the shell measures the cards the cables must avoid")
         routing = everything["routing.js"]
         for library in ("@xyflow", "from 'react'", "./severity"):
             self.assertNotIn(library, routing, f"routing.js must stay pure, but it imports {library}")

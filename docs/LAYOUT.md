@@ -93,7 +93,7 @@ so it writes into the repository no matter which directory it is started from.
 | `web/src/onboarding.jsx` | The device wizard: identity, categories, a ports table and the inventory name - it posts a class, then its unit |
 | `web/src/classeditor.jsx` | The class form: identity, ports and `notes`, sent as one `PATCH /api/devices/{id}` with the fingerprint it was loaded with |
 | `web/src/severity.js` | The one place a severity becomes a colour class or an icon |
-| `web/src/routing.js` | Where a cable runs: pure geometry, no React and no colour. `laneOffsets` spreads the cables that share a corridor, `routeCable` turns one into an orthogonal path. Derived per render, stored nowhere |
+| `web/src/routing.js` | Where a cable runs: pure geometry, no React and no colour. `laneOffsets` spreads the cables that share a corridor, `handlePoints`/`obstaclesOf` place the sockets and the cards, and `routeAll` routes the whole rig in one pass so no cable lands on another or is drawn through a machine. Derived per render, stored nowhere |
 | `web/src/routing.test.mjs` | The route arithmetic, tested by `npm --prefix web test` (`node --test`, no dependency) - the bar a `.jsx` file could not have |
 | `web/src/theme.css` | The palette: ink/line/paper, severity tokens, and the colour tokens a rig may choose |
 | `web/src/styles.css` | Layout only; a `.js`/`.jsx` file hard-codes no colour |
