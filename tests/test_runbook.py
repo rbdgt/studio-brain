@@ -691,6 +691,18 @@ class SectionSelectionTests(unittest.TestCase):
         self.assertNotIn("<h2>1. What you need</h2>", markup)
         self.assertEqual(unclosed_tags(markup), [], "a selection must not unbalance the document")
 
+    def test_every_section_has_a_chunk_in_both_formats(self):
+        """An id cannot exist in `SECTIONS` without a markdown *and* an html renderer.
+
+        Without this, adding a part fails at render time with a bare `KeyError` - and only for the
+        format nobody happened to print. Comparing the two tables with the vocabulary catches a
+        missing chunk and a typo in a dict key in the same assertion.
+        """
+        import runbook
+
+        self.assertEqual(set(runbook.SECTION_IDS), set(runbook._MARKDOWN_CHUNKS))
+        self.assertEqual(set(runbook.SECTION_IDS), set(runbook._HTML_CHUNKS))
+
     def test_the_cli_writes_only_the_parts_asked_for(self):
         code = main(
             ["--setup", "sample_desk", "--sections", "patch,power", "--root", str(self.fixture.root)]
