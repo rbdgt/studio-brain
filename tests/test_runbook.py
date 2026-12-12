@@ -22,9 +22,12 @@ from pathlib import Path
 import yaml
 
 from runbook import (
+    BODY_IDS,
     RUNBOOKS_DIR,
+    SECTION_IDS,
     Machine,
     RunbookError,
+    UnknownSection,
     _costs,
     _unit_price,
     build_runbook,
@@ -32,6 +35,7 @@ from runbook import (
     output_path,
     render_html,
     render_markdown,
+    resolve_sections,
 )
 from schema import DeviceDefinition, InventoryUnit
 
@@ -620,6 +624,92 @@ class RouterCardTests(unittest.TestCase):
         self.assertIn("| Drehbank | 9 V DC / 0.25 A (230 V Euro-plug supply) |", power)
         self.assertIn("| Nord Modular (rack) | mains lead (230 V AC) |", power)
         self.assertIn("| Model:Samples | 5 V DC / 1 A (Elektron PSU-4) |", power)
+
+
+class SectionSelectionTests(unittest.TestCase):
+    """Item 133: the caller chooses which parts of the sheet print.
+
+    The ids are one vocabulary (`runbook.SECTIONS`) that the CLI, the viewer's `?sections=` and the
+    canvas all send, so a typo fails loudly instead of producing a quietly shorter sheet - and the
+    numbers and letters never move, because a sheet printing only "Appendix C" must still be
+    recognisable as Appendix C.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.fixture = SampleRoot()
+        cls.book = build_runbook("sample_desk", root=cls.fixture.root)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.fixture.close()
+
+    def test_the_default_prints_every_part(self):
+        self.assertEqual(resolve_sections(None), SECTION_IDS)
+        self.assertEqual(resolve_sections(""), SECTION_IDS)
+        self.assertEqual(resolve_sections("all"), SECTION_IDS)
+        self.assertEqual(render_markdown(self.book, sections=None), render_markdown(self.book))
+
+    def test_one_part_can_be_printed_alone(self):
+        markdown = render_markdown(self.book, sections=["power"])
+        self.assertIn("## Appendix A — Power & adapters", markdown)
+        self.assertNotIn("## 1. What you need", markdown)
+        self.assertNotIn("## 3. Set these machines", markdown)
+        self.assertNotIn("## Appendix B", markdown)
+
+    def test_parts_print_in_canonical_order_whatever_order_was_asked(self):
+        self.assertEqual(resolve_sections("notes,need"), ("need", "notes"))
+        markdown = render_markdown(self.book, sections=["notes", "patch"])
+        self.assertLess(markdown.index("## 2. Connect"), markdown.index("## Appendix E"))
+
+    def test_an_unknown_part_is_refused_and_the_valid_ones_named(self):
+        with self.assertRaises(UnknownSection) as caught:
+            resolve_sections("apendix-c")
+        self.assertIn("apendix-c", str(caught.exception))
+        self.assertIn("controls", str(caught.exception), "the message says what would have worked")
+
+    def test_the_old_appendices_flag_is_the_body_selection(self):
+        self.assertEqual(
+            render_markdown(self.book, appendices=False),
+            render_markdown(self.book, sections=BODY_IDS),
+        )
+        self.assertEqual(
+            render_html(self.book, appendices=False),
+            render_html(self.book, sections=BODY_IDS),
+        )
+
+    def test_numbering_and_lettering_are_fixed_whatever_is_chosen(self):
+        markdown = render_markdown(self.book, sections=["trouble", "controls"])
+        self.assertIn("## Appendix C — Controller maps", markdown)
+        self.assertIn("## Appendix D — Troubleshooting", markdown)
+        self.assertNotIn("## Appendix A", markdown, "nothing is renumbered around a missing part")
+
+    def test_html_prints_only_the_chosen_parts_and_stays_well_formed(self):
+        markup = render_html(self.book, sections=["set", "power"])
+        self.assertIn("<h2>3. Set these machines</h2>", markup)
+        self.assertIn("<h2>Appendix A", markup)
+        self.assertNotIn("<h2>1. What you need</h2>", markup)
+        self.assertEqual(unclosed_tags(markup), [], "a selection must not unbalance the document")
+
+    def test_the_cli_writes_only_the_parts_asked_for(self):
+        code = main(
+            ["--setup", "sample_desk", "--sections", "patch,power", "--root", str(self.fixture.root)]
+        )
+        self.assertEqual(code, 0)
+        written = (self.fixture.root / "runbooks" / "sample_desk.md").read_text(encoding="utf-8")
+        self.assertIn("## 2. Connect it in this order", written)
+        self.assertIn("## Appendix A", written)
+        self.assertNotIn("## 1. What you need", written)
+        self.assertNotIn("## Appendix B", written)
+
+    def test_the_cli_refuses_an_unknown_part(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(
+                ["--setup", "sample_desk", "--sections", "nope", "--root", str(self.fixture.root)]
+            )
+        self.assertEqual(code, 2, "a usage error, not a crash")
+        self.assertIn("nope", out.getvalue())
 
 
 if __name__ == "__main__":

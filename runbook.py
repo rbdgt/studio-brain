@@ -19,6 +19,7 @@ CLI:
     python runbook.py --setup current_studio --format html
     python runbook.py --setup current_studio --stdout   # print instead of writing
     python runbook.py --setup fsh_live --no-appendices  # body only (one-page field guide)
+    python runbook.py --setup fsh_live --sections patch,set,power   # only those parts
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ import sys
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, NamedTuple, Optional, Sequence, Union
 
 import cablebox
 from schema import (
@@ -102,6 +103,73 @@ def output_path(setup_id: str, fmt: str, directory: Optional[Path] = None) -> Pa
 
 class RunbookError(RuntimeError):
     """The layers cannot be turned into a sheet."""
+
+
+class UnknownSection(RunbookError):
+    """A part of the sheet nobody has.
+
+    Refused rather than skipped: a caller who asks for `apendix-c` must not receive a sheet with
+    the controller maps silently missing.
+    """
+
+
+class Section(NamedTuple):
+    """One part of the sheet: the id a caller sends, and the title a chooser shows."""
+
+    id: str
+    title: str
+    group: str = "body"
+
+
+#: Every part of the sheet, in the order it prints - the one vocabulary behind the CLI, the
+#: viewer's `?sections=`, the MCP tool and the canvas checkboxes. Numbering and lettering are
+#: fixed: a sheet that prints only "Appendix C" is still Appendix C a week later.
+SECTIONS: tuple[Section, ...] = (
+    Section("need", "1. What you need"),
+    Section("patch", "2. Connect it in this order"),
+    Section("set", "3. Set these machines"),
+    Section("power", "A. Power & adapters", "appendix"),
+    Section("channels", "B. Channel plan", "appendix"),
+    Section("controls", "C. Controller maps", "appendix"),
+    Section("trouble", "D. Troubleshooting", "appendix"),
+    Section("notes", "E. Notes & provenance", "appendix"),
+)
+
+SECTION_IDS: tuple[str, ...] = tuple(section.id for section in SECTIONS)
+BODY_IDS: tuple[str, ...] = tuple(section.id for section in SECTIONS if section.group == "body")
+
+
+def resolve_sections(value: Optional[Union[str, Sequence[str]]] = None) -> tuple[str, ...]:
+    """The parts to print, always in canonical order whatever order they arrived in.
+
+    `None`, `""` and `"all"` mean the whole sheet, which is what every caller got before this
+    existed. An unknown id is an error that names the valid ones - never a quietly shorter sheet.
+    """
+    if value is None:
+        return SECTION_IDS
+    if isinstance(value, str):
+        wanted = [part.strip() for part in value.split(",") if part.strip()]
+        if not wanted or wanted == ["all"]:
+            return SECTION_IDS
+    else:
+        wanted = [str(part).strip() for part in value if str(part).strip()]
+        if not wanted:
+            return SECTION_IDS
+    unknown = [part for part in wanted if part not in SECTION_IDS]
+    if unknown:
+        raise UnknownSection(
+            f"unknown section(s) {', '.join(unknown)} - choose from {', '.join(SECTION_IDS)}"
+        )
+    return tuple(section for section in SECTION_IDS if section in set(wanted))
+
+
+def chosen_sections(
+    sections: Optional[Sequence[str]] = None, appendices: bool = True
+) -> tuple[str, ...]:
+    """`sections` when given, else the legacy all-or-nothing appendices switch."""
+    if sections is not None:
+        return resolve_sections(sections)
+    return SECTION_IDS if appendices else BODY_IDS
 
 
 @dataclass
@@ -1024,7 +1092,7 @@ def _status_line(book: Runbook) -> str:
     return line
 
 
-def _markdown_appendices(book: Runbook) -> list[str]:
+def _markdown_power(book: Runbook) -> list[str]:
     out: list[str] = []
     add = out.append
     add("## Appendix A — Power & adapters")
@@ -1034,6 +1102,12 @@ def _markdown_appendices(book: Runbook) -> list[str]:
     for name, power, polarity, unit_id in book.power:
         add(f"| {name} | {power} | {polarity or '—'} | `{unit_id}` |")
     add("")
+    return out
+
+
+def _markdown_channels(book: Runbook) -> list[str]:
+    out: list[str] = []
+    add = out.append
     add("## Appendix B — Channel plan")
     add("")
     if book.channel_plan:
@@ -1046,6 +1120,12 @@ def _markdown_appendices(book: Runbook) -> list[str]:
     else:
         add("No channel-carrying lane is set in this rig.")
     add("")
+    return out
+
+
+def _markdown_controls(book: Runbook) -> list[str]:
+    out: list[str] = []
+    add = out.append
     if book.controls:
         add("## Appendix C — Controller maps")
         add("")
@@ -1066,6 +1146,12 @@ def _markdown_appendices(book: Runbook) -> list[str]:
                         cells.extend(["", "", "", ""])
                 add("| " + " | ".join(cells) + " |")
             add("")
+    return out
+
+
+def _markdown_trouble(book: Runbook) -> list[str]:
+    out: list[str] = []
+    add = out.append
     add("## Appendix D — Troubleshooting")
     add("")
     if book.quick_check:
@@ -1092,6 +1178,12 @@ def _markdown_appendices(book: Runbook) -> list[str]:
         for label, where in book.deliberate:
             add(f"| {label} | {_cell_lines(where)} |")
         add("")
+    return out
+
+
+def _markdown_notes(book: Runbook) -> list[str]:
+    out: list[str] = []
+    add = out.append
     add("## Appendix E — Notes & provenance")
     add("")
     for fact in book.rig_notes:
@@ -1188,7 +1280,19 @@ def _banks(lines: list[ControlLine]) -> list[tuple[tuple[str, int], list[Control
     return banks
 
 
-def render_markdown(book: Runbook, appendices: bool = True) -> str:
+_MARKDOWN_CHUNKS: dict[str, Callable[[Runbook], list[str]]] = {}
+
+
+def render_markdown(
+    book: Runbook,
+    sections: Optional[Sequence[str]] = None,
+    appendices: bool = True,
+) -> str:
+    """The sheet an agent prints: the chosen parts, in the order `SECTIONS` lists them.
+
+    `appendices` is the older all-or-nothing switch; it is consulted only when no selection is
+    given, so existing callers keep working.
+    """
     out: list[str] = []
     add = out.append
     add(f"# {book.name} — setup guide")
@@ -1198,6 +1302,15 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
         add("")
     add(_status_line(book))
     add("")
+    for section in chosen_sections(sections, appendices):
+        out.extend(_MARKDOWN_CHUNKS[section](book))
+    return "\n".join(out) + "\n"
+
+
+def _markdown_need(book: Runbook) -> list[str]:
+    """Section 1: the machines, the cables, and what still has to be acquired."""
+    out: list[str] = []
+    add = out.append
     add("## 1. What you need")
     add("")
     add("| Machine | Role | Price |")
@@ -1223,6 +1336,13 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
     if book.price_note:
         add(f"_{book.price_note}_")
         add("")
+    return out
+
+
+def _markdown_patch(book: Runbook) -> list[str]:
+    """Section 2: the patch order - the one place a route is written."""
+    out: list[str] = []
+    add = out.append
     add("## 2. Connect it in this order")
     add("")
     if book.patch:
@@ -1234,6 +1354,13 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
     else:
         add("No cables in this rig.")
     add("")
+    return out
+
+
+def _markdown_set(book: Runbook) -> list[str]:
+    """Section 3: one card per machine, last - a router is a card too."""
+    out: list[str] = []
+    add = out.append
     add("## 3. Set these machines")
     add("")
     for card in book.cards:
@@ -1298,9 +1425,23 @@ def render_markdown(book: Runbook, appendices: bool = True) -> str:
             for limitation in card.limitations:
                 add(f"- {limitation}")
             add("")
-    if appendices:
-        out.extend(_markdown_appendices(book))
-    return "\n".join(out) + "\n"
+    return out
+
+
+#: Which function prints which section, per format. A renderer is a loop over the chosen ids, so
+#: a section can be printed alone - which is what `--sections` and the canvas checkboxes need.
+_MARKDOWN_CHUNKS.update(
+    {
+        "need": _markdown_need,
+        "patch": _markdown_patch,
+        "set": _markdown_set,
+        "power": _markdown_power,
+        "channels": _markdown_channels,
+        "controls": _markdown_controls,
+        "trouble": _markdown_trouble,
+        "notes": _markdown_notes,
+    }
+)
 
 
 _CSS = """
@@ -1348,7 +1489,8 @@ _CSS = """
 """
 
 
-def _html_appendices(book: Runbook) -> list[str]:
+def _html_power(book: Runbook) -> list[str]:
+    """Appendix A: where the power comes from, and which way round it is."""
     esc = html.escape
     out: list[str] = []
     add = out.append
@@ -1356,6 +1498,14 @@ def _html_appendices(book: Runbook) -> list[str]:
     add("<h2>Appendix A — Power &amp; adapters</h2>")
     power_rows = [[esc(name), esc(power), esc(polarity or "—"), f"<code>{esc(unit_id)}</code>"] for name, power, polarity, unit_id in book.power]
     out.extend(_html_table(["Machine", "Power", "Polarity", "As in YAML"], power_rows))
+    return out
+
+
+def _html_channels(book: Runbook) -> list[str]:
+    """Appendix B: what each MIDI channel answers, in human names."""
+    esc = html.escape
+    out: list[str] = []
+    add = out.append
     add("<h2>Appendix B — Channel plan</h2>")
     if book.channel_plan:
         plan_rows = [
@@ -1369,6 +1519,14 @@ def _html_appendices(book: Runbook) -> list[str]:
         )
     else:
         add('<p class="small">No channel-carrying lane is set in this rig.</p>')
+    return out
+
+
+def _html_controls(book: Runbook) -> list[str]:
+    """Appendix C: the controller maps, two columns per bank."""
+    esc = html.escape
+    out: list[str] = []
+    add = out.append
     if book.controls:
         add('<div class="page-break"></div>')
         add("<h2>Appendix C — Controller maps</h2>")
@@ -1389,6 +1547,14 @@ def _html_appendices(book: Runbook) -> list[str]:
                     )
                 )
             add("</div>")
+    return out
+
+
+def _html_trouble(book: Runbook) -> list[str]:
+    """Appendix D: the two-minute check, then what to fix and what to leave alone."""
+    esc = html.escape
+    out: list[str] = []
+    add = out.append
     add('<div class="page-break"></div>')
     add("<h2>Appendix D — Troubleshooting</h2>")
     if book.quick_check:
@@ -1414,6 +1580,14 @@ def _html_appendices(book: Runbook) -> list[str]:
                 [[esc(label), _cell_lines(esc(where))] for label, where in book.deliberate],
             )
         )
+    return out
+
+
+def _html_notes(book: Runbook) -> list[str]:
+    """Appendix E: the rig's own notes, then how this sheet was made."""
+    esc = html.escape
+    out: list[str] = []
+    add = out.append
     add('<div class="page-break"></div>')
     add("<h2>Appendix E — Notes &amp; provenance</h2>")
     if book.rig_notes:
@@ -1434,7 +1608,16 @@ def _html_appendices(book: Runbook) -> list[str]:
     return out
 
 
-def render_html(book: Runbook, appendices: bool = True) -> str:
+#: Which function prints which section, per format.
+_HTML_CHUNKS: dict[str, Callable[[Runbook], list[str]]] = {}
+
+
+def render_html(
+    book: Runbook,
+    sections: Optional[Sequence[str]] = None,
+    appendices: bool = True,
+) -> str:
+    """The A4 sheet a browser saves as PDF: the chosen parts, in `SECTIONS` order."""
     esc = html.escape
     out: list[str] = []
     add = out.append
@@ -1462,6 +1645,19 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
         add('<span class="chip bad">fix the faults before playing</span>')
     add("</div>")
 
+    for section in chosen_sections(sections, appendices):
+        out.extend(_HTML_CHUNKS[section](book))
+    add("</div>")
+    add("</body>")
+    add("</html>")
+    return "\n".join(out) + "\n"
+
+
+def _html_need(book: Runbook) -> list[str]:
+    """Section 1: machines, the cable bill, and what still has to be acquired."""
+    esc = html.escape
+    out: list[str] = []
+    add = out.append
     add("<h2>1. What you need</h2>")
     machine_rows: list[list[str]] = []
     for machine in book.machines:
@@ -1482,6 +1678,14 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
     if book.price_note:
         add(f'<p class="small"><em>{esc(book.price_note)}</em></p>')
 
+    return out
+
+
+def _html_patch(book: Runbook) -> list[str]:
+    """Section 2: the patch order, one tick box per step."""
+    esc = html.escape
+    out: list[str] = []
+    add = out.append
     add("<h2>2. Connect it in this order</h2>")
     if book.patch:
         add('<ul class="steps">')
@@ -1495,6 +1699,14 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
     else:
         add('<p class="small">No cables in this rig.</p>')
 
+    return out
+
+
+def _html_set(book: Runbook) -> list[str]:
+    """Section 3: one card per machine, last - a router is a card too."""
+    esc = html.escape
+    out: list[str] = []
+    add = out.append
     add("<h2>3. Set these machines</h2>")
     for card in book.cards:
         add('<div class="card">')
@@ -1546,12 +1758,23 @@ def render_html(book: Runbook, appendices: bool = True) -> str:
             add('<ul class="small">' + "".join(f"<li>{esc(item)}</li>" for item in card.limitations) + "</ul>")
         add("</div>")
 
-    if appendices:
-        out.extend(_html_appendices(book))
-    add("</div>")
-    add("</body>")
-    add("</html>")
-    return "\n".join(out) + "\n"
+    return out
+
+
+#: Which function prints which section. A renderer is a loop over the chosen ids, so a section can
+#: be printed alone - which is what `--sections`, `?sections=` and the canvas checkboxes need.
+_HTML_CHUNKS.update(
+    {
+        "need": _html_need,
+        "patch": _html_patch,
+        "set": _html_set,
+        "power": _html_power,
+        "channels": _html_channels,
+        "controls": _html_controls,
+        "trouble": _html_trouble,
+        "notes": _html_notes,
+    }
+)
 
 
 def render_device_card(device_id: str, root: Path = ROOT) -> str:
@@ -1698,7 +1921,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--format", choices=("md", "html"), default="md")
     parser.add_argument("--out", type=Path, default=None, help="output directory (default: runbooks/)")
     parser.add_argument("--stdout", action="store_true", help="print the sheet instead of writing a file")
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--sections",
+        default=None,
+        help=(
+            "comma-separated parts to print, in any order (default: all) - "
+            + ", ".join(SECTION_IDS)
+        ),
+    )
+    selection.add_argument(
         "--no-appendices",
         action="store_true",
         help="body only (cables, patch order, machine cards) - a one-page field guide",
@@ -1722,11 +1954,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     except RunbookError as exc:
         print(f"error: {exc}")
         return 1
-    with_appendices = not args.no_appendices
+    try:
+        sections = BODY_IDS if args.no_appendices else resolve_sections(args.sections)
+    except UnknownSection as exc:
+        # A usage error, not a bad rig: the caller named a part of the sheet that does not exist.
+        print(f"error: {exc}")
+        return 2
     text = (
-        render_html(book, appendices=with_appendices)
+        render_html(book, sections=sections)
         if args.format == "html"
-        else render_markdown(book, appendices=with_appendices)
+        else render_markdown(book, sections=sections)
     )
     if args.stdout:
         # The sheet uses arrows and middle dots; a Windows console defaults to cp1252.

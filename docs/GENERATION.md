@@ -225,6 +225,7 @@ python runbook.py --setup current_studio                 # -> runbooks/current_s
 python runbook.py --setup current_studio --format html    # -> runbooks/current_studio.html
 python runbook.py --setup fsh_live --stdout               # print it, write nothing
 python runbook.py --setup fsh_live --no-appendices        # body only - a one-page field guide
+python runbook.py --setup fsh_live --sections patch,set   # only those parts, in the sheet's own order
 python runbook.py --setup fsh_live --out D:\print         # another directory, same file name
 python runbook.py --device elektron_octatrack_mk2        # a machine card: every option, default and grade
 ```
@@ -237,6 +238,16 @@ provenance, all ports and power — the exhaustive list a rig sheet deliberately
 `--out` names a **directory**, never a file: the name always comes from `setup_id`, so nobody invents
 `build-sheet-final-2.html` and a rig's sheet is always in the same place. The folder is gitignored except for
 the template rig's sample (below); a real sheet is one command away, so it is never committed.
+
+A sheet can print **some parts only**. `--sections` takes any of `need`, `patch`, `set`, `power`, `channels`,
+`controls`, `trouble`, `notes` - comma-separated, in any order, because the parts always print in the sheet's own
+order - and `all` (or no flag) means the whole sheet. An id that does not exist is **refused by name**, listing the
+valid ones; a sheet that is quietly missing a section nobody mentioned is the failure that wastes a trip to the room.
+Numbering and lettering never move: a sheet printing only the controller maps still says **Appendix C**.
+`--no-appendices` is the older all-or-nothing switch and equals `--sections need,patch,set`. Both renderers take the
+same list (`render_markdown(book, sections=...)`, `render_html(book, sections=...)`), and the ids live in one place,
+`runbook.SECTIONS`, which the viewer query and the canvas checkboxes send too - so the CLI, the page and the app can
+never disagree about what a section is.
 
 The sheet is a **field guide**, not a state dump: assume the person knows the gear.
 
@@ -284,7 +295,7 @@ brackets (`12 V DC / 2 A (Elektron PSU-3c)`), polarity and the `unit_id` for YAM
 a *receive* map - who answers each channel (send-only lanes stay on their machine card, controller sends in appendix
 C, because a send cannot collide); **C** controller maps, two columns per bank; **D** troubleshooting (a two-minute
 check, then faults, then a separate "legal, deliberate" block for info findings); **E** setup notes and provenance.
-`--no-appendices` prints sections 1-3 only.
+`--no-appendices` prints sections 1-3 only; `--sections` prints exactly the parts it names.
 
 Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF library is involved.
 
