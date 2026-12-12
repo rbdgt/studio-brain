@@ -299,8 +299,13 @@ check, then faults, then a separate "legal, deliberate" block for info findings)
 
 Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF library is involved.
 
-Over MCP: `get_setup_runbook(setup_id, format="markdown")` returns the same text without writing anything.
-A code change needs a server restart before the tool list changes.
+Over HTTP the same selection is a query parameter - `GET /api/setups/<id>/runbook.html?sections=patch,power`
+on both formats, an unknown id answered with **400** - and the canvas does not hard-code the tick list: it comes
+from `panels.runbook_sections` in the graph payload, so the page offers exactly what `runbook.SECTIONS` defines.
+
+Over MCP: `get_setup_runbook(setup_id, format="markdown", sections="patch,power")` returns the same text without
+writing anything, and reports the `sections` it printed. A code change needs a server restart before the tool list
+changes.
 
 Regenerate the committed sample (the template rig):
 

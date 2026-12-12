@@ -28,7 +28,7 @@ from typing import Any, Optional
 
 import cablebox
 import yaml
-from runbook import Names
+from runbook import SECTIONS, Names
 from schema import DeviceDefinition, SetupConfiguration, SetupLayout, TONE_TOKENS
 from validation import (
     Finding,
@@ -595,6 +595,12 @@ def build_graph(
                     "lengths": [offer.length_cm for offer in item.offers],
                 }
                 for item in box.classes
+            ],
+            #: The parts of the build sheet, so a canvas offers the generator's own vocabulary
+            #: instead of hard-coding section names that could drift from `runbook.SECTIONS`.
+            "runbook_sections": [
+                {"id": section.id, "title": section.title, "group": section.group}
+                for section in SECTIONS
             ],
             "timebase": setup.timebase.model_dump(exclude_none=True) if setup.timebase is not None else None,
             "tones": list(TONE_TOKENS),

@@ -41,5 +41,29 @@ class SetupListingTests(unittest.TestCase):
                 self.assertNotIn("error", entry, f"{setup_id} is listed, so it must be readable")
 
 
+class RunbookToolTests(unittest.TestCase):
+    """The sheet an agent quotes is the same sheet a person prints, selection included."""
+
+    def test_a_selection_narrows_the_sheet(self):
+        answer = server.get_setup_runbook("fsh_live", sections="power")
+        self.assertNotIn("error", answer)
+        self.assertEqual(["power"], answer["sections"])
+        self.assertIn("Appendix A", answer["text"])
+        self.assertNotIn("## 1. What you need", answer["text"])
+
+    def test_no_selection_is_the_whole_sheet(self):
+        answer = server.get_setup_runbook("fsh_live")
+        import runbook
+
+        self.assertEqual(list(runbook.SECTION_IDS), answer["sections"])
+        self.assertIn("## 1. What you need", answer["text"])
+        self.assertIn("## Appendix E", answer["text"])
+
+    def test_an_unknown_part_is_an_error_not_a_shorter_sheet(self):
+        answer = server.get_setup_runbook("fsh_live", sections="nope")
+        self.assertIn("nope", answer["error"])
+        self.assertNotIn("text", answer, "nothing is rendered when the request is wrong")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -346,6 +346,24 @@ class PaletteDataTests(unittest.TestCase):
                 self.assertTrue(item["lengths"])
 
 
+    def test_the_sheet_sections_are_the_generators_own_vocabulary(self):
+        """The canvas offers checkboxes from the model, never from a hard-coded list (item 133).
+
+        `runbook.SECTIONS` is the one place a section id is defined; if the page drew its own
+        list, a renamed or added part would silently stop being printable.
+        """
+        import runbook
+
+        rows = self.model["panels"]["runbook_sections"]
+        self.assertEqual(
+            [(section.id, section.title, section.group) for section in runbook.SECTIONS],
+            [(row["id"], row["title"], row["group"]) for row in rows],
+        )
+        self.assertEqual(
+            ["need", "patch", "set"], [row["id"] for row in rows if row["group"] == "body"]
+        )
+
+
 class LayerReuseTests(unittest.TestCase):
     """The edit path hands its work over instead of redoing it - that is what made a cable slow."""
 

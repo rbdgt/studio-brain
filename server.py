@@ -18,7 +18,7 @@ from mcp.server.mcpserver import MCPServer
 
 from schema import DeviceDefinition, Inventory, SetupConfiguration
 from validation import is_setup_file, resolved_settings, validate_setup as _validate_setup
-from runbook import RunbookError, build_runbook, render_html, render_markdown
+from runbook import UnknownSection, RunbookError, build_runbook, render_html, render_markdown, resolve_sections
 
 ROOT = Path(__file__).resolve().parent
 mcp = MCPServer("studio-brain")
@@ -165,20 +165,32 @@ def validate_setup(setup_id: str, strict: bool = False, allow_new_gear: bool = F
 
 
 @mcp.tool()
-def get_setup_runbook(setup_id: str, format: str = "markdown") -> dict:
+def get_setup_runbook(setup_id: str, format: str = "markdown", sections: str = "") -> dict:
     """Printable setup guide for one rig (read-only).
 
     format="markdown" returns the field guide an agent can quote; format="html"
     returns an A4 page that a browser prints to PDF. Sections 1-3 are the work
     (machines, patch order, machine cards); appendices A-E carry power, channels,
     controller maps, troubleshooting and the rig notes.
+
+    sections="patch,power" prints only those parts (comma-separated, any order);
+    "" prints the whole sheet. The ids are need, patch, set, power, channels,
+    controls, trouble, notes - an unknown one is an error, never a shorter sheet.
     """
+    try:
+        chosen = resolve_sections(sections)
+    except UnknownSection as exc:
+        return {"error": str(exc), "setup_id": setup_id}
     try:
         book = build_runbook(setup_id, root=ROOT)
     except RunbookError as exc:
         return {"error": str(exc), "setup_id": setup_id}
-    text = render_html(book) if format == "html" else render_markdown(book)
-    return {"setup_id": book.setup_id, "format": format, "text": text}
+    text = (
+        render_html(book, sections=chosen)
+        if format == "html"
+        else render_markdown(book, sections=chosen)
+    )
+    return {"setup_id": book.setup_id, "format": format, "sections": list(chosen), "text": text}
 
 
 if __name__ == "__main__":

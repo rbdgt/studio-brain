@@ -718,6 +718,35 @@ class RunbookEndpointTests(unittest.TestCase):
         self.assertEqual(status, 404)
         self.assertIn("html", payload["error"])
 
+    def test_a_page_can_be_printed_from_a_selection_of_parts(self):
+        status, _headers, body = call_full(
+            self.app, "GET", "/api/setups/fsh_live/runbook.html?sections=patch,power"
+        )
+        self.assertEqual(status, 200)
+        self.assertIn("<h2>2. Connect it in this order</h2>", body)
+        self.assertIn("<h2>Appendix A", body)
+        self.assertNotIn("<h2>1. What you need</h2>", body)
+        self.assertNotIn("<h2>Appendix B", body)
+        expected = runbook.render_html(
+            runbook.build_runbook("fsh_live", root=self.root), sections=["patch", "power"]
+        )
+        self.assertEqual(body, expected, "the endpoint passes the selection through untouched")
+
+    def test_the_markdown_download_honours_the_same_selection(self):
+        status, _headers, body = call_full(
+            self.app, "GET", "/api/setups/fsh_live/runbook.md?sections=set"
+        )
+        self.assertEqual(status, 200)
+        self.assertIn("## 3. Set these machines", body)
+        self.assertNotIn("## 1. What you need", body)
+        self.assertNotIn("## Appendix A", body)
+
+    def test_an_unknown_part_is_a_400_that_names_the_valid_ones(self):
+        status, payload = call(self.app, "GET", "/api/setups/fsh_live/runbook.html?sections=nope")
+        self.assertEqual(status, 400, "a usage error, not a missing rig")
+        self.assertIn("nope", payload["error"])
+        self.assertIn("controls", payload["error"], "the message says what would have worked")
+
 
 class CreateRigEndpointTests(unittest.TestCase):
     """`POST /api/setups` - the one operation that does not start from a saved rig.

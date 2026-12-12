@@ -51,7 +51,7 @@ from __future__ import annotations
 import argparse
 import threading
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 import yaml
 
@@ -264,19 +264,34 @@ def patch_device_payload(device_id: str, body: Any, root: Path = ROOT) -> dict[s
     return report
 
 
-def runbook_payload(ref: str, fmt: str, root: Path = ROOT) -> str:
+def runbook_payload(
+    ref: str,
+    fmt: str,
+    root: Path = ROOT,
+    sections: Optional[Sequence[str]] = None,
+) -> str:
     """One rig's build sheet, rendered in memory by `runbook.py` - never a second writer.
 
     `html` is the A4 page the browser prints to PDF; `md` is the field guide for a file. Nothing
     is written: the CLI keeps its one home in `runbooks/`, and the canvas streams the same text.
+
+    `sections` is the caller's choice of parts (`runbook.SECTIONS`), and `None` prints the whole
+    sheet. An unknown part is a **400**, because a page quietly missing a section is the failure
+    that wastes a trip to the room; an unreadable rig stays a 404.
     """
     if fmt not in ("html", "md"):
         raise ViewerError(f"unknown sheet format {fmt!r}; use 'html' or 'md'", 404)
     try:
+        chosen = runbook.resolve_sections(sections)
+    except runbook.UnknownSection as problem:
+        raise ViewerError(str(problem), 400) from problem
+    try:
         book = runbook.build_runbook(ref, root=root)
     except runbook.RunbookError as problem:
         raise ViewerError(str(problem), 404) from problem
-    return runbook.render_html(book) if fmt == "html" else runbook.render_markdown(book)
+    if fmt == "html":
+        return runbook.render_html(book, sections=chosen)
+    return runbook.render_markdown(book, sections=chosen)
 
 
 #: One layout file, two writers (a drag and a swatch): read-merge-write under one lock.
@@ -828,11 +843,16 @@ def create_app(root: Path = ROOT, api_only: bool = False):
         return JSONResponse(payload)
 
     async def one_runbook(request) -> Response:
-        """The build sheet, streamed from the generator: HTML to print, Markdown to download."""
+        """The build sheet, streamed from the generator: HTML to print, Markdown to download.
+
+        `?sections=patch,set` narrows the sheet to those parts - the ids are `runbook.SECTIONS`,
+        and an unknown one is refused rather than dropped.
+        """
         setup_id = request.path_params["setup_id"]
         fmt = request.path_params["format"]
+        wanted = request.query_params.get("sections") or None
         try:
-            text = runbook_payload(setup_id, fmt, root)
+            text = runbook_payload(setup_id, fmt, root, wanted)
         except ViewerError as problem:
             return failure(problem, problem.status)
         if fmt == "md":
