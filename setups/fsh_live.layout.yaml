@@ -3,17 +3,17 @@ schema_version: '1.0'
 setup_id: fsh_live
 positions:
   octatrack_1:
-    x: 15.0
-    y: 26.0
+    x: -62.0
+    y: 149.0
   samples_1:
     x: -521.0
     y: -240.0
   nord_modular_rack_1:
-    x: 15.0
-    y: -227.0
+    x: -59.0
+    y: -261.0
   l6max_1:
-    x: 471.0
-    y: -185.0
+    x: 504.0
+    y: -245.0
   h4midi_1:
     x: 560.0
     y: 340.0
