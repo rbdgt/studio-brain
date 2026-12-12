@@ -29,7 +29,7 @@ CODE = re.compile(r'"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"')
 def missing() -> list[str]:
     """Everything the canvas is built from, so a half-deleted frontend fails loudly."""
     required = ["package.json", "index.html", "vite.config.js"]
-    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "routing.js", "menu.jsx", "editing.jsx", "onboarding.jsx", "classeditor.jsx", "panels.jsx", "severity.js")]
+    required += [f"src/{name}" for name in ("main.jsx", "App.jsx", "MachineNode.jsx", "CableEdge.jsx", "routing.js", "sheet.jsx", "menu.jsx", "editing.jsx", "onboarding.jsx", "classeditor.jsx", "panels.jsx", "severity.js")]
     return [path for path in required if not (WEB / path).is_file()]
 
 
@@ -195,6 +195,25 @@ class CanvasContractTests(unittest.TestCase):
         package = json.loads((WEB / "package.json").read_text(encoding="utf-8"))
         self.assertIn("node --test", package["scripts"].get("test", ""), "the route has a test bar")
         self.assertTrue((SRC / "routing.test.mjs").is_file(), "the route module's tests exist")
+
+    def test_the_sheet_is_chosen_from_the_models_own_sections(self):
+        """Item 133: the canvas offers the generator's parts as checkboxes, and sends the choice.
+
+        The list arrives in `panels.runbook_sections`, built from `runbook.SECTIONS`, so a part
+        that exists in `runbook.py` cannot be missing from the dialog and no title is typed in JS.
+        The query string is asserted because a tick that was never sent would quietly print the
+        whole sheet - the opposite of what the person asked for.
+        """
+        everything = sources()
+        self.assertIn("sheet.jsx", everything, "the chooser exists")
+        dialog = everything["sheet.jsx"]
+        self.assertIn('type="checkbox"', dialog, "one box per part")
+        self.assertIn("sections", dialog)
+        self.assertIn("runbook_sections", everything["App.jsx"], "the tick list is the model's")
+        self.assertIn("?sections=", everything["App.jsx"], "the selection rides in the query")
+        joined = "\n".join(everything.values())
+        for title in ("What you need", "Appendix C", "Connect it in this order"):
+            self.assertNotIn(title, joined, f"the canvas hard-codes the section title {title!r}")
 
     def test_the_toolchain_is_pinned_for_this_machine(self):
         """The pin dates from a Node 21 box, where Vite 6 refused to start; a bump is deliberate."""

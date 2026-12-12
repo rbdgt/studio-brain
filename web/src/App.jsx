@@ -3,12 +3,13 @@ import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState 
 import { MachineNode } from './MachineNode.jsx';
 import { CableEdge } from './CableEdge.jsx';
 import { CableTab, Counts, DeviceTab, FindingsTab, RigTab, Tabs } from './panels.jsx';
-import { handlePoints, laneOffsets, obstaclesOf, routeAll } from './routing.js';
+import { laneOffsets, obstaclesOf, routeAll, handlePoints } from './routing.js';
 import { CanvasMenu, DevicePalette } from './editing.jsx';
 import { ClassEditor } from './classeditor.jsx';
 import { MenuBar, ShortcutsDialog } from './menu.jsx';
 import { DeviceWizard } from './onboarding.jsx';
 import { SIGNAL_DASH, severityClass, severityIcon } from './severity.js';
+import { SheetDialog } from './sheet.jsx';
 
 const NODE_TYPES = { machine: MachineNode };
 const EDGE_TYPES = { cable: CableEdge };
@@ -129,6 +130,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const nodesRef = useRef([]);
@@ -723,9 +725,18 @@ export function App() {
     [model, send, rigUrl, paintTone],
   );
 
-  /** The window's commands: every entry does something the app already does, nothing new. */
+  /**
+   * A sheet URL carrying the parts the person ticked.
+   *
+   * The selection rides in the query string because the server renders it, and the ids are the
+   * model's own (`panels.runbook_sections`) - nothing about a print-out is stored beside the rig.
+   */
   const runbookUrl = useCallback(
-    (format) => `/api/setups/${encodeURIComponent(model.setup_id)}/runbook.${format}`,
+    (format, sections) => {
+      const base = `/api/setups/${encodeURIComponent(model.setup_id)}/runbook.${format}`;
+      if (!sections || sections.length === 0) return base;
+      return `${base}?sections=${encodeURIComponent(sections.join(','))}`;
+    },
     [model],
   );
 
@@ -747,16 +758,9 @@ export function App() {
         { label: 'Add a machine that isn’t listed…', run: openWizard, disabled: busy },
         null,
         {
-          label: 'Runbook',
-          hint: 'Print → Save as PDF',
-          run: () => window.open(runbookUrl('html'), '_blank', 'noreferrer'),
-          disabled: !model,
-        },
-        {
-          label: 'Download .md',
-          run: () => {
-            window.location.href = runbookUrl('md');
-          },
+          label: 'Build sheet…',
+          hint: 'Choose the parts',
+          run: () => setSheetOpen(true),
           disabled: !model,
         },
       ],
@@ -836,6 +840,7 @@ export function App() {
       }
       if (key === 'Escape') {
         setShortcutsOpen(false);
+        setSheetOpen(false);
         setMenuAt(null);
         setVerdict(null);
         return;
@@ -1055,6 +1060,21 @@ export function App() {
       </aside>
       </div>
       {shortcutsOpen ? <ShortcutsDialog onClose={() => setShortcutsOpen(false)} /> : null}
+      {sheetOpen && model ? (
+        <SheetDialog
+          sections={model.panels.runbook_sections || []}
+          busy={busy}
+          onClose={() => setSheetOpen(false)}
+          onOpen={(sections) => {
+            window.open(runbookUrl('html', sections), '_blank', 'noreferrer');
+            setSheetOpen(false);
+          }}
+          onDownload={(sections) => {
+            window.location.href = runbookUrl('md', sections);
+            setSheetOpen(false);
+          }}
+        />
+      ) : null}
       {wizard ? (
         <DeviceWizard
           vocabulary={wizard.vocabulary}

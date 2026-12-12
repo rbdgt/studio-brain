@@ -300,8 +300,11 @@ check, then faults, then a separate "legal, deliberate" block for info findings)
 Print with the browser: open the HTML, **Ctrl+P -> A4 -> Save as PDF**; no PDF library is involved.
 
 Over HTTP the same selection is a query parameter - `GET /api/setups/<id>/runbook.html?sections=patch,power`
-on both formats, an unknown id answered with **400** - and the canvas does not hard-code the tick list: it comes
-from `panels.runbook_sections` in the graph payload, so the page offers exactly what `runbook.SECTIONS` defines.
+on both formats, an unknown id answered with **400** - and the canvas does not hard-code the tick list: **Rig › Build
+sheet…** opens a dialog whose checkboxes come from `panels.runbook_sections` in the graph payload, so the page offers
+exactly what `runbook.SECTIONS` defines (all ticked by default; *Open the page* prints it, *Download .md* saves it).
+Nothing is remembered: the choice belongs to that click, and an empty selection is refused in the dialog because the
+server reads "no sections" as "all of them".
 
 Over MCP: `get_setup_runbook(setup_id, format="markdown", sections="patch,power")` returns the same text without
 writing anything, and reports the `sections` it printed. A code change needs a server restart before the tool list

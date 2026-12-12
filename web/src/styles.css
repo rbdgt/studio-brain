@@ -103,6 +103,23 @@ body {
 .shortcut { display: contents; }
 .shortcuts dt { font: 11px Consolas, monospace; color: var(--accent); }
 .shortcuts dd { margin: 0; }
+/* ------------------------------------------------------------- the build sheet */
+
+.sheet-parts { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 5px; }
+.sheet-parts label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
+.sheet-parts input { margin: 0; }
+.sheet-actions { display: flex; align-items: center; gap: 8px; }
+.sheet-actions .spacer { flex: 1 1 auto; }
+.sheet-actions button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.sheet-actions button.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.sheet-actions button:disabled { opacity: 0.5; cursor: default; }
+
 .modal-close {
   margin-top: 12px;
   padding: 4px 10px;
