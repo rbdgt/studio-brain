@@ -221,7 +221,11 @@ class CanvasContractTests(unittest.TestCase):
         self.assertTrue(package["private"], "the canvas is an app, never a published package")
         self.assertIn("@xyflow/react", package["dependencies"])
         self.assertRegex(package["devDependencies"]["vite"], r"^\^?5\.")
-        self.assertGreaterEqual(len(package.get("engines", {}).get("node", "")), 0)
+        self.assertEqual(
+            package["engines"]["node"],
+            ">=20",
+            "Node 20+ is what ships `node --test`, so the engine floor is the pin that matters",
+        )
 
 
 if __name__ == "__main__":
