@@ -11,6 +11,7 @@ extra would leave a class that looks documented and prints nothing.
 
 from __future__ import annotations
 
+import re
 import unittest
 from pathlib import Path
 
@@ -101,6 +102,41 @@ class MigrationTests(unittest.TestCase):
         # The comment block that carried this is gone: the field is the home now.
         text = (DEVICES / "roland_tr_626.yaml").read_text(encoding="utf-8")
         self.assertNotIn("# Class file: what a Roland TR-626", text)
+
+
+class NoActiveValueTests(unittest.TestCase):
+    """A class describes options, never the state a machine is in right now (`.clinerules` rule 4).
+
+    The 2026-12-12 audit found `zoom_l6max.yaml` reporting "(currently OFF)" and "(current
+    setting)" in a port note, while the same class said "Factory default not stated" about that
+    very option - so a reader could not tell a documented default from an owner-observed state,
+    and a rig could inherit a value nobody had recorded.
+
+    Only the parenthetical shapes are refused. `whichever track is currently active` is a manual
+    fact about behaviour (the AUTO channel addresses whatever lane is active), not a claim about
+    what this unit is set to, and four classes say it for exactly that reason.
+    """
+
+    #: A parenthetical that reports the state as it is *now*: a current value belongs to a setup.
+    STATE_CLAIMS = (
+        re.compile(r"\(currently\b"),
+        re.compile(r"\((?:the )?current (?:setting|value|state)\)"),
+        re.compile(r"\bcurrently set to\b"),
+        re.compile(r"\bis now set\b"),
+    )
+
+    def test_no_class_reports_the_state_a_machine_is_in(self):
+        for path in classes():
+            text = path.read_text(encoding="utf-8")
+            for pattern in self.STATE_CLAIMS:
+                found = pattern.search(text)
+                with self.subTest(device=path.stem, shape=pattern.pattern):
+                    self.assertIsNone(
+                        found,
+                        f"{path.name} records an active value ({found.group(0) if found else ''}); "
+                        "what a rig needs belongs to setups/<setup_id>.yaml - describe the option, "
+                        "not the state it is in",
+                    )
 
 
 class ShapeTests(unittest.TestCase):

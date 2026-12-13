@@ -135,7 +135,7 @@ ports:
   signal: midi
   connector: trs_3_5_midi_a
   level: midi_current_loop
-  notes: 3.5 mm TRS. The manual explicitly specifies Type-A DIN-TRS adapter cables, so this is Type A, not Type B. Governed by Mixer Control via MIDI (currently OFF), MIDI Channel (CH 1-16) and MIDI Out Mode. With MIDI Clock Source = Auto (current setting) this jack takes priority over USB MIDI for clock.
+  notes: 3.5 mm TRS. The manual explicitly specifies Type-A DIN-TRS adapter cables, so this is Type A, not Type B. A device here can only change mixer parameters while Mixer Control via MIDI is on, and the manual scopes that control to the MIDI IN/OUT jacks - USB mixer control (MIDIIN2/MIDIOUT2) is unaffected. MIDI Channel is the one global channel used for both sending and receiving. With MIDI Clock Source = Auto this jack takes priority over USB MIDI for clock; the menu also offers MIDI IN and USB MIDI, and prints no factory default for it.
 - id: midi_out
   label: MIDI OUT
   dir: out
