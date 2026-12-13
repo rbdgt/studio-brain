@@ -27,6 +27,7 @@ from typing import Any, Optional
 
 import yaml
 
+from atomicfile import atomic_write
 from schema import DeviceDefinition, Inventory, InventoryUnit
 from validation import load_device_classes, load_inventory
 
@@ -432,7 +433,9 @@ def apply_proposal(
         text = set_unit_fields(text, unit_id, values)
     Inventory.model_validate(yaml.safe_load(text))
     if not dry_run:
-        target.write_text(text, encoding="utf-8")
+        # Replaced, not rewritten: the owner's file holds serials and paid prices, so a crash
+        # between truncate and write must not be able to leave a studio that no longer loads.
+        atomic_write(target, text)
     return changes
 
 

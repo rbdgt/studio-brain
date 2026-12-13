@@ -6,7 +6,9 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest import mock
 
+import atomicfile
 import yaml
 
 from collection import (
@@ -238,6 +240,24 @@ class ApplyTests(unittest.TestCase):
         before = (self.root / "inventory.yaml").read_text(encoding="utf-8")
         apply_proposal(root=self.root, dry_run=True)
         self.assertEqual((self.root / "inventory.yaml").read_text(encoding="utf-8"), before)
+
+    def test_a_failed_replace_never_touches_the_owner_file(self):
+        """The inventory holds serials and paid prices, so it is replaced, never rewritten in place.
+
+        The 2026-12-12 audit (item 136, finding 15) found this path writing with a plain
+        `write_text` while `inventoryfile` used `atomic_write` for the same owner's file: a disk
+        that filled between truncate and write could have left a studio that no longer loads.
+        """
+        write_proposal(self.proposal, self.root / "pricing" / "collection.proposal.yaml")
+        before = (self.root / "inventory.yaml").read_bytes()
+        with mock.patch("atomicfile.os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                apply_proposal(root=self.root)
+        self.assertEqual(
+            (self.root / "inventory.yaml").read_bytes(),
+            before,
+            "a failed apply must leave the owner's file byte-identical",
+        )
 
     def test_a_proposal_with_mapping_errors_is_refused(self):
         self.proposal["errors"] = ["line 2: mapping points at unknown unit 'nope'"]
