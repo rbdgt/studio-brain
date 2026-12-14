@@ -142,5 +142,47 @@ class LayoutTest(unittest.TestCase):
         )
 
 
+class DocFactsTests(unittest.TestCase):
+    """A derived fact is pointed at, never copied (item 136 findings 3 and 5, fixed in item 138).
+
+    `README.md` advertised "731 tests" while the suite had 763, and the generated-schema list
+    named three files while `schema.py` wrote five - `setup_layout` was the one that went
+    missing from both docs when the layout file arrived. Both are things a command prints: the
+    count belongs to `handoff.py`, the schema list to `schemas/`, so a doc says where to look
+    instead of copying a number that rots at the next commit.
+    """
+
+    def test_every_generated_schema_is_named_in_the_docs(self):
+        schemas = sorted(path.name for path in (ROOT / "schemas").glob("*.json"))
+        self.assertEqual(
+            len(schemas),
+            5,
+            "a sixth generated schema needs a doc row in README.md and docs/GENERATION.md, "
+            "not just a file in schemas/",
+        )
+        generation = (ROOT / "docs" / "GENERATION.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for name in schemas:
+            with self.subTest(schema=name):
+                self.assertIn(
+                    f"schemas/{name}",
+                    generation,
+                    f"docs/GENERATION.md does not name the generated file schemas/{name}",
+                )
+                self.assertIn(
+                    name.split(".")[0],
+                    readme,
+                    f"README.md does not name the generated schema {name.split('.')[0]}",
+                )
+
+    def test_the_readme_does_not_copy_the_test_count(self):
+        """The suite's size is derived: `handoff.py` prints it, so no commit can leave it stale."""
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIsNone(
+            re.search(r"\b\d{3,4}\s+tests\b", text),
+            "README.md quotes a test count - say 'the full suite' and let `handoff.py` print the number",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

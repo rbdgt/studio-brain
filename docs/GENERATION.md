@@ -26,7 +26,7 @@ python -m unittest discover -s tests -v          # the full suite
 
 | I want to generate | Command | Writes |
 | :--- | :--- | :--- |
-| The three JSON schemas | `python schema.py` | `schemas/device.schema.json`, `inventory`, `setup`, `cablebox` |
+| The five JSON schemas | `python schema.py` | `schemas/device.schema.json`, `inventory`, `setup`, `setup_layout`, `cablebox` |
 | Raw text from a PDF manual | `python tools/ingest_manual.py path\to\manual.pdf` | `manuals/raw/<stem>.md` |
 | A normalized manual | agent/human editing, see §4 | `manuals/<device_id>.md` |
 | A device class (GUI) | `streamlit run app.py` | `devices/<device_id>.yaml` |
@@ -53,7 +53,7 @@ python schema.py
 ```
 
 Writes `schemas/device.schema.json`, `schemas/inventory.schema.json`, `schemas/setup.schema.json`,
-`schemas/cablebox.schema.json`.
+`schemas/setup_layout.schema.json` and `schemas/cablebox.schema.json`.
 
 Check: `tests/test_schema_generation.py` compares the checked-in files with a fresh export, so a stale schema fails
 the suite. Every YAML points at one of them on line 1; `tests/test_device_classes.py` verifies those paths resolve.
@@ -361,7 +361,7 @@ any generator - record it as the work starts.
 - Update `command` and `args` to your checkout: the committed template still shows `C:\Programming\studio-brain`.
 - Restart the server after any code change - tools are registered at startup, so a new tool is invisible until the
   process is relaunched.
-- Verify with `get_studio_overview` (expect `active_setup: current_studio` and five owned units).
+- Verify with `get_studio_overview` (expect `active_setup: current_studio` and the units listed in `inventory.yaml`).
 - Tools: overview, inventory, device profile, list/get setup, effective settings, validation, build sheet.
 
 ## 9.1 The canvas (`viewer.py` + `web/`)
@@ -609,7 +609,7 @@ rather than a full owner's manual. See `docs/COVERAGE.md`.
 | `ModuleNotFoundError: docling` | `pip install docling` - it is deliberately not in `pyproject.toml` |
 | CUDA out of memory during ingestion | lower `layout_batch_size` / `table_batch_size` at the top of `tools/ingest_manual.py`, or install a CPU build of docling |
 | `schemas/... is stale or hand-edited` | `python schema.py` |
-| `docs/runbook-sample... is stale` | run the regeneration command quoted in the failure message |
+| `runbooks/example_desk.md is stale` | run the regeneration command quoted in the failure message (`python runbook.py --setup setups/_example_desk.yaml`, then the same with `--format html`) |
 | MCP tools missing or stale | fix the paths in Cline's MCP settings, then restart the server |
 | `no proposal for <id>` | run `python pricing.py quote --device <id>` first |
 | `proposal is 'insufficient'` | below 5 observations / 2 sources - add a provider or a query, never hand-write a number |

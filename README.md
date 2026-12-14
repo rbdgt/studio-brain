@@ -13,8 +13,7 @@ python -m venv .venv
 .\.venv\Scripts\pip install docling
 # (or: uv sync - uv.lock is committed)
 
-.\.venv\Scripts\python app.py           # optional: Streamlit GUI for building devices/*.yaml
-streamlit run app.py                    #   (or launch it this way)
+streamlit run app.py                    # optional: Streamlit GUI for building devices/*.yaml
 ```
 
 The MCP server is **not** run manually: the client starts it over stdio. See [Connect the MCP server (Cline)](#connect-the-mcp-server-cline).
@@ -41,7 +40,7 @@ The server speaks **stdio**: the MCP client launches it, so it is not a service 
 3. Paste the `studio-brain` entry from [`docs/mcp-cline-settings.json`](docs/mcp-cline-settings.json) under `mcpServers`, adjusting the two absolute paths for that machine.
 4. Save, reload the MCP panel, then call `get_studio_overview`. Expect `active_setup: current_studio` and the units listed in `inventory.yaml`.
 
-Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `validate_setup`.
+Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `validate_setup`, `get_setup_runbook`.
 
 **The setting is machine-local.** Only the template is committed; the applied entry lives in the Cline user profile, so a fresh clone starts with no server attached. A stale entry fails silently — the process exits and no tools appear — so check the interpreter path first.
 
@@ -56,7 +55,7 @@ Expected tools: `get_studio_overview`, `get_device_profile`, `get_inventory`, `l
 | :--- | :--- |
 | `server.py` | MCP server (`MCPServer`, mcp 2.x) exposing `get_studio_overview`, `get_device_profile`, `get_inventory`, `list_setups`, `get_setup`, `get_effective_settings`, `validate_setup`, `get_setup_runbook` |
 | `schema.py` | Pydantic `DeviceDefinition` + the option lists that drive validation and the GUI; also the Layer 2/3 models (`Inventory`, `SetupConfiguration`) |
-| `schemas/*.schema.json` | **Generated** from `schema.py` — never hand-edit (`python schema.py`). `device`, `inventory`, `setup`; every YAML's line 1 points at one |
+| `schemas/*.schema.json` | **Generated** from `schema.py` — never hand-edit (`python schema.py`). `device`, `inventory`, `setup`, `setup_layout`, `cablebox`; every YAML's line 1 points at one |
 | `validation.py` | Cross-layer validator (read-only): `--setup`, `--all`, `--strict`, `--allow-new-gear`, `--json`, plus the in-memory seam `validate_configuration()` / `port_link_ok()` |
 | `tests/` | Stdlib `unittest` suites: class hygiene + option lists, every validator finding, builder round-trip, schema freshness + links, part filters |
 | `app.py` | Streamlit hardware-YAML builder |
@@ -139,7 +138,7 @@ python schema.py                          # regenerate the JSON schemas after an
 python validation.py --all                # every rig; channel sharing stays info. Add --strict for CI
 python cablebox.py --check                # validate the cable catalogue
 python graph.py --setup fsh_live --check  # the read-only view model (nodes, edges, findings)
-python -m unittest discover -s tests -v   # 731 tests: parts/relations, port lanes, routing, controls, builder, runbook field guide, cablebox, graph view model, handoff, live seam, validator rules, clock tokens, USB host cable, panel labels, class hygiene + notes, layout, coverage ledger, schema freshness + links
+python -m unittest discover -s tests -v   # the full suite (its count is derived - handoff.py prints it): parts/relations, port lanes, routing, controls, builder, runbook field guide, cablebox, graph view model, handoff, live seam, validator rules, clock tokens, USB host cable, panel labels, class hygiene + notes, layout, coverage ledger, schema freshness + links
 python runbook.py --setup current_studio --format html   # writes runbooks/current_studio.html
 python handoff.py --format md --out docs/HANDOFF.md   # checkpoint before a break or a handover
 ```
